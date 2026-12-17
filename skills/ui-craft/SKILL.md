@@ -16,7 +16,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
 
 1. Read `catalog.md`.
 2. Pick what fits the screen and say in one line which patterns you chose.
-   - One big moment per screen. The **signature** category lists patterns that can carry a screen. Use one of them as the big moment; others from that category are fine in a quieter form (shorter, run once, no loop).
+   - One big moment per screen. The **signature** category lists patterns that can carry a screen. You may use one of them as the big moment; it is allowed, not required. When the user asks for something calm or "not over the top", keep it small or skip it. Others from that category are fine in a quieter form (shorter, run once, no loop).
    - Respect each **Avoid**.
    - **Motion** and **principles** entries are rules to apply (anticipation, easing, Fitts, Hick and so on), not components. Their demos show Before and After side by side: take only the After.
 3. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting" below).
@@ -28,15 +28,17 @@ Each code file has three parts: a **Demo staging** style block, the **pattern** 
 
 - **Keep** the structure, durations and easing curves exactly. They are the design.
 - **Leave out** the Demo staging block (it only centres the demo on its page), anything marked `data-demo` (Replay buttons and similar gallery controls), and any line commented `demo only`.
-- **Scale sizes up.** The demos are sized for a small gallery tile (often about 200px tall). Scale widths, heights and font sizes for a real page; keep the timings.
+- **Resize to fit.** The demos are sized for a small gallery tile (often about 200px tall). Resize widths, heights and font sizes for where the pattern goes: up for a hero, down for an inline control such as a like button in a row. Keep the timings. Where a script holds a size (for example a digit height), a comment says which CSS value it must match: change both.
 - **Real content.** Text and numbers are samples. Build charts and sparklines from real data.
 - **Tokens.** `--ink`, `--mute`, `--line`, `--card`, `--a` (accent), `--b`, `--ok`, `--warm` and `--sky` are a dark theme. Map them to the project's tokens, and give them light values too if the project has a light theme (check contrast).
-- **Scoping.** Keep the scope class (rename it if you like). Rules such as `.uc-x span` or `.uc-x button` assume the root holds only this pattern: if your root wraps other content, give those elements their own classes. Never paste rules as bare tag selectors.
+- **Scoping.** Keep the scope class (rename it if you like). Rules such as `.uc-x span` or `.uc-x button` assume the root holds only this pattern: if your root wraps other content, or patterns nest (a checkbox inside a list row), change those rules to classes. Never paste rules as bare tag selectors.
+- **Several patterns on one page.** Every file repeats the same shared base (tokens, reset, `button`, `input`, `svg`). Put it once on a page-level scope, then add each pattern's own rules.
+- **Many instances.** Each script sets up one instance. For lists and repeated components, run the logic for each instance or use event delegation, and build rows with `textContent`, never `innerHTML` with user text.
 - **A11y and Port notes.** Apply them from the catalog. Where a note asks for more than the demo code does, the note wins.
 
 ## The script in each file
 
-Each file ends with a small script that calls the pattern's function with:
+Most files end with a small script (CSS-only patterns such as checkbox, spinner and skeleton have none). It calls the pattern's function with:
 `s` (the pattern's root element), `$` and `$$` (query inside the root), `still` (true when the user prefers reduced motion) and, where used, `replay(el, cls)` (restarts a CSS animation by removing and re-adding `cls`, which defaults to `go`).
 
 ## Per stack

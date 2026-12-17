@@ -13,7 +13,8 @@
   How to reuse: everything is scoped under the class uc-doherty-threshold, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/
 -->
@@ -101,14 +102,6 @@
       .uc-doherty-threshold small {
         color: var(--mute);
       }
-      .uc-doherty-threshold .rp {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        padding: 4px 10px;
-        font-size: 12px;
-        opacity: 0.8;
-      }
       @media (prefers-reduced-motion: reduce) {
         .uc-doherty-threshold *,
         .uc-doherty-threshold *:before,
@@ -116,6 +109,8 @@
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
         }
       }
       .uc-doherty-threshold div {

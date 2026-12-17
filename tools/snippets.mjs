@@ -87,16 +87,18 @@ function keyframeNames(css, P) {
 /* Split the gallery base: tokens and real base rules stay with the pattern, centring is demo staging. */
 function splitBase(BASE, P) {
   const keep = /^(--|position|color|font)/;
-  let base = '', staging = [];
+  let base = '', staging = [], rp = '';
   for (const { head, body } of blocks(BASE.replace(/\/\*[\s\S]*?\*\//g, ''))) {
     if (head === ':host' || head === '.s') {
       const decls = splitTop(body, ';');
       base += `${head}{${decls.filter(x => keep.test(x)).join(';')}}`;
       staging.push(...decls.filter(x => !keep.test(x)));
+    } else if (head === '.rp') {
+      rp = `${P} .rp{${body}}`;
     } else base += `${head}{${body}}`;
   }
   const last = new Map(staging.map(x => [x.split(':')[0].trim(), x]));
-  return { base, staging: `${P}{${[...last.values()].join(';')}}` };
+  return { base, staging: `${P}{${[...last.values()].join(';')}}`, rp };
 }
 
 /* ---------- write one file per pattern ---------- */
@@ -111,7 +113,7 @@ for (const card of ctx.CARDS) {
   const P = `.uc-${card.slug}`;
   const j = d.j ? String(d.j) : '';
   const rootTouched = /\bs\.(classList|setAttribute|dataset|style)|replay\(s\b/.test(j);
-  const { base, staging } = splitBase(ctx.BASE, P);
+  const { base, staging, rp } = splitBase(ctx.BASE, P);
   const allCss = base + (d.c || '');
   const css = '/* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,\n   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the\n   project\'s design tokens, including its light theme if it has one. */\n'
     + scopeCss(allCss, P, keyframeNames(allCss, P), rootTouched);
@@ -125,7 +127,8 @@ for (const card of ctx.CARDS) {
     'How to reuse: everything is scoped under the class ' + P.slice(1) + ', so it can be pasted as is.',
     'Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.',
     'The second style block (Demo staging) only centres the pattern on this page: leave it out.',
-    'Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.',
+    'Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.',
+    'Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.',
     'Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.',
     `Source: ${card.sources}`,
   ].filter(Boolean).join('\n  ');
@@ -141,7 +144,7 @@ for (const card of ctx.CARDS) {
 <style>
 /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
 html,body{height:100%;margin:0;background:#0a0d1f}
-${staging}
+${staging}${/data-demo/.test(d.h) ? '\n' + rp : ''}
 </style>
 <style>
 ${css}</style>

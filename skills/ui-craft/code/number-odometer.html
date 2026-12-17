@@ -15,7 +15,8 @@
   How to reuse: everything is scoped under the class uc-number-odometer, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DhB18uut7Kn/
 -->
@@ -36,6 +37,14 @@
         overflow: hidden;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
+      }
+      .uc-number-odometer .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
       }
     </style>
     <style>
@@ -104,15 +113,6 @@
       .uc-number-odometer small {
         color: var(--mute);
       }
-      .uc-number-odometer .rp,
-      .uc-number-odometer.rp {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        padding: 4px 10px;
-        font-size: 12px;
-        opacity: 0.8;
-      }
       @media (prefers-reduced-motion: reduce) {
         .uc-number-odometer *,
         .uc-number-odometer *:before,
@@ -120,6 +120,8 @@
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
         }
       }
       .uc-number-odometer .card,
@@ -157,9 +159,11 @@
         (({ $ }) => {
           const b = $(".card");
           let v = 48785;
+          const H = 48 /* digit height in px: must match the height of i in the CSS */,
+            PRE = "₹"; /* sample prefix */
           const make = () => {
             b.innerHTML =
-              "₹" +
+              PRE +
               String(v)
                 .split("")
                 .map(
@@ -168,12 +172,14 @@
                 )
                 .join("");
           };
-          const set = () =>
-            b.setAttribute("aria-label", "₹" + v.toLocaleString("en-IN")) ||
+          const set = () => {
+            if (b.querySelectorAll("span").length !== String(v).length) make();
+            b.setAttribute("aria-label", PRE + v.toLocaleString("en-IN"));
             [...b.querySelectorAll("span")].forEach((s, i) => {
               s.style.transitionDelay = i * 50 + "ms";
-              s.style.transform = `translateY(${-48 * String(v)[i]}px)`;
+              s.style.transform = `translateY(${-H * String(v)[i]}px)`;
             });
+          };
           make();
           set();
           $(".rp").onclick = () => {

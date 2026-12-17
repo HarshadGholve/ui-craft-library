@@ -23,7 +23,7 @@ c:`button{width:170px;display:grid;justify-items:center;gap:8px;padding:16px}b{f
 j:({$,still})=>$('button').onclick=()=>{$('small').textContent='Uploading…';still||$('b').animate([{},{transform:'translateY(-7px)'},{}],{duration:600,iterations:2});$('u').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1400,fill:'forwards',easing:'ease-in-out'}).onfinish=()=>$('small').textContent='Uploaded ✓'}});
 
 ui('pulse-confirm',{h:`<button>Save changes</button>`,
-c:`button{width:160px;height:44px;transition:background .2s}.ok{background:var(--ok);color:#04261a;border-color:transparent;animation:p .6s ease-out}@keyframes p{0%{box-shadow:0 0 0 0 #2fd39aaa;transform:scale(.96)}50%{transform:scale(1.05)}100%{box-shadow:0 0 0 22px #2fd39a00}}`,
+c:`button{width:160px;height:44px;transition:background .2s}.ok{background:var(--ok);color:#04261a;border-color:transparent;animation:p .6s ease-out}@keyframes p{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 67%,transparent);transform:scale(.96)}50%{transform:scale(1.05)}100%{box-shadow:0 0 0 22px color-mix(in srgb,var(--ok) 0%,transparent)}}`,
 j:({$})=>{let t;$('button').onclick=e=>{const b=e.currentTarget;b.textContent='✓ Saved';replay(b,'ok');clearTimeout(t);t=setTimeout(()=>{b.classList.remove('ok');b.textContent='Save changes'},1600)}}});
 
 ui('checkmark-draw',{h:`<div class="card" role="img" aria-label="Success"><svg width="96" viewBox="0 0 52 52"><circle pathLength="1" cx="26" cy="26" r="23"/><path pathLength="1" d="M15 27l8 8 15-17"/></svg></div><button class="rp" data-demo aria-label="Replay animation">↻</button>`,

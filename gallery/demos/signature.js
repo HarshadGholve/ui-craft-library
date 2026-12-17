@@ -56,7 +56,11 @@ ui('dark-mode-wipe',{h:`<div class="o"><b>Good evening</b><p>Your dashboard</p><
 j:({s,$})=>$('button').onclick=()=>s.classList.toggle('on')});
 
 ui('number-odometer',{h:`<div class="card" role="img"></div><button class="rp" data-demo>New number</button>`,c:`.card{display:flex;font:700 40px/1.2 ui-monospace,monospace;height:52px;overflow:hidden;padding:0}span{display:block;transition:transform .9s cubic-bezier(.25,1,.3,1)}i{display:block;font-style:normal;height:48px}`,
-j:({$})=>{const b=$('.card');let v=48785;const make=()=>{b.innerHTML='₹'+String(v).split('').map(()=>`<span>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<i>${n}</i>`).join('')}</span>`).join('')};const set=()=>b.setAttribute('aria-label','₹'+v.toLocaleString('en-IN'))||[...b.querySelectorAll('span')].forEach((s,i)=>{s.style.transitionDelay=i*50+'ms';s.style.transform=`translateY(${-48*String(v)[i]}px)`});make();set();$('.rp').onclick=()=>{v=10000+Math.floor(Math.random()*89999);set()}}});
+j:({$})=>{const b=$('.card');let v=48785;
+const H=48/* digit height in px: must match the height of i in the CSS */,PRE='₹'/* sample prefix */;
+const make=()=>{b.innerHTML=PRE+String(v).split('').map(()=>`<span>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<i>${n}</i>`).join('')}</span>`).join('')};
+const set=()=>{if(b.querySelectorAll('span').length!==String(v).length)make();b.setAttribute('aria-label',PRE+v.toLocaleString('en-IN'));[...b.querySelectorAll('span')].forEach((s,i)=>{s.style.transitionDelay=i*50+'ms';s.style.transform=`translateY(${-H*String(v)[i]}px)`})};
+make();set();$('.rp').onclick=()=>{v=10000+Math.floor(Math.random()*89999);set()}}});
 
 ui('text-decode',{h:`<h2 class="card">Build things that feel alive</h2><button class="rp" data-demo aria-label="Replay animation">↻</button>`,c:`.card{font:700 19px ui-monospace,monospace;max-width:92%}`,
 j:({$,still})=>{const b=$('.card'),txt=b.textContent,g='!<>-_/[]{}=+*^?#0123456789';let id;const run=()=>{clearInterval(id);if(still)return;let f=0;id=setInterval(()=>{f+=.8;b.textContent=[...txt].map((c,i)=>i<f||c===' '?c:g[Math.random()*g.length|0]).join('');if(f>=txt.length)clearInterval(id)},30)};b.setAttribute('aria-label',txt);$('.rp').onclick=run;run()}});

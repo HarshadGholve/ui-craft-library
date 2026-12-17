@@ -14,7 +14,8 @@
   How to reuse: everything is scoped under the class uc-delete-collapse, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DhB18uut7Kn/
 -->
@@ -102,14 +103,6 @@
       .uc-delete-collapse small {
         color: var(--mute);
       }
-      .uc-delete-collapse .rp {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        padding: 4px 10px;
-        font-size: 12px;
-        opacity: 0.8;
-      }
       @media (prefers-reduced-motion: reduce) {
         .uc-delete-collapse *,
         .uc-delete-collapse *:before,
@@ -117,6 +110,8 @@
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
         }
       }
       .uc-delete-collapse ul {
@@ -150,23 +145,30 @@
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         (({ $, still }) => {
-          const u = $("ul"),
-            fill = () => {
-              u.innerHTML = ["Invoice 101", "Invoice 102", "Invoice 103"]
-                .map((t) => `<li>${t}<button aria-label="Delete ${t}">✕</button></li>`)
-                .join("");
-            };
+          const u = $("ul");
+          const row = (t) => {
+            const li = document.createElement("li"),
+              b = document.createElement("button");
+            li.textContent = t;
+            b.textContent = "✕";
+            b.setAttribute("aria-label", "Delete " + t);
+            li.append(b);
+            return li;
+          };
+          const fill = () =>
+            u.replaceChildren(...["Invoice 101", "Invoice 102", "Invoice 103"].map(row));
           fill();
           u.onclick = (e) => {
-            if (!e.target.matches("button")) return;
-            const li = e.target.parentNode;
+            const b = e.target.closest("button");
+            if (!b) return;
+            const li = b.parentNode;
             li.animate([{}, { height: 0, marginBottom: 0, opacity: 0, transform: "scaleY(.4)" }], {
               duration: still ? 1 : 350,
               easing: "ease-in-out",
               fill: "forwards",
             }).onfinish = () => {
               li.remove();
-              if (!u.children.length) setTimeout(fill, 400);
+              if (!u.children.length) setTimeout(fill, 400); /* demo only: refills the list */
             };
           };
         })({ s, $, $$, still });
