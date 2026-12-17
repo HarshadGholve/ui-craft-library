@@ -11,7 +11,7 @@ const EDCMPC = `.cmp{position:absolute;top:8px;right:8px;z-index:9;display:flex;
 /* An original over-ear headphone drawing used by several demos. */
 const EDPHONES = `<svg class="ph" viewBox="0 0 160 150" aria-hidden="true"><defs><linearGradient id="ph-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--hl,#5a6178)"/><stop offset=".55" stop-color="#2a2f40"/><stop offset="1" stop-color="#14161f"/></linearGradient></defs><path d="M30 92C30 34 130 34 130 92" stroke="#2a2f40" stroke-width="11"/><path d="M30 92C30 34 130 34 130 92" style="stroke:var(--hl,#5a6178)" stroke-width="2" opacity=".7"/><rect x="14" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none"/><rect x="112" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none"/><rect x="40" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none"/><rect x="111" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none"/></svg>`;
 
-ui("ai-design-tells", {
+ui('ai-design-tells', {
   h: `${EDCMP}<article class="at"><p class="at-pill t" data-n="1">✨ New · v2.4</p><p class="at-eye t" data-n="2">AI-POWERED AUDIO</p><h3 class="at-h">Sound, <em class="t" data-n="3">reimagined</em>.</h3><p class="at-p">Experience <b class="t" data-n="4">real</b> immersion with <b>adaptive</b> noise control.</p><div class="at-row"><span class="t" data-n="5">🎧</span><span>🔋</span><span>📶</span></div><p class="at-cta"><span class="at-btn t" data-n="6">Get started →</span><span class="at-st t" data-n="7">99.9% loved</span></p><div class="at-clean"><h3>Orbit 1</h3><p>40 hours. No cable. No noise.</p><span class="at-buy">Buy, $349</span></div></article><label class="at-tog" data-demo><input type="checkbox" checked> Mark the tells</label>`,
   c: `${EDCMPC}
 .at{position:relative;width:236px;padding:14px 16px;border-radius:14px;background:#f4f1ea;color:#2b2a27;font-size:11px;text-align:center}
@@ -31,21 +31,21 @@ ui("ai-design-tells", {
 .at-buy{display:inline-block;padding:7px 14px;border-radius:8px;background:#f3f3f1;color:#0b0c10;font-weight:600;font-size:12px}
 .after .at-tog{display:none}`,
   j: ({ s, $, $$ }) => {
-    const a = $(".at"),
-      box = $(".at-tog input"),
-      bs = $$(".cmp-b");
-    a.classList.toggle("mark", box.checked);
-    box.onchange = () => a.classList.toggle("mark", box.checked);
+    const a = $('.at'),
+      box = $('.at-tog input'),
+      bs = $$('.cmp-b');
+    a.classList.toggle('mark', box.checked);
+    box.onchange = () => a.classList.toggle('mark', box.checked);
     const show = (b) => {
-      s.classList.toggle("after", b === bs[1]);
-      bs.forEach((x) => x.setAttribute("aria-pressed", x === b));
+      s.classList.toggle('after', b === bs[1]);
+      bs.forEach((x) => x.setAttribute('aria-pressed', x === b));
     };
     show(bs[0]);
     bs.forEach((b) => (b.onclick = () => show(b)));
   },
 });
 
-ui("monumental-type", {
+ui('monumental-type', {
   h: `${EDCMP}<div class="mt-frame"><div class="mt"><h3 class="mt-h">ORBIT</h3><p class="mt-sub"><span>Over-ear, 40 h</span><span>$349</span></p></div></div><label class="mt-ctl" data-demo>Width <input type="range" min="55" max="100" value="100" aria-label="Container width"></label>`,
   c: `${EDCMPC}
 .mt-frame{width:260px;height:150px;display:flex;align-items:center}
@@ -56,20 +56,20 @@ ui("monumental-type", {
 .before .mt{text-align:center}.before .mt-sub{justify-content:center;gap:10px}
 .mt-ctl{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.mt-ctl input{width:110px;accent-color:var(--a)}`,
   j: ({ s, $, $$ }) => {
-    const m = $(".mt"),
-      r = $(".mt-ctl input");
-    r.oninput = () => (m.style.width = r.value + "%");
-    $$(".cmp-b").forEach(
+    const m = $('.mt'),
+      r = $('.mt-ctl input');
+    r.oninput = () => (m.style.width = r.value + '%');
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("break-the-axis", {
+ui('break-the-axis', {
   h: `${EDCMP}<figure class="ba"><p class="ba-word" aria-hidden="true">ORBIT</p><div class="ba-obj">${EDPHONES}</div><figcaption class="ba-cap"><b>Orbit 1</b><span>Wireless over-ear</span></figcaption></figure>`,
   c: `${EDCMPC}
 .ba{position:relative;width:270px;height:170px;display:grid;place-items:center}
@@ -81,17 +81,17 @@ ui("break-the-axis", {
 .before .ba-word{position:static;font:600 24px/1 Georgia,serif;letter-spacing:0;color:var(--ink);text-align:left}
 .before .ba-obj{width:92px;translate:0;justify-self:center}`,
   j: ({ s, $$ }) => {
-    $$(".cmp-b").forEach(
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("studio-light-shadow", {
+ui('studio-light-shadow', {
   h: `${EDCMP}<figure class="sl" style="--lx:-.6"><span class="sl-glow" aria-hidden="true"></span><span class="sl-cast" aria-hidden="true"></span><span class="sl-contact" aria-hidden="true"></span><div class="sl-obj">${EDPHONES}</div></figure><label class="sl-ctl" data-demo>Light <input type="range" min="-100" max="100" value="-60" aria-label="Light direction"></label>`,
   c: `${EDCMPC}
 .sl{position:relative;width:240px;height:160px;border-radius:14px;background:radial-gradient(120% 90% at calc(50% + var(--lx) * 40%) 0%,#3a3f52,#161925 70%)}
@@ -104,20 +104,20 @@ ui("studio-light-shadow", {
 .before .sl-obj{--hl:#5a6178;filter:drop-shadow(0 0 22px rgb(124 108 255 / .7))}
 .sl-ctl{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.sl-ctl input{width:110px;accent-color:var(--warm)}`,
   j: ({ s, $, $$ }) => {
-    const f = $(".sl"),
-      r = $(".sl-ctl input");
-    r.oninput = () => f.style.setProperty("--lx", r.value / 100);
-    $$(".cmp-b").forEach(
+    const f = $('.sl'),
+      r = $('.sl-ctl input');
+    r.oninput = () => f.style.setProperty('--lx', r.value / 100);
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("corner-pinned-specs", {
+ui('corner-pinned-specs', {
   h: `${EDCMP}<figure class="cp"><span class="cp-grid" aria-hidden="true" data-demo></span><div class="cp-obj">${EDPHONES}</div><dl class="cp-specs"><div class="tl"><dt>Model</dt><dd>Orbit 1</dd></div><div class="tr"><dt>Battery</dt><dd>40 h</dd></div><div class="bl"><dt>Noise cancelling</dt><dd>−38 dB</dd></div><div class="br"><dt>Price</dt><dd>$349</dd></div></dl></figure>`,
   c: `${EDCMPC}
 .cp{position:relative;width:270px;height:178px;padding:12px;border-radius:10px;background:#0e1018}
@@ -133,17 +133,17 @@ ui("corner-pinned-specs", {
 .before .cp-specs div{position:static;display:flex;gap:4px;padding:3px 8px;border-radius:999px;background:#7c6cff22;border:1px solid #7c6cff55}
 .before .cp-specs dd{font-size:10px}`,
   j: ({ s, $$ }) => {
-    $$(".cmp-b").forEach(
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("glass-dock", {
+ui('glass-dock', {
   h: `<figure class="gd"><span class="gd-bg" aria-hidden="true"></span><div class="gd-obj" style="--tint:#ff8a3d">${EDPHONES}</div><div class="gd-dock" role="group" aria-label="Choose a colour and buy"><button type="button" class="gd-sw" style="--c:#ff8a3d" aria-label="Ember" aria-pressed="true"></button><button type="button" class="gd-sw" style="--c:#38bdf8" aria-label="Glacier" aria-pressed="false"></button><button type="button" class="gd-sw" style="--c:#c9ced9" aria-label="Silver" aria-pressed="false"></button><span class="gd-sep" aria-hidden="true"></span><button type="button" class="gd-buy">Buy, $349</button></div></figure>`,
   c: `.gd{position:relative;width:270px;height:190px;border-radius:14px;overflow:hidden;background:#0d0f16}
 .gd-bg{position:absolute;inset:-20%;background:radial-gradient(40% 50% at 30% 40%,var(--tint,#ff8a3d),transparent 70%),radial-gradient(35% 45% at 75% 60%,#7c6cff,transparent 70%);opacity:.55;transition:background .4s}
@@ -157,19 +157,19 @@ ui("glass-dock", {
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gd-dock{background:rgb(30 33 46 / .94)}}
 @media (prefers-reduced-transparency:reduce){.gd-dock{background:#1e212e;backdrop-filter:none;-webkit-backdrop-filter:none}}`,
   j: ({ s, $, $$ }) => {
-    const f = $(".gd");
-    $$(".gd-sw").forEach(
+    const f = $('.gd');
+    $$('.gd-sw').forEach(
       (b) =>
         (b.onclick = () => {
-          $$(".gd-sw").forEach((x) => x.setAttribute("aria-pressed", x === b));
-          f.style.setProperty("--tint", b.style.getPropertyValue("--c"));
-          $(".gd-obj").style.setProperty("--tint", b.style.getPropertyValue("--c"));
+          $$('.gd-sw').forEach((x) => x.setAttribute('aria-pressed', x === b));
+          f.style.setProperty('--tint', b.style.getPropertyValue('--c'));
+          $('.gd-obj').style.setProperty('--tint', b.style.getPropertyValue('--c'));
         }),
     );
   },
 });
 
-ui("one-hero-moment", {
+ui('one-hero-moment', {
   h: `${EDCMP}<figure class="hm"><p class="hm-badge"><span class="hm-dot"></span>Shipping now</p><div class="hm-obj">${EDPHONES}</div><span class="hm-shadow" aria-hidden="true"></span><p class="hm-cta"><span class="hm-btn">Buy</span><span class="hm-arrow" aria-hidden="true">↓</span></p></figure>`,
   c: `${EDCMPC}
 .hm{position:relative;width:240px;height:180px;display:grid;justify-items:center;align-content:center;gap:4px}
@@ -185,17 +185,17 @@ ui("one-hero-moment", {
 .before .hm-obj{animation-duration:1.4s}.before .hm-shadow{animation-duration:1.4s}.before .hm-badge{animation:hm-shine 1.5s infinite}
 @keyframes hm-ping{50%{box-shadow:0 0 0 6px #2fd39a33}}@keyframes hm-wob{50%{transform:scale(1.08)}}@keyframes hm-bounce{50%{transform:translateY(4px)}}@keyframes hm-shine{50%{color:var(--ink)}}`,
   j: ({ s, $$ }) => {
-    $$(".cmp-b").forEach(
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("film-grain", {
+ui('film-grain', {
   h: `${EDCMP}<div class="fg"><svg class="fg-noise" aria-hidden="true"><filter id="fg-f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#fg-f)"/></svg><p class="fg-t">Forecast<br>before sunrise.</p></div><label class="fg-ctl" data-demo>Grain <input type="range" min="0" max="60" value="22" aria-label="Grain amount"></label>`,
   c: `${EDCMPC}
 .fg{--grain:.22;position:relative;width:250px;height:150px;border-radius:14px;overflow:hidden;isolation:isolate;background:radial-gradient(90% 120% at 15% 100%,#ff8a3d,transparent 60%),radial-gradient(80% 90% at 90% 0%,#7c3aed,transparent 60%),#120d1d}
@@ -204,19 +204,19 @@ ui("film-grain", {
 .before .fg-noise{display:none}
 .fg-ctl{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.fg-ctl input{width:110px;accent-color:var(--warm)}`,
   j: ({ s, $, $$ }) => {
-    const r = $(".fg-ctl input");
-    r.oninput = () => $(".fg").style.setProperty("--grain", r.value / 100);
-    $$(".cmp-b").forEach(
+    const r = $('.fg-ctl input');
+    r.oninput = () => $('.fg').style.setProperty('--grain', r.value / 100);
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
 });
 
-ui("sequenced-hero-entrance", {
+ui('sequenced-hero-entrance', {
   h: `${EDCMP}<section class="se go"><h3 class="se-i" style="--i:0">See tomorrow's output.</h3><p class="se-i" style="--i:1">Hour by hour, with honest error bars.</p><p class="se-i se-cta" style="--i:2"><span class="se-btn">Try it free</span><span class="se-ghost">How it works</span></p><div class="se-i se-card" style="--i:3"><span></span><span></span><span></span></div></section><button type="button" class="rp" data-demo>Replay</button>`,
   c: `${EDCMPC}
 .se{width:240px;text-align:center}
@@ -228,19 +228,19 @@ ui("sequenced-hero-entrance", {
 .before .se.go .se-i{animation-delay:0ms}
 @keyframes se-in{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}`,
   j: ({ s, $, $$ }) => {
-    $(".rp").onclick = () => replay($(".se"));
-    $$(".cmp-b").forEach(
+    $('.rp').onclick = () => replay($('.se'));
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
-          replay($(".se"));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
+          replay($('.se'));
         }),
     );
   },
 });
 
-ui("cursor-tilt", {
+ui('cursor-tilt', {
   h: `<div class="ct-stage"><div class="ct"><div class="ct-head"><b>Mesa Ridge</b><small>Tomorrow</small></div><div class="ct-kpis"><p><small>Output</small><b>742 kWh</b></p><p><small>Peak</small><b>1:00 PM</b></p><p><small>Range</small><b>±6%</b></p></div><svg class="ct-chart" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48C40 48 60 6 100 6S160 48 200 48" style="stroke:var(--warm)" stroke-width="2"/><path d="M0 48C40 48 60 6 100 6S160 48 200 48V50H0Z" fill="#ffb64822" stroke="none"/></svg><span class="ct-sheen" aria-hidden="true"></span></div></div><p class="ct-hint" data-demo>Move your pointer over the card</p>`,
   c: `.ct-stage{perspective:700px}
 .ct{position:relative;width:220px;padding:10px;border-radius:14px;background:#141828;border:1px solid rgb(255 255 255 / .08);box-shadow:0 20px 40px rgb(0 0 0 / .45);transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
@@ -252,31 +252,31 @@ ui("cursor-tilt", {
 .ct-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(160px circle at var(--mx,50%) var(--my,0%),rgb(255 255 255 / .09),transparent 60%)}
 .ct-hint{position:absolute;bottom:9px;font-size:11px;color:var(--mute)}`,
   j: ({ s, $, still }) => {
-    const c = $(".ct");
-    if (still || !matchMedia("(pointer:fine)").matches) {
-      $(".ct-hint").textContent = "Tilt is off for touch and reduced motion";
+    const c = $('.ct');
+    if (still || !matchMedia('(pointer:fine)').matches) {
+      $('.ct-hint').textContent = 'Tilt is off for touch and reduced motion';
       return;
     }
     const MAX = 8;
-    s.addEventListener("pointermove", (e) => {
+    s.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect(),
         x = (e.clientX - r.left) / r.width,
         y = (e.clientY - r.top) / r.height;
-      c.classList.add("live");
-      c.style.setProperty("--ry", ((x - 0.5) * 2 * MAX).toFixed(2) + "deg");
-      c.style.setProperty("--rx", ((0.5 - y) * 2 * MAX).toFixed(2) + "deg");
-      c.style.setProperty("--mx", x * 100 + "%");
-      c.style.setProperty("--my", y * 100 + "%");
+      c.classList.add('live');
+      c.style.setProperty('--ry', ((x - 0.5) * 2 * MAX).toFixed(2) + 'deg');
+      c.style.setProperty('--rx', ((0.5 - y) * 2 * MAX).toFixed(2) + 'deg');
+      c.style.setProperty('--mx', x * 100 + '%');
+      c.style.setProperty('--my', y * 100 + '%');
     });
-    s.addEventListener("pointerleave", () => {
-      c.classList.remove("live");
-      c.style.setProperty("--rx", "0deg");
-      c.style.setProperty("--ry", "0deg");
+    s.addEventListener('pointerleave', () => {
+      c.classList.remove('live');
+      c.style.setProperty('--rx', '0deg');
+      c.style.setProperty('--ry', '0deg');
     });
   },
 });
 
-ui("product-in-hero", {
+ui('product-in-hero', {
   h: `${EDCMP}<section class="pi-hero"><div class="pi-copy"><h3><span class="pi-a">See tomorrow's solar output, hour by hour.</span><span class="pi-b">Unlock the power of AI.</span></h3><p>Plan maintenance and trading before sunrise.</p></div><div class="pi-dash" role="img" aria-label="Sample forecast: 742 kilowatt hours tomorrow, peaking at 1 PM"><div class="pi-k"><span><small>Tomorrow</small><b>742 kWh</b></span><span><small>Peak</small><b>1:00 PM</b></span></div><svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C45 44 60 5 100 5S155 44 200 44" style="stroke:var(--warm)" stroke-width="2"/></svg></div><div class="pi-blob" aria-hidden="true"></div></section>`,
   c: `${EDCMPC}
 .pi-hero{width:260px;display:grid;gap:10px}
@@ -288,11 +288,11 @@ ui("product-in-hero", {
 .before .pi-dash{display:none}.before .pi-blob{display:block}
 .pi-b,.before .pi-a{display:none}.before .pi-b{display:inline}`,
   j: ({ s, $$ }) => {
-    $$(".cmp-b").forEach(
+    $$('.cmp-b').forEach(
       (b) =>
         (b.onclick = () => {
-          s.classList.toggle("before", b.textContent === "Before");
-          $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          s.classList.toggle('before', b.textContent === 'Before');
+          $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
         }),
     );
   },
