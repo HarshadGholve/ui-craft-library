@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Corner-pinned specs</title>
+    <!--
+  Corner-pinned specs (editorial) from ui-craft-library.
+  Idea: Use a strict grid, leave most of the frame empty, and pin the few real specs to its corners.
+  Use: Product and portfolio heroes, posters, spec sheets, launch pages.
+  Avoid: Dense dashboards or pages where people must compare many values side by side.
+  Timing: Not an animation
+  Accessibility: Keep specs as real text in a sensible reading order (a description list works), not as image text. The corner positions are visual only.
+  Porting: Absolutely position four small blocks inside the hero (top-left, top-right, bottom-left, bottom-right) with tabular numbers. The faint column lines are a gallery guide (data-demo).
+  How to reuse: everything is scoped under the class uc-corner-pinned-specs, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgJsZRpztOv/
+  Research: https://www.nngroup.com/articles/good-visual-design/ https://www.nngroup.com/articles/image-focused-design/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-corner-pinned-specs {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-corner-pinned-specs .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-corner-pinned-specs {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-corner-pinned-specs * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-corner-pinned-specs {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-corner-pinned-specs button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-corner-pinned-specs button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-corner-pinned-specs button:focus-visible,
+      .uc-corner-pinned-specs [tabindex]:focus-visible,
+      .uc-corner-pinned-specs[tabindex]:focus-visible,
+      .uc-corner-pinned-specs input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-corner-pinned-specs input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-corner-pinned-specs svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-corner-pinned-specs small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-corner-pinned-specs *,
+        .uc-corner-pinned-specs *:before,
+        .uc-corner-pinned-specs *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-corner-pinned-specs .cmp,
+      .uc-corner-pinned-specs.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-corner-pinned-specs .cmp-b,
+      .uc-corner-pinned-specs.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-corner-pinned-specs .cmp-b[aria-pressed="true"],
+      .uc-corner-pinned-specs.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-corner-pinned-specs .cp,
+      .uc-corner-pinned-specs.cp {
+        position: relative;
+        width: 270px;
+        height: 178px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #0e1018;
+      }
+      .uc-corner-pinned-specs .cp-grid,
+      .uc-corner-pinned-specs.cp-grid {
+        position: absolute;
+        inset: 12px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgb(255 255 255 / 0.05) 0 1px,
+          transparent 1px calc(100% / 6)
+        );
+      }
+      .uc-corner-pinned-specs .cp-obj,
+      .uc-corner-pinned-specs.cp-obj {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 70px;
+        translate: -50% -50%;
+      }
+      .uc-corner-pinned-specs .ph,
+      .uc-corner-pinned-specs.ph {
+        width: 100%;
+        height: auto;
+      }
+      .uc-corner-pinned-specs .cp-specs,
+      .uc-corner-pinned-specs.cp-specs {
+        position: absolute;
+        inset: 12px;
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-corner-pinned-specs .cp-specs div,
+      .uc-corner-pinned-specs.cp-specs div {
+        position: absolute;
+      }
+      .uc-corner-pinned-specs .tl,
+      .uc-corner-pinned-specs.tl {
+        top: 0;
+        left: 0;
+      }
+      .uc-corner-pinned-specs .tr,
+      .uc-corner-pinned-specs.tr {
+        top: 0;
+        right: 0;
+        text-align: right;
+      }
+      .uc-corner-pinned-specs .bl,
+      .uc-corner-pinned-specs.bl {
+        bottom: 0;
+        left: 0;
+      }
+      .uc-corner-pinned-specs .br,
+      .uc-corner-pinned-specs.br {
+        bottom: 0;
+        right: 0;
+        text-align: right;
+      }
+      .uc-corner-pinned-specs .cp-specs dt,
+      .uc-corner-pinned-specs.cp-specs dt {
+        color: var(--mute);
+        letter-spacing: 0.02em;
+      }
+      .uc-corner-pinned-specs .cp-specs dd,
+      .uc-corner-pinned-specs.cp-specs dd {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .uc-corner-pinned-specs .before .cp-grid,
+      .uc-corner-pinned-specs.before .cp-grid {
+        display: none;
+      }
+      .uc-corner-pinned-specs .before .cp-obj,
+      .uc-corner-pinned-specs.before .cp-obj {
+        top: 34%;
+        width: 56px;
+      }
+      .uc-corner-pinned-specs .before .cp-specs,
+      .uc-corner-pinned-specs.before .cp-specs {
+        inset: auto 12px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+      }
+      .uc-corner-pinned-specs .before .cp-specs div,
+      .uc-corner-pinned-specs.before .cp-specs div {
+        position: static;
+        display: flex;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #7c6cff22;
+        border: 1px solid #7c6cff55;
+      }
+      .uc-corner-pinned-specs .before .cp-specs dd,
+      .uc-corner-pinned-specs.before .cp-specs dd {
+        font-size: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-corner-pinned-specs">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <figure class="cp">
+        <span class="cp-grid" aria-hidden="true" data-demo></span>
+        <div class="cp-obj">
+          <svg class="ph" viewBox="0 0 160 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="ph-m" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--hl, #5a6178)" />
+                <stop offset=".55" stop-color="#2a2f40" />
+                <stop offset="1" stop-color="#14161f" />
+              </linearGradient>
+            </defs>
+            <path d="M30 92C30 34 130 34 130 92" stroke="#2a2f40" stroke-width="11" />
+            <path
+              d="M30 92C30 34 130 34 130 92"
+              style="stroke: var(--hl, #5a6178)"
+              stroke-width="2"
+              opacity=".7"
+            />
+            <rect x="14" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="112" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="40" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+            <rect x="111" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+          </svg>
+        </div>
+        <dl class="cp-specs">
+          <div class="tl">
+            <dt>Model</dt>
+            <dd>Orbit 1</dd>
+          </div>
+          <div class="tr">
+            <dt>Battery</dt>
+            <dd>40 h</dd>
+          </div>
+          <div class="bl">
+            <dt>Noise cancelling</dt>
+            <dd>−38 dB</dd>
+          </div>
+          <div class="br">
+            <dt>Price</dt>
+            <dd>$349</dd>
+          </div>
+        </dl>
+      </figure>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-corner-pinned-specs");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

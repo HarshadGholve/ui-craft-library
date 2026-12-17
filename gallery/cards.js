@@ -22,6 +22,19 @@ window.CARDS=[
 "a11y": "Keep contrast at 4.5:1 for text on photos and dark cards; add a scrim behind text over images."
 },
 {
+"name": "AI design tells",
+"slug": "ai-design-tells",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/Dg5ThLByVmU/",
+"idea": "Audit a page for the defaults that make it read as generated, and remove them until what is left is a choice.",
+"use": "Reviewing any landing page, hero or portfolio built fast or with an AI tool, before you ship it.",
+"avoid": "Treating the list as a ban: one tell on its own is fine. It is the stack of five or more that reads as generated.",
+"timing": "Not an animation",
+"refs": "https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics https://www.nngroup.com/articles/good-visual-design/",
+"a11y": "Several tells hurt access too: tiny all-caps eyebrows are hard to read, and emoji in buttons are read aloud by screen readers.",
+"port": "This is a checklist, not a component. Use the Before card as the list of things to look for and the After card as the target: one typeface used with conviction, one real product, one clear action."
+},
+{
 "name": "Alpha borders",
 "slug": "alpha-borders",
 "category": "polish",
@@ -101,6 +114,19 @@ window.CARDS=[
 "use": "Close buttons, small icons, table row actions.",
 "avoid": "Targets packed so close their hit areas overlap.",
 "timing": "Not an animation; aim for 44px"
+},
+{
+"name": "Break the axis",
+"slug": "break-the-axis",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "Float the product dead centre over the giant headline, so image and type overlap instead of sitting side by side.",
+"use": "Hero sections with one hero product, object or portrait and a short display word.",
+"avoid": "When the overlap would hide the words people need to read, or on pages with many products.",
+"timing": "Not an animation",
+"refs": "https://www.nngroup.com/articles/good-visual-design/",
+"a11y": "Overlapped letters are decoration: keep the readable name and description as normal text nearby, and mark the giant word aria-hidden if it repeats them.",
+"port": "Stack the word and the product in one grid cell (or position the product absolutely), give the product a higher z-index and a grounded shadow. Use a cut-out image with a transparent background."
 },
 {
 "name": "Card flip",
@@ -229,6 +255,32 @@ window.CARDS=[
 "avoid": "Copying is not possible.",
 "timing": "Reverts after 1.4s",
 "a11y": "Announce \"Copied\" through an aria-live region; do not rely on the label change alone."
+},
+{
+"name": "Corner-pinned specs",
+"slug": "corner-pinned-specs",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "Use a strict grid, leave most of the frame empty, and pin the few real specs to its corners.",
+"use": "Product and portfolio heroes, posters, spec sheets, launch pages.",
+"avoid": "Dense dashboards or pages where people must compare many values side by side.",
+"timing": "Not an animation",
+"refs": "https://www.nngroup.com/articles/good-visual-design/ https://www.nngroup.com/articles/image-focused-design/",
+"a11y": "Keep specs as real text in a sensible reading order (a description list works), not as image text. The corner positions are visual only.",
+"port": "Absolutely position four small blocks inside the hero (top-left, top-right, bottom-left, bottom-right) with tabular numbers. The faint column lines are a gallery guide (data-demo)."
+},
+{
+"name": "Cursor tilt",
+"slug": "cursor-tilt",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/",
+"idea": "The hero product mockup tilts gently in 3D toward the pointer, with its inner layers at different depths and a soft sheen following the cursor.",
+"use": "One hero mockup or product card on a desktop landing page.",
+"avoid": "Touch screens, lists of cards, anything people need to read or click precisely, and strong angles.",
+"timing": "Follows the pointer (80ms); returns over 500ms ease-out",
+"refs": "https://web.dev/articles/prefers-reduced-motion https://motion.dev/docs/3d-transforms",
+"a11y": "Turn it off for prefers-reduced-motion (tilt and parallax can cause dizziness) and for coarse pointers. Nothing should depend on it.",
+"port": "Parent gets perspective (about 700px); the card gets transform-style: preserve-3d and rotateX/rotateY from custom properties set on pointermove (max about 8deg). Lift inner layers with translateZ. Reset on pointerleave. Check matchMedia for reduced motion and pointer: fine first."
 },
 {
 "name": "Dark mode wipe",
@@ -415,6 +467,19 @@ window.CARDS=[
 "port": "The ::backdrop pseudo-element styles the scrim of a native dialog; use it instead of a separate overlay div."
 },
 {
+"name": "Film grain",
+"slug": "film-grain",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/",
+"idea": "Lay a faint noise texture over flat gradients so they feel printed and physical instead of digital.",
+"use": "Hero gradients, large colour fields, dark backgrounds, posters and cards with soft colour.",
+"avoid": "Over text-heavy areas, small UI, or so strong that it looks dirty; animated grain over large areas (it repaints).",
+"timing": "Not an animation",
+"refs": "https://blog.master.dev/grainy-gradients/ https://www.freecodecamp.org/news/grainy-css-backgrounds-using-svg-filters/",
+"a11y": "Keep the grain faint (opacity about 0.15 to 0.3) so it does not lower text contrast. Mark the SVG aria-hidden.",
+"port": "An inline SVG with feTurbulence (fractalNoise, baseFrequency about 0.8, 3 octaves) and a desaturate step, stretched over the gradient with mix-blend-mode: overlay and low opacity. Give the filter a unique id. Drop the slider (data-demo)."
+},
+{
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
@@ -469,16 +534,30 @@ window.CARDS=[
 "timing": "Instant for repeated actions"
 },
 {
+"name": "Glass dock",
+"slug": "glass-dock",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "One quiet frosted control bar floating over the hero holds the only actions, instead of buttons scattered around the page.",
+"use": "Product heroes with a few choices (colour, size) and one action; media and 3D viewers.",
+"avoid": "Busy or high-contrast backgrounds behind the glass, long forms, and pages with many actions.",
+"timing": "Background tint 400ms (demo)",
+"refs": "https://www.nngroup.com/articles/glassmorphism/ https://www.nngroup.com/articles/liquid-glass/",
+"a11y": "Glass must still give text and controls enough contrast. Provide a solid fallback where backdrop-filter is missing and for prefers-reduced-transparency. Swatches need names (aria-label) and a pressed state.",
+"port": "backdrop-filter: blur(16px) saturate(160%) on a faint white fill with a 1px light border and an inset top highlight. Keep the @supports and prefers-reduced-transparency fallbacks."
+},
+{
 "name": "Glass KPI card",
 "slug": "glass-kpi",
 "category": "signature",
-"sources": "https://www.instagram.com/reel/DffBnb2vlUn/",
+"sources": "https://www.instagram.com/reel/DffBnb2vlUn/ https://www.instagram.com/reel/DgJsZRpztOv/",
 "idea": "A deep blue glass card with a live dot, big number and sparkline.",
 "use": "Dashboard headline metrics.",
 "avoid": "Light, print-like reports.",
 "timing": "1.2s line draw",
 "a11y": "Keep the metric as plain text; the sparkline is decorative (aria-hidden) or gets a short summary.",
-"port": "The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live."
+"port": "The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live.",
+"refs": "https://www.nngroup.com/articles/glassmorphism/"
 },
 {
 "name": "Goal-gradient effect",
@@ -549,7 +628,7 @@ window.CARDS=[
 "name": "Layered shadows",
 "slug": "layered-shadows",
 "category": "polish",
-"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/ https://www.instagram.com/reel/DgJsZRpztOv/",
 "idea": "Stack several soft shadows that double in offset and blur, each faint, instead of one big dark shadow.",
 "use": "Cards, popovers, menus, modals, floating buttons; anything that should feel lifted off the page.",
 "avoid": "Animating the stacked box-shadow on hover in long lists (it repaints); flat designs that use no elevation.",
@@ -651,6 +730,19 @@ window.CARDS=[
 "a11y": "Use <dialog> (showModal) or trap focus yourself; close with Escape and return focus to the opener."
 },
 {
+"name": "Monumental type",
+"slug": "monumental-type",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "One bold typeface set huge, edge to edge, so the headline becomes the layout.",
+"use": "Product launches, portfolios and brand heroes with a short name or a few words.",
+"avoid": "Long headlines, body copy, and pages where the headline must wrap to several lines on phones.",
+"timing": "Not an animation",
+"refs": "https://developer.chrome.com/docs/modern-web-guidance/guides/css/fluid-scaling https://kizu.dev/fit-to-width/",
+"a11y": "Keep it real text. clamp() with container units must still let text reach 200% zoom: keep the maximum within about 2.5 times the minimum (WCAG 1.4.4).",
+"port": "The container needs container-type: inline-size; size the headline with clamp(min, Ncqi, max) and tune N to the word length (about 27cqi for five capitals in a heavy grotesk). Drop the width slider (data-demo)."
+},
+{
 "name": "Moving in arcs",
 "slug": "move-in-arcs",
 "category": "motion",
@@ -694,6 +786,19 @@ window.CARDS=[
 "timing": "Border and fill 200ms, check draws in 250ms",
 "a11y": "Keep native radio inputs inside a fieldset with a legend so arrow keys work, and show focus on the whole card with :has(:focus-visible).",
 "port": "Port only the After state: drop the data-demo switch and the .before rules. Uses :has(), supported in all current browsers."
+},
+{
+"name": "One hero moment",
+"slug": "one-hero-moment",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "Spend the motion budget on one slow living element in the hero and keep everything else still.",
+"use": "Landing page heroes, product launches, portfolio intros.",
+"avoid": "Pages where several things genuinely change state, and dashboards where motion should mean new data.",
+"timing": "6s ease-in-out float, infinite",
+"refs": "https://www.nngroup.com/articles/animation-usability/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics",
+"a11y": "Stop the loop for prefers-reduced-motion. Never make content depend on the animation, and avoid motion that runs forever beside text people are reading.",
+"port": "Keep only the .hm-obj float and its shadow (or any single slow loop). Everything else is static. Under prefers-reduced-motion, remove the animation."
 },
 {
 "name": "Open folder",
@@ -811,6 +916,19 @@ window.CARDS=[
 "timing": "Detail slides in over 280ms; the return is instant",
 "a11y": "Return focus to the item that was opened so keyboard and screen reader users keep their place too.",
 "port": "Port only the After state. For full page loads keep history.scrollRestoration = 'auto' and avoid scrolling on load; if you render the list late, save scrollY on pagehide (sessionStorage) and restore it on pageshow once the list exists. In a single-page app keep the list mounted, or save its scrollTop per route."
+},
+{
+"name": "Product in the hero",
+"slug": "product-in-hero",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/",
+"idea": "Show the real product (a dashboard with real-looking numbers) in the hero, with a specific promise, instead of an abstract blob and a vague slogan.",
+"use": "SaaS, dashboards and apps; any product whose interface is the thing people buy.",
+"avoid": "Fake screenshots with impossible numbers, or a mockup so detailed it cannot be read at hero size.",
+"timing": "Not an animation",
+"refs": "https://www.nngroup.com/articles/image-focused-design/ https://www.nngroup.com/articles/top-ten-guidelines-for-homepage-usability/",
+"a11y": "Give the mockup a short text alternative that states what it shows (role=\"img\" with aria-label), and hide its decorative chart.",
+"port": "Build the mockup from a few real components (two or three KPI tiles and one chart) at hero size, with tabular numbers. Use real or realistic sample data. Pair it with a headline that says what the product does."
 },
 {
 "name": "Progress bar",
@@ -957,6 +1075,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules and branch. If the delete can be undone, prefer a single tap plus an Undo toast."
 },
 {
+"name": "Sequenced hero entrance",
+"slug": "sequenced-hero-entrance",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/",
+"idea": "Bring the hero in as a short, ordered sequence (headline first, then the line under it, the actions, then the product) instead of everything at once.",
+"use": "The first view of a landing page, a launch page or a portfolio intro: once per visit.",
+"avoid": "Content further down the page, repeat visits, and long sequences that keep people waiting to read.",
+"timing": "600ms ease-out per item, 110ms apart (about 1s total)",
+"refs": "https://www.nngroup.com/articles/scroll-animations/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics",
+"a11y": "Content must be in the page and readable without the animation: animate only from a class added by script, and skip it for prefers-reduced-motion.",
+"port": "Give each item --i (0, 1, 2...) and animate with animation-delay: calc(var(--i) * 110ms) and fill-mode both, only when the parent has the go class. Drop the Replay button (data-demo)."
+},
+{
 "name": "Skeleton loader",
 "slug": "skeleton",
 "category": "loading",
@@ -1087,6 +1218,19 @@ window.CARDS=[
 "refs": "https://web.dev/articles/choosing-the-right-easing https://emilkowal.ski/ui/7-practical-animation-tips",
 "a11y": "Respect prefers-reduced-motion: jump to the end state or cross-fade instead of moving.",
 "port": "transition: transform .4s cubic-bezier(.22,1,.36,1). Store it as a token (--ease-out-strong). The side-by-side race track is demo only."
+},
+{
+"name": "Studio light",
+"slug": "studio-light-shadow",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"idea": "Light the hero product from one direction, with a soft cast shadow and a tight contact shadow where it meets the ground.",
+"use": "Product heroes, 3D objects, cut-out photos, device mockups.",
+"avoid": "Neon glows and coloured halos instead of shadows; shadows that point in different directions on one page.",
+"timing": "Not an animation",
+"refs": "https://www.joshwcomeau.com/css/designing-shadows/",
+"a11y": "Purely visual. Do not rely on the shadow to separate the product from the background; keep enough contrast without it.",
+"port": "Two shapes under the object: a small, dark, barely blurred ellipse (contact) and a wider, softer one offset away from the light (cast). Move the light by one custom property. Drop the slider (data-demo). For photos, shoot or render with one key light instead."
 },
 {
 "name": "Swipe actions",

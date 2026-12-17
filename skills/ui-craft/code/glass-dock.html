@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Glass dock</title>
+    <!--
+  Glass dock (editorial) from ui-craft-library.
+  Idea: One quiet frosted control bar floating over the hero holds the only actions, instead of buttons scattered around the page.
+  Use: Product heroes with a few choices (colour, size) and one action; media and 3D viewers.
+  Avoid: Busy or high-contrast backgrounds behind the glass, long forms, and pages with many actions.
+  Timing: Background tint 400ms (demo)
+  Accessibility: Glass must still give text and controls enough contrast. Provide a solid fallback where backdrop-filter is missing and for prefers-reduced-transparency. Swatches need names (aria-label) and a pressed state.
+  Porting: backdrop-filter: blur(16px) saturate(160%) on a faint white fill with a 1px light border and an inset top highlight. Keep the @supports and prefers-reduced-transparency fallbacks.
+  How to reuse: everything is scoped under the class uc-glass-dock, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgJsZRpztOv/
+  Research: https://www.nngroup.com/articles/glassmorphism/ https://www.nngroup.com/articles/liquid-glass/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-glass-dock {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-glass-dock {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-glass-dock * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-glass-dock {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-glass-dock button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-glass-dock button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-glass-dock button:focus-visible,
+      .uc-glass-dock [tabindex]:focus-visible,
+      .uc-glass-dock input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-glass-dock input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-glass-dock svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-glass-dock small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-glass-dock *,
+        .uc-glass-dock *:before,
+        .uc-glass-dock *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-glass-dock .gd {
+        position: relative;
+        width: 270px;
+        height: 190px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0d0f16;
+      }
+      .uc-glass-dock .gd-bg {
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(40% 50% at 30% 40%, var(--tint, #ff8a3d), transparent 70%),
+          radial-gradient(35% 45% at 75% 60%, #7c6cff, transparent 70%);
+        opacity: 0.55;
+        transition: background 0.4s;
+      }
+      .uc-glass-dock .gd-obj {
+        position: absolute;
+        left: 50%;
+        top: 14px;
+        width: 104px;
+        translate: -50% 0;
+        --hl: var(--tint);
+      }
+      .uc-glass-dock .ph {
+        width: 100%;
+        height: auto;
+      }
+      .uc-glass-dock .gd-dock {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        translate: -50% 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px 6px 10px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.1);
+        border: 1px solid rgb(255 255 255 / 0.18);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.25),
+          0 8px 24px rgb(0 0 0 / 0.35);
+        backdrop-filter: blur(16px) saturate(160%);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+      }
+      .uc-glass-dock .gd-sw {
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--c);
+        border: 2px solid transparent;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+      }
+      .uc-glass-dock .gd-sw[aria-pressed="true"] {
+        border-color: #0d0f16;
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .uc-glass-dock .gd-sep {
+        width: 1px;
+        height: 18px;
+        background: rgb(255 255 255 / 0.2);
+      }
+      .uc-glass-dock .gd-buy {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 0;
+        background: #fff;
+        color: #0d0f16;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .uc-glass-dock .gd-dock {
+          background: rgb(30 33 46 / 0.94);
+        }
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .uc-glass-dock .gd-dock {
+          background: #1e212e;
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-glass-dock">
+      <figure class="gd">
+        <span class="gd-bg" aria-hidden="true"></span>
+        <div class="gd-obj" style="--tint: #ff8a3d">
+          <svg class="ph" viewBox="0 0 160 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="ph-m" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--hl, #5a6178)" />
+                <stop offset=".55" stop-color="#2a2f40" />
+                <stop offset="1" stop-color="#14161f" />
+              </linearGradient>
+            </defs>
+            <path d="M30 92C30 34 130 34 130 92" stroke="#2a2f40" stroke-width="11" />
+            <path
+              d="M30 92C30 34 130 34 130 92"
+              style="stroke: var(--hl, #5a6178)"
+              stroke-width="2"
+              opacity=".7"
+            />
+            <rect x="14" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="112" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="40" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+            <rect x="111" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+          </svg>
+        </div>
+        <div class="gd-dock" role="group" aria-label="Choose a colour and buy">
+          <button
+            type="button"
+            class="gd-sw"
+            style="--c: #ff8a3d"
+            aria-label="Ember"
+            aria-pressed="true"
+          ></button
+          ><button
+            type="button"
+            class="gd-sw"
+            style="--c: #38bdf8"
+            aria-label="Glacier"
+            aria-pressed="false"
+          ></button
+          ><button
+            type="button"
+            class="gd-sw"
+            style="--c: #c9ced9"
+            aria-label="Silver"
+            aria-pressed="false"
+          ></button
+          ><span class="gd-sep" aria-hidden="true"></span
+          ><button type="button" class="gd-buy">Buy, $349</button>
+        </div>
+      </figure>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-glass-dock");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const f = $(".gd");
+          $$(".gd-sw").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$(".gd-sw").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                f.style.setProperty("--tint", b.style.getPropertyValue("--c"));
+                $(".gd-obj").style.setProperty("--tint", b.style.getPropertyValue("--c"));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cursor tilt</title>
+    <!--
+  Cursor tilt (editorial) from ui-craft-library.
+  Idea: The hero product mockup tilts gently in 3D toward the pointer, with its inner layers at different depths and a soft sheen following the cursor.
+  Use: One hero mockup or product card on a desktop landing page.
+  Avoid: Touch screens, lists of cards, anything people need to read or click precisely, and strong angles.
+  Timing: Follows the pointer (80ms); returns over 500ms ease-out
+  Accessibility: Turn it off for prefers-reduced-motion (tilt and parallax can cause dizziness) and for coarse pointers. Nothing should depend on it.
+  Porting: Parent gets perspective (about 700px); the card gets transform-style: preserve-3d and rotateX/rotateY from custom properties set on pointermove (max about 8deg). Lift inner layers with translateZ. Reset on pointerleave. Check matchMedia for reduced motion and pointer: fine first.
+  How to reuse: everything is scoped under the class uc-cursor-tilt, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dg5ThLByVmU/
+  Research: https://web.dev/articles/prefers-reduced-motion https://motion.dev/docs/3d-transforms
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-cursor-tilt {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-cursor-tilt .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-cursor-tilt {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-cursor-tilt * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-cursor-tilt {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-cursor-tilt button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-cursor-tilt button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-cursor-tilt button:focus-visible,
+      .uc-cursor-tilt [tabindex]:focus-visible,
+      .uc-cursor-tilt input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-cursor-tilt input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-cursor-tilt svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-cursor-tilt small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-cursor-tilt *,
+        .uc-cursor-tilt *:before,
+        .uc-cursor-tilt *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-cursor-tilt .ct-stage {
+        perspective: 700px;
+      }
+      .uc-cursor-tilt .ct {
+        position: relative;
+        width: 220px;
+        padding: 10px;
+        border-radius: 14px;
+        background: #141828;
+        border: 1px solid rgb(255 255 255 / 0.08);
+        box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
+        transform-style: preserve-3d;
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-cursor-tilt .ct.live {
+        transition: transform 0.08s linear;
+      }
+      .uc-cursor-tilt .ct-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12px;
+        transform: translateZ(14px);
+      }
+      .uc-cursor-tilt .ct-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        margin: 8px 0;
+        transform: translateZ(24px);
+      }
+      .uc-cursor-tilt .ct-kpis p {
+        display: grid;
+        padding: 5px 6px;
+        border-radius: 8px;
+        background: #1d2236;
+        font-size: 9px;
+      }
+      .uc-cursor-tilt .ct-kpis b {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-cursor-tilt .ct-chart {
+        width: 100%;
+        height: 44px;
+        transform: translateZ(10px);
+      }
+      .uc-cursor-tilt .ct-sheen {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          160px circle at var(--mx, 50%) var(--my, 0%),
+          rgb(255 255 255 / 0.09),
+          transparent 60%
+        );
+      }
+      .uc-cursor-tilt .ct-hint {
+        position: absolute;
+        bottom: 9px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-cursor-tilt">
+      <div class="ct-stage">
+        <div class="ct">
+          <div class="ct-head"><b>Mesa Ridge</b><small>Tomorrow</small></div>
+          <div class="ct-kpis">
+            <p><small>Output</small><b>742 kWh</b></p>
+            <p><small>Peak</small><b>1:00 PM</b></p>
+            <p><small>Range</small><b>±6%</b></p>
+          </div>
+          <svg class="ct-chart" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0 48C40 48 60 6 100 6S160 48 200 48"
+              style="stroke: var(--warm)"
+              stroke-width="2"
+            />
+            <path
+              d="M0 48C40 48 60 6 100 6S160 48 200 48V50H0Z"
+              fill="#ffb64822"
+              stroke="none"
+            /></svg
+          ><span class="ct-sheen" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="ct-hint" data-demo>Move your pointer over the card</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-cursor-tilt");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, still }) => {
+          const c = $(".ct");
+          if (still || !matchMedia("(pointer:fine)").matches) {
+            $(".ct-hint").textContent = "Tilt is off for touch and reduced motion";
+            return;
+          }
+          const MAX = 8;
+          s.addEventListener("pointermove", (e) => {
+            const r = c.getBoundingClientRect(),
+              x = (e.clientX - r.left) / r.width,
+              y = (e.clientY - r.top) / r.height;
+            c.classList.add("live");
+            c.style.setProperty("--ry", ((x - 0.5) * 2 * MAX).toFixed(2) + "deg");
+            c.style.setProperty("--rx", ((0.5 - y) * 2 * MAX).toFixed(2) + "deg");
+            c.style.setProperty("--mx", x * 100 + "%");
+            c.style.setProperty("--my", y * 100 + "%");
+          });
+          s.addEventListener("pointerleave", () => {
+            c.classList.remove("live");
+            c.style.setProperty("--rx", "0deg");
+            c.style.setProperty("--ry", "0deg");
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
