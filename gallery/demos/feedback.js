@@ -8,7 +8,7 @@ j:({$})=>{const b=$('button');b.onclick=()=>{if(b.disabled)return;b.disabled=tru
 
 ui('ripple-tap',{h:`<button class="p">Tap me</button>`,
 c:`button{position:relative;overflow:hidden;padding:18px 48px;background:var(--b)}span{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff8;pointer-events:none}`,
-j:({$})=>$('button').onclick=e=>{const b=e.currentTarget,x=b.getBoundingClientRect(),d=document.createElement('span');d.style.left=(e.clientX?e.clientX-x.left:x.width/2)+'px';d.style.top=(e.clientY?e.clientY-x.top:x.height/2)+'px';b.append(d);d.animate([{transform:'scale(0)',opacity:1},{transform:'scale(14)',opacity:0}],500).onfinish=()=>d.remove()}});
+j:({$,still})=>$('button').onclick=e=>{if(still)return;const b=e.currentTarget,x=b.getBoundingClientRect(),d=document.createElement('span');d.style.left=(e.clientX?e.clientX-x.left:x.width/2)+'px';d.style.top=(e.clientY?e.clientY-x.top:x.height/2)+'px';b.append(d);d.animate([{transform:'scale(0)',opacity:1},{transform:'scale(14)',opacity:0}],500).onfinish=()=>d.remove()}});
 
 ui('copy-confirm',{h:`<button>⧉ Copy link</button>`,
 c:`button{width:150px;transition:.2s}.ok{border-color:var(--ok);color:var(--ok);background:#2fd39a18}`,
@@ -20,15 +20,15 @@ j:({$})=>$('button').onclick=e=>replay(e.currentTarget)});
 
 ui('upload',{h:`<button aria-label="Upload"><b>☁︎↑</b><i><u></u></i><small>Tap to upload</small></button>`,
 c:`button{width:170px;display:grid;justify-items:center;gap:8px;padding:16px}b{font-size:30px;transition:.3s}i{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden}u{display:block;height:100%;background:var(--a);transform-origin:left;transform:scaleX(0)}`,
-j:({$})=>$('button').onclick=()=>{$('small').textContent='Uploading…';$('b').animate([{},{transform:'translateY(-7px)'},{}],{duration:600,iterations:2});$('u').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1400,fill:'forwards',easing:'ease-in-out'}).onfinish=()=>$('small').textContent='Uploaded ✓'}});
+j:({$,still})=>$('button').onclick=()=>{$('small').textContent='Uploading…';still||$('b').animate([{},{transform:'translateY(-7px)'},{}],{duration:600,iterations:2});$('u').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1400,fill:'forwards',easing:'ease-in-out'}).onfinish=()=>$('small').textContent='Uploaded ✓'}});
 
 ui('pulse-confirm',{h:`<button>Save changes</button>`,
 c:`button{width:160px;height:44px;transition:background .2s}.ok{background:var(--ok);color:#04261a;border-color:transparent;animation:p .6s ease-out}@keyframes p{0%{box-shadow:0 0 0 0 #2fd39aaa;transform:scale(.96)}50%{transform:scale(1.05)}100%{box-shadow:0 0 0 22px #2fd39a00}}`,
 j:({$})=>{let t;$('button').onclick=e=>{const b=e.currentTarget;b.textContent='✓ Saved';replay(b,'ok');clearTimeout(t);t=setTimeout(()=>{b.classList.remove('ok');b.textContent='Save changes'},1600)}}});
 
-ui('checkmark-draw',{h:`<button aria-label="Replay"><svg width="96" viewBox="0 0 52 52"><circle pathLength="1" cx="26" cy="26" r="23"/><path pathLength="1" d="M15 27l8 8 15-17"/></svg></button>`,
-c:`button{background:none;border:0;color:var(--ok)}circle,path{stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}circle{transform:rotate(-90deg);transform-origin:center}.go circle{animation:d .5s ease-out forwards}.go path{animation:d .3s .45s ease-out forwards}@keyframes d{to{stroke-dashoffset:0}}`,
-j:({$})=>{const b=$('button');replay(b);b.onclick=()=>replay(b)}});
+ui('checkmark-draw',{h:`<div class="card" role="img" aria-label="Success"><svg width="96" viewBox="0 0 52 52"><circle pathLength="1" cx="26" cy="26" r="23"/><path pathLength="1" d="M15 27l8 8 15-17"/></svg></div><button class="rp" data-demo aria-label="Replay animation">↻</button>`,
+c:`.card{color:var(--ok)}circle,path{stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}circle{transform:rotate(-90deg);transform-origin:center}.go circle{animation:d .5s ease-out forwards}.go path{animation:d .3s .45s ease-out forwards}@keyframes d{to{stroke-dashoffset:0}}`,
+j:({$})=>{const c=$('.card');replay(c);$('.rp').onclick=()=>replay(c)}});
 
 ui('notification-bell',{h:`<button aria-label="Notifications">🔔<i>0</i></button>`,
 c:`button{position:relative;font-size:38px;padding:14px;border-radius:18px}i{position:absolute;top:2px;right:2px;min-width:22px;height:22px;border-radius:11px;background:var(--b);font:700 12px/22px system-ui;font-style:normal;transform:scale(0)}.on i{transform:scale(1);transition:.3s cubic-bezier(.3,2.5,.5,1)}.go{animation:s .7s}@keyframes s{15%{rotate:16deg}30%{rotate:-13deg}45%{rotate:9deg}60%{rotate:-6deg}75%{rotate:3deg}}`,

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Radio group</title>
+    <!--
+  Radio group (controls) from ui-craft-library.
+  Idea: The dot pops into the chosen option.
+  Use: Pick one of 2 to 5 options.
+  Avoid: Long lists (use a select).
+  Timing: 200ms overshoot
+  Accessibility: Keep native radio inputs in a fieldset with a legend; arrow keys move between options.
+  How to reuse: everything is scoped under the class uc-radio-group, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-radio-group {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-radio-group {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-radio-group * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-radio-group {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-radio-group button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-radio-group button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-radio-group button:focus-visible,
+      .uc-radio-group [tabindex]:focus-visible,
+      .uc-radio-group input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-radio-group input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-radio-group svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-radio-group small {
+        color: var(--mute);
+      }
+      .uc-radio-group .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-radio-group *,
+        .uc-radio-group *:before,
+        .uc-radio-group *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-radio-group label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px;
+        cursor: pointer;
+      }
+      .uc-radio-group input {
+        position: absolute;
+        opacity: 0;
+      }
+      .uc-radio-group i {
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--line);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .uc-radio-group i:after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--a);
+        transform: scale(0);
+        transition: 0.2s cubic-bezier(0.3, 2, 0.5, 1);
+      }
+      .uc-radio-group input:checked + i {
+        border-color: var(--a);
+      }
+      .uc-radio-group input:checked + i:after {
+        transform: scale(1);
+      }
+      .uc-radio-group input:focus-visible + i {
+        outline: 2px solid var(--sky);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-radio-group">
+      <div>
+        <label><input type="radio" name="r" checked /><i></i>Monthly</label
+        ><label><input type="radio" name="r" /><i></i>Quarterly</label
+        ><label><input type="radio" name="r" /><i></i>Yearly</label>
+      </div>
+    </div>
+  </body>
+</html>

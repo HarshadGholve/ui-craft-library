@@ -9,4 +9,5 @@ avoid: Hand-timing every frame with steps unless you want a choppy look.
 timing: Depends on the move; ease the whole path
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('pose-to-pose', ...)`
+Code: `skills/ui-craft/code/pose-to-pose.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('pose-to-pose', ...)`

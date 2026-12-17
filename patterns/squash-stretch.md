@@ -9,4 +9,5 @@ avoid: Serious data screens and long lists.
 timing: 600-800ms per bounce
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('squash-stretch', ...)`
+Code: `skills/ui-craft/code/squash-stretch.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('squash-stretch', ...)`

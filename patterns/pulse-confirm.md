@@ -7,6 +7,8 @@ idea: A saved state gives one soft pulse.
 use: Saving, applying, confirming.
 avoid: Errors.
 timing: 600ms, once
+a11y: Announce "Saved" through an aria-live region.
 ---
 
-Code: `gallery/demos/feedback.js`, block `ui('pulse-confirm', ...)`
+Code: `skills/ui-craft/code/pulse-confirm.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/feedback.js`, block `ui('pulse-confirm', ...)`

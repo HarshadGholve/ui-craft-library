@@ -7,6 +7,8 @@ idea: The box fills and the tick draws itself.
 use: Multi-select and to-dos.
 avoid: Instant on/off settings.
 timing: 250ms stroke draw
+a11y: Keep a real input type="checkbox" (visually hidden) under the drawing so keyboard and labels work.
 ---
 
-Code: `gallery/demos/controls.js`, block `ui('checkbox', ...)`
+Code: `skills/ui-craft/code/checkbox.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/controls.js`, block `ui('checkbox', ...)`

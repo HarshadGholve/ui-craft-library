@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hick's law</title>
+    <!--
+  Hick's law (principles) from ui-craft-library.
+  Idea: More choices make deciding slower.
+  Use: Menus, pricing, onboarding.
+  Avoid: Expert tools where all options are needed.
+  Timing: Not an animation
+  How to reuse: everything is scoped under the class uc-hick-law, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-hick-law {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-hick-law {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-hick-law * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-hick-law {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-hick-law button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-hick-law button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-hick-law button:focus-visible,
+      .uc-hick-law [tabindex]:focus-visible,
+      .uc-hick-law input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-hick-law input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-hick-law svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-hick-law small {
+        color: var(--mute);
+      }
+      .uc-hick-law .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-hick-law *,
+        .uc-hick-law *:before,
+        .uc-hick-law *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-hick-law div {
+        display: grid;
+        gap: 14px;
+        justify-items: center;
+      }
+      .uc-hick-law section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        max-width: 260px;
+      }
+      .uc-hick-law span {
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-hick-law">
+      <div>
+        <section></section>
+        <button>Show fewer / more</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-hick-law");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          let few = false;
+          const all = [
+              "Edit",
+              "Copy",
+              "Share",
+              "Archive",
+              "Export",
+              "Print",
+              "Tag",
+              "Move",
+              "Pin",
+              "Mute",
+              "Merge",
+              "Delete",
+            ],
+            draw = () =>
+              ($("section").innerHTML = (few ? ["Edit", "Share", "More…"] : all)
+                .map((t) => `<span>${t}</span>`)
+                .join(""));
+          draw();
+          $("button").onclick = () => {
+            few = !few;
+            draw();
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

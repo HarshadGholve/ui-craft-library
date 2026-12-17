@@ -1,23 +1,61 @@
 ---
 name: ui-craft
-description: Use before designing or building any UI (page, screen, component, dashboard, form, animation). Picks proven, creative interaction patterns from the ui-craft-library with working code.
+description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 73 interaction and animation patterns, each with readable, scoped, working code.
 ---
 
 # UI Craft
 
-The library lives at `~/ui-craft-library`. If it is missing, ask the user before cloning
-`https://github.com/HarshadGholve/ui-craft-library` there.
+Everything this skill needs is in its own folder (the folder that holds this SKILL.md):
 
-## Before designing
-1. Read `~/ui-craft-library/CATALOG.md`.
-2. Pick patterns that fit the screen. Read each chosen card in `patterns/` and respect its **Avoid** line.
-3. Copy the code from `gallery/demos/<category>.js`, block `ui('<slug>', ...)`, plus the tokens in `BASE` in `gallery/core.js`. Adapt it to the project's stack and design tokens.
+- `catalog.md`: every pattern in one file, with idea, when to use, when to avoid and timing. Component patterns also carry an **A11y** note, and some a **Port** note.
+- `code/<slug>.html`: one standalone file per pattern. It opens in a browser as is. Its CSS is scoped under `.uc-<slug>` and its keyframe names are prefixed, so it does not restyle the rest of a page.
+
+Skip this skill for back-end work, or when the user wants plain, unstyled markup.
+
+## Workflow
+
+1. Read `catalog.md`.
+2. Pick what fits the screen and say in one line which patterns you chose.
+   - One big moment per screen. The **signature** category lists patterns that can carry a screen. Use one of them as the big moment; others from that category are fine in a quieter form (shorter, run once, no loop).
+   - Respect each **Avoid**.
+   - **Motion** and **principles** entries are rules to apply (anticipation, easing, Fitts, Hick and so on), not components. Their demos show Before and After side by side: take only the After.
+3. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting" below).
+4. Check keyboard use, visible focus, touch and `prefers-reduced-motion` before calling it done.
+
+## Porting
+
+Each code file has three parts: a **Demo staging** style block, the **pattern** style block, and the markup and script. Port like this:
+
+- **Keep** the structure, durations and easing curves exactly. They are the design.
+- **Leave out** the Demo staging block (it only centres the demo on its page), anything marked `data-demo` (Replay buttons and similar gallery controls), and any line commented `demo only`.
+- **Scale sizes up.** The demos are sized for a small gallery tile (often about 200px tall). Scale widths, heights and font sizes for a real page; keep the timings.
+- **Real content.** Text and numbers are samples. Build charts and sparklines from real data.
+- **Tokens.** `--ink`, `--mute`, `--line`, `--card`, `--a` (accent), `--b`, `--ok`, `--warm` and `--sky` are a dark theme. Map them to the project's tokens, and give them light values too if the project has a light theme (check contrast).
+- **Scoping.** Keep the scope class (rename it if you like). Rules such as `.uc-x span` or `.uc-x button` assume the root holds only this pattern: if your root wraps other content, give those elements their own classes. Never paste rules as bare tag selectors.
+- **A11y and Port notes.** Apply them from the catalog. Where a note asks for more than the demo code does, the note wins.
+
+## The script in each file
+
+Each file ends with a small script that calls the pattern's function with:
+`s` (the pattern's root element), `$` and `$$` (query inside the root), `still` (true when the user prefers reduced motion) and, where used, `replay(el, cls)` (restarts a CSS animation by removing and re-adding `cls`, which defaults to `go`).
+
+## Per stack
+
+- **Plain HTML:** paste the pattern style block and the markup, and run the script after the markup exists.
+- **React or Next.js:** turn the markup into JSX (`class` to `className`, `for` to `htmlFor`, self-close inputs). Put the CSS in a CSS module or global stylesheet and keep the scope class. Run the script logic in `useEffect` with a ref as `s`, and clean up timers, listeners and animation frames on unmount. Use `useId` for ids. Add `'use client'` in the Next.js App Router. Using state instead of `classList` toggles is fine, but keep the CSS transitions.
+- **Tailwind v4:** use utilities for layout and spacing. Keep keyframes, clip-paths and custom cubic-bezier curves in plain CSS (or as `--animate-*` and `--ease-*` variables in `@theme`). Don't swap the curves for Tailwind's default easings. For a class-based dark mode, declare `@custom-variant dark (&:where(.dark, .dark *));`.
+- **Tailwind v3:** the same, with `theme.extend` in `tailwind.config.js` and `darkMode: 'class'`.
+- **Vue or Svelte:** same as React, with `onMounted` and `onUnmounted` (or `onDestroy`).
 
 ## Taste rules
-- One signature moment per screen (for example the liquid login swap). Everything else stays quiet.
+
 - Motion explains a change: feedback 150-300ms, layout 250-450ms, hero moments under 900ms.
-- Keep keyboard access, visible focus, touch support and `prefers-reduced-motion`.
-- The demos show the idea. Check accessibility and edge cases before shipping them.
+- Animate on first view or on user action, not on every data refresh, and never loop forever unless it shows live state.
+
+## Showing the user
+
+To let the user see a pattern, open `code/<slug>.html` in a browser. The full gallery is `gallery/index.html` in the library repository.
 
 ## Adding a pattern
-Follow "Add a new pattern" in the library's README.
+
+Only inside the library repository (it has `tools/build.py`). Follow "Add a new pattern" in its README. If this skill folder is a copy without the repository, ask the user where the repository is.

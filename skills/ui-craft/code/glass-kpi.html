@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Glass KPI card</title>
+    <!--
+  Glass KPI card (signature) from ui-craft-library.
+  Idea: A deep blue glass card with a live dot, big number and sparkline.
+  Use: Dashboard headline metrics.
+  Avoid: Light, print-like reports.
+  Timing: 1.2s line draw
+  Accessibility: Keep the metric as plain text; the sparkline is decorative (aria-hidden) or gets a short summary.
+  Porting: The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live.
+  How to reuse: everything is scoped under the class uc-glass-kpi, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DffBnb2vlUn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-glass-kpi {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-glass-kpi {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-glass-kpi * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-glass-kpi {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-glass-kpi button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-glass-kpi button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-glass-kpi button:focus-visible,
+      .uc-glass-kpi [tabindex]:focus-visible,
+      .uc-glass-kpi input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-glass-kpi input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-glass-kpi svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-glass-kpi small {
+        color: var(--mute);
+      }
+      .uc-glass-kpi .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-glass-kpi *,
+        .uc-glass-kpi *:before,
+        .uc-glass-kpi *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-glass-kpi {
+        background:
+          radial-gradient(circle at 20% 20%, #1d4ed8aa, transparent 60%),
+          radial-gradient(circle at 90% 90%, #0e7490aa, transparent 55%), #061030;
+      }
+      .uc-glass-kpi .card {
+        width: 240px;
+        text-align: left;
+        display: grid;
+        gap: 6px;
+        padding: 18px;
+        border-radius: 18px;
+        background: #ffffff0f;
+        border: 1px solid #ffffff22;
+        backdrop-filter: blur(12px);
+      }
+      .uc-glass-kpi b {
+        font-size: 30px;
+      }
+      .uc-glass-kpi em {
+        color: var(--ok);
+        font-style: normal;
+        font-size: 12px;
+      }
+      .uc-glass-kpi small {
+        display: flex;
+        justify-content: space-between;
+      }
+      .uc-glass-kpi span {
+        color: var(--ok);
+        animation: uc-glass-kpi-b 1.6s infinite;
+      }
+      @keyframes uc-glass-kpi-b {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .uc-glass-kpi svg {
+        width: 100%;
+        height: 46px;
+        stroke: var(--sky);
+      }
+      .uc-glass-kpi path {
+        stroke-dasharray: 1;
+      }
+      .uc-glass-kpi .go path {
+        animation: uc-glass-kpi-d 1.2s ease-out;
+      }
+      @keyframes uc-glass-kpi-d {
+        from {
+          stroke-dashoffset: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-glass-kpi">
+      <div class="card">
+        <small>Monthly revenue <span>● Live</span></small
+        ><b>₹4,87,850</b><em>▲ 5.7%</em
+        ><svg viewBox="0 0 200 50" preserveAspectRatio="none">
+          <path
+            pathLength="1"
+            d="M0 44L22 38L44 40L66 30L88 33L110 22L132 26L154 14L176 17L200 4"
+          />
+        </svg>
+      </div>
+      <button class="rp" data-demo aria-label="Replay animation">↻</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-glass-kpi");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const c = $(".card");
+          replay(c);
+          $(".rp").onclick = () => replay(c);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

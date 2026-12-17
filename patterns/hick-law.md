@@ -9,4 +9,5 @@ avoid: Expert tools where all options are needed.
 timing: Not an animation
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('hick-law', ...)`
+Code: `skills/ui-craft/code/hick-law.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('hick-law', ...)`

@@ -7,6 +7,8 @@ idea: Sun becomes moon while the sky changes colour.
 use: A theme switch with personality.
 avoid: Serious, dense tools.
 timing: 400ms
+a11y: Use role="switch" with aria-checked and a visible or aria label such as "Dark mode".
 ---
 
-Code: `gallery/demos/controls.js`, block `ui('day-night', ...)`
+Code: `skills/ui-craft/code/day-night.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/controls.js`, block `ui('day-night', ...)`

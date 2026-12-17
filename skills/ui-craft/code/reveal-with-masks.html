@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reveal with masks</title>
+    <!--
+  Reveal with masks (signature) from ui-craft-library.
+  Idea: Content is unveiled from behind an edge.
+  Use: Headings and images entering view.
+  Avoid: Content the user is waiting for.
+  Timing: 700ms
+  Accessibility: Text must be in the DOM from the start; reveal on scroll only once, and show it at once under reduced motion.
+  How to reuse: everything is scoped under the class uc-reveal-with-masks, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-reveal-with-masks {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-reveal-with-masks {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-reveal-with-masks * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-reveal-with-masks {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-reveal-with-masks button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-reveal-with-masks button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-reveal-with-masks button:focus-visible,
+      .uc-reveal-with-masks [tabindex]:focus-visible,
+      .uc-reveal-with-masks input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-reveal-with-masks input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-reveal-with-masks svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-reveal-with-masks small {
+        color: var(--mute);
+      }
+      .uc-reveal-with-masks .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-reveal-with-masks *,
+        .uc-reveal-with-masks *:before,
+        .uc-reveal-with-masks *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-reveal-with-masks .card {
+        display: grid;
+        gap: 4px;
+        justify-items: center;
+        font-size: 24px;
+      }
+      .uc-reveal-with-masks span {
+        display: block;
+        overflow: hidden;
+        padding: 2px;
+      }
+      .uc-reveal-with-masks b {
+        display: block;
+      }
+      .uc-reveal-with-masks i {
+        width: 150px;
+        height: 60px;
+        border-radius: 12px;
+        background: linear-gradient(120deg, var(--a), var(--b), var(--warm));
+        margin-top: 8px;
+      }
+      .uc-reveal-with-masks .go b {
+        animation: uc-reveal-with-masks-u 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+      }
+      .uc-reveal-with-masks .go span + span b {
+        animation-delay: 0.12s;
+      }
+      .uc-reveal-with-masks .go i {
+        animation: uc-reveal-with-masks-w 0.7s 0.25s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+      }
+      @keyframes uc-reveal-with-masks-u {
+        from {
+          transform: translateY(110%);
+        }
+      }
+      @keyframes uc-reveal-with-masks-w {
+        from {
+          clip-path: inset(0 100% 0 0 round 12px);
+        }
+        to {
+          clip-path: inset(0 0 0 0 round 12px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-reveal-with-masks">
+      <div class="card">
+        <span><b>Designed to move.</b></span
+        ><span><b>Built to last.</b></span
+        ><i></i>
+      </div>
+      <button class="rp" data-demo aria-label="Replay animation">↻</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-reveal-with-masks");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const c = $(".card");
+          replay(c);
+          $(".rp").onclick = () => replay(c);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

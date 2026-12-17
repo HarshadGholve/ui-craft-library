@@ -9,4 +9,5 @@ avoid: Dense text that must stay readable while moving.
 timing: Body 500ms, parts settle over 800ms, 50ms stagger
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('follow-through', ...)`
+Code: `skills/ui-craft/code/follow-through.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('follow-through', ...)`

@@ -9,4 +9,5 @@ avoid: Spinners and progress that should feel steady.
 timing: Ease in-out, 200-500ms
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('slow-in-slow-out', ...)`
+Code: `skills/ui-craft/code/slow-in-slow-out.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('slow-in-slow-out', ...)`

@@ -7,6 +7,8 @@ idea: The card turns to show its back; perspective gives it real depth.
 use: Payment cards, flashcards.
 avoid: Both sides are needed at once.
 timing: 600ms
+a11y: Hide the face that is turned away (aria-hidden or inert) and keep the flip control a real button.
 ---
 
-Code: `gallery/demos/lists.js`, block `ui('card-flip', ...)`
+Code: `skills/ui-craft/code/card-flip.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/lists.js`, block `ui('card-flip', ...)`

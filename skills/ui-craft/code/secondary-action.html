@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Secondary action</title>
+    <!--
+  Secondary action (motion) from ui-craft-library.
+  Idea: A small flourish supports the main action without stealing it.
+  Use: Send, save and publish buttons.
+  Avoid: Repeated actions, where the flourish gets tiring.
+  Timing: Flourish under 600ms, alongside the main change
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-secondary-action, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DfphRvFBx54/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-secondary-action {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-secondary-action {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-secondary-action * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-secondary-action {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-secondary-action button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-secondary-action button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-secondary-action button:focus-visible,
+      .uc-secondary-action [tabindex]:focus-visible,
+      .uc-secondary-action input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-secondary-action input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-secondary-action svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-secondary-action small {
+        color: var(--mute);
+      }
+      .uc-secondary-action .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-secondary-action *,
+        .uc-secondary-action *:before,
+        .uc-secondary-action *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-secondary-action {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .uc-secondary-action .g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-secondary-action figure {
+        position: relative;
+        height: 140px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        padding-top: 26px;
+      }
+      .uc-secondary-action figcaption {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-secondary-action figcaption b {
+        display: block;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-secondary-action figure button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        border-radius: 20px;
+        background: #232b55;
+        transition: background 0.25s;
+      }
+      .uc-secondary-action figure button.sent {
+        background: var(--ok);
+        color: #06281c;
+      }
+      .uc-secondary-action figure:last-of-type .sent svg {
+        animation: uc-secondary-action-fly 0.55s cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+      }
+      @keyframes uc-secondary-action-fly {
+        30% {
+          transform: translate(-3px, 2px) rotate(-14deg);
+        }
+        100% {
+          transform: translate(46px, -40px) rotate(12deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-secondary-action">
+      <div class="g">
+        <figure>
+          <figcaption><b>Before</b>Main action only</figcaption>
+          <button>
+            <svg width="16" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg
+            ><span>Send</span>
+          </button>
+        </figure>
+        <figure>
+          <figcaption><b>After</b>Plus a small flourish</figcaption>
+          <button>
+            <svg width="16" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg
+            ><span>Send</span>
+          </button>
+        </figure>
+      </div>
+      <button class="p">Send both</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-secondary-action");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const send = (b) => {
+            if (b.classList.contains("sent")) return;
+            b.classList.add("sent");
+            setTimeout(
+              () => (b.querySelector("span").textContent = "Sent"),
+              b.closest("figure").matches(":last-of-type") ? 200 : 0,
+            );
+            setTimeout(() => {
+              b.classList.remove("sent");
+              b.querySelector("span").textContent = "Send";
+            }, 1800);
+          };
+          const bs = $$("figure button");
+          bs.forEach((b) => (b.onclick = () => send(b)));
+          $(".p").onclick = () => bs.forEach(send);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

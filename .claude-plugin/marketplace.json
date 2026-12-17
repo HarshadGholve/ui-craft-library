@@ -1,0 +1,12 @@
+{
+  "name": "ui-craft-library",
+  "owner": { "name": "Harshad Gholve" },
+  "metadata": { "description": "UI and animation patterns from design reels, packaged as a Claude Code skill." },
+  "plugins": [
+    {
+      "name": "ui-craft",
+      "source": "./",
+      "description": "Curated UI and animation patterns with readable, scoped code."
+    }
+  ]
+}

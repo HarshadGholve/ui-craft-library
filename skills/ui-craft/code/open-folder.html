@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Open folder</title>
+    <!--
+  Open folder (lists) from ui-craft-library.
+  Idea: The flap tips and paper peeks out.
+  Use: File managers, empty states.
+  Avoid: Dense tables.
+  Timing: 300ms
+  Accessibility: Decorative unless it is a control; as a control it needs a button role and a label.
+  How to reuse: everything is scoped under the class uc-open-folder, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-open-folder {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-open-folder {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-open-folder * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-open-folder {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-open-folder button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-open-folder button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-open-folder button:focus-visible,
+      .uc-open-folder [tabindex]:focus-visible,
+      .uc-open-folder input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-open-folder input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-open-folder svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-open-folder small {
+        color: var(--mute);
+      }
+      .uc-open-folder .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-open-folder *,
+        .uc-open-folder *:before,
+        .uc-open-folder *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-open-folder button {
+        position: relative;
+        width: 130px;
+        height: 100px;
+        background: none;
+        border: 0;
+        perspective: 400px;
+      }
+      .uc-open-folder i {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 10px;
+        transition: 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+      }
+      .uc-open-folder .b {
+        height: 90px;
+        background: #e89b1f;
+      }
+      .uc-open-folder .d {
+        left: 14px;
+        right: 14px;
+        height: 66px;
+        bottom: 10px;
+        background: #fff;
+      }
+      .uc-open-folder .f {
+        height: 70px;
+        background: #ffc44d;
+        transform-origin: bottom;
+      }
+      .uc-open-folder button:hover .f,
+      .uc-open-folder .on .f {
+        transform: rotateX(-32deg);
+      }
+      .uc-open-folder button:hover .d,
+      .uc-open-folder .on .d {
+        translate: 0 -22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-open-folder">
+      <button aria-label="Open folder"><i class="b"></i><i class="d"></i><i class="f"></i></button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-open-folder");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => ($("button").onclick = (e) => e.currentTarget.classList.toggle("on")))({
+          s,
+          $,
+          $$,
+          still,
+        });
+      })();
+    </script>
+  </body>
+</html>

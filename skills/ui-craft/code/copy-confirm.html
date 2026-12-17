@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Copy confirm</title>
+    <!--
+  Copy confirm (feedback) from ui-craft-library.
+  Idea: The label changes to Copied, then returns.
+  Use: Codes, links, IDs.
+  Avoid: Copying is not possible.
+  Timing: Reverts after 1.4s
+  Accessibility: Announce "Copied" through an aria-live region; do not rely on the label change alone.
+  How to reuse: everything is scoped under the class uc-copy-confirm, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-copy-confirm {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-copy-confirm {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-copy-confirm * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-copy-confirm {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-copy-confirm button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-copy-confirm button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-copy-confirm button:focus-visible,
+      .uc-copy-confirm [tabindex]:focus-visible,
+      .uc-copy-confirm input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-copy-confirm input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-copy-confirm svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-copy-confirm small {
+        color: var(--mute);
+      }
+      .uc-copy-confirm .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-copy-confirm *,
+        .uc-copy-confirm *:before,
+        .uc-copy-confirm *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-copy-confirm button {
+        width: 150px;
+        transition: 0.2s;
+      }
+      .uc-copy-confirm .ok {
+        border-color: var(--ok);
+        color: var(--ok);
+        background: #2fd39a18;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-copy-confirm"><button>⧉ Copy link</button></div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-copy-confirm");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          let t;
+          $("button").onclick = (e) => {
+            const b = e.currentTarget;
+            navigator.clipboard && navigator.clipboard.writeText(location.href).catch(() => {});
+            b.classList.add("ok");
+            b.textContent = "✓ Copied!";
+            clearTimeout(t);
+            t = setTimeout(() => {
+              b.classList.remove("ok");
+              b.textContent = "⧉ Copy link";
+            }, 1400);
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

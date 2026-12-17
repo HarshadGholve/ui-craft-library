@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Miller's law</title>
+    <!--
+  Miller's law (principles) from ui-craft-library.
+  Idea: People hold about 7 things at once, so chunk long strings.
+  Use: Card numbers, phone numbers, codes, IBANs.
+  Avoid: Values people copy and paste as one block.
+  Timing: Not an animation
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-miller-law, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DfphRvFBx54/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-miller-law {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-miller-law {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-miller-law * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-miller-law {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-miller-law button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-miller-law button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-miller-law button:focus-visible,
+      .uc-miller-law [tabindex]:focus-visible,
+      .uc-miller-law input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-miller-law input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-miller-law svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-miller-law small {
+        color: var(--mute);
+      }
+      .uc-miller-law .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-miller-law *,
+        .uc-miller-law *:before,
+        .uc-miller-law *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-miller-law .r {
+        display: grid;
+        gap: 8px;
+        width: 92%;
+      }
+      .uc-miller-law figure {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+        gap: 8px;
+        padding: 28px 10px 10px;
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .uc-miller-law figcaption {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-miller-law figcaption b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-miller-law label {
+        display: grid;
+        gap: 3px;
+        font-size: 10px;
+        color: var(--mute);
+      }
+      .uc-miller-law input {
+        width: 100%;
+        min-width: 0;
+        padding: 6px 7px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #0f1430;
+        font:
+          600 12px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .uc-miller-law .k {
+        color: #ffd9a8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-miller-law">
+      <div class="r">
+        <figure>
+          <figcaption><b>Before</b> raw</figcaption>
+          <label>Card number<input inputmode="numeric" class="c" value="4532015112830366" /></label
+          ><label>Phone<input inputmode="numeric" class="t" value="4155550132" /></label>
+        </figure>
+        <figure>
+          <figcaption><b>After</b> chunked</figcaption>
+          <label>Card number<input inputmode="numeric" class="c k" value="" /></label
+          ><label>Phone<input inputmode="numeric" class="t k" value="" /></label>
+        </figure>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-miller-law");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const g = (v, n) => v.replace(/\D/g, "").slice(0, n),
+            fmt = {
+              c: (v) => g(v, 16).replace(/(\d{4})(?=\d)/g, "$1 "),
+              t: (v) => {
+                v = g(v, 10);
+                return [v.slice(0, 3), v.slice(3, 6), v.slice(6)].filter(Boolean).join(" ");
+              },
+            };
+          const sync = (cls, v) =>
+            $$("." + cls).forEach((i) => {
+              const nv = i.classList.contains("k") ? fmt[cls](v) : g(v, cls === "c" ? 16 : 10);
+              if (i.value !== nv) i.value = nv;
+            });
+          ["c", "t"].forEach((cls) => {
+            sync(cls, $("." + cls).value);
+            $$("." + cls).forEach((i) => (i.oninput = () => sync(cls, i.value)));
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

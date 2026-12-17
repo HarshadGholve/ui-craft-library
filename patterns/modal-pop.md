@@ -7,6 +7,8 @@ idea: The dialog scales up from slightly smaller.
 use: Focused decisions.
 avoid: Information that can stay inline.
 timing: 260ms overshoot
+a11y: Use <dialog> (showModal) or trap focus yourself; close with Escape and return focus to the opener.
 ---
 
-Code: `gallery/demos/overlays.js`, block `ui('modal-pop', ...)`
+Code: `skills/ui-craft/code/modal-pop.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/overlays.js`, block `ui('modal-pop', ...)`

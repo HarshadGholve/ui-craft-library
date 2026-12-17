@@ -9,4 +9,5 @@ avoid: Payments that must wait for the server.
 timing: Under 400ms
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('doherty-threshold', ...)`
+Code: `skills/ui-craft/code/doherty-threshold.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('doherty-threshold', ...)`

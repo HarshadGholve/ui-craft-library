@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moving in arcs</title>
+    <!--
+  Moving in arcs (motion) from ui-craft-library.
+  Idea: Things travel along curves, not straight lines.
+  Use: Add to cart, fly to favourites, drag and drop return.
+  Avoid: Tiny moves where a curve cannot be seen.
+  Timing: 600-700ms
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-move-in-arcs, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DfphRvFBx54/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-move-in-arcs {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-move-in-arcs {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-move-in-arcs * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-move-in-arcs {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-move-in-arcs button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-move-in-arcs button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-move-in-arcs button:focus-visible,
+      .uc-move-in-arcs [tabindex]:focus-visible,
+      .uc-move-in-arcs input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-move-in-arcs input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-move-in-arcs svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-move-in-arcs small {
+        color: var(--mute);
+      }
+      .uc-move-in-arcs .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-move-in-arcs *,
+        .uc-move-in-arcs *:before,
+        .uc-move-in-arcs *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-move-in-arcs {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .uc-move-in-arcs .g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-move-in-arcs figure {
+        position: relative;
+        height: 140px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .uc-move-in-arcs figcaption {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-move-in-arcs figcaption b {
+        display: block;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-move-in-arcs s {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--warm), var(--b));
+      }
+      .uc-move-in-arcs .k {
+        position: absolute;
+        right: 12px;
+        top: 42px;
+        color: var(--ink);
+        transition: transform 0.2s;
+      }
+      .uc-move-in-arcs .k.bump {
+        transform: scale(1.25);
+      }
+      .uc-move-in-arcs .f {
+        position: absolute;
+        left: 24px;
+        bottom: 24px;
+        opacity: 0;
+      }
+      .uc-move-in-arcs .f b {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--warm);
+      }
+      .uc-move-in-arcs .go {
+        opacity: 1;
+        animation: uc-move-in-arcs-x 0.65s forwards;
+      }
+      .uc-move-in-arcs .go b {
+        animation: uc-move-in-arcs-y 0.65s forwards;
+      }
+      .uc-move-in-arcs figure:first-of-type .go,
+      .uc-move-in-arcs figure:first-of-type .go b {
+        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+      }
+      .uc-move-in-arcs figure:last-of-type .go {
+        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+      }
+      .uc-move-in-arcs figure:last-of-type .go b {
+        animation-timing-function: cubic-bezier(0.2, 1.7, 0.6, 1);
+      }
+      @keyframes uc-move-in-arcs-x {
+        to {
+          transform: translateX(var(--dx));
+        }
+      }
+      @keyframes uc-move-in-arcs-y {
+        to {
+          transform: translateY(var(--dy));
+        }
+      }
+      .uc-move-in-arcs .d {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--warm);
+        opacity: 0.45;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-move-in-arcs">
+      <div class="g">
+        <figure>
+          <figcaption><b>Before</b>Straight line</figcaption>
+          <s></s>
+          <div class="f"><b></b></div>
+          <svg class="k" width="24" viewBox="0 0 24 24">
+            <path d="M3 4h2l2.4 11h11l2-8H7" />
+            <circle cx="9" cy="20" r="1.2" />
+            <circle cx="17" cy="20" r="1.2" />
+          </svg>
+        </figure>
+        <figure>
+          <figcaption><b>After</b>Moves along a curve</figcaption>
+          <s></s>
+          <div class="f"><b></b></div>
+          <svg class="k" width="24" viewBox="0 0 24 24">
+            <path d="M3 4h2l2.4 11h11l2-8H7" />
+            <circle cx="9" cy="20" r="1.2" />
+            <circle cx="17" cy="20" r="1.2" />
+          </svg>
+        </figure>
+      </div>
+      <button class="p">Add to cart</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-move-in-arcs");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $, $$, still }) => {
+          $("button").onclick = () =>
+            $$("figure").forEach((fg) => {
+              const f = fg.querySelector(".f"),
+                k = fg.querySelector(".k"),
+                r = fg.getBoundingClientRect(),
+                a = f.getBoundingClientRect(),
+                c = k.getBoundingClientRect();
+              f.style.setProperty("--dx", c.left + c.width / 2 - (a.left + 5) + "px");
+              f.style.setProperty("--dy", c.top + c.height / 2 - (a.top + 5) + "px");
+              fg.querySelectorAll(".d").forEach((d) => d.remove());
+              replay(f);
+              const t0 = performance.now(),
+                dot = f.firstChild;
+              const tr = (n) => {
+                if (still) return;
+                const p = dot.getBoundingClientRect();
+                fg.insertAdjacentHTML(
+                  "beforeend",
+                  `<i class="d" style="left:${p.left - r.left + 3}px;top:${p.top - r.top + 3}px"></i>`,
+                );
+                if (n - t0 < 620) requestAnimationFrame(tr);
+              };
+              requestAnimationFrame(tr);
+              f.onanimationend = (e) => {
+                if (e.target !== f) return;
+                f.classList.remove("go");
+                k.classList.add("bump");
+                setTimeout(() => k.classList.remove("bump"), 200);
+              };
+            });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

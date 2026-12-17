@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Like burst</title>
+    <!--
+  Like burst (feedback) from ui-craft-library.
+  Idea: The heart pops and throws particles.
+  Use: Likes and favourites.
+  Avoid: Destructive or money actions.
+  Timing: 450ms
+  Accessibility: Use aria-pressed on the like button; particles are decorative and skip under reduced motion.
+  How to reuse: everything is scoped under the class uc-like-burst, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: scale them up for a real page and keep the timings.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-like-burst {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-like-burst {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-like-burst * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-like-burst {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-like-burst button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-like-burst button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-like-burst button:focus-visible,
+      .uc-like-burst [tabindex]:focus-visible,
+      .uc-like-burst input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-like-burst input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-like-burst svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-like-burst small {
+        color: var(--mute);
+      }
+      .uc-like-burst .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-like-burst *,
+        .uc-like-burst *:before,
+        .uc-like-burst *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+      .uc-like-burst button {
+        position: relative;
+        background: none;
+        border: 0;
+        font-size: 56px;
+        color: var(--line);
+        line-height: 1;
+      }
+      .uc-like-burst .on {
+        color: var(--b);
+      }
+      .uc-like-burst .go {
+        animation: uc-like-burst-p 0.45s cubic-bezier(0.3, 2, 0.5, 1);
+      }
+      @keyframes uc-like-burst-p {
+        0% {
+          transform: scale(0.6);
+        }
+      }
+      .uc-like-burst i {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        margin: -3px;
+        border-radius: 50%;
+        background: var(--warm);
+        opacity: 0;
+      }
+      .uc-like-burst .go i {
+        animation: uc-like-burst-f 0.45s ease-out;
+      }
+      @keyframes uc-like-burst-f {
+        from {
+          opacity: 1;
+          transform: rotate(var(--r)) translateY(-18px);
+        }
+        to {
+          opacity: 0;
+          transform: rotate(var(--r)) translateY(-52px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-like-burst">
+      <button aria-label="Like">
+        ♥<i style="--r: 0deg"></i><i style="--r: 45deg"></i><i style="--r: 90deg"></i
+        ><i style="--r: 135deg"></i><i style="--r: 180deg"></i><i style="--r: 225deg"></i
+        ><i style="--r: 270deg"></i><i style="--r: 315deg"></i>
+      </button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-like-burst");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const b = $("button");
+          b.onclick = () => {
+            if (b.classList.toggle("on")) replay(b);
+            else b.classList.remove("go");
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

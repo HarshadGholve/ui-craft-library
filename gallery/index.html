@@ -46,9 +46,11 @@ const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=b
 let cat='all';
 const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')).map(c=>{
   const el=document.createElement('article');if(c.slug==='liquid-auth-swap')el.className='wide';
-  el.innerHTML=`<div class="stage"></div><div class="info"><h2></h2><p class="i"></p><p><b>Use:</b> <span class="u"></span></p><p><b>Avoid:</b> <span class="v"></span></p><p><b>Timing:</b> <span class="t"></span></p><p class="l"></p></div>`;
+  el.innerHTML=`<div class="stage"></div><div class="info"><h2></h2><p class="i"></p><p><b>Use:</b> <span class="u"></span></p><p><b>Avoid:</b> <span class="v"></span></p><p><b>Timing:</b> <span class="t"></span></p><p class="y"><b>A11y:</b> <span></span></p><p class="l"></p></div>`;
   const set=(s,v)=>el.querySelector(s).textContent=v;
   set('h2',c.name);set('.i',c.idea);set('.u',c.use);set('.v',c.avoid);set('.t',c.timing);
+  if(c.a11y)set('.y span',c.a11y);else el.querySelector('.y').remove();
+  const code=document.createElement('a');code.href=`../skills/ui-craft/code/${c.slug}.html`;code.target='_blank';code.textContent='Clean code';el.querySelector('.l').append(code,' ');
   c.sources.split(' ').forEach((u,i,a)=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent='Source reel'+(a.length>1?' '+(i+1):'');el.querySelector('.l').append(l,' ')});
   main.append(el);mount(el.querySelector('.stage'),c.slug);return{el,c};
 });
