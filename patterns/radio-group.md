@@ -12,3 +12,4 @@ a11y: Keep native radio inputs in a fieldset with a legend; arrow keys move betw
 
 Code: `skills/ui-craft/code/radio-group.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/controls.js`, block `ui('radio-group', ...)`
+Related: [Obvious selected state](obvious-selection.md) for card-style choices.

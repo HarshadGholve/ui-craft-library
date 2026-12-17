@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Separate destructive actions</title>
+    <!--
+  Separate destructive actions (usability) from ui-craft-library.
+  Idea: Delete sits apart from Save, looks different, and asks for a second tap before it runs.
+  Use: Edit screens, settings, anything with Save and Delete together.
+  Avoid: A full modal for small, undoable deletes; offer Undo instead.
+  Timing: Confirm window 3s, shown as a shrinking line
+  Accessibility: Announce the confirm step and the result in a status region; the second tap must be a deliberate press of the same button, not a timer.
+  Porting: Port only the After state: drop the data-demo switch and the .before rules and branch. If the delete can be undone, prefer a single tap plus an Undo toast.
+  How to reuse: everything is scoped under the class uc-separate-destructive, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-separate-destructive {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-separate-destructive .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-separate-destructive {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-separate-destructive * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-separate-destructive {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-separate-destructive button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-separate-destructive button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-separate-destructive button:focus-visible,
+      .uc-separate-destructive [tabindex]:focus-visible,
+      .uc-separate-destructive[tabindex]:focus-visible,
+      .uc-separate-destructive input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-separate-destructive input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-separate-destructive svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-separate-destructive small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-separate-destructive *,
+        .uc-separate-destructive *:before,
+        .uc-separate-destructive *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-separate-destructive .cmp,
+      .uc-separate-destructive.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-separate-destructive .cmp-b,
+      .uc-separate-destructive.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-separate-destructive .cmp-b[aria-pressed="true"],
+      .uc-separate-destructive.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-separate-destructive .card,
+      .uc-separate-destructive.card {
+        width: min(250px, 88%);
+        padding: 14px;
+        border-radius: 16px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        display: grid;
+        gap: 8px;
+      }
+      .uc-separate-destructive .ttl,
+      .uc-separate-destructive.ttl {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .uc-separate-destructive .dl,
+      .uc-separate-destructive.dl {
+        display: grid;
+        gap: 5px;
+        font-size: 11px;
+        transition: opacity 0.3s;
+      }
+      .uc-separate-destructive .r,
+      .uc-separate-destructive.r {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #ffffff0d;
+      }
+      .uc-separate-destructive .k,
+      .uc-separate-destructive.k {
+        color: var(--mute);
+      }
+      .uc-separate-destructive .v,
+      .uc-separate-destructive.v {
+        font-weight: 600;
+      }
+      .uc-separate-destructive .gone .dl,
+      .uc-separate-destructive.gone .dl {
+        opacity: 0.3;
+        text-decoration: line-through;
+      }
+      .uc-separate-destructive .acts,
+      .uc-separate-destructive.acts {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+      }
+      .uc-separate-destructive .del,
+      .uc-separate-destructive.del {
+        position: relative;
+        border: 0;
+        background: none;
+        padding: 8px 2px;
+        font-size: 12px;
+        color: #ff7070;
+        font-weight: 600;
+        overflow: hidden;
+      }
+      .uc-separate-destructive .fuse,
+      .uc-separate-destructive.fuse {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 4px;
+        height: 2px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      .uc-separate-destructive .armed .fuse,
+      .uc-separate-destructive.armed .fuse {
+        animation: uc-separate-destructive-fuse 3s linear forwards;
+      }
+      @keyframes uc-separate-destructive-fuse {
+        from {
+          transform: none;
+        }
+        to {
+          transform: scaleX(0);
+        }
+      }
+      .uc-separate-destructive .save,
+      .uc-separate-destructive.save {
+        padding: 8px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--a);
+        color: #fff;
+        font-weight: 600;
+      }
+      .uc-separate-destructive .st,
+      .uc-separate-destructive.st {
+        min-height: 15px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-separate-destructive .before .acts,
+      .uc-separate-destructive.before .acts {
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .uc-separate-destructive .before .del,
+      .uc-separate-destructive.before .del {
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-separate-destructive">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="card">
+        <p class="ttl">Edit subscription</p>
+        <dl class="dl">
+          <div class="r">
+            <dt class="k">Flavour</dt>
+            <dd class="v">Chocolate</dd>
+          </div>
+          <div class="r">
+            <dt class="k">Size</dt>
+            <dd class="v">2 lb</dd>
+          </div>
+          <div class="r">
+            <dt class="k">Every</dt>
+            <dd class="v">4 weeks</dd>
+          </div>
+        </dl>
+        <div class="acts">
+          <button type="button" class="del">
+            <span class="dl-t">Delete</span><i class="fuse"></i></button
+          ><button type="button" class="save">Save</button>
+        </div>
+        <p class="st" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-separate-destructive");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const del = $(".del"),
+            st = $(".st"),
+            card = $(".card");
+          let armed = false,
+            t;
+          const reset = () => {
+            clearTimeout(t);
+            armed = false;
+            del.classList.remove("armed");
+            $(".dl-t").textContent = "Delete";
+            card.classList.remove("gone");
+          };
+          del.onclick = () => {
+            if (s.classList.contains("before") || armed) {
+              reset();
+              card.classList.add("gone");
+              st.textContent = s.classList.contains("before")
+                ? "Subscription deleted. You meant to tap Save?"
+                : "Subscription deleted.";
+              t = setTimeout(() => {
+                reset();
+                st.textContent = "";
+              }, 2200);
+              return;
+            }
+            armed = true;
+            del.classList.add("armed");
+            $(".dl-t").textContent = "Tap again to delete";
+            st.textContent = "Delete this subscription? Tap again within 3 seconds.";
+            t = setTimeout(() => {
+              reset();
+              st.textContent = "";
+            }, 3000);
+          };
+          $(".save").onclick = () => {
+            reset();
+            st.textContent = "Changes saved.";
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+                st.textContent = "";
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
