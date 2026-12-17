@@ -22,6 +22,19 @@ window.CARDS=[
 "a11y": "Keep contrast at 4.5:1 for text on photos and dark cards; add a scrim behind text over images."
 },
 {
+"name": "Alpha borders",
+"slug": "alpha-borders",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Draw borders and dividers in a translucent colour (black or white at low alpha) so they blend with whatever is behind them.",
+"use": "Cards on tinted or image backgrounds, avatars and thumbnails, dividers that must work in light and dark themes.",
+"avoid": "Solid grey borders on coloured or photographic surfaces; they look like a grey outline pasted on top.",
+"timing": "Not an animation",
+"refs": "https://jakub.kr/work/concentric-border-radius https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
+"a11y": "When a border is the only thing that shows where an input or control is, it needs 3:1 contrast against the background (WCAG 1.4.11). Keep faint alpha borders for cards, images and dividers.",
+"port": "Use border: 1px solid rgb(0 0 0 / .08) in light themes and rgb(255 255 255 / .1) in dark ones. For images, use outline: 1px solid rgb(0 0 0 / .1) with outline-offset: -1px. The background picker is demo only."
+},
+{
 "name": "Anticipation wind-up",
 "slug": "anticipation",
 "category": "motion",
@@ -41,6 +54,19 @@ window.CARDS=[
 "avoid": "More than about 6 faces.",
 "timing": "300ms spring",
 "a11y": "Give each face alt text or a name; the fan-out also opens on keyboard focus, not only hover."
+},
+{
+"name": "Balanced headlines",
+"slug": "balanced-headlines",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Let the browser even out the line lengths of a heading so it never ends with one lonely word.",
+"use": "Headings, hero titles, card titles, pull quotes, captions: short text of six lines or fewer.",
+"avoid": "Body paragraphs (use text-wrap: pretty there) and headings inside tight boxes where the empty space would show.",
+"timing": "Not an animation",
+"refs": "https://developer.chrome.com/docs/css-ui/css-text-wrap-balance https://jakub.kr/work/concentric-border-radius",
+"a11y": "Purely visual; no manual <br> tags, which break when the text is zoomed or translated.",
+"port": "h1,h2,h3{text-wrap:balance} and p{text-wrap:pretty}. The width slider is demo only. Browsers without support simply wrap normally."
 },
 {
 "name": "Banner blindness",
@@ -156,6 +182,19 @@ window.CARDS=[
 "avoid": "Letting cards land exactly on the edge, or showing a sliver so thin it reads as a rendering glitch rather than a card.",
 "timing": "No motion needed. Snap on scroll; let about a third of the next card show (the reel uses 32%).",
 "a11y": "Make the scrolling row a focusable region with a label so arrow keys scroll it, and add Previous and Next buttons for people who can't swipe. Keep a full list or \"See all\" link reachable."
+},
+{
+"name": "Concentric radius",
+"slug": "concentric-radius",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "A rounded box inside a rounded box gets a smaller radius: inner radius = outer radius minus the padding between them.",
+"use": "Cards with an inner image or panel, buttons inside pill inputs, segmented controls, app icons, nested surfaces.",
+"avoid": "Using one radius token for every level of nesting; it makes the inner corners look fat and the gap uneven.",
+"timing": "Not an animation",
+"refs": "https://cloudfour.com/thinks/the-math-behind-nesting-rounded-corners/ https://jakub.kr/work/concentric-border-radius",
+"a11y": "Purely visual.",
+"port": "Set --outer-r and --pad on the parent and give the child border-radius: max(0px, calc(var(--outer-r) - var(--pad))). The radius slider is demo only."
 },
 {
 "name": "Connecting wifi",
@@ -507,6 +546,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules."
 },
 {
+"name": "Layered shadows",
+"slug": "layered-shadows",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Stack several soft shadows that double in offset and blur, each faint, instead of one big dark shadow.",
+"use": "Cards, popovers, menus, modals, floating buttons; anything that should feel lifted off the page.",
+"avoid": "Animating the stacked box-shadow on hover in long lists (it repaints); flat designs that use no elevation.",
+"timing": "Hover lift 200ms ease-out (demo)",
+"refs": "https://tobiasahlin.com/blog/layered-smooth-box-shadows/ https://www.joshwcomeau.com/css/designing-shadows/",
+"a11y": "Elevation is decoration: the card still needs a visible edge or contrast so it does not rely on the shadow alone.",
+"port": "box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .06), 0 4px 8px rgb(0 0 0 / .06), 0 16px 32px rgb(0 0 0 / .08). To animate the lift, fade a second shadow on a pseudo-element with opacity rather than transitioning box-shadow."
+},
+{
 "name": "Like burst",
 "slug": "like-burst",
 "category": "feedback",
@@ -540,6 +592,19 @@ window.CARDS=[
 "timing": "None; static labels",
 "a11y": "Put (optional) inside the label text so screen readers read it; mark required fields with the required attribute too, and name the missing field in the error.",
 "port": "Port only the After state: drop the data-demo switch and the Before message. If most fields are required, mark the optional ones; never rely on colour or an asterisk alone."
+},
+{
+"name": "Masked scroll edges",
+"slug": "masked-scroll-edges",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Fade the edges of a sideways scrolling row with a CSS mask, so cut-off items hint that there is more to scroll.",
+"use": "Chip and filter rows, tab bars, horizontal carousels, logo strips, code blocks that scroll sideways.",
+"avoid": "Rows that fit on screen (no fade needed), and essential content that people must not miss; do not hide key items in a sideways scroller.",
+"timing": "Edge fades follow the scroll position (no timer)",
+"refs": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/scrollability-affordance-hints https://www.nngroup.com/articles/horizontal-scrolling/ https://developer.mozilla.org/docs/Web/CSS/mask-image",
+"a11y": "Keep the scrollbar or arrows as the main cue. Items must stay reachable by keyboard; add scroll-padding-inline equal to the fade so focused items do not stop inside it.",
+"port": "Static version: mask-image: linear-gradient(90deg, #0000, #000 15%, #000 85%, #0000). Smart version (in the code file): fade an edge only while there is more content on that side, using the scroll position. Without that, the first item starts half faded."
 },
 {
 "name": "Menu to close",
@@ -640,6 +705,32 @@ window.CARDS=[
 "avoid": "Dense tables.",
 "timing": "300ms",
 "a11y": "Decorative unless it is a control; as a control it needs a button role and a label."
+},
+{
+"name": "Optical centering",
+"slug": "optical-centering",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Centre shapes by how they look, not by their box: nudge a play triangle toward its point so it sits in the middle of the circle.",
+"use": "Play buttons, arrows and chevrons in round buttons, icon plus text buttons, asymmetric logos in a frame.",
+"avoid": "Symmetric icons (plus, close, dots), which are already centred; icon sets that already include the offset.",
+"timing": "Not an animation",
+"refs": "https://jakub.kr/components/optical-alignment https://medium.com/tab-design/alignment-of-a-play-icon-6ac66b907290",
+"a11y": "Give the icon-only button an accessible name (aria-label=\"Play\"); the icon itself is aria-hidden.",
+"port": "Shift the asymmetric icon a small amount toward its pointed side (about 8 to 15% of the icon width; the reel uses translateX(15%)). Better still, fix the offset inside the SVG so no extra CSS is needed."
+},
+{
+"name": "Origin-aware popover",
+"slug": "origin-aware-popover",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "A menu grows out of the button that opened it, because its transform-origin is set to the corner nearest that button.",
+"use": "Dropdown menus, popovers, tooltips, context menus, select lists, any panel anchored to a trigger.",
+"avoid": "Centred modals and dialogs, which have no anchor and should scale from the centre.",
+"timing": "Open 180ms ease-out from scale(.95); close 120ms",
+"refs": "https://emilkowal.ski/ui/7-practical-animation-tips https://developer.mozilla.org/docs/Web/CSS/transform-origin",
+"a11y": "Use a real button with aria-expanded and aria-controls; close on Escape and return focus to the button. With reduced motion, fade only.",
+"port": ".menu{transform-origin:top left} when it opens below and to the right of the trigger; switch the origin when the menu flips. Component libraries expose it: Radix --radix-dropdown-menu-content-transform-origin, Base UI --transform-origin. The Before and After switch is demo only."
 },
 {
 "name": "Parkinson's law (shrink the task)",
@@ -985,6 +1076,19 @@ window.CARDS=[
 "a11y": "Mark the current item with aria-current=\"page\"; the pill is decorative."
 },
 {
+"name": "Strong ease-out",
+"slug": "strong-ease-out",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Use a steep custom ease-out curve so movement starts fast and settles softly; the browser's built-in ease feels sluggish.",
+"use": "Anything that enters or responds to a tap: menus, toasts, drawers, toggles, sliders, page elements appearing.",
+"avoid": "ease-in for UI (it starts slow and feels laggy), and linear for anything except spinners and progress.",
+"timing": "cubic-bezier(.22, 1, .36, 1), 200 to 400ms",
+"refs": "https://web.dev/articles/choosing-the-right-easing https://emilkowal.ski/ui/7-practical-animation-tips",
+"a11y": "Respect prefers-reduced-motion: jump to the end state or cross-fade instead of moving.",
+"port": "transition: transform .4s cubic-bezier(.22,1,.36,1). Store it as a token (--ease-out-strong). The side-by-side race track is demo only."
+},
+{
 "name": "Swipe actions",
 "slug": "swipe-actions",
 "category": "lists",
@@ -1005,6 +1109,32 @@ window.CARDS=[
 "avoid": "Tabs that navigate to very different pages.",
 "timing": "280ms ease-out",
 "a11y": "Use role=\"tablist\", \"tab\" and \"tabpanel\" with aria-selected and arrow-key movement."
+},
+{
+"name": "Tabular numbers",
+"slug": "tabular-numbers",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Give every digit the same width so numbers line up in columns and stop jiggling when they change.",
+"use": "Prices, totals, tables, timers, counters, stock and score tickers, anything that updates live.",
+"avoid": "Running prose and big display headlines, where proportional digits read more naturally.",
+"timing": "Not an animation",
+"refs": "https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric https://jakub.kr/work/concentric-border-radius",
+"a11y": "Purely visual. Keep numbers as real text (not images) so screen readers and copy and paste still work.",
+"port": "One line: font-variant-numeric: tabular-nums on the number or its column. Right-align money columns. The ticking timer is demo only."
+},
+{
+"name": "Tactile press",
+"slug": "tactile-press",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/Df3Oi9Atj63/",
+"idea": "Shrink a button very slightly while it is pressed, so a click feels like pushing something physical.",
+"use": "Buttons, cards and list rows that act on click, icon buttons, add to cart.",
+"avoid": "Text links, buttons pressed many times in a row (number pads, steppers), large surfaces where a scale looks like a wobble.",
+"timing": "scale(.96) on :active, 120ms ease-out back",
+"refs": "https://emilkowal.ski/ui/7-practical-animation-tips",
+"a11y": "Not a substitute for a visible focus style; keep both. The scale is small enough to be safe with reduced motion, but drop the transition there.",
+"port": ".btn{transition:transform .12s cubic-bezier(.22,1,.36,1)} .btn:active{transform:scale(.96)}. The tap counter is demo only."
 },
 {
 "name": "Empty state that teaches",

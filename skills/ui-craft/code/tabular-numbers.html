@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tabular numbers</title>
+    <!--
+  Tabular numbers (polish) from ui-craft-library.
+  Idea: Give every digit the same width so numbers line up in columns and stop jiggling when they change.
+  Use: Prices, totals, tables, timers, counters, stock and score tickers, anything that updates live.
+  Avoid: Running prose and big display headlines, where proportional digits read more naturally.
+  Timing: Not an animation
+  Accessibility: Purely visual. Keep numbers as real text (not images) so screen readers and copy and paste still work.
+  Porting: One line: font-variant-numeric: tabular-nums on the number or its column. Right-align money columns. The ticking timer is demo only.
+  How to reuse: everything is scoped under the class uc-tabular-numbers, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric https://jakub.kr/work/concentric-border-radius
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-tabular-numbers {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-tabular-numbers .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-tabular-numbers {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-tabular-numbers * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-tabular-numbers {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-tabular-numbers button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-tabular-numbers button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-tabular-numbers button:focus-visible,
+      .uc-tabular-numbers [tabindex]:focus-visible,
+      .uc-tabular-numbers[tabindex]:focus-visible,
+      .uc-tabular-numbers input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-tabular-numbers input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-tabular-numbers svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-tabular-numbers small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-tabular-numbers *,
+        .uc-tabular-numbers *:before,
+        .uc-tabular-numbers *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-tabular-numbers .cmp,
+      .uc-tabular-numbers.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-tabular-numbers .cmp-b,
+      .uc-tabular-numbers.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-tabular-numbers .cmp-b[aria-pressed="true"],
+      .uc-tabular-numbers.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-tabular-numbers .tn,
+      .uc-tabular-numbers.tn {
+        width: 200px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid rgb(255 255 255 / 0.08);
+      }
+      .uc-tabular-numbers .tn-h,
+      .uc-tabular-numbers.tn-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 11px;
+        color: var(--mute);
+        margin-bottom: 10px;
+      }
+      .uc-tabular-numbers .tn-t,
+      .uc-tabular-numbers.tn-t {
+        color: var(--sky);
+      }
+      .uc-tabular-numbers .tn-rows,
+      .uc-tabular-numbers.tn-rows {
+        list-style: none;
+        display: grid;
+        gap: 6px;
+      }
+      .uc-tabular-numbers .tn-rows li,
+      .uc-tabular-numbers.tn-rows li,
+      .uc-tabular-numbers .tn-tot,
+      .uc-tabular-numbers.tn-tot {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+      }
+      .uc-tabular-numbers .tn-rows span,
+      .uc-tabular-numbers.tn-rows span,
+      .uc-tabular-numbers .tn-tot span,
+      .uc-tabular-numbers.tn-tot span {
+        color: var(--mute);
+      }
+      .uc-tabular-numbers .tn b,
+      .uc-tabular-numbers.tn b {
+        font-weight: 600;
+      }
+      .uc-tabular-numbers .tn-tot,
+      .uc-tabular-numbers.tn-tot {
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid rgb(255 255 255 / 0.08);
+      }
+      .uc-tabular-numbers .tn-tot b,
+      .uc-tabular-numbers.tn-tot b {
+        font-size: 16px;
+      }
+      .uc-tabular-numbers .num,
+      .uc-tabular-numbers.num {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .uc-tabular-numbers .before .num,
+      .uc-tabular-numbers.before .num {
+        font-variant-numeric: proportional-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-tabular-numbers">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <figure class="tn">
+        <figcaption class="tn-h">
+          <span>Live revenue</span><span class="tn-t num" aria-label="Elapsed time">00:00.0</span>
+        </figcaption>
+        <ul class="tn-rows">
+          <li><span>Pune</span><b class="num">$5,369.22</b></li>
+          <li><span>Mumbai</span><b class="num">$7,057.93</b></li>
+          <li><span>Nagpur</span><b class="num">$1,111.06</b></li>
+        </ul>
+        <p class="tn-tot"><span>Total</span><b class="num">$13,538.21</b></p>
+      </figure>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-tabular-numbers");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const fmt = (n) =>
+            "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const vals = [5369.22, 7057.93, 1111.06],
+            cells = $$(".tn-rows b"),
+            t0 = Date.now();
+          const tick = () => {
+            if (!s.isConnected) return clearInterval(id);
+            vals.forEach((v, i) => {
+              vals[i] = Math.max(0, v + (Math.random() * 90 - 30));
+              cells[i].textContent = fmt(vals[i]);
+            });
+            $(".tn-tot b").textContent = fmt(vals.reduce((a, b) => a + b, 0));
+            const e = (Date.now() - t0) / 1000;
+            $(".tn-t").textContent =
+              String(Math.floor(e / 60)).padStart(2, "0") +
+              ":" +
+              (e % 60).toFixed(1).padStart(4, "0");
+          };
+          const id = setInterval(tick, still ? 1500 : 250);
+          tick();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

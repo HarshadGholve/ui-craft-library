@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Origin-aware popover</title>
+    <!--
+  Origin-aware popover (polish) from ui-craft-library.
+  Idea: A menu grows out of the button that opened it, because its transform-origin is set to the corner nearest that button.
+  Use: Dropdown menus, popovers, tooltips, context menus, select lists, any panel anchored to a trigger.
+  Avoid: Centred modals and dialogs, which have no anchor and should scale from the centre.
+  Timing: Open 180ms ease-out from scale(.95); close 120ms
+  Accessibility: Use a real button with aria-expanded and aria-controls; close on Escape and return focus to the button. With reduced motion, fade only.
+  Porting: .menu{transform-origin:top left} when it opens below and to the right of the trigger; switch the origin when the menu flips. Component libraries expose it: Radix --radix-dropdown-menu-content-transform-origin, Base UI --transform-origin. The Before and After switch is demo only.
+  How to reuse: everything is scoped under the class uc-origin-aware-popover, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://emilkowal.ski/ui/7-practical-animation-tips https://developer.mozilla.org/docs/Web/CSS/transform-origin
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-origin-aware-popover {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-origin-aware-popover .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-origin-aware-popover {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-origin-aware-popover * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-origin-aware-popover {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-origin-aware-popover button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-origin-aware-popover button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-origin-aware-popover button:focus-visible,
+      .uc-origin-aware-popover [tabindex]:focus-visible,
+      .uc-origin-aware-popover[tabindex]:focus-visible,
+      .uc-origin-aware-popover input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-origin-aware-popover input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-origin-aware-popover svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-origin-aware-popover small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-origin-aware-popover *,
+        .uc-origin-aware-popover *:before,
+        .uc-origin-aware-popover *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-origin-aware-popover .cmp,
+      .uc-origin-aware-popover.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-origin-aware-popover .cmp-b,
+      .uc-origin-aware-popover.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-origin-aware-popover .cmp-b[aria-pressed="true"],
+      .uc-origin-aware-popover.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-origin-aware-popover .op,
+      .uc-origin-aware-popover.op {
+        position: absolute;
+        top: 34px;
+        left: 26px;
+      }
+      .uc-origin-aware-popover .op-btn,
+      .uc-origin-aware-popover.op-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 10px;
+      }
+      .uc-origin-aware-popover .op-btn svg,
+      .uc-origin-aware-popover.op-btn svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-origin-aware-popover .op-btn[aria-expanded="true"] svg,
+      .uc-origin-aware-popover.op-btn[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+      .uc-origin-aware-popover .op-menu,
+      .uc-origin-aware-popover.op-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        width: 150px;
+        display: grid;
+        padding: 5px;
+        border-radius: 12px;
+        background: #1b2147;
+        border: 1px solid rgb(255 255 255 / 0.1);
+        box-shadow:
+          0 1px 1px #0004,
+          0 8px 16px #0005,
+          0 20px 40px #0006;
+        transform-origin: top left;
+        opacity: 0;
+        transform: scale(0.95);
+        visibility: hidden;
+        transition:
+          opacity 0.12s ease-out,
+          transform 0.12s ease-out,
+          visibility 0s 0.12s;
+      }
+      .uc-origin-aware-popover .op-menu.open,
+      .uc-origin-aware-popover.op-menu.open {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+        transition:
+          opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+      .uc-origin-aware-popover .op-menu button,
+      .uc-origin-aware-popover.op-menu button {
+        border: 0;
+        background: none;
+        text-align: left;
+        padding: 7px 9px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      .uc-origin-aware-popover .op-menu button:hover,
+      .uc-origin-aware-popover.op-menu button:hover,
+      .uc-origin-aware-popover .op-menu button:focus-visible,
+      .uc-origin-aware-popover.op-menu button:focus-visible {
+        background: rgb(255 255 255 / 0.08);
+      }
+      .uc-origin-aware-popover .before .op-menu,
+      .uc-origin-aware-popover.before .op-menu {
+        transform-origin: center;
+      }
+      .uc-origin-aware-popover .op-cap,
+      .uc-origin-aware-popover.op-cap {
+        position: absolute;
+        bottom: 12px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-origin-aware-popover">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="op">
+        <button
+          type="button"
+          class="op-btn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="op-menu"
+        >
+          Options <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <div class="op-menu" id="op-menu" role="menu" aria-label="Options">
+          <button type="button" role="menuitem">Rename</button
+          ><button type="button" role="menuitem">Duplicate</button
+          ><button type="button" role="menuitem">Share</button>
+        </div>
+      </div>
+      <p class="op-cap" data-demo>Open it a few times and watch where it grows from.</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-origin-aware-popover");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const btn = $(".op-btn"),
+            m = $(".op-menu");
+          const set = (o) => {
+            m.classList.toggle("open", o);
+            btn.setAttribute("aria-expanded", String(o));
+            if (o) m.querySelector("button").focus();
+          };
+          btn.onclick = () => set(!m.classList.contains("open"));
+          m.onkeydown = (e) => {
+            const items = $$(".op-menu button"),
+              i = items.indexOf(e.target.closest("button"));
+            if (e.key === "Escape") {
+              set(false);
+              btn.focus();
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+            }
+          };
+          $$(".op-menu button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                set(false);
+                btn.focus();
+              }),
+          );
+          s.addEventListener("pointerdown", (e) => {
+            if (!e.target.closest(".op")) set(false);
+          });
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                set(false);
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

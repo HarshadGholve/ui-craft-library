@@ -13,3 +13,4 @@ port: One digit column per character; rebuild the columns when the number of dig
 
 Code: `skills/ui-craft/code/number-odometer.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/signature.js`, block `ui('number-odometer', ...)`
+Related: [Tabular numbers](tabular-numbers.md) keeps the digit columns the same width.

@@ -14,3 +14,4 @@ Code: `skills/ui-craft/code/modal-pop.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/overlays.js`, block `ui('modal-pop', ...)`
 
 Related: [Figure-ground](figure-ground.md) explains why the backdrop matters.
+Related: [Origin-aware popover](origin-aware-popover.md) is the anchored counterpart: menus grow from their button, dialogs stay centred.

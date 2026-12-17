@@ -11,3 +11,4 @@ timing: Ease in-out, 200-500ms
 
 Code: `skills/ui-craft/code/slow-in-slow-out.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/motion.js`, block `ui('slow-in-slow-out', ...)`
+Related: [Strong ease-out](strong-ease-out.md) is the curve to use for things that appear or respond to a tap.
