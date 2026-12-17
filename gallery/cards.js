@@ -10,6 +10,16 @@ window.CARDS=[
 "timing": "300ms"
 },
 {
+"name": "Anticipation wind-up",
+"slug": "anticipation",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "A small pull back before the big move, so people see it coming.",
+"use": "Send, swipe away, launch moments.",
+"avoid": "Frequent actions, where the wind-up only adds delay.",
+"timing": "Wind-up 150-200ms, move 350-500ms"
+},
+{
 "name": "Avatar fan-out",
 "slug": "avatar-fan-out",
 "category": "lists",
@@ -30,11 +40,21 @@ window.CARDS=[
 "timing": "500ms, 70ms stagger"
 },
 {
+"name": "Bigger hit areas",
+"slug": "bigger-hit-areas",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "The tappable area can be bigger than the icon looks.",
+"use": "Close buttons, small icons, table row actions.",
+"avoid": "Targets packed so close their hit areas overlap.",
+"timing": "Not an animation; aim for 44px"
+},
+{
 "name": "Card flip",
 "slug": "card-flip",
 "category": "lists",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "The card turns to show its back.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "The card turns to show its back; perspective gives it real depth.",
 "use": "Payment cards, flashcards.",
 "avoid": "Both sides are needed at once.",
 "timing": "600ms"
@@ -143,7 +163,7 @@ window.CARDS=[
 "name": "Doherty threshold",
 "slug": "doherty-threshold",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
 "idea": "Respond within 400ms so the flow is not broken.",
 "use": "Likes, saves and other optimistic updates.",
 "avoid": "Payments that must wait for the server.",
@@ -163,7 +183,7 @@ window.CARDS=[
 "name": "Download",
 "slug": "download",
 "category": "feedback",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DfphRvFBx54/",
 "idea": "The arrow drops and becomes a tick.",
 "use": "File downloads.",
 "avoid": "Instant saves.",
@@ -190,6 +210,16 @@ window.CARDS=[
 "timing": "700ms loop"
 },
 {
+"name": "Exaggerated feedback",
+"slug": "exaggerated-feedback",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Push the reaction a little further than real life so it is noticed.",
+"use": "Wrong PIN, failed sign-in, invalid field.",
+"avoid": "Success states that happen often.",
+"timing": "Shake about 360ms"
+},
+{
 "name": "Expand the same element",
 "slug": "expand-same-element",
 "category": "signature",
@@ -203,7 +233,7 @@ window.CARDS=[
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
 "idea": "Bigger, closer targets are quicker to hit.",
 "use": "Placing primary actions.",
 "avoid": "Do not enlarge dangerous actions.",
@@ -218,6 +248,26 @@ window.CARDS=[
 "use": "Compact forms.",
 "avoid": "Fields that need long help text.",
 "timing": "180ms"
+},
+{
+"name": "Follow through",
+"slug": "follow-through",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Inner parts keep moving after the body stops, then settle.",
+"use": "Cards, sheets and panels that slide in with content inside.",
+"avoid": "Dense text that must stay readable while moving.",
+"timing": "Body 500ms, parts settle over 800ms, 50ms stagger"
+},
+{
+"name": "Frequency of use",
+"slug": "frequency-of-use",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "The more often something is used, the less it should animate.",
+"use": "Command palettes, keyboard navigation, menus used all day.",
+"avoid": "First-run and rare moments, which can afford motion.",
+"timing": "Instant for repeated actions"
 },
 {
 "name": "Glass KPI card",
@@ -243,7 +293,7 @@ window.CARDS=[
 "name": "Hick's law",
 "slug": "hick-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
 "idea": "More choices make deciding slower.",
 "use": "Menus, pricing, onboarding.",
 "avoid": "Expert tools where all options are needed.",
@@ -258,6 +308,16 @@ window.CARDS=[
 "use": "Copy to tick, sun to moon.",
 "avoid": "Large illustrations.",
 "timing": "200ms"
+},
+{
+"name": "Jakob's law",
+"slug": "jakob-law",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "People expect your app to work like the apps they already use.",
+"use": "Navigation, cart, search, account menus.",
+"avoid": "Places where novelty is the point, like a game.",
+"timing": "Not an animation"
 },
 {
 "name": "Like burst",
@@ -290,6 +350,16 @@ window.CARDS=[
 "timing": "250ms"
 },
 {
+"name": "Miller's law",
+"slug": "miller-law",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "People hold about 7 things at once, so chunk long strings.",
+"use": "Card numbers, phone numbers, codes, IBANs.",
+"avoid": "Values people copy and paste as one block.",
+"timing": "Not an animation"
+},
+{
 "name": "Modal pop",
 "slug": "modal-pop",
 "category": "overlays",
@@ -298,6 +368,16 @@ window.CARDS=[
 "use": "Focused decisions.",
 "avoid": "Information that can stay inline.",
 "timing": "260ms overshoot"
+},
+{
+"name": "Moving in arcs",
+"slug": "move-in-arcs",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Things travel along curves, not straight lines.",
+"use": "Add to cart, fly to favourites, drag and drop return.",
+"avoid": "Tiny moves where a curve cannot be seen.",
+"timing": "600-700ms"
 },
 {
 "name": "Notification bell",
@@ -338,6 +418,26 @@ window.CARDS=[
 "use": "Media controls.",
 "avoid": "One-off actions.",
 "timing": "200ms"
+},
+{
+"name": "Pose to pose",
+"slug": "pose-to-pose",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Set the key poses and let the browser fill in the frames between.",
+"use": "Any multi-step animation; define keyframes, not frames.",
+"avoid": "Hand-timing every frame with steps unless you want a choppy look.",
+"timing": "Depends on the move; ease the whole path"
+},
+{
+"name": "Postel's law",
+"slug": "postel-law",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Accept messy input, give back clean output.",
+"use": "Dates, phone numbers, addresses, search.",
+"avoid": "Fields where a wrong guess is costly, like amounts.",
+"timing": "Not an animation"
 },
 {
 "name": "Progress bar",
@@ -430,6 +530,16 @@ window.CARDS=[
 "timing": "320ms"
 },
 {
+"name": "Secondary action",
+"slug": "secondary-action",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "A small flourish supports the main action without stealing it.",
+"use": "Send, save and publish buttons.",
+"avoid": "Repeated actions, where the flourish gets tiring.",
+"timing": "Flourish under 600ms, alongside the main change"
+},
+{
 "name": "Send to Sent",
 "slug": "send-button",
 "category": "feedback",
@@ -450,6 +560,26 @@ window.CARDS=[
 "timing": "1.4s shimmer"
 },
 {
+"name": "Slow in and slow out",
+"slug": "slow-in-slow-out",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Speed up and slow down; never move at one constant speed.",
+"use": "Almost every UI transition.",
+"avoid": "Spinners and progress that should feel steady.",
+"timing": "Ease in-out, 200-500ms"
+},
+{
+"name": "Snappy timing",
+"slug": "snappy-timing",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Keep UI animations under 300ms so they feel responsive.",
+"use": "Menus, dropdowns, tooltips, hover states.",
+"avoid": "Hero moments that are meant to be watched.",
+"timing": "150-300ms"
+},
+{
 "name": "Spinner",
 "slug": "spinner",
 "category": "loading",
@@ -460,11 +590,21 @@ window.CARDS=[
 "timing": "800ms loop"
 },
 {
+"name": "Squash and stretch",
+"slug": "squash-stretch",
+"category": "motion",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Things squash on impact and stretch in motion, which gives them weight.",
+"use": "App icons, bouncing badges, playful buttons.",
+"avoid": "Serious data screens and long lists.",
+"timing": "600-800ms per bounce"
+},
+{
 "name": "Stage the focus",
 "slug": "stage-the-focus",
 "category": "overlays",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
-"idea": "Everything behind the dialog dims and blurs.",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"idea": "Everything behind the dialog dims and blurs, so the eye goes to one thing.",
 "use": "Modals and command palettes.",
 "avoid": "Users need to read the background.",
 "timing": "250ms"

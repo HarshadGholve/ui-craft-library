@@ -1,0 +1,12 @@
+---
+name: Snappy timing
+slug: snappy-timing
+category: motion
+sources: https://www.instagram.com/reel/DfphRvFBx54/
+idea: Keep UI animations under 300ms so they feel responsive.
+use: Menus, dropdowns, tooltips, hover states.
+avoid: Hero moments that are meant to be watched.
+timing: 150-300ms
+---
+
+Code: `gallery/demos/motion.js`, block `ui('snappy-timing', ...)`

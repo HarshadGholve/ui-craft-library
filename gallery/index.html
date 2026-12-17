@@ -38,9 +38,10 @@ a{color:#38bdf8}
 <script src="demos/lists.js"></script>
 <script src="demos/overlays.js"></script>
 <script src="demos/signature.js"></script>
+<script src="demos/motion.js"></script>
 <script src="demos/principles.js"></script>
 <script>
-const order=['signature','controls','feedback','loading','lists','overlays','principles'];
+const order=['signature','controls','feedback','loading','lists','overlays','motion','principles'];
 const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
 let cat='all';
 const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')).map(c=>{

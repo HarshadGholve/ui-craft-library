@@ -1,0 +1,12 @@
+---
+name: Slow in and slow out
+slug: slow-in-slow-out
+category: motion
+sources: https://www.instagram.com/reel/DfphRvFBx54/
+idea: Speed up and slow down; never move at one constant speed.
+use: Almost every UI transition.
+avoid: Spinners and progress that should feel steady.
+timing: Ease in-out, 200-500ms
+---
+
+Code: `gallery/demos/motion.js`, block `ui('slow-in-slow-out', ...)`
