@@ -1,0 +1,7 @@
+ui('fitts-law',{h:`<div><small>Before</small><button style="padding:1px 5px;font-size:10px">Pay</button></div><div><small>After</small><button class="p" style="padding:18px 34px">Pay now</button></div>`,c:`div{display:grid;gap:12px;justify-items:center;width:45%}button:active{scale:.95}`});
+
+ui('hick-law',{h:`<div><section></section><button>Show fewer / more</button></div>`,c:`div{display:grid;gap:14px;justify-items:center}section{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:260px}span{padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px}`,
+j:({$})=>{let few=false;const all=['Edit','Copy','Share','Archive','Export','Print','Tag','Move','Pin','Mute','Merge','Delete'],draw=()=>$('section').innerHTML=(few?['Edit','Share','More…']:all).map(t=>`<span>${t}</span>`).join('');draw();$('button').onclick=()=>{few=!few;draw()}}});
+
+ui('doherty-threshold',{h:`<div><small>Waits for server</small><button class="a">♡ 129</button></div><div><small>Responds instantly</small><button class="b">♡ 129</button></div>`,c:`div{display:grid;gap:10px;justify-items:center;width:45%}button{width:90px;font-size:17px}.on{color:var(--b);border-color:var(--b)}`,
+j:({$})=>{const flip=b=>{const on=b.classList.toggle('on');b.textContent=(on?'♥ 130':'♡ 129')};const a=$('.a');let t;a.onclick=()=>{clearTimeout(t);t=setTimeout(()=>flip(a),1500)};$('.b').onclick=e=>flip(e.currentTarget)}});

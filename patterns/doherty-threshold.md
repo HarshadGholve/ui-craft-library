@@ -1,0 +1,12 @@
+---
+name: Doherty threshold
+slug: doherty-threshold
+category: principles
+sources: https://www.instagram.com/reel/DgOXXIOtR2O/
+idea: Respond within 400ms so the flow is not broken.
+use: Likes, saves and other optimistic updates.
+avoid: Payments that must wait for the server.
+timing: Under 400ms
+---
+
+Code: `gallery/demos/principles.js`, block `ui('doherty-threshold', ...)`

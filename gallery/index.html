@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI Craft Library</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(60% 40% at 10% 0,#7c6cff33,transparent),radial-gradient(50% 35% at 100% 5%,#ff6b9d26,transparent),#0a0d1f;color:#eef1ff;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:0 16px 60px}
+header{max-width:1180px;margin:auto;padding:36px 0 14px}
+h1{font-size:clamp(32px,7vw,60px);letter-spacing:-.03em;line-height:1}
+h1 span{background:linear-gradient(90deg,#7c6cff,#ff6b9d,#ffb648);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#8b93b8;margin-top:10px}
+.bar{position:sticky;top:0;z-index:20;max-width:1180px;margin:0 auto 16px;padding:10px 0;background:#0a0d1fee;display:flex;gap:8px;overflow-x:auto}
+.bar input,.bar button{font:inherit;color:inherit;background:#171d3a;border:1px solid #2a3158;border-radius:20px;padding:7px 14px;flex:none}
+.bar input{width:170px}
+.bar button[aria-pressed=true]{background:#7c6cff;border-color:transparent}
+main{max-width:1180px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+article{background:#10142bcc;border:1px solid #232a50;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+article.wide{grid-column:1/-1}
+.stage{height:220px;border-bottom:1px solid #232a50}
+.info{padding:14px 16px 16px;display:grid;gap:6px;font-size:13px;color:#8b93b8}
+h2{font-size:16px;color:#eef1ff}
+.info b{color:#c9cefa;font-weight:600}
+a{color:#38bdf8}
+</style>
+</head>
+<body>
+<header><h1>UI <span>Craft</span> Library</h1><p><b id="count"></b> patterns. Tap, hover or drag any demo.</p></header>
+<nav class="bar" aria-label="Filter"><input type="search" placeholder="Search patterns" aria-label="Search patterns"></nav>
+<main></main>
+<script src="core.js"></script>
+<script src="cards.js"></script>
+<script src="demos/controls.js"></script>
+<script src="demos/feedback.js"></script>
+<script src="demos/loading.js"></script>
+<script src="demos/lists.js"></script>
+<script src="demos/overlays.js"></script>
+<script src="demos/signature.js"></script>
+<script src="demos/principles.js"></script>
+<script>
+const order=['signature','controls','feedback','loading','lists','overlays','principles'];
+const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
+let cat='all';
+const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')).map(c=>{
+  const el=document.createElement('article');if(c.slug==='liquid-auth-swap')el.className='wide';
+  el.innerHTML=`<div class="stage"></div><div class="info"><h2></h2><p class="i"></p><p><b>Use:</b> <span class="u"></span></p><p><b>Avoid:</b> <span class="v"></span></p><p><b>Timing:</b> <span class="t"></span></p><p class="l"></p></div>`;
+  const set=(s,v)=>el.querySelector(s).textContent=v;
+  set('h2',c.name);set('.i',c.idea);set('.u',c.use);set('.v',c.avoid);set('.t',c.timing);
+  c.sources.split(' ').forEach((u,i,a)=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent='Source reel'+(a.length>1?' '+(i+1):'');el.querySelector('.l').append(l,' ')});
+  main.append(el);mount(el.querySelector('.stage'),c.slug);return{el,c};
+});
+const apply=()=>{let n=0;items.forEach(({el,c})=>{const show=(cat==='all'||c.category===cat)&&(c.name+' '+c.idea+' '+c.use).toLowerCase().includes(q.value.toLowerCase());el.style.display=show?'':'none';n+=show});document.getElementById('count').textContent=n};
+['all',...order].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',k==='all');b.onclick=()=>{cat=k;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()};bar.append(b)});
+q.oninput=apply;apply();
+</script>
+</body>
+</html>

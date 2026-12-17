@@ -1,0 +1,22 @@
+ui('spinner',{h:`<i role="status" aria-label="Loading"></i>`,c:`i{width:52px;height:52px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--a);animation:r .8s linear infinite}@keyframes r{to{rotate:360deg}}`});
+
+ui('progress-bar',{h:`<button aria-label="Replay"><i><u></u></i><b>0%</b></button>`,c:`button{width:220px;background:none;border:0;display:grid;gap:8px;text-align:left}i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--ok))}`,
+j:({$})=>{let id;const run=()=>{cancelAnimationFrame(id);const t0=performance.now();const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));$('u').style.width=p*100+'%';$('b').textContent=Math.round(p*100)+'%';if(p<1)id=requestAnimationFrame(f)};id=requestAnimationFrame(f)};$('button').onclick=run;run()}});
+
+ui('progress-ring',{h:`<button aria-label="Replay"><svg width="110" viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" pathLength="100" cx="22" cy="22" r="18"/></svg><b>68%</b></button>`,c:`button{position:relative;background:none;border:0;display:grid;place-items:center}b{position:absolute;font-size:22px}circle{stroke-width:5}.t{stroke:var(--line)}.v{stroke:var(--a);stroke-dasharray:100;stroke-dashoffset:32;transform:rotate(-90deg);transform-origin:center}.go .v{animation:d .9s ease-out}@keyframes d{from{stroke-dashoffset:100}}`,
+j:({$})=>{const b=$('button');replay(b);b.onclick=()=>replay(b)}});
+
+ui('dot-loader',{h:`<i></i><i></i><i></i>`,c:`i{width:16px;height:16px;border-radius:50%;background:var(--a);animation:b .9s ease-in-out infinite}i:nth-child(2){background:var(--b);animation-delay:.15s}i:nth-child(3){background:var(--warm);animation-delay:.3s}@keyframes b{30%{transform:translateY(-16px)}60%{transform:none}}`});
+
+ui('skeleton',{h:`<div><i class="h"></i><p><i class="o"></i><span><i></i><i></i></span></p></div>`,c:`div{width:220px}i{display:block;height:10px;border-radius:6px;background:linear-gradient(100deg,var(--card) 30%,#2f3766 50%,var(--card) 70%) 0/300% 100%;animation:s 1.4s linear infinite}.h{height:80px;border-radius:12px;margin-bottom:12px}p{display:flex;gap:10px}.o{width:34px;height:34px;border-radius:50%}span{flex:1;display:grid;gap:8px;align-content:center}span i:last-child{width:60%}@keyframes s{from{background-position:100% 0}to{background-position:0 0}}`});
+
+ui('connecting',{h:`<svg width="100" viewBox="0 0 24 24" aria-label="Connecting"><path d="M2 8.5a15 15 0 0120 0"/><path d="M5.5 12.5a10 10 0 0113 0"/><path d="M9 16.5a5 5 0 016 0"/><path d="M12 20h0"/></svg>`,c:`path{color:var(--ok);animation:w 1.2s infinite both}path:nth-child(3){animation-delay:.2s}path:nth-child(2){animation-delay:.4s}path:nth-child(1){animation-delay:.6s}@keyframes w{0%,100%{opacity:.18}30%{opacity:1}}`});
+
+ui('charging',{h:`<div><i></i></div><b>⚡</b>`,c:`div{width:120px;height:56px;border:3px solid var(--ink);border-radius:14px;padding:5px;position:relative}div:after{content:'';position:absolute;right:-9px;top:16px;width:6px;height:18px;border-radius:0 4px 4px 0;background:var(--ink)}i{display:block;height:100%;border-radius:7px;background:var(--ok);transform-origin:left;animation:c 2.4s ease-in-out infinite}b{font-size:26px}@keyframes c{from{transform:scaleX(.12);background:var(--warm)}80%,to{transform:scaleX(1)}}`});
+
+ui('equalizer',{h:`<div>${[.5,.9,.3,.7,.55,.8].map((d,i)=>`<i style="animation-delay:-${d}s;background:${['#7c6cff','#ff6b9d','#ffb648'][i%3]}"></i>`).join('')}</div>`,c:`div{display:flex;gap:7px;align-items:flex-end;height:80px}i{width:10px;height:100%;border-radius:5px;transform-origin:bottom;animation:e .7s ease-in-out infinite alternate}@keyframes e{from{transform:scaleY(.15)}}`});
+
+ui('play-pause',{h:`<button class="p" aria-label="Play">▶</button>`,c:`button{width:76px;height:76px;border-radius:50%;font-size:26px;background:var(--warm)}`,
+j:({$})=>{const b=$('button');b.onclick=()=>{const p=b.textContent==='▶';b.textContent=p?'❚❚':'▶';b.setAttribute('aria-label',p?'Pause':'Play');b.animate([{transform:'scale(.82)'},{transform:'scale(1.06)'},{}],200)}}});
+
+ui('typing',{h:`<div role="status" aria-label="Typing"><i></i><i></i><i></i></div>`,c:`div{display:flex;gap:6px;background:var(--card);padding:16px 18px;border-radius:20px 20px 20px 4px}i{width:9px;height:9px;border-radius:50%;background:var(--mute);animation:t 1s infinite}i:nth-child(2){animation-delay:.15s}i:nth-child(3){animation-delay:.3s}@keyframes t{30%{transform:translateY(-6px);background:var(--ink)}}`});
