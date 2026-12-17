@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 93 interaction, animation and usability patterns, each with readable, scoped, working code.
+description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 97 interaction, animation and usability patterns, each with readable, scoped, working code.
 ---
 
 # UI Craft

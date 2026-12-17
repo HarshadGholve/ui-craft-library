@@ -11,6 +11,17 @@ window.CARDS=[
 "a11y": "Use a button with aria-expanded and aria-controls for each header; the panel stays in the tab order only when open."
 },
 {
+"name": "Aesthetic-usability effect",
+"slug": "aesthetic-usability",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People find a good-looking app easier to use and forgive it more, so the same feature feels better when it is designed with care.",
+"use": "First screens, home dashboards, onboarding, anything people judge in the first few seconds.",
+"avoid": "Treating polish as a fix; a pretty screen can hide real usability problems in testing, so test the flow, not the looks.",
+"timing": "Not an animation",
+"a11y": "Keep contrast at 4.5:1 for text on photos and dark cards; add a scrim behind text over images."
+},
+{
 "name": "Anticipation wind-up",
 "slug": "anticipation",
 "category": "motion",
@@ -214,7 +225,7 @@ window.CARDS=[
 "name": "Doherty threshold",
 "slug": "doherty-threshold",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "Respond within 400ms so the flow is not broken.",
 "use": "Likes, saves and other optimistic updates.",
 "avoid": "Payments that must wait for the server.",
@@ -315,7 +326,7 @@ window.CARDS=[
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "Bigger, closer targets are quicker to hit.",
 "use": "Placing primary actions.",
 "avoid": "Do not enlarge dangerous actions.",
@@ -378,6 +389,17 @@ window.CARDS=[
 "port": "The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live."
 },
 {
+"name": "Goal-gradient effect",
+"slug": "goal-gradient",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People speed up as they get closer to a goal, so show progress and count the steps they have already done.",
+"use": "Onboarding checklists, profile completion, sign-up flows, loyalty cards.",
+"avoid": "Fake progress people did not earn; only start above 0% for steps that are really done, such as creating the account.",
+"timing": "Bar fills in 450ms with an ease-out",
+"a11y": "Use a progressbar with aria-valuenow and a visible percentage, real checkboxes for the steps, and announce the new percentage politely."
+},
+{
 "name": "Grid to list",
 "slug": "grid-list",
 "category": "lists",
@@ -392,7 +414,7 @@ window.CARDS=[
 "name": "Hick's law",
 "slug": "hick-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "More choices make deciding slower.",
 "use": "Menus, pricing, onboarding.",
 "avoid": "Expert tools where all options are needed.",
@@ -413,7 +435,7 @@ window.CARDS=[
 "name": "Jakob's law",
 "slug": "jakob-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "People expect your app to work like the apps they already use.",
 "use": "Navigation, cart, search, account menus.",
 "avoid": "Places where novelty is the point, like a game.",
@@ -481,9 +503,9 @@ window.CARDS=[
 "name": "Miller's law",
 "slug": "miller-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
-"idea": "People hold about 7 things at once, so chunk long strings.",
-"use": "Card numbers, phone numbers, codes, IBANs.",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People hold only a few things in mind at once, so chunk long strings and split long forms.",
+"use": "Card numbers, phone numbers, codes, IBANs, long sign-up forms.",
 "avoid": "Values people copy and paste as one block.",
 "timing": "Not an animation"
 },
@@ -577,6 +599,17 @@ window.CARDS=[
 "timing": "Tick fills and draws in 250ms per rule",
 "a11y": "Tie the list to the input with aria-describedby, give each rule a hidden done / not yet text, and put the submit result in a polite live region. Offer a Show password button with aria-pressed.",
 "port": "Port only the After state: drop the data-demo switch and the generic Before message. Keep the rules in sync with the server's real policy."
+},
+{
+"name": "Peak-end rule",
+"slug": "peak-end",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People judge an experience by its best moment and its last one, so make the end of a flow feel like a reward.",
+"use": "The end of onboarding, a finished checkout, a completed workout or lesson, a first goal reached.",
+"avoid": "Celebrating routine actions; save it for real milestones, or it becomes noise.",
+"timing": "Check draws in 450ms, confetti 900ms, then the screen settles",
+"a11y": "Announce the success in a status region, skip the confetti when the user prefers reduced motion, and move focus to the next action."
 },
 {
 "name": "Play and pause",
@@ -1031,5 +1064,16 @@ window.CARDS=[
 "timing": "Ring offset 150ms",
 "a11y": "Style :focus-visible with at least 3:1 contrast against the background and a 2px or thicker ring; never remove the outline without a replacement.",
 "port": "Port only the After state: drop the data-demo switch, the Tab button and the .demo-ring class (it only fakes keyboard focus for the gallery)."
+},
+{
+"name": "Von Restorff effect",
+"slug": "von-restorff",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "The one thing that looks different is the one people notice and remember, so give only the main action the accent colour.",
+"use": "Primary buttons, the recommended plan on a pricing page, the one new or urgent item in a list.",
+"avoid": "Colouring every tag, row and button; when everything is loud, nothing stands out.",
+"timing": "Not an animation",
+"a11y": "Do not rely on colour alone: the standout item also differs in size, weight or position, and its text keeps 4.5:1 contrast."
 }
 ];
