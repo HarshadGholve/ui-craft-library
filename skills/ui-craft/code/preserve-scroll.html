@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Keep scroll position</title>
+    <!--
+  Keep scroll position (usability) from ui-craft-library.
+  Idea: Going back to a list puts people exactly where they were, with focus on the item they opened.
+  Use: Product lists, feeds, search results, tables people drill into.
+  Avoid: Restoring scroll after the list content has changed order; jump to the top then.
+  Timing: Detail slides in over 280ms; the return is instant
+  Accessibility: Return focus to the item that was opened so keyboard and screen reader users keep their place too.
+  Porting: Port only the After state. For full page loads keep history.scrollRestoration = 'auto' and avoid scrolling on load; if you render the list late, save scrollY on pagehide (sessionStorage) and restore it on pageshow once the list exists. In a single-page app keep the list mounted, or save its scrollTop per route.
+  How to reuse: everything is scoped under the class uc-preserve-scroll, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-preserve-scroll {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-preserve-scroll .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-preserve-scroll {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-preserve-scroll * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-preserve-scroll {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-preserve-scroll button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-preserve-scroll button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-preserve-scroll button:focus-visible,
+      .uc-preserve-scroll [tabindex]:focus-visible,
+      .uc-preserve-scroll[tabindex]:focus-visible,
+      .uc-preserve-scroll input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-preserve-scroll input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-preserve-scroll svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-preserve-scroll small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-preserve-scroll *,
+        .uc-preserve-scroll *:before,
+        .uc-preserve-scroll *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-preserve-scroll .cmp,
+      .uc-preserve-scroll.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-preserve-scroll .cmp-b,
+      .uc-preserve-scroll.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-preserve-scroll .cmp-b[aria-pressed="true"],
+      .uc-preserve-scroll.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-preserve-scroll .win,
+      .uc-preserve-scroll.win {
+        position: relative;
+        width: 168px;
+        height: 184px;
+        border-radius: 16px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .uc-preserve-scroll .list,
+      .uc-preserve-scroll.list {
+        height: 100%;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      .uc-preserve-scroll .hd,
+      .uc-preserve-scroll.hd {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px 12px 8px;
+        font-size: 12px;
+        font-weight: 650;
+        background: #0e1330;
+      }
+      .uc-preserve-scroll .items,
+      .uc-preserve-scroll.items {
+        list-style: none;
+      }
+      .uc-preserve-scroll .item,
+      .uc-preserve-scroll.item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        border-top: 1px solid #ffffff0d;
+        border-radius: 0;
+        background: none;
+        font-size: 11px;
+        text-align: left;
+      }
+      .uc-preserve-scroll .item:hover,
+      .uc-preserve-scroll.item:hover {
+        background: #ffffff08;
+      }
+      .uc-preserve-scroll .sw,
+      .uc-preserve-scroll.sw {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        flex: none;
+      }
+      .uc-preserve-scroll .pr,
+      .uc-preserve-scroll.pr {
+        margin-left: auto;
+        color: var(--mute);
+      }
+      .uc-preserve-scroll .detail[hidden],
+      .uc-preserve-scroll.detail[hidden] {
+        display: none;
+      }
+      .uc-preserve-scroll .detail,
+      .uc-preserve-scroll.detail {
+        position: absolute;
+        inset: 0;
+        padding: 12px;
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        background: #0e1330;
+        animation: uc-preserve-scroll-slide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-preserve-scroll-slide {
+        from {
+          transform: translateX(30%);
+          opacity: 0;
+        }
+      }
+      .uc-preserve-scroll .back,
+      .uc-preserve-scroll.back {
+        justify-self: start;
+        border: 0;
+        background: none;
+        padding: 0;
+        font-size: 11px;
+        color: var(--sky);
+      }
+      .uc-preserve-scroll .dn,
+      .uc-preserve-scroll.dn {
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .uc-preserve-scroll .dp,
+      .uc-preserve-scroll.dp {
+        font-size: 11px;
+        color: var(--mute);
+        line-height: 1.5;
+      }
+      .uc-preserve-scroll .toast,
+      .uc-preserve-scroll.toast {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        font-size: 10.5px;
+        text-align: center;
+        color: #fff;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.25s;
+      }
+      .uc-preserve-scroll .toast.show,
+      .uc-preserve-scroll.toast.show {
+        opacity: 1;
+        transform: none;
+      }
+      .uc-preserve-scroll .toast.good,
+      .uc-preserve-scroll.toast.good {
+        background: #16855a;
+      }
+      .uc-preserve-scroll .toast.bad,
+      .uc-preserve-scroll.toast.bad {
+        background: #c0392b;
+      }
+      .uc-preserve-scroll .cap,
+      .uc-preserve-scroll.cap {
+        width: 96px;
+        font-size: 11px;
+        color: var(--mute);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-preserve-scroll">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="win">
+        <div class="list">
+          <p class="hd">Shop all</p>
+          <ul class="items"></ul>
+        </div>
+        <div class="detail" hidden>
+          <button type="button" class="back">‹ Back to list</button>
+          <p class="dn"></p>
+          <p class="dp"></p>
+        </div>
+        <p class="toast" role="status"></p>
+      </div>
+      <p class="cap" data-demo>Scroll down, open an item, then go back.</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-preserve-scroll");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const data = [
+            ["Vanilla whey", "#e8d9b0", "$54.99"],
+            ["Chocolate whey", "#6b4226", "$54.99"],
+            ["Strawberry", "#f08fa0", "$54.99"],
+            ["Matcha plant", "#8fbf6a", "$59.99"],
+            ["Salted caramel", "#d99a4e", "$57.99"],
+            ["Cookies and cream", "#cfcfcf", "$57.99"],
+            ["Banana", "#f3d36b", "$52.99"],
+            ["Mocha", "#8a5a3c", "$56.99"],
+            ["Blueberry", "#5b6fd6", "$55.99"],
+            ["Mint chip", "#7fd1b9", "$55.99"],
+            ["Coconut", "#f5efe6", "$53.99"],
+            ["Peanut butter", "#c58b4b", "$58.99"],
+          ];
+          const list = $(".list"),
+            detail = $(".detail"),
+            toast = $(".toast");
+          let y = 0,
+            last = 0,
+            tt;
+          $(".items").innerHTML = data
+            .map(
+              ([n, c, p], i) =>
+                `<li><button type="button" class="item" data-i="${i}"><span class="sw" style="background:${c}"></span>${n}<span class="pr">${p}</span></button></li>`,
+            )
+            .join("");
+          const say = (t, good) => {
+            clearTimeout(tt);
+            toast.textContent = t;
+            toast.className = "toast show " + (good ? "good" : "bad");
+            tt = setTimeout(() => (toast.className = "toast"), 1800);
+          };
+          $$(".item").forEach(
+            (b) =>
+              (b.onclick = () => {
+                last = +b.dataset.i;
+                y = list.scrollTop;
+                $(".dn").textContent = data[last][0];
+                $(".dp").textContent =
+                  "Sample product page. " + data[last][2] + " for 1 kg, about 33 servings.";
+                list.hidden = true;
+                detail.hidden = false;
+                $(".back").focus();
+              }),
+          );
+          $(".back").onclick = () => {
+            detail.hidden = true;
+            list.hidden = false;
+            if (s.classList.contains("before")) {
+              list.scrollTop = 0;
+              say("Back at the top. Where was I?", false);
+            } else {
+              list.scrollTop = y;
+              $$(".item")[last].focus({ preventScroll: true });
+              say("Right where you left off", true);
+            }
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                detail.hidden = true;
+                list.hidden = false;
+                list.scrollTop = 0;
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

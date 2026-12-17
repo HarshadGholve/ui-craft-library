@@ -11,3 +11,4 @@ timing: Not an animation
 
 Code: `skills/ui-craft/code/fitts-law.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/principles.js`, block `ui('fitts-law', ...)`
+Related: [Main button in one spot](sticky-primary-action.md) keeps the primary action in the same reachable place.

@@ -229,6 +229,18 @@ window.CARDS=[
 "a11y": "Decorative: aria-hidden=\"true\", and show the playing state in text or on the play button."
 },
 {
+"name": "Errors explain the fix",
+"slug": "errors-explain-fix",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "The error message says what to change, with an example, instead of just saying it is wrong.",
+"use": "Any form validation: email, phone, dates, passwords.",
+"avoid": "Specific sign-in errors such as 'no account with this email': they let attackers check which emails are registered. Keep sign-in failures generic.",
+"timing": "Tick draws in 300ms; one 240ms shake on submit only",
+"a11y": "Link the message with aria-describedby, set aria-invalid, announce it in a polite live region and move focus to the field on submit. Validate on blur and submit, then live while the user fixes it.",
+"port": "Port only the After state: drop the data-demo switch and the before branch of the message. Keep the specific messages and their order."
+},
+{
 "name": "Exaggerated feedback",
 "slug": "exaggerated-feedback",
 "category": "motion",
@@ -250,6 +262,18 @@ window.CARDS=[
 "avoid": "Unrelated destinations.",
 "timing": "400ms",
 "a11y": "The card trigger needs aria-expanded; move focus into the detail view and back when it closes."
+},
+{
+"name": "Explain disabled buttons",
+"slug": "explain-disabled",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "A button that cannot be used yet says why, right below it, and points to the fix when pressed.",
+"use": "Forms with required checks, terms boxes, quotas.",
+"avoid": "Hiding the reason in a tooltip; touch users never see it.",
+"timing": "Nudge highlight 600ms",
+"a11y": "Use aria-disabled=\"true\" instead of disabled so the button stays focusable, link the reason with aria-describedby, and move focus to what needs fixing when it is pressed.",
+"port": "Port only the After state: drop the data-demo switch and the before branch (which uses the plain disabled attribute)."
 },
 {
 "name": "Fitts's law",
@@ -348,6 +372,18 @@ window.CARDS=[
 "timing": "Not an animation"
 },
 {
+"name": "Labels above inputs",
+"slug": "labels-above-inputs",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "Every field keeps a visible label above it; placeholders only show an example.",
+"use": "All forms, above all ones people come back to and edit.",
+"avoid": "Placeholder-only fields: the hint vanishes as soon as someone types.",
+"timing": "Focus ring 200ms",
+"a11y": "Use a real label element tied with for and id; never rely on placeholder text as the label.",
+"port": "Port only the After state: drop the data-demo switch and the .before rules."
+},
+{
 "name": "Like burst",
 "slug": "like-burst",
 "category": "feedback",
@@ -436,6 +472,18 @@ window.CARDS=[
 "port": "One digit column per character; rebuild the columns when the number of digits changes. Format the number for the locale before splitting it."
 },
 {
+"name": "Obvious selected state",
+"slug": "obvious-selection",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "The chosen option gets a strong border, a filled check and bolder text, not just a faint tint.",
+"use": "Plans, shipping speeds, sizes, any pick-one card list.",
+"avoid": "Relying on colour alone; the check mark and weight carry it for colour-blind users.",
+"timing": "Border and fill 200ms, check draws in 250ms",
+"a11y": "Keep native radio inputs inside a fieldset with a legend so arrow keys work, and show focus on the whole card with :has(:focus-visible).",
+"port": "Port only the After state: drop the data-demo switch and the .before rules. Uses :has(), supported in all current browsers."
+},
+{
 "name": "Open folder",
 "slug": "open-folder",
 "category": "lists",
@@ -476,6 +524,18 @@ window.CARDS=[
 "use": "Dates, phone numbers, addresses, search.",
 "avoid": "Fields where a wrong guess is costly, like amounts.",
 "timing": "Not an animation"
+},
+{
+"name": "Keep scroll position",
+"slug": "preserve-scroll",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "Going back to a list puts people exactly where they were, with focus on the item they opened.",
+"use": "Product lists, feeds, search results, tables people drill into.",
+"avoid": "Restoring scroll after the list content has changed order; jump to the top then.",
+"timing": "Detail slides in over 280ms; the return is instant",
+"a11y": "Return focus to the item that was opened so keyboard and screen reader users keep their place too.",
+"port": "Port only the After state. For full page loads keep history.scrollRestoration = 'auto' and avoid scrolling on load; if you render the list late, save scrollY on pagehide (sessionStorage) and restore it on pageshow once the list exists. In a single-page app keep the list mounted, or save its scrollTop per route."
 },
 {
 "name": "Progress bar",
@@ -531,6 +591,18 @@ window.CARDS=[
 "avoid": "Exact numbers must be typed.",
 "timing": "Follows input, no delay",
 "a11y": "Use input type=\"range\" with a label and aria-valuetext for the shown value."
+},
+{
+"name": "Readable line length",
+"slug": "readable-line-length",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "Body text stops at about 60 to 75 characters per line, with roomy line height.",
+"use": "Articles, docs, policies, product descriptions, long help text.",
+"avoid": "Squeezing tables, code or headlines to the same width.",
+"timing": "Width eases over 450ms (demo only)",
+"a11y": "Use relative units (ch, rem) so the measure holds when people zoom or enlarge text.",
+"port": "Only the .tx rule is the pattern: max-width about 60 to 65ch and line-height 1.5 to 1.7. The page thumbnail, the scale transform and the character meter are demo only."
 },
 {
 "name": "Reveal with masks",
@@ -596,6 +668,18 @@ window.CARDS=[
 "avoid": "The result is not yet known.",
 "timing": "600ms sending, then confirm",
 "a11y": "Announce the result (\"Sent\") in an aria-live region and keep the button disabled while sending."
+},
+{
+"name": "Separate destructive actions",
+"slug": "separate-destructive",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "Delete sits apart from Save, looks different, and asks for a second tap before it runs.",
+"use": "Edit screens, settings, anything with Save and Delete together.",
+"avoid": "A full modal for small, undoable deletes; offer Undo instead.",
+"timing": "Confirm window 3s, shown as a shrinking line",
+"a11y": "Announce the confirm step and the result in a status region; the second tap must be a deliberate press of the same button, not a timer.",
+"port": "Port only the After state: drop the data-demo switch and the .before rules and branch. If the delete can be undone, prefer a single tap plus an Undo toast."
 },
 {
 "name": "Skeleton loader",
@@ -671,6 +755,18 @@ window.CARDS=[
 "a11y": "Build it as a radio group (one radio per star) with labels like \"4 stars\"."
 },
 {
+"name": "Step progress",
+"slug": "step-progress",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "A segmented bar and 'Step 2 of 3' tell people how far they are and how much is left.",
+"use": "Checkouts, onboarding, sign-up and any form split into 3 to 5 steps.",
+"avoid": "Long or branching flows where the step count keeps changing; show the section name instead.",
+"timing": "Segment fills in 450ms with an ease-out",
+"a11y": "Use an ordered list with aria-current=\"step\" on the current step and announce 'Step 2 of 3' in a polite live region. Let people go back without losing input.",
+"port": "Port only the After state: drop the data-demo switch and the .before rule."
+},
+{
 "name": "Stepper",
 "slug": "stepper",
 "category": "controls",
@@ -680,6 +776,18 @@ window.CARDS=[
 "avoid": "Large ranges.",
 "timing": "220ms",
 "a11y": "Use a labelled number input or an aria-live value, with buttons labelled \"Decrease\" and \"Increase\"."
+},
+{
+"name": "Main button in one spot",
+"slug": "sticky-primary-action",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "The primary action stays docked in the same place on every step, so the thumb learns where it is.",
+"use": "Checkouts, sign-up flows, mobile forms with several steps.",
+"avoid": "Pinning more than one button, or covering content without bottom padding.",
+"timing": "Rows ease in over 320ms; the button itself never moves",
+"a11y": "Keep it a real button in the form; when it docks over content, add bottom padding equal to its height so the last field is never hidden.",
+"port": "Port only the After state: drop the data-demo switch and the .before rules. On a real page use position: sticky; bottom: 0 (or fixed with env(safe-area-inset-bottom))."
 },
 {
 "name": "Stretch pill sidebar",
@@ -713,6 +821,18 @@ window.CARDS=[
 "avoid": "Tabs that navigate to very different pages.",
 "timing": "280ms ease-out",
 "a11y": "Use role=\"tablist\", \"tab\" and \"tabpanel\" with aria-selected and arrow-key movement."
+},
+{
+"name": "Empty state that teaches",
+"slug": "teaching-empty-state",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"idea": "No results says what was searched, suggests a shorter search and offers links to browse.",
+"use": "Search, filters, empty inboxes, first-run screens.",
+"avoid": "Cute illustrations with no next step.",
+"timing": "Empty state rises in 300ms",
+"a11y": "Announce the result count in a polite live region; suggestion chips are real buttons that run the search.",
+"port": "Port only the After state: drop the data-demo switch and the before branch. Build the shorter-search suggestion from the query, as the demo does."
 },
 {
 "name": "Text decode",

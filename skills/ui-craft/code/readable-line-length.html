@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Readable line length</title>
+    <!--
+  Readable line length (usability) from ui-craft-library.
+  Idea: Body text stops at about 60 to 75 characters per line, with roomy line height.
+  Use: Articles, docs, policies, product descriptions, long help text.
+  Avoid: Squeezing tables, code or headlines to the same width.
+  Timing: Width eases over 450ms (demo only)
+  Accessibility: Use relative units (ch, rem) so the measure holds when people zoom or enlarge text.
+  Porting: Only the .tx rule is the pattern: max-width about 60 to 65ch and line-height 1.5 to 1.7. The page thumbnail, the scale transform and the character meter are demo only.
+  How to reuse: everything is scoped under the class uc-readable-line-length, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-readable-line-length {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-readable-line-length .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-readable-line-length {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-readable-line-length * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-readable-line-length {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-readable-line-length button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-readable-line-length button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-readable-line-length button:focus-visible,
+      .uc-readable-line-length [tabindex]:focus-visible,
+      .uc-readable-line-length[tabindex]:focus-visible,
+      .uc-readable-line-length input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-readable-line-length input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-readable-line-length svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-readable-line-length small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-readable-line-length *,
+        .uc-readable-line-length *:before,
+        .uc-readable-line-length *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-readable-line-length .cmp,
+      .uc-readable-line-length.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-readable-line-length .cmp-b,
+      .uc-readable-line-length.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-readable-line-length .cmp-b[aria-pressed="true"],
+      .uc-readable-line-length.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-readable-line-length .col,
+      .uc-readable-line-length.col {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .uc-readable-line-length .view,
+      .uc-readable-line-length.view {
+        width: 268px;
+        height: 142px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f6f4ef;
+        border: 1px solid var(--line);
+      }
+      .uc-readable-line-length .page,
+      .uc-readable-line-length.page {
+        width: 820px;
+        padding: 30px 28px;
+        transform: scale(0.3268);
+        transform-origin: 0 0;
+        color: #1d1b18;
+      }
+      .uc-readable-line-length .h,
+      .uc-readable-line-length.h {
+        font:
+          700 26px/1.2 Georgia,
+          serif;
+        margin-bottom: 12px;
+      }
+      .uc-readable-line-length .tx,
+      .uc-readable-line-length.tx {
+        max-width: 60ch;
+        font:
+          17px/1.65 Georgia,
+          serif;
+        transition:
+          max-width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+          line-height 0.3s;
+      }
+      .uc-readable-line-length .before .tx,
+      .uc-readable-line-length.before .tx {
+        max-width: 764px;
+        line-height: 1.35;
+        font-size: 14px;
+      }
+      .uc-readable-line-length .meter,
+      .uc-readable-line-length.meter {
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-readable-line-length .meter b,
+      .uc-readable-line-length.meter b {
+        color: var(--ink);
+      }
+      .uc-readable-line-length .meter .good,
+      .uc-readable-line-length.meter .good {
+        color: var(--ok);
+      }
+      .uc-readable-line-length .meter .bad,
+      .uc-readable-line-length.meter .bad {
+        color: #ff8a8a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-readable-line-length">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="col">
+        <div class="view">
+          <div class="page">
+            <h3 class="h">Delivery and changes</h3>
+            <p class="tx">
+              Your first order ships within two business days. You can pause, skip or change your
+              flavour at any time from your account page. Changes made before 9 PM the night before
+              renewal apply to the next delivery. If you are away, skip a month instead of
+              cancelling, so you keep your price and any free gifts attached to your plan.
+            </p>
+          </div>
+        </div>
+        <p class="meter" aria-live="polite" data-demo></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-readable-line-length");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const tx = $(".tx"),
+            m = $(".meter");
+          const measure = () => {
+            const cs = getComputedStyle(tx),
+              c = document.createElement("canvas").getContext("2d");
+            c.font = `${cs.fontSize} ${cs.fontFamily}`;
+            const sample =
+                "Your first order ships within two business days. You can pause, skip or change",
+              avg = c.measureText(sample).width / sample.length;
+            const n = Math.round(parseFloat(cs.width) / avg),
+              good = n >= 45 && n <= 75;
+            m.innerHTML = `About <b>${n}</b> characters per line · <span class="${good ? "good" : "bad"}">${good ? "easy to read" : "too long"}</span> (aim for 45 to 75)`;
+          };
+          tx.addEventListener("transitionend", measure);
+          measure();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                still ? measure() : setTimeout(measure, 480);
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

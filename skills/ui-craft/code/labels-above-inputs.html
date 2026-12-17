@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Labels above inputs</title>
+    <!--
+  Labels above inputs (usability) from ui-craft-library.
+  Idea: Every field keeps a visible label above it; placeholders only show an example.
+  Use: All forms, above all ones people come back to and edit.
+  Avoid: Placeholder-only fields: the hint vanishes as soon as someone types.
+  Timing: Focus ring 200ms
+  Accessibility: Use a real label element tied with for and id; never rely on placeholder text as the label.
+  Porting: Port only the After state: drop the data-demo switch and the .before rules.
+  How to reuse: everything is scoped under the class uc-labels-above-inputs, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-labels-above-inputs {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-labels-above-inputs .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-labels-above-inputs {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-labels-above-inputs * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-labels-above-inputs {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-labels-above-inputs button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-labels-above-inputs button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-labels-above-inputs button:focus-visible,
+      .uc-labels-above-inputs [tabindex]:focus-visible,
+      .uc-labels-above-inputs[tabindex]:focus-visible,
+      .uc-labels-above-inputs input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-labels-above-inputs input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-labels-above-inputs svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-labels-above-inputs small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-labels-above-inputs *,
+        .uc-labels-above-inputs *:before,
+        .uc-labels-above-inputs *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-labels-above-inputs .cmp,
+      .uc-labels-above-inputs.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-labels-above-inputs .cmp-b,
+      .uc-labels-above-inputs.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-labels-above-inputs .cmp-b[aria-pressed="true"],
+      .uc-labels-above-inputs.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-labels-above-inputs .form,
+      .uc-labels-above-inputs.form {
+        width: min(240px, 86%);
+        display: grid;
+        gap: 14px;
+      }
+      .uc-labels-above-inputs .fld,
+      .uc-labels-above-inputs.fld {
+        display: grid;
+        gap: 6px;
+      }
+      .uc-labels-above-inputs .lbl,
+      .uc-labels-above-inputs.lbl {
+        font-size: 12px;
+        font-weight: 600;
+        transition: opacity 0.2s;
+      }
+      .uc-labels-above-inputs .inp,
+      .uc-labels-above-inputs.inp {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .uc-labels-above-inputs .inp::placeholder,
+      .uc-labels-above-inputs.inp::placeholder {
+        color: var(--mute);
+      }
+      .uc-labels-above-inputs .inp:focus,
+      .uc-labels-above-inputs.inp:focus {
+        border-color: var(--a);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 30%, transparent);
+      }
+      .uc-labels-above-inputs .before .lbl,
+      .uc-labels-above-inputs.before .lbl {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-labels-above-inputs">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="form" novalidate>
+        <div class="fld">
+          <label class="lbl" for="la-email">Email</label
+          ><input
+            class="inp"
+            id="la-email"
+            type="email"
+            autocomplete="email"
+            value="sam@example.co"
+          />
+        </div>
+        <div class="fld">
+          <label class="lbl" for="la-code">Promo code</label
+          ><input class="inp" id="la-code" autocomplete="off" />
+        </div>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-labels-above-inputs");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const set = (before) => {
+            s.classList.toggle("before", before);
+            $("#la-email").placeholder = before ? "Email" : "name@example.com";
+            $("#la-code").placeholder = before ? "Promo code" : "Optional";
+          };
+          set(false);
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                set(b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

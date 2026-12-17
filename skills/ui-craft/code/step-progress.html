@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Step progress</title>
+    <!--
+  Step progress (usability) from ui-craft-library.
+  Idea: A segmented bar and 'Step 2 of 3' tell people how far they are and how much is left.
+  Use: Checkouts, onboarding, sign-up and any form split into 3 to 5 steps.
+  Avoid: Long or branching flows where the step count keeps changing; show the section name instead.
+  Timing: Segment fills in 450ms with an ease-out
+  Accessibility: Use an ordered list with aria-current="step" on the current step and announce 'Step 2 of 3' in a polite live region. Let people go back without losing input.
+  Porting: Port only the After state: drop the data-demo switch and the .before rule.
+  How to reuse: everything is scoped under the class uc-step-progress, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-step-progress {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-step-progress .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-step-progress {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-step-progress * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-step-progress {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-step-progress button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-step-progress button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-step-progress button:focus-visible,
+      .uc-step-progress [tabindex]:focus-visible,
+      .uc-step-progress[tabindex]:focus-visible,
+      .uc-step-progress input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-step-progress input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-step-progress svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-step-progress small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-step-progress *,
+        .uc-step-progress *:before,
+        .uc-step-progress *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-step-progress .cmp,
+      .uc-step-progress.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-step-progress .cmp-b,
+      .uc-step-progress.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-step-progress .cmp-b[aria-pressed="true"],
+      .uc-step-progress.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-step-progress .sr,
+      .uc-step-progress.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-step-progress .card,
+      .uc-step-progress.card {
+        width: min(250px, 88%);
+        display: grid;
+        gap: 7px;
+        padding: 14px;
+        border-radius: 16px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+      }
+      .uc-step-progress .segs,
+      .uc-step-progress.segs {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .uc-step-progress .seg,
+      .uc-step-progress.seg {
+        position: relative;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .uc-step-progress .seg::after,
+      .uc-step-progress.seg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--warm), #ff8a3d);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-step-progress .seg.fill::after,
+      .uc-step-progress.seg.fill::after {
+        transform: none;
+      }
+      .uc-step-progress .where,
+      .uc-step-progress.where {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--warm);
+      }
+      .uc-step-progress .ttl,
+      .uc-step-progress.ttl {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .uc-step-progress .body,
+      .uc-step-progress.body {
+        display: grid;
+        gap: 5px;
+        min-height: 56px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-step-progress .field,
+      .uc-step-progress.field {
+        display: grid;
+        gap: 3px;
+      }
+      .uc-step-progress .inp,
+      .uc-step-progress.inp {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 11.5px;
+      }
+      .uc-step-progress .nav,
+      .uc-step-progress.nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .uc-step-progress .bk,
+      .uc-step-progress.bk,
+      .uc-step-progress .nx,
+      .uc-step-progress.nx {
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+      .uc-step-progress .bk,
+      .uc-step-progress.bk {
+        border: 0;
+        background: none;
+        color: var(--mute);
+      }
+      .uc-step-progress .bk[disabled],
+      .uc-step-progress.bk[disabled] {
+        visibility: hidden;
+      }
+      .uc-step-progress .nx,
+      .uc-step-progress.nx {
+        border: 0;
+        background: var(--a);
+        color: #fff;
+        font-weight: 600;
+      }
+      .uc-step-progress .before .segs,
+      .uc-step-progress.before .segs,
+      .uc-step-progress .before .where,
+      .uc-step-progress.before .where {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-step-progress">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="card" novalidate>
+        <ol class="segs" aria-label="Checkout steps">
+          <li class="seg"><span class="sr">Delivery</span></li>
+          <li class="seg"><span class="sr">Payment</span></li>
+          <li class="seg"><span class="sr">Review</span></li>
+        </ol>
+        <p class="where" aria-live="polite"></p>
+        <p class="ttl"></p>
+        <div class="body"></div>
+        <div class="nav">
+          <button type="button" class="bk">Back</button><button class="nx">Continue</button>
+        </div>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-step-progress");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const steps = [
+            [
+              "Delivery",
+              '<label class="field">Address<input class="inp" autocomplete="street-address" value="12 Park Rd, Pune"></label>',
+            ],
+            [
+              "Payment",
+              '<label class="field">Card number<input class="inp" inputmode="numeric" autocomplete="cc-number" value="4242 4242 4242 4242"></label>',
+            ],
+            ["Review", "<p>2 items, free delivery</p><p><b>Total $64.98</b></p>"],
+          ];
+          let i = 0,
+            done = false;
+          const draw = () => {
+            const [t, b] = steps[i];
+            $(".ttl").textContent = done ? "Order placed" : t;
+            $(".body").innerHTML = done ? "<p>Thanks! We have emailed your receipt.</p>" : b;
+            $(".where").textContent = done
+              ? "All done"
+              : `Step ${i + 1} of 3${i === 2 ? " · almost done" : ""}`;
+            $$(".seg").forEach((g, n) => {
+              g.classList.toggle("fill", done || n <= i);
+              n === i && !done
+                ? g.setAttribute("aria-current", "step")
+                : g.removeAttribute("aria-current");
+            });
+            $(".nx").textContent = done ? "Start over" : i === 2 ? "Place order" : "Continue";
+            $(".bk").disabled = i === 0 || done;
+          };
+          $(".card").onsubmit = (e) => {
+            e.preventDefault();
+            if (done) {
+              done = false;
+              i = 0;
+            } else if (i === 2) done = true;
+            else i++;
+            draw();
+          };
+          $(".bk").onclick = () => {
+            i = Math.max(0, i - 1);
+            draw();
+          };
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                i = 0;
+                done = false;
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
