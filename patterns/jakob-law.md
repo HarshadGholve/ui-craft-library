@@ -9,4 +9,5 @@ avoid: Places where novelty is the point, like a game.
 timing: Not an animation
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('jakob-law', ...)`
+Code: `skills/ui-craft/code/jakob-law.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('jakob-law', ...)`

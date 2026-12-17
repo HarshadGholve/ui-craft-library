@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Skeleton loader</title>
+    <!--
+  Skeleton loader (loading) from ui-craft-library.
+  Idea: Grey shapes shimmer where content will appear.
+  Use: Lists and cards with a known layout.
+  Avoid: Very fast responses.
+  Timing: 1.4s shimmer
+  Accessibility: Mark the container aria-busy="true" and hide the shapes from screen readers.
+  How to reuse: everything is scoped under the class uc-skeleton, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-skeleton {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-skeleton {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-skeleton * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-skeleton {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-skeleton button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-skeleton button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-skeleton button:focus-visible,
+      .uc-skeleton [tabindex]:focus-visible,
+      .uc-skeleton input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-skeleton input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-skeleton svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-skeleton small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-skeleton *,
+        .uc-skeleton *:before,
+        .uc-skeleton *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-skeleton div {
+        width: 220px;
+      }
+      .uc-skeleton i {
+        display: block;
+        height: 10px;
+        border-radius: 6px;
+        background: linear-gradient(100deg, var(--card) 30%, #2f3766 50%, var(--card) 70%) 0/300%
+          100%;
+        animation: uc-skeleton-s 1.4s linear infinite;
+      }
+      .uc-skeleton .h {
+        height: 80px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+      }
+      .uc-skeleton p {
+        display: flex;
+        gap: 10px;
+      }
+      .uc-skeleton .o {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+      }
+      .uc-skeleton span {
+        flex: 1;
+        display: grid;
+        gap: 8px;
+        align-content: center;
+      }
+      .uc-skeleton span i:last-child {
+        width: 60%;
+      }
+      @keyframes uc-skeleton-s {
+        from {
+          background-position: 100% 0;
+        }
+        to {
+          background-position: 0 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-skeleton">
+      <div>
+        <i class="h"></i>
+        <p>
+          <i class="o"></i><span><i></i><i></i></span>
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Number odometer</title>
+    <!--
+  Number odometer (signature) from ui-craft-library.
+  Idea: Each digit rolls into place.
+  Use: Totals, revenue, counters.
+  Avoid: Numbers that change many times a second.
+  Timing: 900ms
+  Accessibility: Expose the final number as text (aria-label or a visually hidden span); hide the rolling digit columns.
+  Porting: One digit column per character; rebuild the columns when the number of digits changes. Format the number for the locale before splitting it.
+  How to reuse: everything is scoped under the class uc-number-odometer, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-number-odometer {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-number-odometer .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-number-odometer {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-number-odometer * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-number-odometer {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-number-odometer button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-number-odometer button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-number-odometer button:focus-visible,
+      .uc-number-odometer [tabindex]:focus-visible,
+      .uc-number-odometer[tabindex]:focus-visible,
+      .uc-number-odometer input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-number-odometer input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-number-odometer svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-number-odometer small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-number-odometer *,
+        .uc-number-odometer *:before,
+        .uc-number-odometer *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-number-odometer .card,
+      .uc-number-odometer.card {
+        display: flex;
+        font:
+          700 40px/1.2 ui-monospace,
+          monospace;
+        height: 52px;
+        overflow: hidden;
+        padding: 0;
+      }
+      .uc-number-odometer span {
+        display: block;
+        transition: transform 0.9s cubic-bezier(0.25, 1, 0.3, 1);
+      }
+      .uc-number-odometer i {
+        display: block;
+        font-style: normal;
+        height: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-number-odometer">
+      <div class="card" role="img"></div>
+      <button class="rp" data-demo>New number</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-number-odometer");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const b = $(".card");
+          let v = 48785;
+          const H = 48 /* digit height in px: must match the height of i in the CSS */,
+            PRE = "₹"; /* sample prefix */
+          const make = () => {
+            b.innerHTML =
+              PRE +
+              String(v)
+                .split("")
+                .map(
+                  () =>
+                    `<span>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<i>${n}</i>`).join("")}</span>`,
+                )
+                .join("");
+          };
+          const set = () => {
+            if (b.querySelectorAll("span").length !== String(v).length) make();
+            b.setAttribute("aria-label", PRE + v.toLocaleString("en-IN"));
+            [...b.querySelectorAll("span")].forEach((s, i) => {
+              s.style.transitionDelay = i * 50 + "ms";
+              s.style.transform = `translateY(${-H * String(v)[i]}px)`;
+            });
+          };
+          make();
+          set();
+          $(".rp").onclick = () => {
+            v = 10000 + Math.floor(Math.random() * 89999);
+            set();
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

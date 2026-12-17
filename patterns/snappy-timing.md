@@ -9,4 +9,5 @@ avoid: Hero moments that are meant to be watched.
 timing: 150-300ms
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('snappy-timing', ...)`
+Code: `skills/ui-craft/code/snappy-timing.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('snappy-timing', ...)`

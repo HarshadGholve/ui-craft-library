@@ -7,6 +7,8 @@ idea: The card lifts, its shadow grows and the list parts.
 use: Reorderable lists.
 avoid: Order has no meaning.
 timing: 200ms lift, 250ms reflow
+a11y: Offer a keyboard way to reorder (move up and down buttons, or arrow keys on a focused handle) and announce the new position.
 ---
 
-Code: `gallery/demos/lists.js`, block `ui('drag-lift', ...)`
+Code: `skills/ui-craft/code/drag-lift.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/lists.js`, block `ui('drag-lift', ...)`

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dark mode wipe</title>
+    <!--
+  Dark mode wipe (signature) from ui-craft-library.
+  Idea: The new theme spreads from the toggle like ink.
+  Use: Theme switching.
+  Avoid: Apps where people switch theme many times a day; with reduced motion on, switch instantly.
+  Timing: 600ms
+  Accessibility: Start from prefers-color-scheme, save the choice, and give the toggle aria-pressed or role="switch" with a clear label.
+  Porting: The two .o and .n layers only stand in for a page. In an app, call document.startViewTransition() around the theme change and animate ::view-transition-new(root) with the same clip-path circle growing from the toggle; skip the transition when reduced motion is on.
+  How to reuse: everything is scoped under the class uc-dark-mode-wipe, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-dark-mode-wipe {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-dark-mode-wipe {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-dark-mode-wipe * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-dark-mode-wipe {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-dark-mode-wipe button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-dark-mode-wipe button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-dark-mode-wipe button:focus-visible,
+      .uc-dark-mode-wipe [tabindex]:focus-visible,
+      .uc-dark-mode-wipe[tabindex]:focus-visible,
+      .uc-dark-mode-wipe input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-dark-mode-wipe input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-dark-mode-wipe svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-dark-mode-wipe small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-dark-mode-wipe *,
+        .uc-dark-mode-wipe *:before,
+        .uc-dark-mode-wipe *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-dark-mode-wipe .o,
+      .uc-dark-mode-wipe.o,
+      .uc-dark-mode-wipe .n,
+      .uc-dark-mode-wipe.n {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-size: 20px;
+        background: #f4f6ff;
+        color: #1b2250;
+      }
+      .uc-dark-mode-wipe .n,
+      .uc-dark-mode-wipe.n {
+        background: #0a0d1f;
+        color: #eef1ff;
+        clip-path: circle(0 at calc(100% - 34px) 34px);
+        transition: clip-path 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+      }
+      .uc-dark-mode-wipe .on .n,
+      .uc-dark-mode-wipe.on .n {
+        clip-path: circle(150% at calc(100% - 34px) 34px);
+      }
+      .uc-dark-mode-wipe button {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--a);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-dark-mode-wipe">
+      <div class="o">
+        <b>Good evening</b>
+        <p>Your dashboard</p>
+      </div>
+      <div class="n">
+        <b>Good evening</b>
+        <p>Your dashboard</p>
+      </div>
+      <button aria-label="Switch theme">◐</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-dark-mode-wipe");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $ }) => ($("button").onclick = () => s.classList.toggle("on")))({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

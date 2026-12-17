@@ -7,7 +7,8 @@ window.CARDS=[
 "idea": "The panel height opens smoothly and the chevron turns.",
 "use": "FAQs and optional detail.",
 "avoid": "Content everyone needs.",
-"timing": "300ms"
+"timing": "300ms",
+"a11y": "Use a button with aria-expanded and aria-controls for each header; the panel stays in the tab order only when open."
 },
 {
 "name": "Anticipation wind-up",
@@ -27,7 +28,8 @@ window.CARDS=[
 "idea": "Stacked faces spread apart on hover or tap.",
 "use": "Team and attendee stacks.",
 "avoid": "More than about 6 faces.",
-"timing": "300ms spring"
+"timing": "300ms spring",
+"a11y": "Give each face alt text or a name; the fan-out also opens on keyboard focus, not only hover."
 },
 {
 "name": "Bar chart grow",
@@ -37,7 +39,8 @@ window.CARDS=[
 "idea": "Bars rise from the baseline in turn.",
 "use": "First view of a chart.",
 "avoid": "Every data refresh.",
-"timing": "500ms, 70ms stagger"
+"timing": "500ms, 70ms stagger",
+"a11y": "Give the chart a text alternative (role=\"img\" with a summary, or a data table). Animate on first view only."
 },
 {
 "name": "Bigger hit areas",
@@ -57,7 +60,8 @@ window.CARDS=[
 "idea": "The card turns to show its back; perspective gives it real depth.",
 "use": "Payment cards, flashcards.",
 "avoid": "Both sides are needed at once.",
-"timing": "600ms"
+"timing": "600ms",
+"a11y": "Hide the face that is turned away (aria-hidden or inert) and keep the flip control a real button."
 },
 {
 "name": "Carousel depth",
@@ -67,7 +71,8 @@ window.CARDS=[
 "idea": "Side cards shrink and blur, the centre stays sharp.",
 "use": "A few visual items.",
 "avoid": "Important options that must be compared.",
-"timing": "450ms"
+"timing": "450ms",
+"a11y": "Add Previous and Next buttons, label slides \"2 of 5\", and never auto-rotate without a pause control."
 },
 {
 "name": "Charging battery",
@@ -77,7 +82,8 @@ window.CARDS=[
 "idea": "The level climbs inside the battery.",
 "use": "Energy, quota or storage meters.",
 "avoid": "Exact values matter more than feel.",
-"timing": "2.4s loop"
+"timing": "2.4s loop",
+"a11y": "Expose the level as text or role=\"meter\" with aria-valuenow; the animation alone says nothing to screen readers."
 },
 {
 "name": "Checkbox draw",
@@ -87,7 +93,8 @@ window.CARDS=[
 "idea": "The box fills and the tick draws itself.",
 "use": "Multi-select and to-dos.",
 "avoid": "Instant on/off settings.",
-"timing": "250ms stroke draw"
+"timing": "250ms stroke draw",
+"a11y": "Keep a real input type=\"checkbox\" (visually hidden) under the drawing so keyboard and labels work."
 },
 {
 "name": "Checkmark draw",
@@ -97,7 +104,8 @@ window.CARDS=[
 "idea": "The circle closes, then the tick draws.",
 "use": "Success screens such as payment done.",
 "avoid": "Tiny frequent actions.",
-"timing": "500ms + 300ms"
+"timing": "500ms + 300ms",
+"a11y": "Announce the success in text (a heading or role=\"status\"); the tick is decoration."
 },
 {
 "name": "Connecting wifi",
@@ -107,7 +115,8 @@ window.CARDS=[
 "idea": "Signal arcs light in sequence.",
 "use": "Pairing and reconnecting.",
 "avoid": "Generic loading.",
-"timing": "1.2s loop"
+"timing": "1.2s loop",
+"a11y": "Use role=\"status\" with text such as \"Connecting…\" that changes to the result."
 },
 {
 "name": "Copy confirm",
@@ -117,7 +126,8 @@ window.CARDS=[
 "idea": "The label changes to Copied, then returns.",
 "use": "Codes, links, IDs.",
 "avoid": "Copying is not possible.",
-"timing": "Reverts after 1.4s"
+"timing": "Reverts after 1.4s",
+"a11y": "Announce \"Copied\" through an aria-live region; do not rely on the label change alone."
 },
 {
 "name": "Dark mode wipe",
@@ -126,8 +136,10 @@ window.CARDS=[
 "sources": "https://www.instagram.com/reel/DhB18uut7Kn/",
 "idea": "The new theme spreads from the toggle like ink.",
 "use": "Theme switching.",
-"avoid": "Users who prefer reduced motion.",
-"timing": "600ms"
+"avoid": "Apps where people switch theme many times a day; with reduced motion on, switch instantly.",
+"timing": "600ms",
+"a11y": "Start from prefers-color-scheme, save the choice, and give the toggle aria-pressed or role=\"switch\" with a clear label.",
+"port": "The two .o and .n layers only stand in for a page. In an app, call document.startViewTransition() around the theme change and animate ::view-transition-new(root) with the same clip-path circle growing from the toggle; skip the transition when reduced motion is on."
 },
 {
 "name": "Day and night toggle",
@@ -137,7 +149,8 @@ window.CARDS=[
 "idea": "Sun becomes moon while the sky changes colour.",
 "use": "A theme switch with personality.",
 "avoid": "Serious, dense tools.",
-"timing": "400ms"
+"timing": "400ms",
+"a11y": "Use role=\"switch\" with aria-checked and a visible or aria label such as \"Dark mode\"."
 },
 {
 "name": "Delete collapse",
@@ -147,7 +160,8 @@ window.CARDS=[
 "idea": "The row folds away and the list closes the gap.",
 "use": "Removing list items.",
 "avoid": "Without an undo for important data.",
-"timing": "350ms"
+"timing": "350ms",
+"a11y": "Move focus to the next row (or the list) after removal and offer Undo; announce the deletion."
 },
 {
 "name": "Doc preview",
@@ -157,7 +171,8 @@ window.CARDS=[
 "idea": "The page lifts and enlarges.",
 "use": "Previewing before opening.",
 "avoid": "Text must be readable in place.",
-"timing": "300ms"
+"timing": "300ms",
+"a11y": "Open on Enter and Space too, and close with Escape; return focus to the item."
 },
 {
 "name": "Doherty threshold",
@@ -177,7 +192,8 @@ window.CARDS=[
 "idea": "Three dots bounce in turn.",
 "use": "Inline waiting.",
 "avoid": "Full page loads.",
-"timing": "900ms loop"
+"timing": "900ms loop",
+"a11y": "Wrap in role=\"status\" with text such as \"Loading\"; hide the dots from screen readers."
 },
 {
 "name": "Download",
@@ -187,7 +203,8 @@ window.CARDS=[
 "idea": "The arrow drops and becomes a tick.",
 "use": "File downloads.",
 "avoid": "Instant saves.",
-"timing": "900ms"
+"timing": "900ms",
+"a11y": "Keep the button label in text (\"Download\", then \"Downloaded\") for screen readers."
 },
 {
 "name": "Drag lift to sort",
@@ -197,7 +214,8 @@ window.CARDS=[
 "idea": "The card lifts, its shadow grows and the list parts.",
 "use": "Reorderable lists.",
 "avoid": "Order has no meaning.",
-"timing": "200ms lift, 250ms reflow"
+"timing": "200ms lift, 250ms reflow",
+"a11y": "Offer a keyboard way to reorder (move up and down buttons, or arrow keys on a focused handle) and announce the new position."
 },
 {
 "name": "Equalizer",
@@ -207,7 +225,8 @@ window.CARDS=[
 "idea": "Bars bounce like audio.",
 "use": "Now playing and voice input.",
 "avoid": "No audio is involved.",
-"timing": "700ms loop"
+"timing": "700ms loop",
+"a11y": "Decorative: aria-hidden=\"true\", and show the playing state in text or on the play button."
 },
 {
 "name": "Exaggerated feedback",
@@ -217,7 +236,9 @@ window.CARDS=[
 "idea": "Push the reaction a little further than real life so it is noticed.",
 "use": "Wrong PIN, failed sign-in, invalid field.",
 "avoid": "Success states that happen often.",
-"timing": "Shake about 360ms"
+"timing": "Shake about 360ms",
+"a11y": "Set aria-invalid on the field and tie the message to it with aria-describedby; announce failed sign-in in an aria-live region.",
+"port": "Use the After figure only: the .bad class with the shake keyframes and the message. Add the class on a failed submit or invalid field and remove it on the next input."
 },
 {
 "name": "Expand the same element",
@@ -227,7 +248,8 @@ window.CARDS=[
 "idea": "The tapped item itself grows into the detail view.",
 "use": "Cards opening into details.",
 "avoid": "Unrelated destinations.",
-"timing": "400ms"
+"timing": "400ms",
+"a11y": "The card trigger needs aria-expanded; move focus into the detail view and back when it closes."
 },
 {
 "name": "Fitts's law",
@@ -247,7 +269,9 @@ window.CARDS=[
 "idea": "The placeholder rises into a label on focus.",
 "use": "Compact forms.",
 "avoid": "Fields that need long help text.",
-"timing": "180ms"
+"timing": "180ms",
+"a11y": "Keep a real <label for>, not only a placeholder; the floating text is that label.",
+"port": "The 220px width is demo staging: let the field fill its container."
 },
 {
 "name": "Follow through",
@@ -277,7 +301,9 @@ window.CARDS=[
 "idea": "A deep blue glass card with a live dot, big number and sparkline.",
 "use": "Dashboard headline metrics.",
 "avoid": "Light, print-like reports.",
-"timing": "1.2s line draw"
+"timing": "1.2s line draw",
+"a11y": "Keep the metric as plain text; the sparkline is decorative (aria-hidden) or gets a short summary.",
+"port": "The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live."
 },
 {
 "name": "Grid to list",
@@ -287,7 +313,8 @@ window.CARDS=[
 "idea": "Items glide between two layouts.",
 "use": "Galleries and catalogues.",
 "avoid": "Only one layout makes sense.",
-"timing": "400ms"
+"timing": "400ms",
+"a11y": "Use a toggle button with aria-pressed or two buttons in a group; the order of items must not change."
 },
 {
 "name": "Hick's law",
@@ -307,7 +334,8 @@ window.CARDS=[
 "idea": "Icons swap through a quick blur.",
 "use": "Copy to tick, sun to moon.",
 "avoid": "Large illustrations.",
-"timing": "200ms"
+"timing": "200ms",
+"a11y": "Change the accessible name with the icon (for example \"Copy\" then \"Copied\")."
 },
 {
 "name": "Jakob's law",
@@ -327,7 +355,8 @@ window.CARDS=[
 "idea": "The heart pops and throws particles.",
 "use": "Likes and favourites.",
 "avoid": "Destructive or money actions.",
-"timing": "450ms"
+"timing": "450ms",
+"a11y": "Use aria-pressed on the like button; particles are decorative and skip under reduced motion."
 },
 {
 "name": "Liquid login swap",
@@ -337,7 +366,9 @@ window.CARDS=[
 "idea": "A colour panel flows across the card with a bowed liquid edge.",
 "use": "Sign-in and sign-up pages that carry the brand.",
 "avoid": "Internal tools opened all day.",
-"timing": "900ms, rows staggered"
+"timing": "900ms, rows staggered",
+"a11y": "Real inputs with labels (visually hidden in the demo) and headings for each form; the form under the panel is inert and focus moves to the revealed form.",
+"port": "The demo is a 440x190 thumbnail: scale the card up for a real page (about 880x520, 44px inputs and buttons) and keep the 900ms timing. Under about 720px wide, drop the panel and show one form at a time with a plain \"Create account\" or \"Sign in\" link, keeping the other form inert. Replace the demo onsubmit with your auth call."
 },
 {
 "name": "Menu to close",
@@ -347,7 +378,8 @@ window.CARDS=[
 "idea": "Three bars fold into a cross.",
 "use": "Mobile drawers.",
 "avoid": "Desktop navigation with room for links.",
-"timing": "250ms"
+"timing": "250ms",
+"a11y": "Use aria-expanded and aria-controls, change the label between \"Open menu\" and \"Close menu\", and close with Escape."
 },
 {
 "name": "Miller's law",
@@ -367,7 +399,8 @@ window.CARDS=[
 "idea": "The dialog scales up from slightly smaller.",
 "use": "Focused decisions.",
 "avoid": "Information that can stay inline.",
-"timing": "260ms overshoot"
+"timing": "260ms overshoot",
+"a11y": "Use <dialog> (showModal) or trap focus yourself; close with Escape and return focus to the opener."
 },
 {
 "name": "Moving in arcs",
@@ -387,7 +420,8 @@ window.CARDS=[
 "idea": "The bell swings and the badge pops.",
 "use": "New items arrived.",
 "avoid": "Repeating on a timer.",
-"timing": "700ms, once"
+"timing": "700ms, once",
+"a11y": "Put the unread count in the button label (\"Notifications, 3 new\"); swing once, not on a loop."
 },
 {
 "name": "Number odometer",
@@ -397,7 +431,9 @@ window.CARDS=[
 "idea": "Each digit rolls into place.",
 "use": "Totals, revenue, counters.",
 "avoid": "Numbers that change many times a second.",
-"timing": "900ms"
+"timing": "900ms",
+"a11y": "Expose the final number as text (aria-label or a visually hidden span); hide the rolling digit columns.",
+"port": "One digit column per character; rebuild the columns when the number of digits changes. Format the number for the locale before splitting it."
 },
 {
 "name": "Open folder",
@@ -407,7 +443,8 @@ window.CARDS=[
 "idea": "The flap tips and paper peeks out.",
 "use": "File managers, empty states.",
 "avoid": "Dense tables.",
-"timing": "300ms"
+"timing": "300ms",
+"a11y": "Decorative unless it is a control; as a control it needs a button role and a label."
 },
 {
 "name": "Play and pause",
@@ -417,7 +454,8 @@ window.CARDS=[
 "idea": "The icon swaps with a small squash.",
 "use": "Media controls.",
 "avoid": "One-off actions.",
-"timing": "200ms"
+"timing": "200ms",
+"a11y": "Switch the label between \"Play\" and \"Pause\" (or use aria-pressed)."
 },
 {
 "name": "Pose to pose",
@@ -447,7 +485,8 @@ window.CARDS=[
 "idea": "A bar and percentage move together.",
 "use": "Known progress.",
 "avoid": "Faking precision.",
-"timing": "Matches real progress"
+"timing": "Matches real progress",
+"a11y": "Use role=\"progressbar\" with aria-valuenow, or the native <progress> element."
 },
 {
 "name": "Progress ring",
@@ -457,7 +496,8 @@ window.CARDS=[
 "idea": "A ring fills around a number.",
 "use": "Goals and completion in cards.",
 "avoid": "Comparing many values.",
-"timing": "900ms ease-out"
+"timing": "900ms ease-out",
+"a11y": "Use role=\"progressbar\" with aria-valuenow, min and max; keep the number as text."
 },
 {
 "name": "Pulse to confirm",
@@ -467,7 +507,8 @@ window.CARDS=[
 "idea": "A saved state gives one soft pulse.",
 "use": "Saving, applying, confirming.",
 "avoid": "Errors.",
-"timing": "600ms, once"
+"timing": "600ms, once",
+"a11y": "Announce \"Saved\" through an aria-live region."
 },
 {
 "name": "Radio group",
@@ -477,7 +518,8 @@ window.CARDS=[
 "idea": "The dot pops into the chosen option.",
 "use": "Pick one of 2 to 5 options.",
 "avoid": "Long lists (use a select).",
-"timing": "200ms overshoot"
+"timing": "200ms overshoot",
+"a11y": "Keep native radio inputs in a fieldset with a legend; arrow keys move between options."
 },
 {
 "name": "Range slider with bubble",
@@ -487,7 +529,8 @@ window.CARDS=[
 "idea": "A value bubble follows the thumb.",
 "use": "Approximate values such as budget or volume.",
 "avoid": "Exact numbers must be typed.",
-"timing": "Follows input, no delay"
+"timing": "Follows input, no delay",
+"a11y": "Use input type=\"range\" with a label and aria-valuetext for the shown value."
 },
 {
 "name": "Reveal with masks",
@@ -497,7 +540,8 @@ window.CARDS=[
 "idea": "Content is unveiled from behind an edge.",
 "use": "Headings and images entering view.",
 "avoid": "Content the user is waiting for.",
-"timing": "700ms"
+"timing": "700ms",
+"a11y": "Text must be in the DOM from the start; reveal on scroll only once, and show it at once under reduced motion."
 },
 {
 "name": "Ripple tap",
@@ -507,7 +551,8 @@ window.CARDS=[
 "idea": "A circle spreads from the touch point.",
 "use": "Touch buttons and list rows.",
 "avoid": "Text links.",
-"timing": "500ms"
+"timing": "500ms",
+"a11y": "Decorative; the button still needs a visible focus style for keyboard users."
 },
 {
 "name": "Rubber band edge",
@@ -517,7 +562,8 @@ window.CARDS=[
 "idea": "Dragging past the end resists, then snaps back.",
 "use": "Touch lists and sliders.",
 "avoid": "Mouse-only dense tables.",
-"timing": "Resistance while dragging, 450ms return"
+"timing": "Resistance while dragging, 450ms return",
+"a11y": "Only for touch overscroll; never block normal scrolling or keyboard scrolling."
 },
 {
 "name": "Expanding search",
@@ -527,7 +573,8 @@ window.CARDS=[
 "idea": "A search icon grows into a field.",
 "use": "Search is secondary and space is tight.",
 "avoid": "Search is the main action.",
-"timing": "320ms"
+"timing": "320ms",
+"a11y": "The icon is a button labelled \"Search\" that moves focus into the field; Escape collapses it."
 },
 {
 "name": "Secondary action",
@@ -547,7 +594,8 @@ window.CARDS=[
 "idea": "The button turns into a green confirmation.",
 "use": "Any submit with a clear result.",
 "avoid": "The result is not yet known.",
-"timing": "600ms sending, then confirm"
+"timing": "600ms sending, then confirm",
+"a11y": "Announce the result (\"Sent\") in an aria-live region and keep the button disabled while sending."
 },
 {
 "name": "Skeleton loader",
@@ -557,7 +605,8 @@ window.CARDS=[
 "idea": "Grey shapes shimmer where content will appear.",
 "use": "Lists and cards with a known layout.",
 "avoid": "Very fast responses.",
-"timing": "1.4s shimmer"
+"timing": "1.4s shimmer",
+"a11y": "Mark the container aria-busy=\"true\" and hide the shapes from screen readers."
 },
 {
 "name": "Slow in and slow out",
@@ -587,7 +636,8 @@ window.CARDS=[
 "idea": "An arc rotates.",
 "use": "Short waits of unknown length.",
 "avoid": "Waits over about 3 seconds.",
-"timing": "800ms loop"
+"timing": "800ms loop",
+"a11y": "Use role=\"status\" with a text label such as \"Loading\"."
 },
 {
 "name": "Squash and stretch",
@@ -617,7 +667,8 @@ window.CARDS=[
 "idea": "Stars light up one after another.",
 "use": "Reviews and feedback.",
 "avoid": "Precise scores.",
-"timing": "40ms stagger"
+"timing": "40ms stagger",
+"a11y": "Build it as a radio group (one radio per star) with labels like \"4 stars\"."
 },
 {
 "name": "Stepper",
@@ -627,7 +678,8 @@ window.CARDS=[
 "idea": "The number rolls up or down with each tap.",
 "use": "Small quantities.",
 "avoid": "Large ranges.",
-"timing": "220ms"
+"timing": "220ms",
+"a11y": "Use a labelled number input or an aria-live value, with buttons labelled \"Decrease\" and \"Increase\"."
 },
 {
 "name": "Stretch pill sidebar",
@@ -637,7 +689,8 @@ window.CARDS=[
 "idea": "The highlight's front edge leads and the back edge follows.",
 "use": "Sidebars and tab bars.",
 "avoid": "Very long menus.",
-"timing": "Lead 360ms, trail 550ms"
+"timing": "Lead 360ms, trail 550ms",
+"a11y": "Mark the current item with aria-current=\"page\"; the pill is decorative."
 },
 {
 "name": "Swipe actions",
@@ -647,7 +700,8 @@ window.CARDS=[
 "idea": "The row slides and actions stretch in behind it.",
 "use": "Mobile lists.",
 "avoid": "Desktop only, with no visible alternative.",
-"timing": "300ms"
+"timing": "300ms",
+"a11y": "Swipe is a shortcut only: offer the same actions through a visible button or menu for keyboard and mouse."
 },
 {
 "name": "Sliding tab switch",
@@ -657,7 +711,8 @@ window.CARDS=[
 "idea": "A pill slides under the active tab.",
 "use": "2 to 4 views of the same data.",
 "avoid": "Tabs that navigate to very different pages.",
-"timing": "280ms ease-out"
+"timing": "280ms ease-out",
+"a11y": "Use role=\"tablist\", \"tab\" and \"tabpanel\" with aria-selected and arrow-key movement."
 },
 {
 "name": "Text decode",
@@ -667,7 +722,8 @@ window.CARDS=[
 "idea": "Letters scramble, then resolve into the headline.",
 "use": "One hero headline.",
 "avoid": "Body text or form labels.",
-"timing": "900ms"
+"timing": "900ms",
+"a11y": "Put the real headline in aria-label or a hidden span so screen readers never hear the scramble; skip it under reduced motion."
 },
 {
 "name": "Toast stack",
@@ -677,7 +733,9 @@ window.CARDS=[
 "idea": "Notifications pile up, then expand.",
 "use": "Non-blocking updates.",
 "avoid": "Errors that need action.",
-"timing": "300ms"
+"timing": "300ms",
+"a11y": "Render toasts in an aria-live=\"polite\" region; never put the only copy of important actions in a toast.",
+"port": "Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused."
 },
 {
 "name": "Toggle",
@@ -687,7 +745,8 @@ window.CARDS=[
 "idea": "Knob slides and squashes slightly as the track fills.",
 "use": "Settings that apply instantly.",
 "avoid": "The change needs a Save button (use a checkbox).",
-"timing": "220ms, springy ease-out"
+"timing": "220ms, springy ease-out",
+"a11y": "Use role=\"switch\" with aria-checked, or a native checkbox, with a visible label."
 },
 {
 "name": "Trash lid",
@@ -697,7 +756,8 @@ window.CARDS=[
 "idea": "The lid lifts as the bin shakes.",
 "use": "Delete buttons.",
 "avoid": "No undo and no confirmation exist.",
-"timing": "500ms"
+"timing": "500ms",
+"a11y": "Label the button \"Delete <item>\" and confirm or offer Undo for destructive actions."
 },
 {
 "name": "Typing indicator",
@@ -707,7 +767,8 @@ window.CARDS=[
 "idea": "Dots pulse inside a chat bubble.",
 "use": "Chat and AI replies.",
 "avoid": "Nobody is really replying.",
-"timing": "1s loop"
+"timing": "1s loop",
+"a11y": "Use role=\"status\" with text such as \"Assistant is typing\"."
 },
 {
 "name": "Unlock",
@@ -717,7 +778,8 @@ window.CARDS=[
 "idea": "The shackle lifts and turns green.",
 "use": "Access granted, paywall removed.",
 "avoid": "Real security state is unknown.",
-"timing": "350ms"
+"timing": "350ms",
+"a11y": "Announce the unlocked state in text; the lock is decoration."
 },
 {
 "name": "Upload",
@@ -727,6 +789,7 @@ window.CARDS=[
 "idea": "The cloud lifts while a bar fills.",
 "use": "File uploads with progress.",
 "avoid": "Unknown duration (use a spinner).",
-"timing": "Matches real progress"
+"timing": "Matches real progress",
+"a11y": "Use a real file input behind the button and role=\"progressbar\" for the upload progress."
 }
 ];

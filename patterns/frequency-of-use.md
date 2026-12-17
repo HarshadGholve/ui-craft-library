@@ -9,4 +9,5 @@ avoid: First-run and rare moments, which can afford motion.
 timing: Instant for repeated actions
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('frequency-of-use', ...)`
+Code: `skills/ui-craft/code/frequency-of-use.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('frequency-of-use', ...)`

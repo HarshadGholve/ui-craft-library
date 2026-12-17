@@ -9,4 +9,5 @@ avoid: Values people copy and paste as one block.
 timing: Not an animation
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('miller-law', ...)`
+Code: `skills/ui-craft/code/miller-law.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('miller-law', ...)`

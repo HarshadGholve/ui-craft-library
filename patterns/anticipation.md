@@ -9,4 +9,5 @@ avoid: Frequent actions, where the wind-up only adds delay.
 timing: Wind-up 150-200ms, move 350-500ms
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('anticipation', ...)`
+Code: `skills/ui-craft/code/anticipation.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('anticipation', ...)`

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Swipe actions</title>
+    <!--
+  Swipe actions (lists) from ui-craft-library.
+  Idea: The row slides and actions stretch in behind it.
+  Use: Mobile lists.
+  Avoid: Desktop only, with no visible alternative.
+  Timing: 300ms
+  Accessibility: Swipe is a shortcut only: offer the same actions through a visible button or menu for keyboard and mouse.
+  How to reuse: everything is scoped under the class uc-swipe-actions, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-swipe-actions {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-swipe-actions {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-swipe-actions * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-swipe-actions {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-swipe-actions button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-swipe-actions button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-swipe-actions button:focus-visible,
+      .uc-swipe-actions [tabindex]:focus-visible,
+      .uc-swipe-actions input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-swipe-actions input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-swipe-actions svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-swipe-actions small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-swipe-actions *,
+        .uc-swipe-actions *:before,
+        .uc-swipe-actions *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-swipe-actions .w {
+        position: relative;
+        width: 240px;
+        height: 52px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .uc-swipe-actions nav {
+        position: absolute;
+        inset: 0 0 0 auto;
+        display: flex;
+        width: 0;
+        transition: width 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .uc-swipe-actions nav button {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        background: var(--a);
+        overflow: hidden;
+      }
+      .uc-swipe-actions nav button + button {
+        background: var(--b);
+      }
+      .uc-swipe-actions .row {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border: 0;
+        touch-action: pan-y;
+        transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .uc-swipe-actions .on nav {
+        width: 140px;
+      }
+      .uc-swipe-actions .on .row {
+        transform: translateX(-140px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-swipe-actions">
+      <div class="w">
+        <nav><button>Pin</button><button>Delete</button></nav>
+        <button class="row">Swipe or tap me ←</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-swipe-actions");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const w = $(".w"),
+            r = $(".row");
+          let x = null,
+            swiped = false;
+          r.onpointerdown = (e) => {
+            x = e.clientX;
+            swiped = false;
+          };
+          r.onpointerup = (e) => {
+            if (x !== null && Math.abs(e.clientX - x) > 30) {
+              w.classList.toggle("on", e.clientX < x);
+              swiped = true;
+            }
+            x = null;
+          };
+          r.onclick = () => {
+            if (!swiped) w.classList.toggle("on");
+            swiped = false;
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

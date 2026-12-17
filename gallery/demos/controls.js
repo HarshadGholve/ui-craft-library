@@ -1,9 +1,9 @@
-ui('toggle',{h:`<button role="switch" aria-checked="false" aria-label="Toggle"><i></i></button>`,
+ui('toggle',{h:`<span class="lb" id="tg-l">Wi-Fi</span><button role="switch" aria-checked="false" aria-labelledby="tg-l"><i></i></button>`,
 c:`button{width:76px;height:42px;border-radius:21px;padding:4px;transition:.22s}i{display:block;width:32px;height:32px;border-radius:16px;background:#fff;transition:.22s cubic-bezier(.3,1.5,.5,1)}button:active i{width:40px}[aria-checked=true]{background:var(--a)}[aria-checked=true] i{transform:translateX(34px)}[aria-checked=true]:active i{transform:translateX(26px)}`,
 j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}});
 
 ui('checkbox',{h:`<label><input type="checkbox"><span><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7"/></svg></span>Ship it</label>`,
-c:`label{display:flex;gap:12px;align-items:center;cursor:pointer;font-size:17px}input{position:absolute;opacity:0}span{width:34px;height:34px;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;transition:.2s}svg{width:24px;stroke:#fff}path{stroke-dasharray:1;stroke-dashoffset:1;transition:.25s .08s}input:checked+span{background:var(--a);border-color:var(--a);transform:scale(1.08)}input:checked+span path{stroke-dashoffset:0}input:focus-visible+span{outline:2px solid var(--sky)}`});
+c:`label{display:flex;gap:12px;align-items:center;cursor:pointer;font-size:17px}input{position:absolute;opacity:0;width:1px;height:1px}span{width:34px;height:34px;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;transition:.2s}svg{width:24px;stroke:#fff}path{stroke-dasharray:1;stroke-dashoffset:1;transition:.25s .08s}input:checked+span{background:var(--a);border-color:var(--a);transform:scale(1.08)}input:checked+span path{stroke-dashoffset:0}input:focus-visible+span{outline:2px solid var(--sky)}`});
 
 ui('radio-group',{h:`<div>${['Monthly','Quarterly','Yearly'].map((t,i)=>`<label><input type="radio" name="r" ${i?'':'checked'}><i></i>${t}</label>`).join('')}</div>`,
 c:`label{display:flex;gap:10px;align-items:center;padding:8px;cursor:pointer}input{position:absolute;opacity:0}i{width:22px;height:22px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center}i:after{content:'';width:12px;height:12px;border-radius:50%;background:var(--a);transform:scale(0);transition:.2s cubic-bezier(.3,2,.5,1)}input:checked+i{border-color:var(--a)}input:checked+i:after{transform:scale(1)}input:focus-visible+i{outline:2px solid var(--sky)}`});
@@ -18,7 +18,7 @@ j:({$})=>{const i=$('input'),o=$('output');(i.oninput=()=>{o.textContent=i.value
 
 ui('stepper',{h:`<button aria-label="Less">−</button><b><span>1</span></b><button class="p" aria-label="More">+</button>`,
 c:`b{width:44px;height:34px;overflow:hidden;text-align:center;font-size:26px}span{display:block;line-height:34px}button{font-size:20px}`,
-j:({$,$$})=>{let n=1;const v=$('span');$$('button').forEach((b,i)=>b.onclick=()=>{const m=Math.max(0,n+(i?1:-1));if(m===n)return;n=m;v.textContent=n;v.animate([{transform:`translateY(${i?100:-100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})})}});
+j:({$,$$,still})=>{let n=1;const v=$('span');$$('button').forEach((b,i)=>b.onclick=()=>{const m=Math.max(0,n+(i?1:-1));if(m===n)return;n=m;v.textContent=n;still||v.animate([{transform:`translateY(${i?100:-100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})})}});
 
 ui('tab-switch',{h:`<nav><i></i><button>Day</button><button>Week</button><button>Year</button></nav>`,
 c:`nav{position:relative;display:flex;background:var(--card);border-radius:12px;padding:4px}button{width:74px;background:none;border:0;position:relative}i{position:absolute;top:4px;bottom:4px;left:4px;width:74px;border-radius:9px;background:var(--a);transition:transform .28s cubic-bezier(.2,.9,.3,1)}`,
@@ -35,6 +35,6 @@ ui('menu-to-close',{h:`<button aria-label="Menu" aria-expanded="false"><i></i><i
 c:`button{width:60px;height:60px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 16px;border-radius:16px}i{height:3px;border-radius:2px;background:var(--ink);transition:.25s}[aria-expanded=true]{background:var(--b)}[aria-expanded=true] i:nth-child(1){transform:translateY(9px) rotate(45deg)}[aria-expanded=true] i:nth-child(2){opacity:0}[aria-expanded=true] i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}`,
 j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}});
 
-ui('day-night',{h:`<button aria-label="Day or night"><i></i></button>`,
-c:`button{width:110px;height:52px;border-radius:26px;padding:5px;background:#8fd3ff;border:0;transition:.4s}i{display:block;width:42px;height:42px;border-radius:50%;background:#ffd23f;box-shadow:inset 0 0 0 0 #1b2250;transition:.4s cubic-bezier(.4,1.4,.5,1)}.on{background:#1b2250}.on i{transform:translateX(58px);background:#e8ecff;box-shadow:inset -13px 5px 0 0 #9aa3cf}`,
-j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
+ui('day-night',{h:`<span class="lb" id="dn-l">Dark mode</span><button role="switch" aria-checked="false" aria-labelledby="dn-l"><i></i></button>`,
+c:`button{width:110px;height:52px;border-radius:26px;padding:5px;background:#8fd3ff;border:0;transition:.4s}i{display:block;width:42px;height:42px;border-radius:50%;background:#ffd23f;box-shadow:inset 0 0 0 0 #1b2250;transition:.4s cubic-bezier(.4,1.4,.5,1)}[aria-checked=true]{background:#1b2250}[aria-checked=true] i{transform:translateX(58px);background:#e8ecff;box-shadow:inset -13px 5px 0 0 #9aa3cf}`,
+j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}});

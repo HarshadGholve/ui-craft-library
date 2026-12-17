@@ -9,4 +9,5 @@ avoid: Repeated actions, where the flourish gets tiring.
 timing: Flourish under 600ms, alongside the main change
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('secondary-action', ...)`
+Code: `skills/ui-craft/code/secondary-action.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('secondary-action', ...)`

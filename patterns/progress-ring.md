@@ -7,6 +7,8 @@ idea: A ring fills around a number.
 use: Goals and completion in cards.
 avoid: Comparing many values.
 timing: 900ms ease-out
+a11y: Use role="progressbar" with aria-valuenow, min and max; keep the number as text.
 ---
 
-Code: `gallery/demos/loading.js`, block `ui('progress-ring', ...)`
+Code: `skills/ui-craft/code/progress-ring.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/loading.js`, block `ui('progress-ring', ...)`

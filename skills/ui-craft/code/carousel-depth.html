@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Carousel depth</title>
+    <!--
+  Carousel depth (lists) from ui-craft-library.
+  Idea: Side cards shrink and blur, the centre stays sharp.
+  Use: A few visual items.
+  Avoid: Important options that must be compared.
+  Timing: 450ms
+  Accessibility: Add Previous and Next buttons, label slides "2 of 5", and never auto-rotate without a pause control.
+  How to reuse: everything is scoped under the class uc-carousel-depth, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-carousel-depth {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-carousel-depth {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-carousel-depth * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-carousel-depth {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-carousel-depth button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-carousel-depth button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-carousel-depth button:focus-visible,
+      .uc-carousel-depth [tabindex]:focus-visible,
+      .uc-carousel-depth input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-carousel-depth input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-carousel-depth svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-carousel-depth small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-carousel-depth *,
+        .uc-carousel-depth *:before,
+        .uc-carousel-depth *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-carousel-depth div {
+        position: relative;
+        width: 110px;
+        height: 140px;
+      }
+      .uc-carousel-depth button {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        border-radius: 16px;
+        font-size: 32px;
+        font-weight: 700;
+        transition: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-carousel-depth">
+      <div>
+        <button style="background: #7c6cff" aria-label="Card 1">1</button
+        ><button style="background: #ff6b9d" aria-label="Card 2">2</button
+        ><button style="background: #ffb648" aria-label="Card 3">3</button
+        ><button style="background: #38bdf8" aria-label="Card 4">4</button
+        ><button style="background: #2fd39a" aria-label="Card 5">5</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-carousel-depth");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $$ }) => {
+          const a = $$("button"),
+            go = (n) =>
+              a.forEach((b, i) => {
+                const d = i - n;
+                Object.assign(b.style, {
+                  transform: `translateX(${d * 70}px) scale(${1 - Math.abs(d) * 0.18})`,
+                  filter: `blur(${Math.abs(d) * 2}px)`,
+                  zIndex: 9 - Math.abs(d),
+                  opacity: Math.abs(d) > 2 ? 0 : 1,
+                });
+              });
+          a.forEach((b, i) => (b.onclick = () => go(i)));
+          go(2);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -11,7 +11,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 input{font:inherit;color:inherit}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 small{color:var(--mute)}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
+/* [data-demo] marks gallery-only controls such as Replay. They are not part of the pattern. */
+.rp{position:absolute;right:10px;bottom:10px;padding:4px 10px;font-size:12px;opacity:.8}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;animation-delay:0s!important}}
 `;
 window.mount = (el, slug) => {
   const d = UI[slug], r = el.shadowRoot || el.attachShadow({ mode: 'open' });

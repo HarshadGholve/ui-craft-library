@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Icon crossfade with blur</title>
+    <!--
+  Icon crossfade with blur (signature) from ui-craft-library.
+  Idea: Icons swap through a quick blur.
+  Use: Copy to tick, sun to moon.
+  Avoid: Large illustrations.
+  Timing: 200ms
+  Accessibility: Change the accessible name with the icon (for example "Copy" then "Copied").
+  How to reuse: everything is scoped under the class uc-icon-crossfade, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-icon-crossfade {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-icon-crossfade {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-icon-crossfade * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-icon-crossfade {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-icon-crossfade button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-icon-crossfade button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-icon-crossfade button:focus-visible,
+      .uc-icon-crossfade [tabindex]:focus-visible,
+      .uc-icon-crossfade input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-icon-crossfade input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-icon-crossfade svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-icon-crossfade small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-icon-crossfade *,
+        .uc-icon-crossfade *:before,
+        .uc-icon-crossfade *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-icon-crossfade button {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        border-radius: 24px;
+        font-size: 38px;
+        padding: 0;
+      }
+      .uc-icon-crossfade span {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        transition: 0.2s;
+      }
+      .uc-icon-crossfade span + span,
+      .uc-icon-crossfade .on span {
+        opacity: 0;
+        filter: blur(8px);
+        scale: 0.6;
+      }
+      .uc-icon-crossfade .on span + span {
+        opacity: 1;
+        filter: none;
+        scale: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-icon-crossfade">
+      <button aria-label="Swap icon"><span>☀️</span><span>🌙</span></button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-icon-crossfade");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => ($("button").onclick = (e) => e.currentTarget.classList.toggle("on")))({
+          s,
+          $,
+          $$,
+          still,
+        });
+      })();
+    </script>
+  </body>
+</html>

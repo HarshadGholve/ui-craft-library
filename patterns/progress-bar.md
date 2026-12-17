@@ -7,6 +7,8 @@ idea: A bar and percentage move together.
 use: Known progress.
 avoid: Faking precision.
 timing: Matches real progress
+a11y: Use role="progressbar" with aria-valuenow, or the native <progress> element.
 ---
 
-Code: `gallery/demos/loading.js`, block `ui('progress-bar', ...)`
+Code: `skills/ui-craft/code/progress-bar.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/loading.js`, block `ui('progress-bar', ...)`

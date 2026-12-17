@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rubber band edge</title>
+    <!--
+  Rubber band edge (signature) from ui-craft-library.
+  Idea: Dragging past the end resists, then snaps back.
+  Use: Touch lists and sliders.
+  Avoid: Mouse-only dense tables.
+  Timing: Resistance while dragging, 450ms return
+  Accessibility: Only for touch overscroll; never block normal scrolling or keyboard scrolling.
+  How to reuse: everything is scoped under the class uc-rubber-band, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-rubber-band {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-rubber-band {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-rubber-band * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-rubber-band {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-rubber-band button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-rubber-band button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-rubber-band button:focus-visible,
+      .uc-rubber-band [tabindex]:focus-visible,
+      .uc-rubber-band input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-rubber-band input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-rubber-band svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-rubber-band small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-rubber-band *,
+        .uc-rubber-band *:before,
+        .uc-rubber-band *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-rubber-band .w {
+        width: 200px;
+        height: 170px;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        touch-action: none;
+        cursor: grab;
+      }
+      .uc-rubber-band ul {
+        list-style: none;
+        padding: 6px;
+      }
+      .uc-rubber-band li {
+        padding: 11px;
+        margin-bottom: 6px;
+        border-radius: 9px;
+        background: var(--card);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-rubber-band">
+      <div class="w">
+        <ul>
+          <li>Pull me</li>
+          <li>down or up</li>
+          <li>past the edge</li>
+          <li>and let go</li>
+        </ul>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-rubber-band");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const w = $(".w"),
+            u = $("ul");
+          let y = null,
+            pos = 0,
+            at = 0;
+          const min = () => Math.min(0, 170 - u.offsetHeight);
+          w.onpointerdown = (e) => {
+            y = e.clientY;
+            at = pos;
+            u.style.transition = "none";
+            w.setPointerCapture(e.pointerId);
+          };
+          w.onpointermove = (e) => {
+            if (y === null) return;
+            let p = at + e.clientY - y;
+            const lim = Math.max(min(), Math.min(0, p)),
+              over = p - lim;
+            pos = lim + over / (1 + Math.abs(over) / 60);
+            u.style.transform = `translateY(${pos}px)`;
+          };
+          w.onpointerup = w.onpointercancel = () => {
+            y = null;
+            pos = Math.max(min(), Math.min(0, pos));
+            u.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)";
+            u.style.transform = `translateY(${pos}px)`;
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

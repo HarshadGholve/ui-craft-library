@@ -9,4 +9,5 @@ avoid: Do not enlarge dangerous actions.
 timing: Not an animation
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('fitts-law', ...)`
+Code: `skills/ui-craft/code/fitts-law.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('fitts-law', ...)`

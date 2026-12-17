@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bigger hit areas</title>
+    <!--
+  Bigger hit areas (principles) from ui-craft-library.
+  Idea: The tappable area can be bigger than the icon looks.
+  Use: Close buttons, small icons, table row actions.
+  Avoid: Targets packed so close their hit areas overlap.
+  Timing: Not an animation; aim for 44px
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-bigger-hit-areas, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DfphRvFBx54/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-bigger-hit-areas {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-bigger-hit-areas {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-bigger-hit-areas * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-bigger-hit-areas {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-bigger-hit-areas button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-bigger-hit-areas button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-bigger-hit-areas button:focus-visible,
+      .uc-bigger-hit-areas [tabindex]:focus-visible,
+      .uc-bigger-hit-areas[tabindex]:focus-visible,
+      .uc-bigger-hit-areas input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-bigger-hit-areas input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-bigger-hit-areas svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-bigger-hit-areas small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-bigger-hit-areas *,
+        .uc-bigger-hit-areas *:before,
+        .uc-bigger-hit-areas *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-bigger-hit-areas {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .uc-bigger-hit-areas .g,
+      .uc-bigger-hit-areas.g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-bigger-hit-areas figure {
+        position: relative;
+        height: 140px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        cursor: crosshair;
+      }
+      .uc-bigger-hit-areas figcaption {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        right: 8px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-bigger-hit-areas figcaption b {
+        display: block;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-bigger-hit-areas figure button {
+        position: absolute;
+        left: 50%;
+        top: 62px;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: #2c3566;
+        font-size: 12px;
+        line-height: 14px;
+        cursor: pointer;
+      }
+      .uc-bigger-hit-areas .big::before,
+      .uc-bigger-hit-areas.big::before {
+        content: "";
+        position: absolute;
+        inset: -15px;
+        border-radius: 12px;
+      }
+      .uc-bigger-hit-areas .show figure button,
+      .uc-bigger-hit-areas.show figure button {
+        outline: 1.5px dashed var(--warm);
+        outline-offset: 0;
+      }
+      .uc-bigger-hit-areas .show .big,
+      .uc-bigger-hit-areas.show .big {
+        outline: none;
+      }
+      .uc-bigger-hit-areas .show .big::before,
+      .uc-bigger-hit-areas.show .big::before {
+        outline: 1.5px dashed var(--warm);
+      }
+      .uc-bigger-hit-areas .n,
+      .uc-bigger-hit-areas.n {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        text-align: center;
+        font-size: 11px;
+      }
+      .uc-bigger-hit-areas .hit,
+      .uc-bigger-hit-areas.hit {
+        color: var(--ok);
+      }
+      .uc-bigger-hit-areas .miss,
+      .uc-bigger-hit-areas.miss {
+        color: #ff6b6b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-bigger-hit-areas">
+      <div class="g">
+        <figure>
+          <figcaption><b>Before</b>Hit area = icon</figcaption>
+          <button aria-label="Close">×</button><small class="n">Tap near the ×</small>
+        </figure>
+        <figure>
+          <figcaption><b>After</b>Hit area bigger than it looks</figcaption>
+          <button class="big" aria-label="Close">×</button><small class="n">Tap near the ×</small>
+        </figure>
+      </div>
+      <button class="p">Show hit areas</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-bigger-hit-areas");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          $$("figure").forEach((f) => {
+            let h = 0,
+              m = 0;
+            const b = f.querySelector("button"),
+              n = f.querySelector(".n");
+            f.onclick = (e) => {
+              e.composedPath().includes(b) ? h++ : m++;
+              n.textContent = `${h} hit · ${m} missed`;
+              n.className = "n " + (e.composedPath().includes(b) ? "hit" : "miss");
+            };
+          });
+          $(".p").onclick = () => {
+            const on = s.classList.toggle("show");
+            $(".p").textContent = on ? "Hide hit areas" : "Show hit areas";
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Expand the same element</title>
+    <!--
+  Expand the same element (signature) from ui-craft-library.
+  Idea: The tapped item itself grows into the detail view.
+  Use: Cards opening into details.
+  Avoid: Unrelated destinations.
+  Timing: 400ms
+  Accessibility: The card trigger needs aria-expanded; move focus into the detail view and back when it closes.
+  How to reuse: everything is scoped under the class uc-expand-same-element, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-expand-same-element {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-expand-same-element {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-expand-same-element * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-expand-same-element {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-expand-same-element button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-expand-same-element button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-expand-same-element button:focus-visible,
+      .uc-expand-same-element [tabindex]:focus-visible,
+      .uc-expand-same-element input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-expand-same-element input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-expand-same-element svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-expand-same-element small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-expand-same-element *,
+        .uc-expand-same-element *:before,
+        .uc-expand-same-element *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-expand-same-element button {
+        position: absolute;
+        width: 170px;
+        height: 74px;
+        left: calc(50% - 85px);
+        top: calc(50% - 37px);
+        overflow: hidden;
+        text-align: left;
+        display: block;
+        padding: 14px;
+        border-radius: 16px;
+        transition: 0.4s cubic-bezier(0.5, 0, 0.15, 1);
+      }
+      .uc-expand-same-element i {
+        display: block;
+        height: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--warm), var(--b));
+        transition: 0.4s;
+      }
+      .uc-expand-same-element b {
+        display: block;
+      }
+      .uc-expand-same-element small {
+        display: block;
+        margin-top: 6px;
+      }
+      .uc-expand-same-element [aria-expanded="true"] {
+        width: calc(100% - 24px);
+        height: calc(100% - 24px);
+        left: 12px;
+        top: 12px;
+      }
+      .uc-expand-same-element [aria-expanded="true"] i {
+        height: 96px;
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-expand-same-element">
+      <button aria-expanded="false">
+        <i></i><b>Solar project</b><small>Tap to open. 12 panels, payment due.</small>
+      </button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-expand-same-element");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const b = $("button");
+          b.onclick = () =>
+            b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

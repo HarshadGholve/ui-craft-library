@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Delete collapse</title>
+    <!--
+  Delete collapse (lists) from ui-craft-library.
+  Idea: The row folds away and the list closes the gap.
+  Use: Removing list items.
+  Avoid: Without an undo for important data.
+  Timing: 350ms
+  Accessibility: Move focus to the next row (or the list) after removal and offer Undo; announce the deletion.
+  How to reuse: everything is scoped under the class uc-delete-collapse, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-delete-collapse {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-delete-collapse {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-delete-collapse * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-delete-collapse {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-delete-collapse button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-delete-collapse button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-delete-collapse button:focus-visible,
+      .uc-delete-collapse [tabindex]:focus-visible,
+      .uc-delete-collapse input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-delete-collapse input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-delete-collapse svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-delete-collapse small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-delete-collapse *,
+        .uc-delete-collapse *:before,
+        .uc-delete-collapse *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-delete-collapse ul {
+        list-style: none;
+        width: 220px;
+        align-self: flex-start;
+        margin-top: 18px;
+      }
+      .uc-delete-collapse li {
+        overflow: hidden;
+        height: 46px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 6px 0 14px;
+        border-radius: 12px;
+        background: var(--card);
+      }
+      .uc-delete-collapse li button {
+        padding: 4px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-delete-collapse"><ul></ul></div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-delete-collapse");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const u = $("ul");
+          const row = (t) => {
+            const li = document.createElement("li"),
+              b = document.createElement("button");
+            li.textContent = t;
+            b.textContent = "✕";
+            b.setAttribute("aria-label", "Delete " + t);
+            li.append(b);
+            return li;
+          };
+          const fill = () =>
+            u.replaceChildren(...["Invoice 101", "Invoice 102", "Invoice 103"].map(row));
+          fill();
+          u.onclick = (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            const li = b.parentNode;
+            li.animate([{}, { height: 0, marginBottom: 0, opacity: 0, transform: "scaleY(.4)" }], {
+              duration: still ? 1 : 350,
+              easing: "ease-in-out",
+              fill: "forwards",
+            }).onfinish = () => {
+              li.remove();
+              if (!u.children.length) setTimeout(fill, 400); /* demo only: refills the list */
+            };
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

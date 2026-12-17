@@ -7,6 +7,8 @@ idea: A circle spreads from the touch point.
 use: Touch buttons and list rows.
 avoid: Text links.
 timing: 500ms
+a11y: Decorative; the button still needs a visible focus style for keyboard users.
 ---
 
-Code: `gallery/demos/feedback.js`, block `ui('ripple-tap', ...)`
+Code: `skills/ui-craft/code/ripple-tap.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/feedback.js`, block `ui('ripple-tap', ...)`

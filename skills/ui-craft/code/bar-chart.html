@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bar chart grow</title>
+    <!--
+  Bar chart grow (signature) from ui-craft-library.
+  Idea: Bars rise from the baseline in turn.
+  Use: First view of a chart.
+  Avoid: Every data refresh.
+  Timing: 500ms, 70ms stagger
+  Accessibility: Give the chart a text alternative (role="img" with a summary, or a data table). Animate on first view only.
+  How to reuse: everything is scoped under the class uc-bar-chart, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-bar-chart {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-bar-chart .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-bar-chart {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-bar-chart * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-bar-chart {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-bar-chart button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-bar-chart button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-bar-chart button:focus-visible,
+      .uc-bar-chart [tabindex]:focus-visible,
+      .uc-bar-chart input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-bar-chart input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-bar-chart svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-bar-chart small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-bar-chart *,
+        .uc-bar-chart *:before,
+        .uc-bar-chart *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-bar-chart .card {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        height: 140px;
+        background: none;
+        border: 0;
+      }
+      .uc-bar-chart i {
+        width: 20px;
+        border-radius: 7px 7px 3px 3px;
+        transform-origin: bottom;
+      }
+      .uc-bar-chart .go i {
+        animation: uc-bar-chart-g 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+      }
+      @keyframes uc-bar-chart-g {
+        from {
+          transform: scaleY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-bar-chart">
+      <div class="card" role="img" aria-label="Bar chart">
+        <i style="height: 45%; animation-delay: 0ms; background: #38bdf8"></i
+        ><i style="height: 70%; animation-delay: 70ms; background: #7c6cff"></i
+        ><i style="height: 55%; animation-delay: 140ms; background: #ff6b9d"></i
+        ><i style="height: 90%; animation-delay: 210ms; background: #38bdf8"></i
+        ><i style="height: 65%; animation-delay: 280ms; background: #7c6cff"></i
+        ><i style="height: 100%; animation-delay: 350ms; background: #ff6b9d"></i>
+      </div>
+      <button class="rp" data-demo aria-label="Replay animation">↻</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-bar-chart");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const c = $(".card");
+          replay(c);
+          $(".rp").onclick = () => replay(c);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

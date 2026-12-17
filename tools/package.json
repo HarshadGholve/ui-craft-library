@@ -1,0 +1,8 @@
+{
+  "name": "ui-craft-library-tools",
+  "private": true,
+  "description": "Only needed to rebuild the formatted code files: npm install --prefix tools",
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

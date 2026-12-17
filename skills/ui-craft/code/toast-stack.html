@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Toast stack</title>
+    <!--
+  Toast stack (overlays) from ui-craft-library.
+  Idea: Notifications pile up, then expand.
+  Use: Non-blocking updates.
+  Avoid: Errors that need action.
+  Timing: 300ms
+  Accessibility: Render toasts in an aria-live="polite" region; never put the only copy of important actions in a toast.
+  Porting: Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused.
+  How to reuse: everything is scoped under the class uc-toast-stack, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-toast-stack {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-toast-stack {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-toast-stack * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-toast-stack {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-toast-stack button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-toast-stack button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-toast-stack button:focus-visible,
+      .uc-toast-stack [tabindex]:focus-visible,
+      .uc-toast-stack input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-toast-stack input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-toast-stack svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-toast-stack small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-toast-stack *,
+        .uc-toast-stack *:before,
+        .uc-toast-stack *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-toast-stack {
+        flex-direction: column;
+        justify-content: flex-start;
+        padding-top: 16px;
+      }
+      .uc-toast-stack ol {
+        list-style: none;
+        position: relative;
+        width: 230px;
+        height: 150px;
+        cursor: pointer;
+      }
+      .uc-toast-stack li {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 40px;
+        line-height: 40px;
+        padding-left: 14px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 6px 16px #0007;
+        transition: 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-toast-stack">
+      <button class="p">Add toast</button>
+      <ol aria-live="polite"></ol>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-toast-stack");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const o = $("ol");
+          let n = 0,
+            open = false;
+          const lay = () =>
+            [...o.children].forEach((li, i) =>
+              Object.assign(li.style, {
+                transform: open
+                  ? `translateY(${i * 48}px)`
+                  : `translateY(${i * 9}px) scale(${1 - i * 0.06})`,
+                zIndex: 9 - i,
+                opacity: i > 2 ? 0 : 1,
+              }),
+            );
+          const add = () => {
+            const li = document.createElement("li");
+            li.textContent = "✓ Update " + ++n;
+            li.style.transform = "translateY(-20px)";
+            li.style.opacity = 0;
+            o.prepend(li);
+            if (o.children.length > 3) o.lastChild.remove();
+            o.offsetWidth;
+            lay();
+          };
+          $("button").onclick = add;
+          o.onclick = () => {
+            open = !open;
+            lay();
+          };
+          add();
+          add();
+          add(); /* demo only: seeds three toasts */
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

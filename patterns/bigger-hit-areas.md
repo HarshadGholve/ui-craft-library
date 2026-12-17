@@ -9,4 +9,5 @@ avoid: Targets packed so close their hit areas overlap.
 timing: Not an animation; aim for 44px
 ---
 
-Code: `gallery/demos/principles.js`, block `ui('bigger-hit-areas', ...)`
+Code: `skills/ui-craft/code/bigger-hit-areas.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/principles.js`, block `ui('bigger-hit-areas', ...)`

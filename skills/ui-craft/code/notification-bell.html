@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notification bell</title>
+    <!--
+  Notification bell (feedback) from ui-craft-library.
+  Idea: The bell swings and the badge pops.
+  Use: New items arrived.
+  Avoid: Repeating on a timer.
+  Timing: 700ms, once
+  Accessibility: Put the unread count in the button label ("Notifications, 3 new"); swing once, not on a loop.
+  How to reuse: everything is scoped under the class uc-notification-bell, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-notification-bell {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-notification-bell {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-notification-bell * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-notification-bell {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-notification-bell button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-notification-bell button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-notification-bell button:focus-visible,
+      .uc-notification-bell [tabindex]:focus-visible,
+      .uc-notification-bell input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-notification-bell input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-notification-bell svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-notification-bell small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-notification-bell *,
+        .uc-notification-bell *:before,
+        .uc-notification-bell *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-notification-bell button {
+        position: relative;
+        font-size: 38px;
+        padding: 14px;
+        border-radius: 18px;
+      }
+      .uc-notification-bell i {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        background: var(--b);
+        font: 700 12px/22px system-ui;
+        font-style: normal;
+        transform: scale(0);
+      }
+      .uc-notification-bell .on i {
+        transform: scale(1);
+        transition: 0.3s cubic-bezier(0.3, 2.5, 0.5, 1);
+      }
+      .uc-notification-bell .go {
+        animation: uc-notification-bell-s 0.7s;
+      }
+      @keyframes uc-notification-bell-s {
+        15% {
+          rotate: 16deg;
+        }
+        30% {
+          rotate: -13deg;
+        }
+        45% {
+          rotate: 9deg;
+        }
+        60% {
+          rotate: -6deg;
+        }
+        75% {
+          rotate: 3deg;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-notification-bell">
+      <button aria-label="Notifications">🔔<i>0</i></button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-notification-bell");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          let n = 0;
+          $("button").onclick = (e) => {
+            const b = e.currentTarget;
+            $("i").textContent = ++n;
+            b.classList.add("on");
+            replay(b);
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

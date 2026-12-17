@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ripple tap</title>
+    <!--
+  Ripple tap (feedback) from ui-craft-library.
+  Idea: A circle spreads from the touch point.
+  Use: Touch buttons and list rows.
+  Avoid: Text links.
+  Timing: 500ms
+  Accessibility: Decorative; the button still needs a visible focus style for keyboard users.
+  How to reuse: everything is scoped under the class uc-ripple-tap, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-ripple-tap {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-ripple-tap {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-ripple-tap * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-ripple-tap {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-ripple-tap button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-ripple-tap button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-ripple-tap button:focus-visible,
+      .uc-ripple-tap [tabindex]:focus-visible,
+      .uc-ripple-tap input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-ripple-tap input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-ripple-tap svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-ripple-tap small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-ripple-tap *,
+        .uc-ripple-tap *:before,
+        .uc-ripple-tap *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-ripple-tap button {
+        position: relative;
+        overflow: hidden;
+        padding: 18px 48px;
+        background: var(--b);
+      }
+      .uc-ripple-tap span {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        margin: -10px;
+        border-radius: 50%;
+        background: #fff8;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-ripple-tap"><button class="p">Tap me</button></div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-ripple-tap");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) =>
+          ($("button").onclick = (e) => {
+            if (still) return;
+            const b = e.currentTarget,
+              x = b.getBoundingClientRect(),
+              d = document.createElement("span");
+            d.style.left = (e.clientX ? e.clientX - x.left : x.width / 2) + "px";
+            d.style.top = (e.clientY ? e.clientY - x.top : x.height / 2) + "px";
+            b.append(d);
+            d.animate(
+              [
+                { transform: "scale(0)", opacity: 1 },
+                { transform: "scale(14)", opacity: 0 },
+              ],
+              500,
+            ).onfinish = () => d.remove();
+          }))({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

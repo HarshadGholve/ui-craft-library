@@ -9,4 +9,5 @@ avoid: Users need to read the background.
 timing: 250ms
 ---
 
-Code: `gallery/demos/overlays.js`, block `ui('stage-the-focus', ...)`
+Code: `skills/ui-craft/code/stage-the-focus.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/overlays.js`, block `ui('stage-the-focus', ...)`

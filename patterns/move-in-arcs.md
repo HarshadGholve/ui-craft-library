@@ -9,4 +9,5 @@ avoid: Tiny moves where a curve cannot be seen.
 timing: 600-700ms
 ---
 
-Code: `gallery/demos/motion.js`, block `ui('move-in-arcs', ...)`
+Code: `skills/ui-craft/code/move-in-arcs.html` (readable, scoped, runs on its own).
+Gallery demo: `gallery/demos/motion.js`, block `ui('move-in-arcs', ...)`

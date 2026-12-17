@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Charging battery</title>
+    <!--
+  Charging battery (loading) from ui-craft-library.
+  Idea: The level climbs inside the battery.
+  Use: Energy, quota or storage meters.
+  Avoid: Exact values matter more than feel.
+  Timing: 2.4s loop
+  Accessibility: Expose the level as text or role="meter" with aria-valuenow; the animation alone says nothing to screen readers.
+  How to reuse: everything is scoped under the class uc-charging, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-charging {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-charging {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-charging * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-charging {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-charging button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-charging button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-charging button:focus-visible,
+      .uc-charging [tabindex]:focus-visible,
+      .uc-charging input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-charging input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-charging svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-charging small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-charging *,
+        .uc-charging *:before,
+        .uc-charging *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-charging div {
+        width: 120px;
+        height: 56px;
+        border: 3px solid var(--ink);
+        border-radius: 14px;
+        padding: 5px;
+        position: relative;
+      }
+      .uc-charging div:after {
+        content: "";
+        position: absolute;
+        right: -9px;
+        top: 16px;
+        width: 6px;
+        height: 18px;
+        border-radius: 0 4px 4px 0;
+        background: var(--ink);
+      }
+      .uc-charging i {
+        display: block;
+        height: 100%;
+        border-radius: 7px;
+        background: var(--ok);
+        transform-origin: left;
+        animation: uc-charging-c 2.4s ease-in-out infinite;
+      }
+      .uc-charging b {
+        font-size: 26px;
+      }
+      @keyframes uc-charging-c {
+        from {
+          transform: scaleX(0.12);
+          background: var(--warm);
+        }
+        80%,
+        to {
+          transform: scaleX(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-charging">
+      <div><i></i></div>
+      <b>⚡</b>
+    </div>
+  </body>
+</html>
