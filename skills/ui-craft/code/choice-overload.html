@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Choice overload</title>
+    <!--
+  Choice overload (principles) from ui-craft-library.
+  Idea: Too many options can make people put off choosing. Showing fewer, better options often gets more decisions, especially when the options are hard to compare.
+  Use: Plan and pricing pages, product grids, menus, onboarding pickers, and any screen where people must pick one thing to move on.
+  Avoid: Showing every option at once with nothing to sort or compare by, and treating "fewer is better" as a fixed rule for people who already know what they want.
+  Timing: No motion needed. Selection is instant.
+  Accessibility: Use a real radio group with a legend and a name for every option, so a screen reader announces "Strawberry, 3 of 6". A colour swatch alone is not a name.
+  Origin: Alvin Toffler named it "overchoice" in Future Shock (1970); the best-known test is the jam study by Iyengar and Lepper (2000)
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-choice-overload, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Del7XTgsuwI/
+  Research: https://lawsofux.com/choice-overload/ https://www.kellogg.northwestern.edu/academics-research/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-choice-overload {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-choice-overload {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-choice-overload * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-choice-overload {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-choice-overload button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-choice-overload button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-choice-overload button:focus-visible,
+      .uc-choice-overload [tabindex]:focus-visible,
+      .uc-choice-overload input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-choice-overload input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-choice-overload svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-choice-overload small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-choice-overload *,
+        .uc-choice-overload *:before,
+        .uc-choice-overload *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-choice-overload {
+        flex-direction: column;
+        gap: 5px;
+        --hi: #c9f24a;
+      }
+      .uc-choice-overload .co-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-choice-overload .co-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-choice-overload .co-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-choice-overload .co-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-choice-overload .co-scr {
+        height: 118px;
+        padding: 8px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .uc-choice-overload .co-sw {
+        border: 0;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+        justify-items: center;
+      }
+      .uc-choice-overload .co-sw legend {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .uc-choice-overload .co-few {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .uc-choice-overload .co-sw input {
+        appearance: none;
+        margin: 0;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: inset 0 -2px 0 #0000002e;
+        cursor: pointer;
+        transition:
+          box-shadow 0.15s,
+          scale 0.15s;
+      }
+      .uc-choice-overload .co-few input {
+        width: 22px;
+        height: 22px;
+      }
+      .uc-choice-overload .co-sw input:checked {
+        box-shadow:
+          0 0 0 2px var(--card),
+          0 0 0 3.5px var(--hi);
+        scale: 1.08;
+      }
+      .uc-choice-overload .co-sw input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 3px;
+      }
+      .uc-choice-overload .co-pk {
+        margin-top: auto;
+        font-size: 9px;
+        color: var(--mute);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .uc-choice-overload .co-add {
+        padding: 5px 0;
+        border-radius: 8px;
+        font-size: 9.5px;
+        font-weight: 700;
+        background: var(--hi);
+        color: #11160a;
+        border: 0;
+        transition: opacity 0.2s;
+      }
+      .uc-choice-overload .co-add:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .uc-choice-overload .co-bar {
+        height: 5px;
+        border-radius: 3px;
+        background: #ffffff14;
+        overflow: hidden;
+      }
+      .uc-choice-overload .co-bar i {
+        display: block;
+        height: 100%;
+        width: var(--v);
+        background: var(--sky);
+        border-radius: 3px;
+        transform-origin: left;
+        animation: uc-choice-overload-co-grow 0.7s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes uc-choice-overload-co-grow {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      .uc-choice-overload .co-n {
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-choice-overload .co-n b {
+        color: var(--ink);
+      }
+      .uc-choice-overload .co-src {
+        width: 92%;
+        font-size: 8.5px;
+        color: var(--mute);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-choice-overload">
+      <div class="co-g">
+        <figure class="co-ph" data-n="24" data-v="3">
+          <figcaption class="co-cap"><b>Before</b> 24 jams</figcaption>
+          <div class="co-scr">
+            <fieldset class="co-sw"><legend>Pick a jam, 24 flavours</legend></fieldset>
+            <p class="co-pk">Pick one</p>
+            <button type="button" class="co-add" disabled>Add to cart</button>
+          </div>
+          <div class="co-bar"><i></i></div>
+          <p class="co-n"></p>
+        </figure>
+        <figure class="co-ph" data-n="6" data-v="30">
+          <figcaption class="co-cap"><b>After</b> 6 jams</figcaption>
+          <div class="co-scr">
+            <fieldset class="co-sw co-few"><legend>Pick a jam, 6 flavours</legend></fieldset>
+            <p class="co-pk">Pick one</p>
+            <button type="button" class="co-add" disabled>Add to cart</button>
+          </div>
+          <div class="co-bar"><i></i></div>
+          <p class="co-n"></p>
+        </figure>
+      </div>
+      <p class="co-src">
+        Bars: of shoppers who stopped at the table, the share who bought (Iyengar &amp; Lepper,
+        2000). Later studies vary a lot.
+      </p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-choice-overload");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $$ }) => {
+          const jams = [
+            "Strawberry",
+            "Apricot",
+            "Blueberry",
+            "Orange",
+            "Raspberry",
+            "Peach",
+            "Blackberry",
+            "Plum",
+            "Cherry",
+            "Fig",
+            "Mango",
+            "Guava",
+            "Lemon",
+            "Lime",
+            "Grape",
+            "Pineapple",
+            "Rhubarb",
+            "Gooseberry",
+            "Quince",
+            "Cranberry",
+            "Pear",
+            "Apple",
+            "Kiwi",
+            "Passion fruit",
+          ];
+          $$(".co-ph").forEach((f, k) => {
+            const n = +f.dataset.n,
+              sw = f.querySelector(".co-sw"),
+              pk = f.querySelector(".co-pk"),
+              add = f.querySelector(".co-add");
+            jams.slice(0, n).forEach((t, i) => {
+              const r = document.createElement("input");
+              r.type = "radio";
+              r.name = "co-" + k;
+              r.value = t;
+              r.setAttribute("aria-label", t);
+              r.style.setProperty(
+                "--c",
+                `hsl(${((i * 360) / n + 350) % 360} 75% ${i % 2 ? 52 : 62}%)`,
+              );
+              sw.append(r);
+            });
+            sw.onchange = (e) => {
+              pk.textContent = e.target.value;
+              add.disabled = false;
+              add.textContent = "Add to cart";
+            };
+            add.onclick = () => {
+              add.textContent = "Added ✓";
+            };
+            f.querySelector(".co-bar i").style.setProperty("--v", f.dataset.v + "%");
+            f.querySelector(".co-n").innerHTML = `<b>${f.dataset.v}%</b> bought`;
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

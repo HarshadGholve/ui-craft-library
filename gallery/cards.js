@@ -43,6 +43,19 @@ window.CARDS=[
 "a11y": "Give each face alt text or a name; the fan-out also opens on keyboard focus, not only hover."
 },
 {
+"name": "Banner blindness",
+"slug": "banner-blindness",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "Named by Jan Panero Benway and David Lane, Rice University, 1998",
+"refs": "https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/ https://www.nngroup.com/articles/banner-blindness-original-eyetracking/ https://en.wikipedia.org/wiki/Banner_blindness",
+"idea": "People skip anything they think is an ad, whether it is one or not. An urgent notice styled like a banner gets fewer looks than the same notice styled like the content around it.",
+"use": "Account warnings, expiring cards, failed payments, security notices and any message people must act on.",
+"avoid": "Bright full-width boxes, stripes, ALL CAPS, exclamation marks, animation and \"Tap here\" copy for important messages, and placing them where ads usually sit (top banner, right rail).",
+"timing": "No motion. Animation is one of the traits that makes content look like an ad.",
+"a11y": "Give the notice a real heading or label and a specific button (\"Update card\"), not a whole-box link. Announce urgent changes with a status or alert role only when they appear, not on every page load."
+},
+{
 "name": "Bar chart grow",
 "slug": "bar-chart",
 "category": "signature",
@@ -117,6 +130,32 @@ window.CARDS=[
 "avoid": "Tiny frequent actions.",
 "timing": "500ms + 300ms",
 "a11y": "Announce the success in text (a heading or role=\"status\"); the tick is decoration."
+},
+{
+"name": "Choice overload",
+"slug": "choice-overload",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "Alvin Toffler named it \"overchoice\" in Future Shock (1970); the best-known test is the jam study by Iyengar and Lepper (2000)",
+"refs": "https://lawsofux.com/choice-overload/ https://www.kellogg.northwestern.edu/academics-research/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual/",
+"idea": "Too many options can make people put off choosing. Showing fewer, better options often gets more decisions, especially when the options are hard to compare.",
+"use": "Plan and pricing pages, product grids, menus, onboarding pickers, and any screen where people must pick one thing to move on.",
+"avoid": "Showing every option at once with nothing to sort or compare by, and treating \"fewer is better\" as a fixed rule for people who already know what they want.",
+"timing": "No motion needed. Selection is instant.",
+"a11y": "Use a real radio group with a legend and a name for every option, so a screen reader announces \"Strawberry, 3 of 6\". A colour swatch alone is not a name."
+},
+{
+"name": "Law of closure (peek the next card)",
+"slug": "closure",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "Gestalt psychology (Wertheimer, Koffka, Köhler, 1920s): the eye completes shapes that are cut off",
+"refs": "https://www.nngroup.com/articles/principle-closure/ https://www.nngroup.com/articles/mobile-carousels/ https://www.nngroup.com/articles/illusion-of-completeness/",
+"idea": "A card cut off at the edge says \"there is more this way\". When cards fit the row exactly, the row looks finished and people never swipe.",
+"use": "Horizontal carousels, chip rows, tab bars and shelves that scroll sideways, on any screen width.",
+"avoid": "Letting cards land exactly on the edge, or showing a sliver so thin it reads as a rendering glitch rather than a card.",
+"timing": "No motion needed. Snap on scroll; let about a third of the next card show (the reel uses 32%).",
+"a11y": "Make the scrolling row a focusable region with a label so arrow keys scroll it, and add Previous and Next buttons for people who can't swipe. Keep a full list or \"See all\" link reachable."
 },
 {
 "name": "Connecting wifi",
@@ -321,6 +360,20 @@ window.CARDS=[
 "timing": "Nudge highlight 600ms",
 "a11y": "Use aria-disabled=\"true\" instead of disabled so the button stays focusable, link the reason with aria-describedby, and move focus to what needs fixing when it is pressed.",
 "port": "Port only the After state: drop the data-demo switch and the before branch (which uses the plain disabled attribute)."
+},
+{
+"name": "Figure-ground (dim what's behind)",
+"slug": "figure-ground",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "Edgar Rubin, doctoral thesis on seen figures, University of Copenhagen, 1915",
+"refs": "https://bps.org.uk/psychologist/looking-back-figure-and-ground-100 https://web.dev/learn/html/dialog https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum",
+"idea": "The eye splits every screen into a front and a back. A backdrop behind a dialog pushes the page to the back, so the dialog is the only thing left to look at.",
+"use": "Modal dialogs, confirm steps, bottom sheets and lightboxes, above all for destructive actions like Delete.",
+"avoid": "Opening a modal over a page at full strength, where the dialog and the page fight for attention. Also avoid dimming for non-modal popovers and toasts that people should be able to work around.",
+"timing": "Fade the backdrop and the dialog in together over 150 to 200ms, and out a little faster. The reel dims the page by 70%.",
+"a11y": "Use a native dialog opened with showModal(): the page behind becomes inert, Escape closes it, and focus goes back to the button that opened it. The dimmed page text no longer needs AA contrast, because WCAG exempts text in inactive interface parts.",
+"port": "The ::backdrop pseudo-element styles the scrim of a native dialog; use it instead of a separate overlay div."
 },
 {
 "name": "Fitts's law",
@@ -587,6 +640,20 @@ window.CARDS=[
 "avoid": "Dense tables.",
 "timing": "300ms",
 "a11y": "Decorative unless it is a control; as a control it needs a button role and a label."
+},
+{
+"name": "Parkinson's law (shrink the task)",
+"slug": "parkinsons-law",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "C. Northcote Parkinson, a satirical essay in The Economist, 1955: work expands so as to fill the time available for its completion",
+"refs": "https://lawsofux.com/parkinsons-law/ https://baymard.com/research-articles/automatic-address-lookup https://www.w3.org/WAI/WCAG21/Understanding/identify-input-purpose",
+"idea": "A task swells to fill the time and effort it is given. Ask for less and fill in what you already know, so every saved key is time the task can't take.",
+"use": "Address, sign-up and checkout forms, anywhere one answer can fill several fields (postcode to city, card number to card type, email to name).",
+"avoid": "Making people type what the system can look up, and hiding the fields after a lookup so they can't fix a wrong match.",
+"timing": "Look up as soon as the code is complete, with no extra button press needed, and show the result in well under a second.",
+"a11y": "Set autocomplete tokens (postal-code, address-line1, address-level2) so browsers and assistive tech can fill fields, as WCAG 1.3.5 asks. Keep every filled field visible, labelled and editable, and announce the lookup result in a status message.",
+"port": "The postcode table in the demo stands in for a real postal lookup service."
 },
 {
 "name": "Show password rules upfront",
@@ -1030,6 +1097,19 @@ window.CARDS=[
 "timing": "Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line",
 "a11y": "Announce the removal and that Undo is available in a status region; pause the timer while the toast is hovered or focused, and return focus to the restored row after Undo.",
 "port": "Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo."
+},
+{
+"name": "Uniform connectedness",
+"slug": "uniform-connectedness",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Del7XTgsuwI/",
+"origin": "Stephen Palmer and Irvin Rock, Psychonomic Bulletin and Review, 1994",
+"refs": "https://link.springer.com/article/10.3758/BF03200760 https://lawsofux.com/law-of-uniform-connectedness/",
+"idea": "Things joined by a line, or sharing one filled region, read as one group. Four loose dots are four things; the same dots on one line are a path.",
+"use": "Steppers and progress trackers, timelines, linked form fields, toggle groups and anything that should read as one sequence.",
+"avoid": "Spacing related steps as unconnected dots, or drawing lines between things that aren't related.",
+"timing": "The line fills to the next step in 400ms with an ease-out.",
+"a11y": "Mark the steps up as an ordered list with aria-current=\"step\" on the current one, and say \"Step 3 of 4\" in text. The line is decoration; the order and state must not rely on it."
 },
 {
 "name": "Unlock",

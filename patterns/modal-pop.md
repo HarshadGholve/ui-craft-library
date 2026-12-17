@@ -12,3 +12,5 @@ a11y: Use <dialog> (showModal) or trap focus yourself; close with Escape and ret
 
 Code: `skills/ui-craft/code/modal-pop.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/overlays.js`, block `ui('modal-pop', ...)`
+
+Related: [Figure-ground](figure-ground.md) explains why the backdrop matters.

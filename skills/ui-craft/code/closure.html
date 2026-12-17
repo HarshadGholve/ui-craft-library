@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Law of closure (peek the next card)</title>
+    <!--
+  Law of closure (peek the next card) (principles) from ui-craft-library.
+  Idea: A card cut off at the edge says "there is more this way". When cards fit the row exactly, the row looks finished and people never swipe.
+  Use: Horizontal carousels, chip rows, tab bars and shelves that scroll sideways, on any screen width.
+  Avoid: Letting cards land exactly on the edge, or showing a sliver so thin it reads as a rendering glitch rather than a card.
+  Timing: No motion needed. Snap on scroll; let about a third of the next card show (the reel uses 32%).
+  Accessibility: Make the scrolling row a focusable region with a label so arrow keys scroll it, and add Previous and Next buttons for people who can't swipe. Keep a full list or "See all" link reachable.
+  Origin: Gestalt psychology (Wertheimer, Koffka, Köhler, 1920s): the eye completes shapes that are cut off
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-closure, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Del7XTgsuwI/
+  Research: https://www.nngroup.com/articles/principle-closure/ https://www.nngroup.com/articles/mobile-carousels/ https://www.nngroup.com/articles/illusion-of-completeness/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-closure {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-closure {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-closure * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-closure {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-closure button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-closure button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-closure button:focus-visible,
+      .uc-closure [tabindex]:focus-visible,
+      .uc-closure input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-closure input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-closure svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-closure small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-closure *,
+        .uc-closure *:before,
+        .uc-closure *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-closure .cl-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-closure .cl-ph {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      .uc-closure .cl-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-closure .cl-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-closure .cl-scr {
+        height: 172px;
+        padding: 10px 0 10px 10px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .uc-closure .cl-t {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .uc-closure .cl-row {
+        display: grid;
+        grid-auto-flow: column;
+        gap: 6px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        border-radius: 10px 0 0 10px;
+      }
+      .uc-closure .cl-row::-webkit-scrollbar {
+        display: none;
+      }
+      .uc-closure .cl-fit {
+        grid-auto-columns: calc((100% - 6px) / 2);
+      }
+      .uc-closure .cl-peek {
+        grid-auto-columns: calc((100% - 12px) / 2.32);
+      }
+      .uc-closure .cl-c {
+        scroll-snap-align: start;
+        height: 104px;
+        border-radius: 10px;
+        padding: 7px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 1px;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.15;
+        box-shadow: inset 0 0 0 1px #ffffff1a;
+      }
+      .uc-closure .cl-c small {
+        color: #ffffffb3;
+        font-size: 8.5px;
+        font-weight: 500;
+      }
+      .uc-closure .cl-n {
+        margin-top: auto;
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-closure .cl-n b {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-closure">
+      <div class="cl-g">
+        <figure class="cl-ph">
+          <figcaption class="cl-cap"><b>Before</b> cards fit exactly</figcaption>
+          <div class="cl-scr">
+            <p class="cl-t">Trending</p>
+            <div
+              class="cl-row cl-fit"
+              role="region"
+              aria-label="Trending playlists, before"
+              tabindex="0"
+            ></div>
+            <p class="cl-n"></p>
+          </div>
+        </figure>
+        <figure class="cl-ph">
+          <figcaption class="cl-cap"><b>After</b> the next card peeks</figcaption>
+          <div class="cl-scr">
+            <p class="cl-t">Trending</p>
+            <div
+              class="cl-row cl-peek"
+              role="region"
+              aria-label="Trending playlists, after"
+              tabindex="0"
+            ></div>
+            <p class="cl-n"></p>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-closure");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $$ }) => {
+          const items = [
+            ["Night drive", "#7c6cff", "#ff6b9d"],
+            ["Deep focus", "#0ea5e9", "#2fd39a"],
+            ["Slow jazz", "#ffb648", "#ff6b9d"],
+            ["Rain walk", "#38bdf8", "#7c6cff"],
+            ["Lo-fi beats", "#2fd39a", "#0f766e"],
+            ["Neon city", "#ff6b9d", "#a855f7"],
+          ];
+          $$(".cl-row").forEach((row) => {
+            items.forEach(([t, a, b], n) => {
+              const c = document.createElement("div");
+              c.className = "cl-c";
+              c.style.background = `linear-gradient(150deg,${a},${b})`;
+              const s = document.createElement("small");
+              s.textContent = `${12 + n * 7} songs`;
+              c.append(t, s);
+              row.append(c);
+            });
+            const out = row.parentNode.querySelector(".cl-n");
+            /* measure how much of the first card past the right edge is on screen */
+            const measure = () => {
+              const r = row.getBoundingClientRect();
+              if (!r.width) {
+                out.textContent = "";
+                return;
+              }
+              const next = [...row.children].find(
+                (c) => c.getBoundingClientRect().right > r.right + 1,
+              );
+              if (!next) {
+                out.textContent = "End of the row";
+                return;
+              }
+              const b = next.getBoundingClientRect(),
+                v = Math.max(0, Math.min(1, (r.right - b.left) / b.width));
+              out.innerHTML = `Next card showing: <b>${Math.round(v * 100)}%</b>`;
+            };
+            row.addEventListener("scroll", measure, { passive: true });
+            if (window.ResizeObserver) new ResizeObserver(measure).observe(row);
+            requestAnimationFrame(measure);
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

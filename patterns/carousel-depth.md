@@ -12,3 +12,5 @@ a11y: Add Previous and Next buttons, label slides "2 of 5", and never auto-rotat
 
 Code: `skills/ui-craft/code/carousel-depth.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/lists.js`, block `ui('carousel-depth', ...)`
+
+Related: [Law of closure](closure.md): let the next card peek so the row reads as scrollable.

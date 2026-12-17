@@ -12,3 +12,5 @@ timing: Not an animation
 Code: `skills/ui-craft/code/hick-law.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/principles.js`, block `ui('hick-law', ...)`
 Also seen on a home screen: nine equal shortcut tiles replaced by one card with one clear next step (Start).
+
+Related: [Choice overload](choice-overload.md) covers when fewer options help and when they don't.

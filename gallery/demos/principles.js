@@ -116,3 +116,127 @@ const burst=()=>{fx.textContent='';for(let n=0;n<16;n++){const c=document.create
 const a=(n/16)*Math.PI*2+Math.random()*.4,d=50+Math.random()*30,x=Math.cos(a)*d,y=Math.sin(a)*d*.8;
 c.animate([{transform:'translate(-50%,0) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${x}px),${y+30}px) rotate(${360+Math.random()*360}deg)`,opacity:0}],{duration:900,delay:250,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'})}};
 const play=()=>{const e=$('.pe-end');if(still)return;replay(e);burst()};$('.rp').onclick=play;play()}});
+
+/* Closure: a cut-off card tells people the row keeps going. Both rows scroll; the readout measures the next card. */
+ui('closure',{h:`<div class="cl-g"><figure class="cl-ph"><figcaption class="cl-cap"><b>Before</b> cards fit exactly</figcaption><div class="cl-scr"><p class="cl-t">Trending</p><div class="cl-row cl-fit" role="region" aria-label="Trending playlists, before" tabindex="0"></div><p class="cl-n"></p></div></figure><figure class="cl-ph"><figcaption class="cl-cap"><b>After</b> the next card peeks</figcaption><div class="cl-scr"><p class="cl-t">Trending</p><div class="cl-row cl-peek" role="region" aria-label="Trending playlists, after" tabindex="0"></div><p class="cl-n"></p></div></figure></div>`,
+c:`.cl-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.cl-ph{display:grid;gap:4px;min-width:0}.cl-cap{font-size:11px;color:var(--mute)}.cl-cap b{color:var(--ink);font-size:12px}
+.cl-scr{height:172px;padding:10px 0 10px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:7px;min-width:0;overflow:hidden}.cl-t{font-size:12px;font-weight:700}
+.cl-row{display:grid;grid-auto-flow:column;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px 0 0 10px}.cl-row::-webkit-scrollbar{display:none}
+.cl-fit{grid-auto-columns:calc((100% - 6px)/2)}.cl-peek{grid-auto-columns:calc((100% - 12px)/2.32)}
+.cl-c{scroll-snap-align:start;height:104px;border-radius:10px;padding:7px;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;color:#fff;font-size:10px;font-weight:700;line-height:1.15;box-shadow:inset 0 0 0 1px #ffffff1a}.cl-c small{color:#ffffffb3;font-size:8.5px;font-weight:500}
+.cl-n{margin-top:auto;font-size:9.5px;color:var(--mute)}.cl-n b{color:var(--ink)}`,
+j:({$$})=>{const items=[['Night drive','#7c6cff','#ff6b9d'],['Deep focus','#0ea5e9','#2fd39a'],['Slow jazz','#ffb648','#ff6b9d'],['Rain walk','#38bdf8','#7c6cff'],['Lo-fi beats','#2fd39a','#0f766e'],['Neon city','#ff6b9d','#a855f7']];
+$$('.cl-row').forEach(row=>{items.forEach(([t,a,b],n)=>{const c=document.createElement('div');c.className='cl-c';c.style.background=`linear-gradient(150deg,${a},${b})`;const s=document.createElement('small');s.textContent=`${12+n*7} songs`;c.append(t,s);row.append(c)});
+const out=row.parentNode.querySelector('.cl-n');
+/* measure how much of the first card past the right edge is on screen */
+const measure=()=>{const r=row.getBoundingClientRect();if(!r.width){out.textContent='';return}
+const next=[...row.children].find(c=>c.getBoundingClientRect().right>r.right+1);
+if(!next){out.textContent='End of the row';return}
+const b=next.getBoundingClientRect(),v=Math.max(0,Math.min(1,(r.right-b.left)/b.width));
+out.innerHTML=`Next card showing: <b>${Math.round(v*100)}%</b>`};
+row.addEventListener('scroll',measure,{passive:true});if(window.ResizeObserver)new ResizeObserver(measure).observe(row);requestAnimationFrame(measure)})}});
+
+/* Figure-ground: dim the page so the dialog becomes the only figure. The readout is the page text's real contrast. */
+ui('figure-ground',{h:`<div class="fg-g"><figure class="fg-ph" data-a="0"><figcaption class="fg-cap"><b>Before</b> no backdrop</figcaption><div class="fg-scr"></div><p class="fg-n"></p></figure><figure class="fg-ph" data-a="70"><figcaption class="fg-cap"><b>After</b> page dimmed</figcaption><div class="fg-scr"></div><p class="fg-n"></p></figure></div><label class="fg-sl" data-demo>Backdrop <input type="range" min="0" max="90" step="5" value="70"><output>70%</output></label>`,
+c:`.s{flex-direction:column;gap:6px}.fg-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.fg-ph{display:grid;gap:4px}.fg-cap{font-size:11px;color:var(--mute)}.fg-cap b{color:var(--ink);font-size:12px}
+.fg-scr{position:relative;height:146px;border-radius:14px;overflow:hidden;background:#fff;color:#141a33}
+.fg-pg{padding:9px;display:grid;gap:4px}.fg-pt{font-size:12px;font-weight:750}.fg-ps{font-size:8.5px;color:#4b5270}.fg-gr{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:2px}.fg-gr i{position:relative;aspect-ratio:1;border-radius:5px}.fg-gr i.on::after{content:'';position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 1.5px #fff}
+.fg-sc{position:absolute;inset:0;background:#05070f;opacity:var(--a);transition:opacity .2s ease-out}
+.fg-dl{position:absolute;left:12%;right:12%;top:50%;translate:0 -50%;padding:9px;border-radius:12px;background:#fff;box-shadow:0 10px 28px #0000002e;display:grid;gap:3px;text-align:center;transition:opacity .2s ease-out,scale .2s ease-out}
+.fg-dh{font-size:10.5px;font-weight:750}.fg-dp{font-size:8.5px;color:#4b5270}.fg-db{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}.fg-db button{padding:5px 0;border-radius:7px;font-size:9.5px;border:0;background:#eef0f6;color:#141a33}.fg-db .fg-yes{background:#dc2626;color:#fff}
+.fg-off .fg-sc{opacity:0}.fg-off .fg-dl{opacity:0;scale:.96;pointer-events:none}
+.fg-n{font-size:9.5px;color:var(--mute)}.fg-n b{color:var(--ink)}
+.fg-sl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}.fg-sl input{width:110px;accent-color:var(--sky)}.fg-sl output{width:28px;color:var(--ink)}`,
+j:({$,$$})=>{const photos=['#f59e0b,#ef4444','#38bdf8,#6366f1','#22c55e,#0ea5e9','#f472b6,#a855f7','#facc15,#f97316','#14b8a6,#3b82f6'];
+/* WCAG 2 contrast of the page's own text after the backdrop is laid over it */
+const PAGE=[255,255,255],TEXT=[20,26,51],SCRIM=[5,7,15];
+const mix=(c,a)=>c.map((v,i)=>v*(1-a)+SCRIM[i]*a),lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const ratio=a=>{const x=lum(mix(PAGE,a)),y=lum(mix(TEXT,a));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const set=(f,pct)=>{f.querySelector('.fg-scr').style.setProperty('--a',pct/100);f.querySelector('.fg-n').innerHTML=`Page text contrast: <b>${ratio(pct/100).toFixed(1)}:1</b>`};
+$$('.fg-ph').forEach(f=>{const scr=f.querySelector('.fg-scr');
+scr.innerHTML=`<div class="fg-pg" aria-hidden="true"><p class="fg-pt">Photos</p><p class="fg-ps">3 selected · Today</p><div class="fg-gr">${photos.map((p,n)=>`<i class="${n<3?'on':''}" style="background:linear-gradient(140deg,${p})"></i>`).join('')}</div></div><i class="fg-sc"></i><div class="fg-dl" role="dialog" aria-modal="true" aria-label="Delete 3 photos?"><p class="fg-dh">Delete 3 photos?</p><p class="fg-dp">You can't undo this.</p><div class="fg-db"><button type="button">Cancel</button><button type="button" class="fg-yes">Delete</button></div></div>`;
+scr.querySelectorAll('.fg-db button').forEach(b=>b.onclick=()=>{scr.classList.add('fg-off');setTimeout(()=>scr.classList.remove('fg-off'),1100)});
+set(f,+f.dataset.a)});
+const r=$('.fg-sl input'),o=$('.fg-sl output'),after=$$('.fg-ph')[1];r.setAttribute('aria-label','Backdrop strength, after');
+r.oninput=()=>{o.textContent=r.value+'%';set(after,+r.value)}}});
+
+/* Banner blindness: the same warning styled as an ad, then styled like the content around it.
+   The gaze path is a model of what eye-tracking studies report, not measured data. */
+ui('banner-blindness',{h:`<div class="bb-g"><figure class="bb-ph"><figcaption class="bb-cap"><b>Before</b> looks like an ad</figcaption><div class="bb-scr"><p class="bb-hi" data-g="1">Hi, Sam</p><p class="bb-bal" data-g="2"><small>Balance</small>$2,480.00</p><button type="button" class="bb-ad"><b>CARD EXPIRES FRIDAY!</b><span>Tap to update now ›</span></button><div class="bb-row" data-g="3"><i class="bb-ic">☕</i><span><b>Coffee</b><small>Today</small></span><em>−$4.50</em></div><div class="bb-row" data-g="4"><i class="bb-ic">↓</i><span><b>Salary</b><small>Mon</small></span><em class="bb-in">+$3,200</em></div></div><p class="bb-n"></p></figure><figure class="bb-ph"><figcaption class="bb-cap"><b>After</b> looks like content</figcaption><div class="bb-scr"><p class="bb-hi" data-g="1">Hi, Sam</p><p class="bb-bal" data-g="2"><small>Balance</small>$2,480.00</p><div class="bb-row bb-warn" data-g="3" data-n><i class="bb-ic">!</i><span><b>Card ending 4421</b><small>Expires Friday</small></span><button type="button" class="bb-up" data-g="4" data-n>Update</button></div><div class="bb-row" data-g="5"><i class="bb-ic">☕</i><span><b>Coffee</b><small>Today</small></span><em>−$4.50</em></div></div><p class="bb-n"></p></figure></div><button type="button" class="bb-gz" aria-pressed="false" data-demo>Show gaze path (model)</button>`,
+c:`.s{flex-direction:column;gap:6px;--hi:#c9f24a}.bb-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.bb-ph{display:grid;gap:4px}.bb-cap{font-size:11px;color:var(--mute)}.bb-cap b{color:var(--ink);font-size:12px}
+.bb-scr{position:relative;height:150px;padding:9px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.bb-hi{font-size:9.5px;color:var(--mute)}.bb-bal{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1}.bb-bal small{display:block;font-size:8px;font-weight:500;letter-spacing:0}
+.bb-ad{display:grid;gap:1px;padding:5px 6px;border:0;border-radius:4px;text-align:left;color:#1a1300;background:repeating-linear-gradient(-45deg,#ffb648 0 6px,#ffc96e 6px 12px)}.bb-ad b{font-size:9px;letter-spacing:.02em}.bb-ad span{font-size:8px}
+.bb-row{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:8px;background:#ffffff08;font-size:9px}.bb-row span{display:grid;flex:1;min-width:0}.bb-row small{font-size:8px}.bb-row em{font-style:normal;font-weight:650}.bb-in{color:var(--ok)}
+.bb-ic{width:18px;height:18px;flex:none;display:grid;place-items:center;border-radius:6px;background:#ffffff12;font-style:normal;font-size:9px}
+.bb-warn .bb-ic{background:var(--warm);color:#1a1300;font-weight:900}.bb-up{padding:3px 7px;border:0;border-radius:999px;background:var(--hi);color:#11160a;font-size:8.5px;font-weight:700}
+.bb-fx{position:absolute;inset:0;pointer-events:none}.bb-fx svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--sky);stroke-width:1.5;opacity:.8}.bb-fx polyline{stroke-dasharray:1;stroke-dashoffset:0;animation:bb-draw 1.6s ease-in-out both}
+.bb-dot{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--sky);color:#04121c;font:700 8.5px/15px system-ui;text-align:center;box-shadow:0 0 0 3px #38bdf833;animation:bb-pop .3s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes bb-draw{from{stroke-dashoffset:1}}@keyframes bb-pop{from{transform:scale(0)}}
+.bb-n{font-size:9.5px;color:var(--mute)}.bb-n b{color:var(--ink)}`,
+j:({$,$$})=>{const btn=$('.bb-gz');
+$$('.bb-ph').forEach(f=>{const n=f.querySelectorAll('[data-n]').length;f.querySelector('.bb-n').innerHTML=`Gaze stops on the notice: <b>${n}</b>`});
+const draw=on=>{$$('.bb-scr').forEach(scr=>{scr.querySelector('.bb-fx')?.remove();if(!on)return;
+const box=scr.getBoundingClientRect(),fx=document.createElement('div');fx.className='bb-fx';fx.setAttribute('aria-hidden','true');
+const pts=[...scr.querySelectorAll('[data-g]')].sort((a,b)=>a.dataset.g-b.dataset.g).map(el=>{const r=el.getBoundingClientRect();return [r.left-box.left+Math.min(r.width/2,46),r.top-box.top+r.height/2]});
+fx.innerHTML=`<svg><polyline pathLength="1" points="${pts.map(p=>p.join(',')).join(' ')}"/></svg>`+pts.map(([x,y],i)=>`<i class="bb-dot" style="left:${x}px;top:${y}px;animation-delay:${i*.38}s">${i+1}</i>`).join('');
+scr.append(fx)})};
+btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);btn.textContent=on?'Hide gaze path':'Show gaze path (model)';draw(on)}}});
+
+/* Parkinson's law: a task swells to fill what it is given, so give it less. Count real key presses. */
+ui('parkinsons-law',{h:`<div class="pk-g"><figure class="pk-ph"><figcaption class="pk-cap"><b>Before</b> type it all</figcaption><form class="pk-f"><label>Street<input autocomplete="address-line1" name="street"></label><label>City<input autocomplete="address-level2" name="city"></label><label>PIN code<input inputmode="numeric" autocomplete="postal-code" maxlength="6" name="pin"></label><p class="pk-n"><b>0</b> keys</p></form></figure><figure class="pk-ph"><figcaption class="pk-cap"><b>After</b> PIN code first</figcaption><form class="pk-f pk-look"><div class="pk-pc"><label>PIN code<input inputmode="numeric" autocomplete="postal-code" maxlength="6" name="pin"></label><button type="submit" class="pk-find">Find</button></div><label>House / flat<input autocomplete="address-line1" name="street"></label><label>Area<input autocomplete="address-line2" name="area"></label><label>City<input autocomplete="address-level2" name="city"></label><p class="pk-n"><b>0</b> keys <span class="pk-m" role="status"></span></p></form></figure></div><button type="button" class="pk-at" data-demo>Auto-type both</button>`,
+c:`.s{flex-direction:column;gap:6px;--hi:#c9f24a}.pk-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.pk-ph{display:grid;gap:4px}.pk-cap{font-size:11px;color:var(--mute)}.pk-cap b{color:var(--ink);font-size:12px}
+.pk-f{height:150px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.pk-f label{display:grid;gap:1px;font-size:8px;color:var(--mute)}.pk-f input{width:100%;height:19px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:#0e1330;font-size:9.5px;transition:border-color .2s,background .2s}
+.pk-f input.pk-auto{border-color:var(--hi);background:#c9f24a14}.pk-pc{display:flex;align-items:end;gap:4px}.pk-pc label{flex:1}.pk-find{height:19px;padding:0 8px;border-radius:6px;font-size:9px;background:var(--hi);color:#11160a;border:0;font-weight:700}
+.pk-n{margin-top:auto;font-size:9.5px;color:var(--mute)}.pk-n b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}.pk-m{display:block;font-size:8px}`,
+j:({$,$$,still})=>{/* a tiny stand-in for a real postal lookup service */
+const PINS={'110001':['Connaught Place','New Delhi'],'400001':['Fort','Mumbai']};
+const forms=$$('.pk-f');forms.forEach(f=>{f.k=0;f.show=()=>f.querySelector('.pk-n b').textContent=f.k;
+f.addEventListener('input',e=>{if(!e.isTrusted)return;f.k+=e.inputType==='insertText'?(e.data||'').length||1:1;f.show()})});
+const look=forms[1],msg=look.querySelector('.pk-m'),F=n=>look.elements[n];
+const lookup=()=>{const hit=PINS[F('pin').value];['area','city'].forEach(n=>F(n).classList.toggle('pk-auto',!!hit));
+if(hit){F('area').value=hit[0];F('city').value=hit[1];msg.textContent='Found. Check it, edit if needed.'}else{if(F('pin').value.length===6)['area','city'].forEach(n=>F(n).value='');msg.textContent=F('pin').value.length===6?'No match. Fill in below.':''}};
+look.onsubmit=e=>{e.preventDefault();look.k++;look.show();lookup()};
+F('pin').addEventListener('input',()=>{if(F('pin').value.length===6)lookup()});
+forms[0].onsubmit=e=>e.preventDefault();
+/* demo only: type the same address into both forms, one key at a time */
+let timer;$('.pk-at').onclick=()=>{clearInterval(timer);forms.forEach(f=>{f.reset();f.k=0;f.show();f.querySelectorAll('input').forEach(i=>i.classList.remove('pk-auto'))});msg.textContent='';
+const jobs=[[forms[0],[['street','12 Connaught Place'],['city','New Delhi'],['pin','110001']]],[look,[['pin','110001'],['street','12']]]];
+const steps=jobs.flatMap(([f,fields])=>fields.flatMap(([n,t])=>[...t].map(ch=>()=>{f.elements[n].value+=ch;f.k++;f.show();if(f===look&&n==='pin'&&f.elements.pin.value.length===6)lookup()})));
+if(still){steps.forEach(s=>s());return}
+const a=jobs[0][1].reduce((n,[,t])=>n+t.length,0),A=steps.slice(0,a),B=steps.slice(a);
+timer=setInterval(()=>{const x=A.shift(),y=B.shift();x&&x();y&&y();if(!A.length&&!B.length)clearInterval(timer)},55)}}});
+
+/* Uniform connectedness: a line turns four dots into one path. */
+ui('uniform-connectedness',{h:`<div class="cn-g"><figure class="cn-ph"><figcaption class="cn-cap"><b>Before</b> loose dots</figcaption><div class="cn-scr"><p class="cn-t">Checkout</p><ol class="cn-st cn-loose" aria-label="Checkout steps"></ol><p class="cn-now" aria-live="polite"></p><p class="cn-n">Reads as 4 separate things</p></div></figure><figure class="cn-ph"><figcaption class="cn-cap"><b>After</b> joined by a line</figcaption><div class="cn-scr"><p class="cn-t">Checkout</p><ol class="cn-st cn-line" aria-label="Checkout steps"></ol><p class="cn-now" aria-live="polite"></p><p class="cn-n">Reads as one path</p></div></figure></div><div class="cn-k" data-demo><button type="button" class="cn-b">Back</button><button type="button" class="cn-f p">Next</button></div>`,
+c:`.s{flex-direction:column;gap:6px;--hi:#c9f24a}.cn-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.cn-ph{display:grid;gap:4px}.cn-cap{font-size:11px;color:var(--mute)}.cn-cap b{color:var(--ink);font-size:12px}
+.cn-scr{height:140px;padding:10px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}.cn-t{font-size:12px;font-weight:700}
+.cn-st{position:relative;list-style:none;display:flex;--p:0}.cn-st li{flex:1;display:grid;justify-items:center;gap:4px;font-size:8.5px;color:var(--mute);position:relative;z-index:1}
+.cn-st i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 9px/1 system-ui;font-style:normal;background:#ffffff14;color:var(--mute);transition:background .3s,color .3s,box-shadow .3s}
+.cn-st li.done i{background:var(--hi);color:#11160a}.cn-st li[aria-current] i{background:var(--card);color:var(--hi);box-shadow:inset 0 0 0 2px var(--hi)}.cn-st li[aria-current],.cn-st li.done{color:var(--ink)}
+.cn-loose li:nth-child(2){translate:-3px 6px}.cn-loose li:nth-child(3){translate:4px -3px}.cn-loose li:nth-child(4){translate:-2px 4px}
+.cn-line::before,.cn-line::after{content:'';position:absolute;left:12.5%;top:9px;height:3px;border-radius:2px}.cn-line::before{right:12.5%;background:#ffffff1f}.cn-line::after{width:calc(75% * var(--p));background:var(--hi);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.cn-now{font-size:9.5px}.cn-n{margin-top:auto;font-size:9.5px;color:var(--mute)}.cn-k{display:flex;gap:8px}.cn-k button{padding:5px 14px;font-size:12px}`,
+j:({$,$$})=>{const names=['Cart','Ship','Pay','Done'];let k=1;
+$$('.cn-st').forEach(ol=>names.forEach((t,n)=>{const li=document.createElement('li'),i=document.createElement('i');i.textContent=n+1;li.append(i,t);ol.append(li)}));
+const show=()=>{$$('.cn-st').forEach(ol=>{ol.style.setProperty('--p',k/3);[...ol.children].forEach((li,n)=>{li.classList.toggle('done',n<k);n===k?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current');li.querySelector('i').textContent=n<k?'✓':n+1})});
+$$('.cn-now').forEach(p=>p.textContent=`Step ${k+1} of 4 · ${names[k]}`);$('.cn-b').disabled=k===0;$('.cn-f').disabled=k===3};
+$('.cn-b').onclick=()=>{k=Math.max(0,k-1);show()};$('.cn-f').onclick=()=>{k=Math.min(3,k+1);show()};show()}});
+
+/* Choice overload: the jam study. Pick one and add it to the cart in each version. */
+ui('choice-overload',{h:`<div class="co-g"><figure class="co-ph" data-n="24" data-v="3"><figcaption class="co-cap"><b>Before</b> 24 jams</figcaption><div class="co-scr"><fieldset class="co-sw"><legend>Pick a jam, 24 flavours</legend></fieldset><p class="co-pk">Pick one</p><button type="button" class="co-add" disabled>Add to cart</button></div><div class="co-bar"><i></i></div><p class="co-n"></p></figure><figure class="co-ph" data-n="6" data-v="30"><figcaption class="co-cap"><b>After</b> 6 jams</figcaption><div class="co-scr"><fieldset class="co-sw co-few"><legend>Pick a jam, 6 flavours</legend></fieldset><p class="co-pk">Pick one</p><button type="button" class="co-add" disabled>Add to cart</button></div><div class="co-bar"><i></i></div><p class="co-n"></p></figure></div><p class="co-src">Bars: of shoppers who stopped at the table, the share who bought (Iyengar &amp; Lepper, 2000). Later studies vary a lot.</p>`,
+c:`.s{flex-direction:column;gap:5px;--hi:#c9f24a}.co-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}.co-ph{display:grid;gap:4px}.co-cap{font-size:11px;color:var(--mute)}.co-cap b{color:var(--ink);font-size:12px}
+.co-scr{height:118px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.co-sw{border:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;justify-items:center}.co-sw legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.co-few{grid-template-columns:repeat(3,1fr);gap:6px}
+.co-sw input{appearance:none;margin:0;width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset 0 -2px 0 #0000002e;cursor:pointer;transition:box-shadow .15s,scale .15s}.co-few input{width:22px;height:22px}
+.co-sw input:checked{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--hi);scale:1.08}.co-sw input:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.co-pk{margin-top:auto;font-size:9px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.co-add{padding:5px 0;border-radius:8px;font-size:9.5px;font-weight:700;background:var(--hi);color:#11160a;border:0;transition:opacity .2s}.co-add:disabled{opacity:.35;cursor:default}
+.co-bar{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden}.co-bar i{display:block;height:100%;width:var(--v);background:var(--sky);border-radius:3px;transform-origin:left;animation:co-grow .7s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes co-grow{from{transform:scaleX(0)}}
+.co-n{font-size:9.5px;color:var(--mute)}.co-n b{color:var(--ink)}.co-src{width:92%;font-size:8.5px;color:var(--mute);text-align:center}`,
+j:({$$})=>{const jams=['Strawberry','Apricot','Blueberry','Orange','Raspberry','Peach','Blackberry','Plum','Cherry','Fig','Mango','Guava','Lemon','Lime','Grape','Pineapple','Rhubarb','Gooseberry','Quince','Cranberry','Pear','Apple','Kiwi','Passion fruit'];
+$$('.co-ph').forEach((f,k)=>{const n=+f.dataset.n,sw=f.querySelector('.co-sw'),pk=f.querySelector('.co-pk'),add=f.querySelector('.co-add');
+jams.slice(0,n).forEach((t,i)=>{const r=document.createElement('input');r.type='radio';r.name='co-'+k;r.value=t;r.setAttribute('aria-label',t);r.style.setProperty('--c',`hsl(${(i*360/n+350)%360} 75% ${i%2?52:62}%)`);sw.append(r)});
+sw.onchange=e=>{pk.textContent=e.target.value;add.disabled=false;add.textContent='Add to cart'};
+add.onclick=()=>{add.textContent='Added ✓'};
+f.querySelector('.co-bar i').style.setProperty('--v',f.dataset.v+'%');f.querySelector('.co-n').innerHTML=`<b>${f.dataset.v}%</b> bought`})}});

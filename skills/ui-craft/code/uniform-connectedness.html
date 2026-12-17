@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Uniform connectedness</title>
+    <!--
+  Uniform connectedness (principles) from ui-craft-library.
+  Idea: Things joined by a line, or sharing one filled region, read as one group. Four loose dots are four things; the same dots on one line are a path.
+  Use: Steppers and progress trackers, timelines, linked form fields, toggle groups and anything that should read as one sequence.
+  Avoid: Spacing related steps as unconnected dots, or drawing lines between things that aren't related.
+  Timing: The line fills to the next step in 400ms with an ease-out.
+  Accessibility: Mark the steps up as an ordered list with aria-current="step" on the current one, and say "Step 3 of 4" in text. The line is decoration; the order and state must not rely on it.
+  Origin: Stephen Palmer and Irvin Rock, Psychonomic Bulletin and Review, 1994
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-uniform-connectedness, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Del7XTgsuwI/
+  Research: https://link.springer.com/article/10.3758/BF03200760 https://lawsofux.com/law-of-uniform-connectedness/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-uniform-connectedness {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-uniform-connectedness .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-uniform-connectedness {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-uniform-connectedness * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-uniform-connectedness {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-uniform-connectedness button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-uniform-connectedness button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-uniform-connectedness button:focus-visible,
+      .uc-uniform-connectedness [tabindex]:focus-visible,
+      .uc-uniform-connectedness input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-uniform-connectedness input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-uniform-connectedness svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-uniform-connectedness small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-uniform-connectedness *,
+        .uc-uniform-connectedness *:before,
+        .uc-uniform-connectedness *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-uniform-connectedness {
+        flex-direction: column;
+        gap: 6px;
+        --hi: #c9f24a;
+      }
+      .uc-uniform-connectedness .cn-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-uniform-connectedness .cn-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-uniform-connectedness .cn-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-uniform-connectedness .cn-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-uniform-connectedness .cn-scr {
+        height: 140px;
+        padding: 10px 8px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .uc-uniform-connectedness .cn-t {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .uc-uniform-connectedness .cn-st {
+        position: relative;
+        list-style: none;
+        display: flex;
+        --p: 0;
+      }
+      .uc-uniform-connectedness .cn-st li {
+        flex: 1;
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        font-size: 8.5px;
+        color: var(--mute);
+        position: relative;
+        z-index: 1;
+      }
+      .uc-uniform-connectedness .cn-st i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 700 9px/1 system-ui;
+        font-style: normal;
+        background: #ffffff14;
+        color: var(--mute);
+        transition:
+          background 0.3s,
+          color 0.3s,
+          box-shadow 0.3s;
+      }
+      .uc-uniform-connectedness .cn-st li.done i {
+        background: var(--hi);
+        color: #11160a;
+      }
+      .uc-uniform-connectedness .cn-st li[aria-current] i {
+        background: var(--card);
+        color: var(--hi);
+        box-shadow: inset 0 0 0 2px var(--hi);
+      }
+      .uc-uniform-connectedness .cn-st li[aria-current],
+      .uc-uniform-connectedness .cn-st li.done {
+        color: var(--ink);
+      }
+      .uc-uniform-connectedness .cn-loose li:nth-child(2) {
+        translate: -3px 6px;
+      }
+      .uc-uniform-connectedness .cn-loose li:nth-child(3) {
+        translate: 4px -3px;
+      }
+      .uc-uniform-connectedness .cn-loose li:nth-child(4) {
+        translate: -2px 4px;
+      }
+      .uc-uniform-connectedness .cn-line::before,
+      .uc-uniform-connectedness .cn-line::after {
+        content: "";
+        position: absolute;
+        left: 12.5%;
+        top: 9px;
+        height: 3px;
+        border-radius: 2px;
+      }
+      .uc-uniform-connectedness .cn-line::before {
+        right: 12.5%;
+        background: #ffffff1f;
+      }
+      .uc-uniform-connectedness .cn-line::after {
+        width: calc(75% * var(--p));
+        background: var(--hi);
+        transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-uniform-connectedness .cn-now {
+        font-size: 9.5px;
+      }
+      .uc-uniform-connectedness .cn-n {
+        margin-top: auto;
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-uniform-connectedness .cn-k {
+        display: flex;
+        gap: 8px;
+      }
+      .uc-uniform-connectedness .cn-k button {
+        padding: 5px 14px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-uniform-connectedness">
+      <div class="cn-g">
+        <figure class="cn-ph">
+          <figcaption class="cn-cap"><b>Before</b> loose dots</figcaption>
+          <div class="cn-scr">
+            <p class="cn-t">Checkout</p>
+            <ol class="cn-st cn-loose" aria-label="Checkout steps"></ol>
+            <p class="cn-now" aria-live="polite"></p>
+            <p class="cn-n">Reads as 4 separate things</p>
+          </div>
+        </figure>
+        <figure class="cn-ph">
+          <figcaption class="cn-cap"><b>After</b> joined by a line</figcaption>
+          <div class="cn-scr">
+            <p class="cn-t">Checkout</p>
+            <ol class="cn-st cn-line" aria-label="Checkout steps"></ol>
+            <p class="cn-now" aria-live="polite"></p>
+            <p class="cn-n">Reads as one path</p>
+          </div>
+        </figure>
+      </div>
+      <div class="cn-k" data-demo>
+        <button type="button" class="cn-b">Back</button
+        ><button type="button" class="cn-f p">Next</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-uniform-connectedness");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const names = ["Cart", "Ship", "Pay", "Done"];
+          let k = 1;
+          $$(".cn-st").forEach((ol) =>
+            names.forEach((t, n) => {
+              const li = document.createElement("li"),
+                i = document.createElement("i");
+              i.textContent = n + 1;
+              li.append(i, t);
+              ol.append(li);
+            }),
+          );
+          const show = () => {
+            $$(".cn-st").forEach((ol) => {
+              ol.style.setProperty("--p", k / 3);
+              [...ol.children].forEach((li, n) => {
+                li.classList.toggle("done", n < k);
+                n === k
+                  ? li.setAttribute("aria-current", "step")
+                  : li.removeAttribute("aria-current");
+                li.querySelector("i").textContent = n < k ? "✓" : n + 1;
+              });
+            });
+            $$(".cn-now").forEach((p) => (p.textContent = `Step ${k + 1} of 4 · ${names[k]}`));
+            $(".cn-b").disabled = k === 0;
+            $(".cn-f").disabled = k === 3;
+          };
+          $(".cn-b").onclick = () => {
+            k = Math.max(0, k - 1);
+            show();
+          };
+          $(".cn-f").onclick = () => {
+            k = Math.min(3, k + 1);
+            show();
+          };
+          show();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,13 +1,13 @@
 ---
 name: ui-craft
-description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 97 interaction, animation and usability patterns, each with readable, scoped, working code.
+description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 103 interaction, animation and usability patterns, each with readable, scoped, working code.
 ---
 
 # UI Craft
 
 Everything this skill needs is in its own folder (the folder that holds this SKILL.md):
 
-- `catalog.md`: every pattern in one file, with idea, when to use, when to avoid and timing. Component patterns also carry an **A11y** note, and some a **Port** note.
+- `catalog.md`: every pattern in one file, with idea, when to use, when to avoid and timing. Component patterns also carry an **A11y** note, and some a **Port** note. Laws and principles also carry **Origin** and **Research** links: use them when you explain a design choice.
 - `code/<slug>.html`: one standalone file per pattern. It opens in a browser as is. Its CSS is scoped under `.uc-<slug>` and its keyframe names are prefixed, so it does not restyle the rest of a page.
 
 Skip this skill for back-end work, or when the user wants plain, unstyled markup.

@@ -123,6 +123,7 @@ for (const card of ctx.CARDS) {
     `Idea: ${card.idea}`, `Use: ${card.use}`, `Avoid: ${card.avoid}`, `Timing: ${card.timing}`,
     card.a11y ? `Accessibility: ${card.a11y}` : '',
     card.port ? `Porting: ${card.port}` : '',
+    card.origin ? `Origin: ${card.origin}` : '',
     /^(motion|principles)$/.test(card.category) && /Before/.test(d.h) ? 'This demo shows Before and After side by side: port only the After figure.' : '',
     'How to reuse: everything is scoped under the class ' + P.slice(1) + ', so it can be pasted as is.',
     'Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.',
@@ -131,6 +132,7 @@ for (const card of ctx.CARDS) {
     'Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.',
     'Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.',
     `Source: ${card.sources}`,
+    card.refs ? `Research: ${card.refs}` : '',
   ].filter(Boolean).join('\n  ');
   let html = `<!doctype html>
 <html lang="en">

@@ -14,3 +14,4 @@ port: Port only the After state: drop the data-demo switch and the .before rule.
 Code: `skills/ui-craft/code/step-progress.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('step-progress', ...)`
 Related: [Progress bar](progress-bar.md) is for loading, not for steps.
+[Uniform connectedness](uniform-connectedness.md) explains why the joining line matters.
