@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Main button in one spot</title>
+    <!--
+  Main button in one spot (usability) from ui-craft-library.
+  Idea: The primary action stays docked in the same place on every step, so the thumb learns where it is.
+  Use: Checkouts, sign-up flows, mobile forms with several steps.
+  Avoid: Pinning more than one button, or covering content without bottom padding.
+  Timing: Rows ease in over 320ms; the button itself never moves
+  Accessibility: Keep it a real button in the form; when it docks over content, add bottom padding equal to its height so the last field is never hidden.
+  Porting: Port only the After state: drop the data-demo switch and the .before rules. On a real page use position: sticky; bottom: 0 (or fixed with env(safe-area-inset-bottom)).
+  How to reuse: everything is scoped under the class uc-sticky-primary-action, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-sticky-primary-action {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-sticky-primary-action .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-sticky-primary-action {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-sticky-primary-action * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-sticky-primary-action {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-sticky-primary-action button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-sticky-primary-action button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-sticky-primary-action button:focus-visible,
+      .uc-sticky-primary-action [tabindex]:focus-visible,
+      .uc-sticky-primary-action[tabindex]:focus-visible,
+      .uc-sticky-primary-action input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-sticky-primary-action input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-sticky-primary-action svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-sticky-primary-action small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-sticky-primary-action *,
+        .uc-sticky-primary-action *:before,
+        .uc-sticky-primary-action *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-sticky-primary-action .cmp,
+      .uc-sticky-primary-action.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-sticky-primary-action .cmp-b,
+      .uc-sticky-primary-action.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-sticky-primary-action .cmp-b[aria-pressed="true"],
+      .uc-sticky-primary-action.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-sticky-primary-action .phone,
+      .uc-sticky-primary-action.phone {
+        width: 142px;
+        height: 196px;
+        padding: 8px;
+        border-radius: 24px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        box-shadow: 0 18px 40px #0008;
+      }
+      .uc-sticky-primary-action .scr,
+      .uc-sticky-primary-action.scr {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      .uc-sticky-primary-action .ttl,
+      .uc-sticky-primary-action.ttl {
+        font-size: 12px;
+        font-weight: 650;
+        margin: 4px 4px 8px;
+      }
+      .uc-sticky-primary-action .rows,
+      .uc-sticky-primary-action.rows {
+        list-style: none;
+        display: grid;
+        gap: 5px;
+      }
+      .uc-sticky-primary-action .row,
+      .uc-sticky-primary-action.row {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 7px 8px;
+        border-radius: 9px;
+        background: var(--card);
+        font-size: 10px;
+        color: var(--mute);
+      }
+      .uc-sticky-primary-action .row b,
+      .uc-sticky-primary-action.row b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .uc-sticky-primary-action .row.in,
+      .uc-sticky-primary-action.row.in {
+        animation: uc-sticky-primary-action-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes uc-sticky-primary-action-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .uc-sticky-primary-action .dock,
+      .uc-sticky-primary-action.dock {
+        position: sticky;
+        bottom: 0;
+        margin-top: auto;
+        padding: 16px 0 2px;
+        background: linear-gradient(#0e133000, #0e1330 45%);
+      }
+      .uc-sticky-primary-action .cta,
+      .uc-sticky-primary-action.cta {
+        width: 100%;
+        padding: 10px 0;
+        border: 0;
+        border-radius: 12px;
+        background: var(--a);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        transition: transform 0.12s;
+      }
+      .uc-sticky-primary-action .cta:active,
+      .uc-sticky-primary-action.cta:active {
+        transform: scale(0.97);
+      }
+      .uc-sticky-primary-action .before .dock,
+      .uc-sticky-primary-action.before .dock {
+        position: static;
+        margin-top: 8px;
+        padding: 0;
+        background: none;
+      }
+      .uc-sticky-primary-action .cap,
+      .uc-sticky-primary-action.cap {
+        width: 110px;
+        font-size: 11px;
+        color: var(--mute);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-sticky-primary-action">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="phone">
+        <div class="scr">
+          <p class="ttl" aria-live="polite">Cart</p>
+          <ul class="rows"></ul>
+          <div class="dock"><button type="button" class="cta">Continue</button></div>
+        </div>
+      </div>
+      <p class="cap" data-demo>Tap the button a few times. Watch where it sits.</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-sticky-primary-action");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const steps = [
+            [
+              "Cart",
+              [
+                ["Chocolate whey", "$54.99"],
+                ["Shaker", "$9.99"],
+              ],
+              "Continue",
+            ],
+            [
+              "Shipping",
+              [
+                ["Name", "Sam Lee"],
+                ["Street", "12 Park Rd"],
+                ["City", "Pune"],
+                ["Postcode", "411033"],
+                ["Phone", "98765 43210"],
+              ],
+              "Continue",
+            ],
+            [
+              "Review",
+              [
+                ["2 items", "$64.98"],
+                ["Delivery", "Free"],
+              ],
+              "Place order",
+            ],
+            [
+              "Done",
+              [
+                ["Order", "#4821"],
+                ["Arrives", "Friday"],
+              ],
+              "Start over",
+            ],
+          ];
+          let i = 0;
+          const draw = () => {
+            const [t, rows, label] = steps[i];
+            $(".ttl").textContent = t;
+            $(".cta").textContent = label;
+            $(".rows").innerHTML = rows
+              .map(
+                ([k, v], n) =>
+                  `<li class="row${still ? "" : " in"}" style="animation-delay:${n * 40}ms"><span>${k}</span><b>${v}</b></li>`,
+              )
+              .join("");
+            $(".scr").scrollTop = 0;
+          };
+          $(".cta").onclick = () => {
+            i = (i + 1) % steps.length;
+            draw();
+          };
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                i = 0;
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

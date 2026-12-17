@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Explain disabled buttons</title>
+    <!--
+  Explain disabled buttons (usability) from ui-craft-library.
+  Idea: A button that cannot be used yet says why, right below it, and points to the fix when pressed.
+  Use: Forms with required checks, terms boxes, quotas.
+  Avoid: Hiding the reason in a tooltip; touch users never see it.
+  Timing: Nudge highlight 600ms
+  Accessibility: Use aria-disabled="true" instead of disabled so the button stays focusable, link the reason with aria-describedby, and move focus to what needs fixing when it is pressed.
+  Porting: Port only the After state: drop the data-demo switch and the before branch (which uses the plain disabled attribute).
+  How to reuse: everything is scoped under the class uc-explain-disabled, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgWIRkYtR2T/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-explain-disabled {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-explain-disabled .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-explain-disabled {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-explain-disabled * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-explain-disabled {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-explain-disabled button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-explain-disabled button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-explain-disabled button:focus-visible,
+      .uc-explain-disabled [tabindex]:focus-visible,
+      .uc-explain-disabled[tabindex]:focus-visible,
+      .uc-explain-disabled input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-explain-disabled input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-explain-disabled svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-explain-disabled small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-explain-disabled *,
+        .uc-explain-disabled *:before,
+        .uc-explain-disabled *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-explain-disabled .cmp,
+      .uc-explain-disabled.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-explain-disabled .cmp-b,
+      .uc-explain-disabled.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-explain-disabled .cmp-b[aria-pressed="true"],
+      .uc-explain-disabled.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-explain-disabled .form,
+      .uc-explain-disabled.form {
+        width: min(240px, 86%);
+        display: grid;
+        gap: 7px;
+      }
+      .uc-explain-disabled .lbl,
+      .uc-explain-disabled.lbl {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-explain-disabled .inp,
+      .uc-explain-disabled.inp {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 12.5px;
+      }
+      .uc-explain-disabled .chk,
+      .uc-explain-disabled.chk {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px;
+        margin: 0 -6px;
+        border-radius: 9px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .uc-explain-disabled .cb,
+      .uc-explain-disabled.cb {
+        position: absolute;
+        opacity: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        cursor: pointer;
+      }
+      .uc-explain-disabled .box,
+      .uc-explain-disabled.box {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        border: 1.5px solid var(--mute);
+        display: grid;
+        place-items: center;
+        transition: 0.2s;
+      }
+      .uc-explain-disabled .cb:checked + .box,
+      .uc-explain-disabled.cb:checked + .box {
+        background: var(--a);
+        border-color: var(--a);
+      }
+      .uc-explain-disabled .cb:checked + .box::after,
+      .uc-explain-disabled.cb:checked + .box::after {
+        content: "";
+        width: 8px;
+        height: 4px;
+        border: 2px solid #fff;
+        border-top: 0;
+        border-right: 0;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      .uc-explain-disabled .cb:focus-visible + .box,
+      .uc-explain-disabled.cb:focus-visible + .box {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-explain-disabled .chk.nudge,
+      .uc-explain-disabled.chk.nudge {
+        animation: uc-explain-disabled-nudge 0.6s ease-out;
+      }
+      @keyframes uc-explain-disabled-nudge {
+        0%,
+        100% {
+          background: transparent;
+        }
+        30% {
+          background: color-mix(in srgb, var(--warm) 25%, transparent);
+        }
+      }
+      .uc-explain-disabled .go,
+      .uc-explain-disabled.go {
+        padding: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--a);
+        color: #fff;
+        font-weight: 600;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .uc-explain-disabled .go[aria-disabled="true"],
+      .uc-explain-disabled.go[aria-disabled="true"],
+      .uc-explain-disabled .go:disabled,
+      .uc-explain-disabled.go:disabled {
+        background: var(--line);
+        color: var(--mute);
+        cursor: not-allowed;
+      }
+      .uc-explain-disabled .why,
+      .uc-explain-disabled.why {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 16px;
+        font-size: 11px;
+        color: var(--warm);
+      }
+      .uc-explain-disabled .why svg,
+      .uc-explain-disabled.why svg {
+        width: 13px;
+        flex: none;
+      }
+      .uc-explain-disabled .why:not(.on),
+      .uc-explain-disabled.why:not(.on) {
+        visibility: hidden;
+      }
+      .uc-explain-disabled .before .why,
+      .uc-explain-disabled.before .why {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-explain-disabled">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="form" novalidate>
+        <label class="lbl" for="ed-email">Email</label
+        ><input
+          class="inp"
+          id="ed-email"
+          type="email"
+          autocomplete="email"
+          value="sam@example.com"
+        /><label class="chk"
+          ><input class="cb" type="checkbox" /><span class="box" aria-hidden="true"></span>I agree
+          to the terms</label
+        ><button class="go" aria-disabled="true" aria-describedby="ed-why">Continue</button>
+        <p class="why" id="ed-why">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16.5v.01" /></svg
+          ><span class="why-t">Accept the terms to continue.</span>
+        </p>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-explain-disabled");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const cb = $(".cb"),
+            go = $(".go"),
+            why = $(".why"),
+            chk = $(".chk");
+          const sync = () => {
+            const ok = cb.checked,
+              before = s.classList.contains("before");
+            go.textContent = "Continue";
+            if (before) {
+              go.disabled = !ok;
+              go.removeAttribute("aria-disabled");
+            } else {
+              go.disabled = false;
+              go.setAttribute("aria-disabled", !ok);
+            }
+            why.classList.toggle("on", !ok);
+            $(".why-t").textContent = ok ? "" : "Accept the terms to continue.";
+          };
+          cb.onchange = sync;
+          $(".form").onsubmit = (e) => {
+            e.preventDefault();
+            if (go.getAttribute("aria-disabled") === "true") {
+              cb.focus();
+              if (!still) {
+                chk.classList.remove("nudge");
+                void chk.offsetWidth;
+                chk.classList.add("nudge");
+              }
+              return;
+            }
+            go.textContent = "Done ✓";
+          };
+          sync();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                cb.checked = false;
+                sync();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
