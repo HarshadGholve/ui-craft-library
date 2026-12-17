@@ -258,6 +258,6 @@ c:`${CMPC}.dev{width:var(--w,150px);height:150px;margin-top:-14px;padding:8px;bo
 .wd{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute)}.wd input{width:90px;accent-color:var(--a)}`,
 j:({s,$,$$})=>{const dev=$('.dev'),r=$('.wd input');
 r.oninput=()=>dev.style.setProperty('--w',r.value+'px');/* demo only: resizes the fake phone */
-$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));dev.scrollTo(0,0)})}});
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));dev.scrollTop=dev.scrollLeft=0})}});
 
 }

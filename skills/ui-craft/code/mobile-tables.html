@@ -343,7 +343,7 @@
               (b.onclick = () => {
                 s.classList.toggle("before", b.textContent === "Before");
                 $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
-                dev.scrollTo(0, 0);
+                dev.scrollTop = dev.scrollLeft = 0;
               }),
           );
         })({ s, $, $$, still });
