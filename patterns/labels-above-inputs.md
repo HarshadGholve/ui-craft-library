@@ -13,4 +13,4 @@ port: Port only the After state: drop the data-demo switch and the .before rules
 
 Code: `skills/ui-craft/code/labels-above-inputs.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('labels-above-inputs', ...)`
-Related: [Floating label](float-label.md) is the compact option when space is tight.
+Related: [Floating label](float-label.md) is the compact option when space is tight, [Mark optional fields](mark-optional.md), [Show format hints upfront](format-hints.md).

@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 83 interaction, animation and usability patterns, each with readable, scoped, working code.
+description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 93 interaction, animation and usability patterns, each with readable, scoped, working code.
 ---
 
 # UI Craft
@@ -19,7 +19,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
    - One big moment per screen. The **signature** category lists patterns that can carry a screen. You may use one of them as the big moment; it is allowed, not required. When the user asks for something calm or "not over the top", keep it small or skip it. Others from that category are fine in a quieter form (shorter, run once, no loop).
    - Respect each **Avoid**.
    - **Motion** and **principles** entries are rules to apply (anticipation, easing, Fitts, Hick and so on), not components. Their demos show Before and After side by side: take only the After.
-   - **Usability** entries are everyday UX rules that come with a working component (labels above inputs, errors that explain the fix, step progress and so on). Apply them to every form and flow you build. Their demos have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Usability** entries are everyday UX rules that come with a working component (labels above inputs, errors that explain the fix, undo instead of confirm, visible focus, readable mobile tables and so on). Apply them to every form and flow you build. Their demos have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
 3. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting" below).
 4. Check keyboard use, visible focus, touch and `prefers-reduced-motion` before calling it done.
 

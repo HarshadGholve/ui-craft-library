@@ -13,4 +13,4 @@ port: Port only the After state: drop the data-demo switch and the before branch
 
 Code: `skills/ui-craft/code/errors-explain-fix.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('errors-explain-fix', ...)`
-Related: [Exaggerated feedback](exaggerated-feedback.md) for the shake.
+Related: [Exaggerated feedback](exaggerated-feedback.md) for the shake, [Show password rules upfront](password-rules.md), [Show format hints upfront](format-hints.md).

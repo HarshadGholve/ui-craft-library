@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Readable tables on mobile</title>
+    <!--
+  Readable tables on mobile (usability) from ui-craft-library.
+  Idea: On narrow screens each table row becomes a small card, and every value keeps its column label beside it.
+  Use: Pricing, plans, orders, specs: tables with a few columns.
+  Avoid: Shrinking the font or forcing a sideways scroll to read one row.
+  Timing: None; layout switches at the breakpoint
+  Accessibility: Keep it a real table. Some browsers drop table semantics once rows are display:block, so add role="table", "row", "columnheader" and "cell" when you stack; take the labels from data-label so they match the headers.
+  Porting: Port only the After rules: drop the data-demo switch, the width slider and the .before rules. The demo uses a container query; a media query such as max-width 600px works the same for full-width tables.
+  How to reuse: everything is scoped under the class uc-mobile-tables, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-mobile-tables {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-mobile-tables .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-mobile-tables {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-mobile-tables * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-mobile-tables {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-mobile-tables button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-mobile-tables button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-mobile-tables button:focus-visible,
+      .uc-mobile-tables [tabindex]:focus-visible,
+      .uc-mobile-tables[tabindex]:focus-visible,
+      .uc-mobile-tables input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-mobile-tables input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-mobile-tables svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-mobile-tables small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-mobile-tables *,
+        .uc-mobile-tables *:before,
+        .uc-mobile-tables *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-mobile-tables .cmp,
+      .uc-mobile-tables.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-mobile-tables .cmp-b,
+      .uc-mobile-tables.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-mobile-tables .cmp-b[aria-pressed="true"],
+      .uc-mobile-tables.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-mobile-tables .sr,
+      .uc-mobile-tables.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-mobile-tables .dev,
+      .uc-mobile-tables.dev {
+        width: var(--w, 150px);
+        height: 150px;
+        margin-top: -14px;
+        padding: 8px;
+        border-radius: 18px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        overflow: auto;
+        scrollbar-width: thin;
+        container-type: inline-size;
+      }
+      .uc-mobile-tables .hd,
+      .uc-mobile-tables.hd {
+        margin: 2px 2px 6px;
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .uc-mobile-tables .plans,
+      .uc-mobile-tables.plans {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .uc-mobile-tables .plans th,
+      .uc-mobile-tables.plans th,
+      .uc-mobile-tables .plans td,
+      .uc-mobile-tables.plans td {
+        padding: 4px 5px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--line);
+      }
+      .uc-mobile-tables .plans th,
+      .uc-mobile-tables.plans th {
+        font-weight: 600;
+        color: var(--mute);
+      }
+      @container (max-width:240px) {
+        .uc-mobile-tables .plans thead,
+        .uc-mobile-tables.plans thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .uc-mobile-tables .plans tr,
+        .uc-mobile-tables.plans tr {
+          display: block;
+          margin-bottom: 6px;
+          padding: 6px 8px;
+          border-radius: 10px;
+          background: var(--card);
+        }
+        .uc-mobile-tables .plans td,
+        .uc-mobile-tables.plans td {
+          display: flex;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 1px 0;
+          border: 0;
+        }
+        .uc-mobile-tables .plans td::before,
+        .uc-mobile-tables.plans td::before {
+          content: attr(data-label);
+          color: var(--mute);
+        }
+        .uc-mobile-tables .plans td:first-child,
+        .uc-mobile-tables.plans td:first-child {
+          margin-bottom: 2px;
+          font-size: 11px;
+          font-weight: 650;
+        }
+        .uc-mobile-tables .plans td:first-child::before,
+        .uc-mobile-tables.plans td:first-child::before {
+          content: none;
+        }
+      }
+      .uc-mobile-tables .before .plans thead,
+      .uc-mobile-tables.before .plans thead {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+      }
+      .uc-mobile-tables .before .plans tr,
+      .uc-mobile-tables.before .plans tr {
+        display: table-row;
+        margin: 0;
+        padding: 0;
+        background: none;
+      }
+      .uc-mobile-tables .before .plans td,
+      .uc-mobile-tables.before .plans td {
+        display: table-cell;
+        padding: 4px 5px;
+        border-bottom: 1px solid var(--line);
+        font-size: 10px;
+        font-weight: 400;
+      }
+      .uc-mobile-tables .before .plans td::before,
+      .uc-mobile-tables.before .plans td::before {
+        content: none;
+      }
+      .uc-mobile-tables .wd,
+      .uc-mobile-tables.wd {
+        position: absolute;
+        left: 10px;
+        bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-mobile-tables .wd input,
+      .uc-mobile-tables.wd input {
+        width: 90px;
+        accent-color: var(--a);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-mobile-tables">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="dev">
+        <p class="hd" id="mt-h">Subscription plans</p>
+        <table class="plans" aria-labelledby="mt-h">
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Price</th>
+              <th scope="col">Every</th>
+              <th scope="col">You save</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Plan">Bi-weekly</td>
+              <td data-label="Price">$52.99</td>
+              <td data-label="Every">2 weeks</td>
+              <td data-label="You save">15%</td>
+            </tr>
+            <tr>
+              <td data-label="Plan">Monthly</td>
+              <td data-label="Price">$54.99</td>
+              <td data-label="Every">4 weeks</td>
+              <td data-label="You save">10%</td>
+            </tr>
+            <tr>
+              <td data-label="Plan">One-time</td>
+              <td data-label="Price">$59.99</td>
+              <td data-label="Every">Once</td>
+              <td data-label="You save">0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <label class="wd" data-demo
+        >Screen <input type="range" min="150" max="300" value="150"
+      /></label>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-mobile-tables");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const dev = $(".dev"),
+            r = $(".wd input");
+          r.oninput = () =>
+            dev.style.setProperty("--w", r.value + "px"); /* demo only: resizes the fake phone */
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                dev.scrollTo(0, 0);
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

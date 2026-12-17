@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Descriptive button text</title>
+    <!--
+  Descriptive button text (usability) from ui-craft-library.
+  Idea: Buttons say what happens, such as Keep subscription and Cancel subscription, instead of OK and Cancel.
+  Use: Confirm dialogs, destructive actions, any choice between two outcomes.
+  Avoid: OK / Cancel or Yes / No under a question, above all when one of the outcomes is itself a cancel.
+  Timing: Result line rises in 300ms; press scale 120ms
+  Accessibility: Use a dialog with aria-labelledby and aria-describedby; put initial focus on the safe choice and announce the result in a status region.
+  Porting: Port only the After state: drop the data-demo switch and the Ask again button. In a real app use the dialog element with showModal().
+  How to reuse: everything is scoped under the class uc-descriptive-buttons, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-descriptive-buttons {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-descriptive-buttons .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-descriptive-buttons {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-descriptive-buttons * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-descriptive-buttons {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-descriptive-buttons button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-descriptive-buttons button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-descriptive-buttons button:focus-visible,
+      .uc-descriptive-buttons [tabindex]:focus-visible,
+      .uc-descriptive-buttons[tabindex]:focus-visible,
+      .uc-descriptive-buttons input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-descriptive-buttons input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-descriptive-buttons svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-descriptive-buttons small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-descriptive-buttons *,
+        .uc-descriptive-buttons *:before,
+        .uc-descriptive-buttons *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-descriptive-buttons .cmp,
+      .uc-descriptive-buttons.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-descriptive-buttons .cmp-b,
+      .uc-descriptive-buttons.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-descriptive-buttons .cmp-b[aria-pressed="true"],
+      .uc-descriptive-buttons.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-descriptive-buttons .sr,
+      .uc-descriptive-buttons.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-descriptive-buttons .dlg,
+      .uc-descriptive-buttons.dlg {
+        width: min(250px, 84%);
+        display: grid;
+        gap: 6px;
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 18px 40px #0007;
+      }
+      .uc-descriptive-buttons .t,
+      .uc-descriptive-buttons.t {
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .uc-descriptive-buttons .d,
+      .uc-descriptive-buttons.d {
+        font-size: 11px;
+        color: var(--mute);
+        line-height: 1.4;
+      }
+      .uc-descriptive-buttons .acts,
+      .uc-descriptive-buttons.acts {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .uc-descriptive-buttons .acts button,
+      .uc-descriptive-buttons.acts button {
+        flex: 1;
+        padding: 8px 6px;
+        font-size: 11px;
+        border-radius: 9px;
+        transition:
+          transform 0.12s,
+          background 0.2s;
+      }
+      .uc-descriptive-buttons .acts button:active,
+      .uc-descriptive-buttons.acts button:active {
+        transform: scale(0.97);
+      }
+      .uc-descriptive-buttons .b1,
+      .uc-descriptive-buttons.b1 {
+        color: #ff8a8a;
+      }
+      .uc-descriptive-buttons .b2,
+      .uc-descriptive-buttons.b2 {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-descriptive-buttons .res,
+      .uc-descriptive-buttons.res {
+        min-height: 15px;
+        font-size: 11px;
+        color: var(--ok);
+      }
+      .uc-descriptive-buttons .res.warn,
+      .uc-descriptive-buttons.res.warn {
+        color: #ff8a8a;
+      }
+      .uc-descriptive-buttons .res:not(:empty),
+      .uc-descriptive-buttons.res:not(:empty) {
+        animation: uc-descriptive-buttons-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-descriptive-buttons-pop {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-descriptive-buttons">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="dlg" role="dialog" aria-labelledby="db-t" aria-describedby="db-d">
+        <p class="t" id="db-t"></p>
+        <p class="d" id="db-d"></p>
+        <div class="acts">
+          <button type="button" class="b1"></button><button type="button" class="b2"></button>
+        </div>
+        <p class="res" role="status"></p>
+      </div>
+      <button type="button" class="again rp" data-demo>Ask again</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-descriptive-buttons");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const txt = {
+            before: ["Are you sure?", "This action will cancel your subscription.", "Cancel", "OK"],
+            after: [
+              "Cancel your subscription?",
+              "Your next delivery on the 14th will not ship.",
+              "Cancel subscription",
+              "Keep subscription",
+            ],
+          };
+          const res = $(".res"),
+            b1 = $(".b1"),
+            b2 = $(".b2");
+          const draw = () => {
+            const k = s.classList.contains("before") ? "before" : "after",
+              [t, d, x, y] = txt[k];
+            $(".t").textContent = t;
+            $(".d").textContent = d;
+            b1.textContent = x;
+            b2.textContent = y;
+            res.textContent = "";
+            res.className = "res";
+            b1.disabled = b2.disabled = false;
+          };
+          const done = (text, warn) => {
+            res.className = "res" + (warn ? " warn" : "");
+            res.textContent = text;
+            b1.disabled = b2.disabled = true;
+          };
+          b1.onclick = () =>
+            s.classList.contains("before")
+              ? done('Did "Cancel" close this box or cancel the plan?', true)
+              : done("Subscription cancelled. No more deliveries.");
+          b2.onclick = () =>
+            s.classList.contains("before")
+              ? done('"OK" to what? The plan is now cancelled.', true)
+              : done("Subscription kept. Next delivery on the 14th.");
+          $(".again").onclick = draw;
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

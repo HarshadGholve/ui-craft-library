@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Undo, don't confirm</title>
+    <!--
+  Undo, don't confirm (usability) from ui-craft-library.
+  Idea: Remove happens on the first tap, and a toast offers Undo for a few seconds that puts the item back where it was.
+  Use: Removing cart items, archiving, deleting drafts, clearing filters: anything you can restore.
+  Avoid: Undo for things that leave your system, such as a sent email or a charged card. Confirm those instead (see Separate destructive actions).
+  Timing: Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line
+  Accessibility: Announce the removal and that Undo is available in a status region; pause the timer while the toast is hovered or focused, and return focus to the restored row after Undo.
+  Porting: Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo.
+  How to reuse: everything is scoped under the class uc-undo-not-confirm, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-undo-not-confirm {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-undo-not-confirm .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-undo-not-confirm {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-undo-not-confirm * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-undo-not-confirm {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-undo-not-confirm button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-undo-not-confirm button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-undo-not-confirm button:focus-visible,
+      .uc-undo-not-confirm [tabindex]:focus-visible,
+      .uc-undo-not-confirm[tabindex]:focus-visible,
+      .uc-undo-not-confirm input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-undo-not-confirm input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-undo-not-confirm svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-undo-not-confirm small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-undo-not-confirm *,
+        .uc-undo-not-confirm *:before,
+        .uc-undo-not-confirm *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-undo-not-confirm .cmp,
+      .uc-undo-not-confirm.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-undo-not-confirm .cmp-b,
+      .uc-undo-not-confirm.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-undo-not-confirm .cmp-b[aria-pressed="true"],
+      .uc-undo-not-confirm.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-undo-not-confirm .sr,
+      .uc-undo-not-confirm.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-undo-not-confirm .cart,
+      .uc-undo-not-confirm.cart {
+        position: relative;
+        width: min(230px, 80%);
+        margin-bottom: 24px;
+      }
+      .uc-undo-not-confirm .hd,
+      .uc-undo-not-confirm.hd {
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 4px;
+      }
+      .uc-undo-not-confirm .rows,
+      .uc-undo-not-confirm.rows {
+        list-style: none;
+        display: grid;
+      }
+      .uc-undo-not-confirm .row,
+      .uc-undo-not-confirm.row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        overflow: hidden;
+      }
+      .uc-undo-not-confirm .sw,
+      .uc-undo-not-confirm.sw {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        border-radius: 5px;
+        background: var(--c);
+      }
+      .uc-undo-not-confirm .nm,
+      .uc-undo-not-confirm.nm {
+        flex: 1;
+        font-weight: 600;
+      }
+      .uc-undo-not-confirm .pr,
+      .uc-undo-not-confirm.pr {
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-undo-not-confirm .rm,
+      .uc-undo-not-confirm.rm {
+        padding: 2px 6px;
+        border: 0;
+        background: none;
+        color: #ff8a8a;
+        font-size: 10.5px;
+      }
+      .uc-undo-not-confirm .empty,
+      .uc-undo-not-confirm.empty {
+        padding: 10px 0;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-undo-not-confirm .ask,
+      .uc-undo-not-confirm.ask {
+        position: absolute;
+        inset: -6px;
+        display: grid;
+        place-content: center;
+        gap: 10px;
+        text-align: center;
+        border-radius: 14px;
+        background: #0e1330f2;
+        font-size: 12px;
+      }
+      .uc-undo-not-confirm .ask[hidden],
+      .uc-undo-not-confirm.ask[hidden] {
+        display: none;
+      }
+      .uc-undo-not-confirm .ask div,
+      .uc-undo-not-confirm.ask div {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      .uc-undo-not-confirm .ask button,
+      .uc-undo-not-confirm.ask button {
+        padding: 6px 12px;
+        font-size: 11.5px;
+      }
+      .uc-undo-not-confirm .yes,
+      .uc-undo-not-confirm.yes {
+        background: #e5484d;
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-undo-not-confirm .toast,
+      .uc-undo-not-confirm.toast {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 8px 9px 12px;
+        border-radius: 12px;
+        background: #eef1ff;
+        color: #0a0d1f;
+        font-size: 11.5px;
+        overflow: hidden;
+        visibility: hidden;
+        transform: translateY(150%);
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s 0.3s;
+      }
+      .uc-undo-not-confirm .toast.show,
+      .uc-undo-not-confirm.toast.show {
+        visibility: visible;
+        transform: none;
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-undo-not-confirm .undo,
+      .uc-undo-not-confirm.undo {
+        padding: 3px 9px;
+        border: 0;
+        background: none;
+        color: #4b3bdb;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .uc-undo-not-confirm .bar,
+      .uc-undo-not-confirm.bar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--a);
+        transform-origin: left;
+      }
+      .uc-undo-not-confirm .show .bar,
+      .uc-undo-not-confirm.show .bar {
+        animation: uc-undo-not-confirm-shrink 5s linear forwards;
+      }
+      .uc-undo-not-confirm .hold .bar,
+      .uc-undo-not-confirm.hold .bar {
+        animation-play-state: paused;
+      }
+      @keyframes uc-undo-not-confirm-shrink {
+        to {
+          transform: scaleX(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-undo-not-confirm">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="cart">
+        <p class="hd">Your cart</p>
+        <ul class="rows"></ul>
+        <div class="ask" role="alertdialog" aria-label="Remove item?" hidden>
+          <p>Remove this item?</p>
+          <div>
+            <button type="button" class="no">Cancel</button
+            ><button type="button" class="yes">Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast">
+        <span class="tm"></span><button type="button" class="undo">Undo</button><i class="bar"></i>
+      </div>
+      <p class="sr" role="status"></p>
+      <button type="button" class="fill rp" data-demo>Refill</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-undo-not-confirm");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const all = [
+            ["Vanilla Whey", "$54.99", "#e8d3a8"],
+            ["Chocolate Whey", "$54.99", "#8a5a3c"],
+            ["Matcha Plant", "$59.99", "#8fb573"],
+          ];
+          const rows = $(".rows"),
+            toast = $(".toast"),
+            bar = $(".bar"),
+            sr = $(".sr"),
+            ask = $(".ask");
+          let items = all.slice(),
+            last = null,
+            timer,
+            busy = false;
+          const draw = () => {
+            rows.innerHTML = items.length
+              ? items
+                  .map(
+                    ([n, p, c], i) =>
+                      `<li class="row" data-i="${i}"><i class="sw" style="--c:${c}"></i><span class="nm">${n}</span><span class="pr">${p}</span><button type="button" class="rm" aria-label="Remove ${n}">Remove</button></li>`,
+                  )
+                  .join("")
+              : '<li class="empty">Your cart is empty.</li>';
+          };
+          const hide = () => {
+            clearTimeout(timer);
+            toast.classList.remove("show", "hold");
+            last = null;
+          };
+          const arm = () => {
+            clearTimeout(timer);
+            toast.classList.remove("hold");
+            bar.style.animation = "none";
+            void bar.offsetWidth;
+            bar.style.animation = "";
+            timer = setTimeout(hide, 5000);
+          };
+          const collapse = (li, done) => {
+            if (still || !li.animate) return done();
+            li.animate(
+              [
+                { height: li.offsetHeight + "px", opacity: 1 },
+                { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 },
+              ],
+              { duration: 220, easing: "cubic-bezier(.4,0,1,1)" },
+            ).onfinish = done;
+          };
+          const remove = (i) => {
+            const it = items[i];
+            if (s.classList.contains("before")) {
+              ask.hidden = false;
+              $(".yes").focus();
+              $(".yes").onclick = () => {
+                ask.hidden = true;
+                items.splice(i, 1);
+                draw();
+                sr.textContent = it[0] + " removed.";
+              };
+              $(".no").onclick = () => {
+                ask.hidden = true;
+                rows.children[i].querySelector(".rm").focus();
+              };
+              return;
+            }
+            if (busy) return;
+            busy = true;
+            collapse(rows.children[i], () => {
+              busy = false;
+              items.splice(i, 1);
+              draw();
+              last = { it, i };
+              $(".tm").textContent = it[0] + " removed";
+              sr.textContent = it[0] + " removed. Undo is available for 5 seconds.";
+              toast.classList.add("show");
+              arm();
+            });
+          };
+          rows.onclick = (e) => {
+            const b = e.target.closest(".rm");
+            if (b) remove(+b.closest(".row").dataset.i);
+          };
+          $(".undo").onclick = () => {
+            if (!last) return;
+            const { it, i } = last;
+            items.splice(i, 0, it);
+            hide();
+            draw();
+            sr.textContent = it[0] + " is back in your cart.";
+            rows.children[i].querySelector(".rm").focus();
+          };
+          const hold = () => {
+              if (toast.classList.contains("show")) {
+                clearTimeout(timer);
+                toast.classList.add("hold");
+              }
+            },
+            go = () => {
+              if (toast.classList.contains("show") && !toast.matches(":hover,:focus-within")) arm();
+            };
+          toast.onmouseenter = hold;
+          toast.onfocusin = hold;
+          toast.onmouseleave = go;
+          toast.onfocusout = () => setTimeout(go);
+          const reset = () => {
+            items = all.slice();
+            hide();
+            ask.hidden = true;
+            draw();
+          };
+          $(".fill").onclick = reset;
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

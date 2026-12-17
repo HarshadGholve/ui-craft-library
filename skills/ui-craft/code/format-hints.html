@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Show format hints upfront</title>
+    <!--
+  Show format hints upfront (usability) from ui-craft-library.
+  Idea: A hint under the label shows the expected format before typing, and the field adds the slashes as digits go in.
+  Use: Dates, phone numbers, card expiry, postcodes, IDs.
+  Avoid: Format only in a placeholder (it vanishes) or only in the error after submit.
+  Timing: None; the hint is static and formatting happens as you type
+  Accessibility: Tie the hint and the error to the input with aria-describedby; use inputmode="numeric" for digits and explain the actual problem on error.
+  Porting: Port only the After state: drop the data-demo switch and the generic Before message. Only auto-format when the caret is at the end, so editing the middle still works; use the locale's own date order.
+  How to reuse: everything is scoped under the class uc-format-hints, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-format-hints {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-format-hints .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-format-hints {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-format-hints * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-format-hints {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-format-hints button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-format-hints button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-format-hints button:focus-visible,
+      .uc-format-hints [tabindex]:focus-visible,
+      .uc-format-hints[tabindex]:focus-visible,
+      .uc-format-hints input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-format-hints input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-format-hints svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-format-hints small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-format-hints *,
+        .uc-format-hints *:before,
+        .uc-format-hints *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-format-hints .cmp,
+      .uc-format-hints.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-format-hints .cmp-b,
+      .uc-format-hints.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-format-hints .cmp-b[aria-pressed="true"],
+      .uc-format-hints.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-format-hints .sr,
+      .uc-format-hints.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-format-hints .form,
+      .uc-format-hints.form {
+        width: min(240px, 84%);
+        display: grid;
+        gap: 5px;
+        margin-top: 10px;
+      }
+      .uc-format-hints .lbl,
+      .uc-format-hints.lbl {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-format-hints .hint,
+      .uc-format-hints.hint {
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-format-hints .hint b,
+      .uc-format-hints.hint b {
+        font:
+          600 10.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--ink);
+        letter-spacing: 0.04em;
+      }
+      .uc-format-hints .inp,
+      .uc-format-hints.inp {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font:
+          500 13px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        letter-spacing: 0.05em;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .uc-format-hints .inp:focus,
+      .uc-format-hints.inp:focus {
+        border-color: var(--a);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 30%, transparent);
+      }
+      .uc-format-hints .inp[aria-invalid="true"],
+      .uc-format-hints.inp[aria-invalid="true"] {
+        border-color: #ff6b6b;
+      }
+      .uc-format-hints .ok .inp,
+      .uc-format-hints.ok .inp {
+        border-color: var(--ok);
+      }
+      .uc-format-hints .msg,
+      .uc-format-hints.msg {
+        min-height: 30px;
+        font-size: 11px;
+        line-height: 1.35;
+        color: #ff8a8a;
+      }
+      .uc-format-hints .ok .msg,
+      .uc-format-hints.ok .msg {
+        color: var(--ok);
+      }
+      .uc-format-hints .go,
+      .uc-format-hints.go {
+        padding: 9px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--a);
+        color: #fff;
+        font-weight: 600;
+      }
+      .uc-format-hints .before .hint,
+      .uc-format-hints.before .hint {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-format-hints">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="form" novalidate>
+        <label class="lbl" for="fh-d">Start date</label>
+        <p class="hint" id="fh-h">Format: <b>DD/MM/YYYY</b></p>
+        <input
+          class="inp"
+          id="fh-d"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="10"
+          aria-describedby="fh-h fh-m"
+        />
+        <p class="msg" id="fh-m" aria-live="polite"></p>
+        <button class="go">Save</button>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-format-hints");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const inp = $(".inp"),
+            msg = $(".msg"),
+            form = $(".form");
+          inp.oninput = () => {
+            if (s.classList.contains("before") || inp.selectionStart !== inp.value.length) return;
+            const d = inp.value.replace(/\D/g, "").slice(0, 8);
+            inp.value =
+              d.length > 4
+                ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
+                : d.length > 2
+                  ? `${d.slice(0, 2)}/${d.slice(2)}`
+                  : d;
+          };
+          const why = (v) => {
+            const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!m) return "Use DD/MM/YYYY, like 25/12/2026.";
+            const [, dd, mm, yy] = m.map(Number);
+            if (mm < 1 || mm > 12) return `There is no month ${mm}. Day comes first: DD/MM/YYYY.`;
+            const max = new Date(yy, mm, 0).getDate();
+            if (dd < 1 || dd > max) return `That month has ${max} days.`;
+            return "";
+          };
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const before = s.classList.contains("before"),
+              err = why(inp.value.trim());
+            inp.setAttribute("aria-invalid", !!err);
+            form.classList.toggle("ok", !err);
+            msg.textContent = err ? (before ? "Invalid date." : err) : "Saved.";
+            if (err) inp.focus();
+          };
+          const reset = () => {
+            inp.value = "12/25/2026";
+            inp.removeAttribute("aria-invalid");
+            form.classList.remove("ok");
+            msg.textContent = "";
+          };
+          reset();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

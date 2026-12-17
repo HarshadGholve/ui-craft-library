@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mark optional fields</title>
+    <!--
+  Mark optional fields (usability) from ui-craft-library.
+  Idea: Optional fields say (optional) in their label, and the form says once that everything else is required.
+  Use: Checkout, sign-up, contact and profile forms.
+  Avoid: Unmarked forms where people fill in everything just in case. Better still, drop optional fields you can ask for later.
+  Timing: None; static labels
+  Accessibility: Put (optional) inside the label text so screen readers read it; mark required fields with the required attribute too, and name the missing field in the error.
+  Porting: Port only the After state: drop the data-demo switch and the Before message. If most fields are required, mark the optional ones; never rely on colour or an asterisk alone.
+  How to reuse: everything is scoped under the class uc-mark-optional, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-mark-optional {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-mark-optional .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-mark-optional {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-mark-optional * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-mark-optional {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-mark-optional button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-mark-optional button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-mark-optional button:focus-visible,
+      .uc-mark-optional [tabindex]:focus-visible,
+      .uc-mark-optional[tabindex]:focus-visible,
+      .uc-mark-optional input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-mark-optional input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-mark-optional svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-mark-optional small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-mark-optional *,
+        .uc-mark-optional *:before,
+        .uc-mark-optional *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-mark-optional .cmp,
+      .uc-mark-optional.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-mark-optional .cmp-b,
+      .uc-mark-optional.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-mark-optional .cmp-b[aria-pressed="true"],
+      .uc-mark-optional.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-mark-optional .sr,
+      .uc-mark-optional.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-mark-optional .form,
+      .uc-mark-optional.form {
+        width: min(250px, 86%);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 8px;
+        margin-top: 14px;
+      }
+      .uc-mark-optional .full,
+      .uc-mark-optional.full {
+        grid-column: 1/-1;
+      }
+      .uc-mark-optional .note,
+      .uc-mark-optional.note {
+        grid-column: 1/-1;
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-mark-optional .fld,
+      .uc-mark-optional.fld {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-mark-optional .fld label,
+      .uc-mark-optional.fld label {
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .uc-mark-optional .opt,
+      .uc-mark-optional.opt {
+        font-weight: 400;
+        color: var(--mute);
+      }
+      .uc-mark-optional .inp,
+      .uc-mark-optional.inp {
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 12px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .uc-mark-optional .inp:focus,
+      .uc-mark-optional.inp:focus {
+        border-color: var(--a);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 30%, transparent);
+      }
+      .uc-mark-optional .inp[aria-invalid="true"],
+      .uc-mark-optional.inp[aria-invalid="true"] {
+        border-color: #ff6b6b;
+      }
+      .uc-mark-optional .msg,
+      .uc-mark-optional.msg {
+        min-height: 14px;
+        font-size: 11px;
+        color: #ff8a8a;
+      }
+      .uc-mark-optional .ok .msg,
+      .uc-mark-optional.ok .msg {
+        color: var(--ok);
+      }
+      .uc-mark-optional .go,
+      .uc-mark-optional.go {
+        padding: 8px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--a);
+        color: #fff;
+        font-weight: 600;
+      }
+      .uc-mark-optional .before .opt,
+      .uc-mark-optional.before .opt,
+      .uc-mark-optional .before .note,
+      .uc-mark-optional.before .note {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-mark-optional">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="form" novalidate>
+        <p class="note">All fields are required unless marked optional.</p>
+        <div class="fld full">
+          <label for="mo-e">Email</label
+          ><input
+            class="inp"
+            id="mo-e"
+            type="email"
+            autocomplete="email"
+            required
+            aria-describedby="mo-msg"
+          />
+        </div>
+        <div class="fld">
+          <label for="mo-c">Company <span class="opt">(optional)</span></label
+          ><input class="inp" id="mo-c" autocomplete="organization" />
+        </div>
+        <div class="fld">
+          <label for="mo-p">Phone <span class="opt">(optional)</span></label
+          ><input class="inp" id="mo-p" type="tel" autocomplete="tel" />
+        </div>
+        <p class="msg full" id="mo-msg" aria-live="polite"></p>
+        <button class="go full">Continue</button>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-mark-optional");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const form = $(".form"),
+            email = $("#mo-e"),
+            msg = $(".msg");
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const before = s.classList.contains("before"),
+              v = email.value.trim(),
+              ok = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
+            if (before) {
+              const empty = $$(".inp").some((i) => !i.value.trim());
+              email.removeAttribute("aria-invalid");
+              form.classList.toggle("ok", !empty && ok);
+              msg.textContent = empty || !ok ? "Please fill in all fields." : "Saved.";
+              return;
+            }
+            email.setAttribute("aria-invalid", !ok);
+            form.classList.toggle("ok", ok);
+            msg.textContent = ok
+              ? "Saved. Company and phone can wait."
+              : v
+                ? "Check your email, like name@example.com."
+                : "Add your email to continue.";
+            if (!ok) email.focus();
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                form.reset();
+                email.removeAttribute("aria-invalid");
+                form.classList.remove("ok");
+                msg.textContent = "";
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

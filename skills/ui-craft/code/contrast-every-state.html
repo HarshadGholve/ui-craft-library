@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Contrast in every state</title>
+    <!--
+  Contrast in every state (usability) from ui-craft-library.
+  Idea: Placeholder, hover and disabled states get checked for contrast too, not just the resting button.
+  Use: Design systems, themes, any new colour token.
+  Avoid: Pale placeholders, hover colours lighter than the base, and disabled text you can't read.
+  Timing: Hover background 150ms
+  Accessibility: Aim for 4.5:1 for text in every state (placeholder and hover included) and 3:1 for focus rings and borders; disabled text is exempt in WCAG, but keep it legible (the demo aims for 3:1).
+  Porting: Port only the After colours: drop the data-demo switch and the contrast badges (they are a gallery check). Map the palette to the project's tokens and check them with a contrast tool.
+  How to reuse: everything is scoped under the class uc-contrast-every-state, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-contrast-every-state {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-contrast-every-state .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-contrast-every-state {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-contrast-every-state * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-contrast-every-state {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-contrast-every-state button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-contrast-every-state button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-contrast-every-state button:focus-visible,
+      .uc-contrast-every-state [tabindex]:focus-visible,
+      .uc-contrast-every-state[tabindex]:focus-visible,
+      .uc-contrast-every-state input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-contrast-every-state input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-contrast-every-state svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-contrast-every-state small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-contrast-every-state *,
+        .uc-contrast-every-state *:before,
+        .uc-contrast-every-state *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-contrast-every-state .cmp,
+      .uc-contrast-every-state.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-contrast-every-state .cmp-b,
+      .uc-contrast-every-state.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-contrast-every-state .cmp-b[aria-pressed="true"],
+      .uc-contrast-every-state.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-contrast-every-state .sr,
+      .uc-contrast-every-state.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-contrast-every-state .box,
+      .uc-contrast-every-state.box {
+        width: min(250px, 86%);
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .uc-contrast-every-state .row,
+      .uc-contrast-every-state.row {
+        display: grid;
+        grid-template-columns: 1fr 76px;
+        align-items: center;
+        gap: 8px;
+      }
+      .uc-contrast-every-state .inp,
+      .uc-contrast-every-state.inp {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        font-size: 12px;
+      }
+      .uc-contrast-every-state .inp::placeholder,
+      .uc-contrast-every-state.inp::placeholder {
+        color: var(--ph);
+        opacity: 1;
+      }
+      .uc-contrast-every-state .add,
+      .uc-contrast-every-state.add,
+      .uc-contrast-every-state .so,
+      .uc-contrast-every-state.so {
+        padding: 9px;
+        border: 0;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-contrast-every-state .add,
+      .uc-contrast-every-state.add {
+        background: var(--btn);
+        color: #fff;
+        transition: background 0.15s;
+      }
+      .uc-contrast-every-state .add:hover,
+      .uc-contrast-every-state.add:hover,
+      .uc-contrast-every-state .add:focus-visible,
+      .uc-contrast-every-state.add:focus-visible {
+        background: var(--hov);
+      }
+      .uc-contrast-every-state .so,
+      .uc-contrast-every-state.so {
+        background: var(--so);
+        color: var(--sot);
+        cursor: not-allowed;
+      }
+      .uc-contrast-every-state .bd,
+      .uc-contrast-every-state.bd {
+        display: grid;
+        gap: 1px;
+        padding: 4px 6px;
+        border-radius: 7px;
+        font-size: 9.5px;
+        line-height: 1.2;
+        color: var(--mute);
+        background: #ffffff0a;
+      }
+      .uc-contrast-every-state .bd b,
+      .uc-contrast-every-state.bd b {
+        font-size: 11px;
+      }
+      .uc-contrast-every-state .bd.pass b,
+      .uc-contrast-every-state.bd.pass b {
+        color: var(--ok);
+      }
+      .uc-contrast-every-state .bd.fail b,
+      .uc-contrast-every-state.bd.fail b {
+        color: #ff8a8a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-contrast-every-state">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="box">
+        <div class="row">
+          <input
+            class="inp"
+            type="search"
+            placeholder="Search flavours"
+            aria-label="Search flavours"
+          /><span class="bd" data-k="ph"></span>
+        </div>
+        <div class="row">
+          <button type="button" class="add">Add to cart</button><span class="bd" data-k="hv"></span>
+        </div>
+        <div class="row">
+          <button type="button" class="so" disabled>Sold out</button
+          ><span class="bd" data-k="ds"></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-contrast-every-state");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const pal = {
+            before: {
+              field: "#171d3a",
+              ph: "#3b4266",
+              btn: "#5a49f0",
+              hov: "#b3abff",
+              so: "#20264a",
+              sot: "#363d63",
+            },
+            after: {
+              field: "#171d3a",
+              ph: "#8b93b8",
+              btn: "#5a49f0",
+              hov: "#4335d0",
+              so: "#20264a",
+              sot: "#8b93b8",
+            },
+          };
+          const lum = (h) => {
+            const c = [1, 3, 5]
+              .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+              .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+          };
+          const ratio = (a, b) => {
+            const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+            return (x + 0.05) / (y + 0.05);
+          };
+          const draw = () => {
+            const p = pal[s.classList.contains("before") ? "before" : "after"];
+            Object.entries(p).forEach(([k, v]) => s.style.setProperty("--" + k, v));
+            const checks = {
+              ph: ["Placeholder", ratio(p.ph, p.field), 4.5],
+              hv: ["Hover", ratio("#ffffff", p.hov), 4.5],
+              ds: ["Sold out", ratio(p.sot, p.so), 3],
+            };
+            $$(".bd").forEach((bd) => {
+              const [name, r, min] = checks[bd.dataset.k],
+                ok = r >= min;
+              bd.className = "bd " + (ok ? "pass" : "fail");
+              bd.innerHTML = `<span>${name}</span><b>${r.toFixed(1)}:1 ${ok ? "✓" : "✕"}</b><span class="sr">${ok ? "passes" : "fails"}, needs ${min} to 1</span>`;
+            });
+          };
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
