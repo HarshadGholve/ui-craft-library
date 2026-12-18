@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Masked scroll edges</title>
+    <!--
+  Masked scroll edges (polish) from ui-craft-library.
+  Idea: Fade the edges of a sideways scrolling row with a CSS mask, so cut-off items hint that there is more to scroll.
+  Use: Chip and filter rows, tab bars, horizontal carousels, logo strips, code blocks that scroll sideways.
+  Avoid: Rows that fit on screen (no fade needed), and essential content that people must not miss; do not hide key items in a sideways scroller.
+  Timing: Edge fades follow the scroll position (no timer)
+  Accessibility: Keep the scrollbar or arrows as the main cue. Items must stay reachable by keyboard; add scroll-padding-inline equal to the fade so focused items do not stop inside it.
+  Porting: Static version: mask-image: linear-gradient(90deg, #0000, #000 15%, #000 85%, #0000). Smart version (in the code file): fade an edge only while there is more content on that side, using the scroll position. Without that, the first item starts half faded.
+  How to reuse: everything is scoped under the class uc-masked-scroll-edges, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/scrollability-affordance-hints https://www.nngroup.com/articles/horizontal-scrolling/ https://developer.mozilla.org/docs/Web/CSS/mask-image
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-masked-scroll-edges {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-masked-scroll-edges .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-masked-scroll-edges {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-masked-scroll-edges * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-masked-scroll-edges {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-masked-scroll-edges button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-masked-scroll-edges button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-masked-scroll-edges button:focus-visible,
+      .uc-masked-scroll-edges [tabindex]:focus-visible,
+      .uc-masked-scroll-edges[tabindex]:focus-visible,
+      .uc-masked-scroll-edges input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-masked-scroll-edges input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-masked-scroll-edges svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-masked-scroll-edges small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-masked-scroll-edges *,
+        .uc-masked-scroll-edges *:before,
+        .uc-masked-scroll-edges *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-masked-scroll-edges .cmp,
+      .uc-masked-scroll-edges.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-masked-scroll-edges .cmp-b,
+      .uc-masked-scroll-edges.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-masked-scroll-edges .cmp-b[aria-pressed="true"],
+      .uc-masked-scroll-edges.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-masked-scroll-edges .ms,
+      .uc-masked-scroll-edges.ms {
+        width: 240px;
+        display: grid;
+        gap: 8px;
+      }
+      .uc-masked-scroll-edges .ms-h,
+      .uc-masked-scroll-edges.ms-h {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-masked-scroll-edges .ms-row,
+      .uc-masked-scroll-edges.ms-row {
+        --fs: 0px;
+        --fe: 40px;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding: 2px 0 8px;
+        scroll-padding-inline: 40px;
+        mask-image: linear-gradient(
+          90deg,
+          #0000,
+          #000 var(--fs),
+          #000 calc(100% - var(--fe)),
+          #0000
+        );
+      }
+      .uc-masked-scroll-edges .ms-row button,
+      .uc-masked-scroll-edges.ms-row button {
+        flex: none;
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.06);
+        border-color: rgb(255 255 255 / 0.1);
+      }
+      .uc-masked-scroll-edges .ms-row button[aria-pressed="true"],
+      .uc-masked-scroll-edges.ms-row button[aria-pressed="true"] {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-masked-scroll-edges .before .ms-row,
+      .uc-masked-scroll-edges.before .ms-row {
+        mask-image: none;
+      }
+      .uc-masked-scroll-edges .ms-cap,
+      .uc-masked-scroll-edges.ms-cap {
+        position: absolute;
+        bottom: 12px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-masked-scroll-edges">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ms">
+        <p class="ms-h" id="ms-h">Flavours</p>
+        <div class="ms-row" role="group" aria-labelledby="ms-h"></div>
+      </div>
+      <p class="ms-cap" data-demo>
+        Scroll the row sideways. The fade shows only where there is more.
+      </p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-masked-scroll-edges");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const row = $(".ms-row"),
+            F = 40; /* F matches the 40px fade and scroll-padding-inline */
+          [
+            "Chocolate",
+            "Salted caramel",
+            "Mango",
+            "Cookies and cream",
+            "Vanilla",
+            "Pistachio",
+            "Strawberry",
+            "Coffee",
+          ].forEach((t, i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = t;
+            b.setAttribute("aria-pressed", String(i === 0));
+            b.onclick = () =>
+              b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+            row.append(b);
+          });
+          const edges = () => {
+            const left = row.scrollLeft,
+              right = row.scrollWidth - row.clientWidth - left;
+            row.style.setProperty("--fs", Math.max(0, Math.min(F, left)) + "px");
+            row.style.setProperty("--fe", Math.max(0, Math.min(F, right)) + "px");
+          };
+          row.addEventListener("scroll", edges, { passive: true });
+          addEventListener("resize", edges);
+          edges();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Layered shadows</title>
+    <!--
+  Layered shadows (polish) from ui-craft-library.
+  Idea: Stack several soft shadows that double in offset and blur, each faint, instead of one big dark shadow.
+  Use: Cards, popovers, menus, modals, floating buttons; anything that should feel lifted off the page.
+  Avoid: Animating the stacked box-shadow on hover in long lists (it repaints); flat designs that use no elevation.
+  Timing: Hover lift 200ms ease-out (demo)
+  Accessibility: Elevation is decoration: the card still needs a visible edge or contrast so it does not rely on the shadow alone.
+  Porting: box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .06), 0 4px 8px rgb(0 0 0 / .06), 0 16px 32px rgb(0 0 0 / .08). To animate the lift, fade a second shadow on a pseudo-element with opacity rather than transitioning box-shadow.
+  How to reuse: everything is scoped under the class uc-layered-shadows, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://tobiasahlin.com/blog/layered-smooth-box-shadows/ https://www.joshwcomeau.com/css/designing-shadows/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-layered-shadows {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-layered-shadows .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-layered-shadows {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-layered-shadows * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-layered-shadows {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-layered-shadows button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-layered-shadows button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-layered-shadows button:focus-visible,
+      .uc-layered-shadows [tabindex]:focus-visible,
+      .uc-layered-shadows[tabindex]:focus-visible,
+      .uc-layered-shadows input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-layered-shadows input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-layered-shadows svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-layered-shadows small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-layered-shadows *,
+        .uc-layered-shadows *:before,
+        .uc-layered-shadows *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-layered-shadows .cmp,
+      .uc-layered-shadows.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-layered-shadows .cmp-b,
+      .uc-layered-shadows.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-layered-shadows .cmp-b[aria-pressed="true"],
+      .uc-layered-shadows.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-layered-shadows .ls-paper,
+      .uc-layered-shadows.ls-paper {
+        display: grid;
+        place-items: center;
+        width: 240px;
+        height: 170px;
+        border-radius: 18px;
+        background: #f4f4f6;
+      }
+      .uc-layered-shadows .ls-card,
+      .uc-layered-shadows.ls-card {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        text-align: left;
+        width: 150px;
+        padding: 18px;
+        border: 0;
+        border-radius: 14px;
+        color: #18181b;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgb(0 0 0 / 0.06),
+          0 1px 1px rgb(0 0 0 / 0.06),
+          0 4px 8px rgb(0 0 0 / 0.06),
+          0 16px 32px rgb(0 0 0 / 0.08);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-layered-shadows .ls-card::after,
+      .uc-layered-shadows.ls-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow:
+          0 2px 2px rgb(0 0 0 / 0.05),
+          0 8px 16px rgb(0 0 0 / 0.07),
+          0 24px 48px rgb(0 0 0 / 0.1);
+      }
+      .uc-layered-shadows .ls-card:hover,
+      .uc-layered-shadows.ls-card:hover,
+      .uc-layered-shadows .ls-card:focus-visible,
+      .uc-layered-shadows.ls-card:focus-visible {
+        transform: translateY(-3px);
+      }
+      .uc-layered-shadows .ls-card:hover::after,
+      .uc-layered-shadows.ls-card:hover::after,
+      .uc-layered-shadows .ls-card:focus-visible::after,
+      .uc-layered-shadows.ls-card:focus-visible::after {
+        opacity: 1;
+      }
+      .uc-layered-shadows .ls-card b,
+      .uc-layered-shadows.ls-card b {
+        font-size: 14px;
+      }
+      .uc-layered-shadows .ls-card small,
+      .uc-layered-shadows.ls-card small {
+        color: #71717a;
+        font-size: 11px;
+      }
+      .uc-layered-shadows .before .ls-card,
+      .uc-layered-shadows.before .ls-card {
+        box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+      }
+      .uc-layered-shadows .before .ls-card::after,
+      .uc-layered-shadows.before .ls-card::after {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-layered-shadows">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ls-paper">
+        <button type="button" class="ls-card">
+          <b>Pro plan</b><small>Hover or focus to lift</small>
+        </button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-layered-shadows");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

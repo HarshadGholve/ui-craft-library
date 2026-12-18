@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Strong ease-out</title>
+    <!--
+  Strong ease-out (polish) from ui-craft-library.
+  Idea: Use a steep custom ease-out curve so movement starts fast and settles softly; the browser's built-in ease feels sluggish.
+  Use: Anything that enters or responds to a tap: menus, toasts, drawers, toggles, sliders, page elements appearing.
+  Avoid: ease-in for UI (it starts slow and feels laggy), and linear for anything except spinners and progress.
+  Timing: cubic-bezier(.22, 1, .36, 1), 200 to 400ms
+  Accessibility: Respect prefers-reduced-motion: jump to the end state or cross-fade instead of moving.
+  Porting: transition: transform .4s cubic-bezier(.22,1,.36,1). Store it as a token (--ease-out-strong). The side-by-side race track is demo only.
+  How to reuse: everything is scoped under the class uc-strong-ease-out, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://web.dev/articles/choosing-the-right-easing https://emilkowal.ski/ui/7-practical-animation-tips
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-strong-ease-out {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-strong-ease-out .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-strong-ease-out {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-strong-ease-out * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-strong-ease-out {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-strong-ease-out button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-strong-ease-out button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-strong-ease-out button:focus-visible,
+      .uc-strong-ease-out [tabindex]:focus-visible,
+      .uc-strong-ease-out input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-strong-ease-out input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-strong-ease-out svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-strong-ease-out small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-strong-ease-out *,
+        .uc-strong-ease-out *:before,
+        .uc-strong-ease-out *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-strong-ease-out .se {
+        width: 230px;
+        display: grid;
+        gap: 6px;
+      }
+      .uc-strong-ease-out .se-l {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-strong-ease-out .se-l code {
+        color: var(--ink);
+        font:
+          11px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .uc-strong-ease-out .se-track {
+        position: relative;
+        height: 30px;
+        margin-bottom: 8px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.06);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+      }
+      .uc-strong-ease-out .se-dot {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--warm);
+        box-shadow: 0 4px 12px #ffb64866;
+      }
+      .uc-strong-ease-out .se-a {
+        transition: transform 0.4s ease;
+      }
+      .uc-strong-ease-out .se-b {
+        background: var(--a);
+        box-shadow: 0 4px 12px #7c6cff88;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-strong-ease-out .se.go .se-dot {
+        transform: translateX(200px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-strong-ease-out">
+      <div class="se">
+        <p class="se-l">Before <code>ease</code></p>
+        <div class="se-track"><span class="se-dot se-a"></span></div>
+        <p class="se-l">After <code>cubic-bezier(.22, 1, .36, 1)</code></p>
+        <div class="se-track"><span class="se-dot se-b"></span></div>
+      </div>
+      <button type="button" class="rp" data-demo>Run</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-strong-ease-out");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $ }) => {
+          const go = () => $(".se").classList.toggle("go");
+          $(".rp").onclick = go;
+          $(".se").onclick = go;
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

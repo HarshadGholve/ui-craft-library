@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Concentric radius</title>
+    <!--
+  Concentric radius (polish) from ui-craft-library.
+  Idea: A rounded box inside a rounded box gets a smaller radius: inner radius = outer radius minus the padding between them.
+  Use: Cards with an inner image or panel, buttons inside pill inputs, segmented controls, app icons, nested surfaces.
+  Avoid: Using one radius token for every level of nesting; it makes the inner corners look fat and the gap uneven.
+  Timing: Not an animation
+  Accessibility: Purely visual.
+  Porting: Set --outer-r and --pad on the parent and give the child border-radius: max(0px, calc(var(--outer-r) - var(--pad))). The radius slider is demo only.
+  How to reuse: everything is scoped under the class uc-concentric-radius, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://cloudfour.com/thinks/the-math-behind-nesting-rounded-corners/ https://jakub.kr/work/concentric-border-radius
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-concentric-radius {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-concentric-radius .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-concentric-radius {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-concentric-radius * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-concentric-radius {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-concentric-radius button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-concentric-radius button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-concentric-radius button:focus-visible,
+      .uc-concentric-radius [tabindex]:focus-visible,
+      .uc-concentric-radius[tabindex]:focus-visible,
+      .uc-concentric-radius input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-concentric-radius input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-concentric-radius svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-concentric-radius small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-concentric-radius *,
+        .uc-concentric-radius *:before,
+        .uc-concentric-radius *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-concentric-radius .cmp,
+      .uc-concentric-radius.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-concentric-radius .cmp-b,
+      .uc-concentric-radius.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-concentric-radius .cmp-b[aria-pressed="true"],
+      .uc-concentric-radius.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-concentric-radius .cr,
+      .uc-concentric-radius.cr {
+        --outer-r: 24px;
+        --pad: 10px;
+        width: 190px;
+        padding: var(--pad);
+        border-radius: var(--outer-r);
+        background: #1d2448;
+        border: 1px solid rgb(255 255 255 / 0.08);
+        transition: padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-concentric-radius .cr-in,
+      .uc-concentric-radius.cr-in {
+        display: grid;
+        gap: 3px;
+        align-content: end;
+        height: 118px;
+        padding: 12px;
+        border-radius: max(0px, calc(var(--outer-r) - var(--pad)));
+        background: radial-gradient(120% 90% at 80% 10%, #ff6b9d, #7c6cff 55%, #2b2470);
+        transition: border-radius 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-concentric-radius .cr-in b,
+      .uc-concentric-radius.cr-in b {
+        font-size: 14px;
+      }
+      .uc-concentric-radius .cr-in small,
+      .uc-concentric-radius.cr-in small {
+        color: #ffffffcc;
+        font-size: 11px;
+      }
+      .uc-concentric-radius .cr-tag,
+      .uc-concentric-radius.cr-tag {
+        justify-self: start;
+        margin-bottom: auto;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        background: rgb(255 255 255 / 0.2);
+        backdrop-filter: blur(6px);
+      }
+      .uc-concentric-radius .before .cr-in,
+      .uc-concentric-radius.before .cr-in {
+        border-radius: var(--outer-r);
+      }
+      .uc-concentric-radius .cr-ctl,
+      .uc-concentric-radius.cr-ctl {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-concentric-radius .cr-ctl input,
+      .uc-concentric-radius.cr-ctl input {
+        width: 96px;
+        accent-color: var(--a);
+      }
+      .uc-concentric-radius .cr-ctl output,
+      .uc-concentric-radius.cr-ctl output {
+        width: 30px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-concentric-radius">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <article class="cr">
+        <div class="cr-in">
+          <span class="cr-tag">New</span><b>Studio speaker</b
+          ><small>Warm, room-filling sound</small>
+        </div>
+      </article>
+      <label class="cr-ctl" data-demo
+        >Padding <input type="range" min="2" max="28" value="10" aria-label="Padding" /><output
+          >10px</output
+        ></label
+      >
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-concentric-radius");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const r = $(".cr-ctl input");
+          r.oninput = () => {
+            $(".cr").style.setProperty("--pad", r.value + "px");
+            $(".cr-ctl output").textContent = r.value + "px";
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

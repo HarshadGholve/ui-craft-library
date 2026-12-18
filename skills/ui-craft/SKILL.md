@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 103 interaction, animation and usability patterns, each with readable, scoped, working code.
+description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 113 interaction, animation and usability patterns, each with readable, scoped, working code.
 ---
 
 # UI Craft
@@ -20,6 +20,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
    - Respect each **Avoid**.
    - **Motion** and **principles** entries are rules to apply (anticipation, easing, Fitts, Hick and so on), not components. Their demos show Before and After side by side: take only the After.
    - **Usability** entries are everyday UX rules that come with a working component (labels above inputs, errors that explain the fix, undo instead of confirm, visible focus, readable mobile tables and so on). Apply them to every form and flow you build. Their demos have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Polish** entries are small visual details to apply everywhere: tabular numbers, optical centering, concentric radius, alpha borders, layered shadows, balanced headlines, origin-aware popovers, a strong ease-out curve, masked scroll edges and a tactile press. Most are one or two CSS lines (see each **Port** note). Their demos also have a Before / After switch marked `data-demo`.
 3. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting" below).
 4. Check keyboard use, visible focus, touch and `prefers-reduced-motion` before calling it done.
 

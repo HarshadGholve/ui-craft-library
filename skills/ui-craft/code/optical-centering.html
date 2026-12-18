@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Optical centering</title>
+    <!--
+  Optical centering (polish) from ui-craft-library.
+  Idea: Centre shapes by how they look, not by their box: nudge a play triangle toward its point so it sits in the middle of the circle.
+  Use: Play buttons, arrows and chevrons in round buttons, icon plus text buttons, asymmetric logos in a frame.
+  Avoid: Symmetric icons (plus, close, dots), which are already centred; icon sets that already include the offset.
+  Timing: Not an animation
+  Accessibility: Give the icon-only button an accessible name (aria-label="Play"); the icon itself is aria-hidden.
+  Porting: Shift the asymmetric icon a small amount toward its pointed side (about 8 to 15% of the icon width; the reel uses translateX(15%)). Better still, fix the offset inside the SVG so no extra CSS is needed.
+  How to reuse: everything is scoped under the class uc-optical-centering, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Df3Oi9Atj63/
+  Research: https://jakub.kr/components/optical-alignment https://medium.com/tab-design/alignment-of-a-play-icon-6ac66b907290
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-optical-centering {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-optical-centering .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-optical-centering {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-optical-centering * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-optical-centering {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-optical-centering button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-optical-centering button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-optical-centering button:focus-visible,
+      .uc-optical-centering [tabindex]:focus-visible,
+      .uc-optical-centering[tabindex]:focus-visible,
+      .uc-optical-centering input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-optical-centering input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-optical-centering svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-optical-centering small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-optical-centering *,
+        .uc-optical-centering *:before,
+        .uc-optical-centering *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-optical-centering .cmp,
+      .uc-optical-centering.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-optical-centering .cmp-b,
+      .uc-optical-centering.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-optical-centering .cmp-b[aria-pressed="true"],
+      .uc-optical-centering.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-optical-centering .oc-btn,
+      .uc-optical-centering.oc-btn {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        padding: 0;
+        border-radius: 50%;
+        border: 0;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: radial-gradient(circle at 35% 30%, #9a8cff, var(--a) 60%, #5a48e8);
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 0.12) inset,
+          0 10px 30px #7c6cff55;
+        transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-optical-centering .oc-btn:active,
+      .uc-optical-centering.oc-btn:active {
+        transform: scale(0.96);
+      }
+      .uc-optical-centering .oc-ico,
+      .uc-optical-centering.oc-ico {
+        grid-area: 1/1;
+        width: 34px;
+        height: 34px;
+        fill: currentColor;
+        stroke: none;
+        transition:
+          opacity 0.18s,
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-optical-centering .oc-play,
+      .uc-optical-centering.oc-play {
+        transform: translateX(14%);
+      }
+      .uc-optical-centering .oc-pause,
+      .uc-optical-centering.oc-pause,
+      .uc-optical-centering .oc-btn[aria-pressed="true"] .oc-play,
+      .uc-optical-centering.oc-btn[aria-pressed="true"] .oc-play {
+        opacity: 0;
+        scale: 0.8;
+      }
+      .uc-optical-centering .oc-btn[aria-pressed="true"] .oc-pause,
+      .uc-optical-centering.oc-btn[aria-pressed="true"] .oc-pause {
+        opacity: 1;
+        scale: 1;
+      }
+      .uc-optical-centering .before .oc-play,
+      .uc-optical-centering.before .oc-play {
+        transform: none;
+      }
+      .uc-optical-centering .oc-guide,
+      .uc-optical-centering.oc-guide {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 120px;
+        height: 120px;
+        translate: -50% -50%;
+        pointer-events: none;
+        background:
+          linear-gradient(#ffb64888, #ffb64888) center/1px 100% no-repeat,
+          linear-gradient(#ffb64888, #ffb64888) center/100% 1px no-repeat;
+      }
+      .uc-optical-centering .oc-cap,
+      .uc-optical-centering.oc-cap {
+        position: absolute;
+        bottom: 12px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-optical-centering">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <button type="button" class="oc-btn" aria-label="Play">
+        <svg class="oc-ico oc-play" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"
+          /></svg
+        ><svg class="oc-ico oc-pause" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6" y="4.5" width="4" height="15" rx="1.2" />
+          <rect x="14" y="4.5" width="4" height="15" rx="1.2" />
+        </svg></button
+      ><span class="oc-guide" aria-hidden="true" data-demo></span>
+      <p class="oc-cap" data-demo>Tap to play. Only the triangle gets nudged.</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-optical-centering");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const b = $(".oc-btn");
+          b.setAttribute("aria-pressed", "false");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") !== "true";
+            b.setAttribute("aria-pressed", String(on));
+            b.setAttribute("aria-label", on ? "Pause" : "Play");
+          };
+          $$(".cmp-b").forEach(
+            (x) =>
+              (x.onclick = () => {
+                s.classList.toggle("before", x.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === x));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
