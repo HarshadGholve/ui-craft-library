@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Goal-gradient effect</title>
+    <!--
+  Goal-gradient effect (principles) from ui-craft-library.
+  Idea: People speed up as they get closer to a goal, so show progress and count the steps they have already done.
+  Use: Onboarding checklists, profile completion, sign-up flows, loyalty cards.
+  Avoid: Fake progress people did not earn; only start above 0% for steps that are really done, such as creating the account.
+  Timing: Bar fills in 450ms with an ease-out
+  Accessibility: Use a progressbar with aria-valuenow and a visible percentage, real checkboxes for the steps, and announce the new percentage politely.
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-goal-gradient, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgxygUcOb7F/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-goal-gradient {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-goal-gradient {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-goal-gradient * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-goal-gradient {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-goal-gradient button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-goal-gradient button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-goal-gradient button:focus-visible,
+      .uc-goal-gradient [tabindex]:focus-visible,
+      .uc-goal-gradient input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-goal-gradient input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-goal-gradient svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-goal-gradient small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-goal-gradient *,
+        .uc-goal-gradient *:before,
+        .uc-goal-gradient *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-goal-gradient {
+        --hi: #c9f24a;
+      }
+      .uc-goal-gradient .gg-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-goal-gradient .gg-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-goal-gradient .gg-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-goal-gradient .gg-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-goal-gradient .gg-scr {
+        height: 172px;
+        padding: 9px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .uc-goal-gradient .gg-t {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .uc-goal-gradient .gg-bar {
+        height: 5px;
+        border-radius: 3px;
+        background: #ffffff14;
+        overflow: hidden;
+      }
+      .uc-goal-gradient .gg-fill {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 3px;
+        background: var(--hi);
+        transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-goal-gradient .gg-pct {
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-goal-gradient .gg-list {
+        display: grid;
+        gap: 3px;
+      }
+      .uc-goal-gradient .gg-step {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 6px;
+        border-radius: 7px;
+        background: #ffffff08;
+        font-size: 9.5px;
+        cursor: pointer;
+      }
+      .uc-goal-gradient .gg-step input {
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        border-radius: 50%;
+        border: 1.5px solid #5b6390;
+        display: grid;
+        place-items: center;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        cursor: pointer;
+      }
+      .uc-goal-gradient .gg-step input:checked {
+        background: var(--hi);
+        border-color: var(--hi);
+      }
+      .uc-goal-gradient .gg-step input:checked::after {
+        content: "";
+        width: 5px;
+        height: 3px;
+        border: solid #141a33;
+        border-width: 0 0 1.5px 1.5px;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      .uc-goal-gradient .gg-step input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-goal-gradient .gg-step:has(input:checked) span {
+        color: var(--mute);
+        text-decoration: line-through;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-goal-gradient">
+      <div class="gg-g">
+        <figure class="gg-ph" data-done="0">
+          <figcaption class="gg-cap"><b>Before</b> starts at 0%</figcaption>
+          <div class="gg-scr">
+            <p class="gg-t">Set up your plan</p>
+            <div
+              class="gg-bar"
+              role="progressbar"
+              aria-label="Setup progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <i class="gg-fill"></i>
+            </div>
+            <p class="gg-pct" aria-live="polite"></p>
+            <div class="gg-list"></div>
+          </div>
+        </figure>
+        <figure class="gg-ph" data-done="1">
+          <figcaption class="gg-cap"><b>After</b> counts what is done</figcaption>
+          <div class="gg-scr">
+            <p class="gg-t">Set up your plan</p>
+            <div
+              class="gg-bar"
+              role="progressbar"
+              aria-label="Setup progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <i class="gg-fill"></i>
+            </div>
+            <p class="gg-pct" aria-live="polite"></p>
+            <div class="gg-list"></div>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-goal-gradient");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $$ }) => {
+          const steps = [
+            "Create account",
+            "Pick your goal",
+            "Choose your days",
+            "Connect health app",
+            "First workout",
+          ];
+          $$(".gg-ph").forEach((f, k) => {
+            const list = f.querySelector(".gg-list"),
+              fill = f.querySelector(".gg-fill"),
+              bar = f.querySelector(".gg-bar"),
+              pct = f.querySelector(".gg-pct"),
+              done = +f.dataset.done;
+            steps.forEach((t, n) => {
+              const l = document.createElement("label");
+              l.className = "gg-step";
+              const c = document.createElement("input");
+              c.type = "checkbox";
+              c.checked = n < done;
+              const sp = document.createElement("span");
+              sp.textContent = t;
+              l.append(c, sp);
+              list.append(l);
+            });
+            const upd = () => {
+              const boxes = [...list.querySelectorAll("input")],
+                v = Math.round((boxes.filter((b) => b.checked).length / boxes.length) * 100);
+              fill.style.width = v + "%";
+              bar.setAttribute("aria-valuenow", v);
+              pct.textContent = v === 100 ? "All set" : v + "% done";
+            };
+            list.onchange = upd;
+            upd();
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Highlight only the differences</title>
+    <!--
+  Highlight only the differences (usability) from ui-craft-library.
+  Idea: A comparison table tints the rows that differ, and a Differences only switch hides the rows where every product matches.
+  Use: Product, plan and spec comparisons with more than a few rows.
+  Avoid: Hiding equal rows by default with no switch: people also want to confirm what is the same.
+  Timing: Equal rows fold away in 300ms; switch thumb 200ms
+  Accessibility: Use a real button with role="switch" and aria-checked, and announce how many rows are shown in a status region. Keep header cells for the products.
+  Porting: Port only the After state: drop the data-demo switch. Work out equal rows from the data (a row differs when its values are not all the same), not by hand.
+  How to reuse: everything is scoped under the class uc-differences-only, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-differences-only {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-differences-only .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-differences-only {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-differences-only * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-differences-only {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-differences-only button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-differences-only button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-differences-only button:focus-visible,
+      .uc-differences-only [tabindex]:focus-visible,
+      .uc-differences-only[tabindex]:focus-visible,
+      .uc-differences-only input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-differences-only input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-differences-only svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-differences-only small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-differences-only *,
+        .uc-differences-only *:before,
+        .uc-differences-only *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-differences-only .cmp,
+      .uc-differences-only.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-differences-only .cmp-b,
+      .uc-differences-only.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-differences-only .cmp-b[aria-pressed="true"],
+      .uc-differences-only.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-differences-only .sr,
+      .uc-differences-only.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-differences-only .tbl,
+      .uc-differences-only.tbl {
+        width: min(250px, 84%);
+        margin-top: 14px;
+      }
+      .uc-differences-only .top,
+      .uc-differences-only.top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .uc-differences-only .hd,
+      .uc-differences-only.hd {
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .uc-differences-only .sw,
+      .uc-differences-only.sw {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 0;
+        border: 0;
+        background: none;
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-differences-only .sw i,
+      .uc-differences-only.sw i {
+        position: relative;
+        width: 26px;
+        height: 15px;
+        border-radius: 9px;
+        background: var(--line);
+        transition: background 0.2s;
+      }
+      .uc-differences-only .sw i::after,
+      .uc-differences-only.sw i::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-differences-only .sw[aria-checked="true"],
+      .uc-differences-only.sw[aria-checked="true"] {
+        color: var(--ink);
+      }
+      .uc-differences-only .sw[aria-checked="true"] i,
+      .uc-differences-only.sw[aria-checked="true"] i {
+        background: var(--a);
+      }
+      .uc-differences-only .sw[aria-checked="true"] i::after,
+      .uc-differences-only.sw[aria-checked="true"] i::after {
+        transform: translateX(11px);
+      }
+      .uc-differences-only table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+      }
+      .uc-differences-only th {
+        padding: 3px 6px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--mute);
+        border-bottom: 1px solid var(--line);
+      }
+      .uc-differences-only td {
+        padding: 3px 6px;
+        line-height: 1.35;
+        border-bottom: 1px solid #2a315866;
+        transition:
+          line-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+          padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.2s,
+          background 0.3s;
+      }
+      .uc-differences-only td:first-child {
+        color: var(--mute);
+      }
+      .uc-differences-only .diff td,
+      .uc-differences-only.diff td {
+        background: color-mix(in srgb, var(--warm) 13%, transparent);
+        font-weight: 600;
+      }
+      .uc-differences-only .diff td:first-child,
+      .uc-differences-only.diff td:first-child {
+        color: var(--ink);
+      }
+      .uc-differences-only .on .same td,
+      .uc-differences-only.on .same td {
+        line-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        opacity: 0;
+        border-color: transparent;
+      }
+      .uc-differences-only .before .sw,
+      .uc-differences-only.before .sw {
+        display: none;
+      }
+      .uc-differences-only .before .diff td,
+      .uc-differences-only.before .diff td {
+        background: none;
+        font-weight: 400;
+      }
+      .uc-differences-only .before .diff td:first-child,
+      .uc-differences-only.before .diff td:first-child {
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-differences-only">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="tbl">
+        <div class="top">
+          <p class="hd" id="do-h">Compare</p>
+          <button type="button" class="sw" role="switch" aria-checked="false">
+            Differences only<i aria-hidden="true"></i>
+          </button>
+        </div>
+        <table aria-labelledby="do-h">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr">Detail</span></th>
+              <th scope="col">Whey</th>
+              <th scope="col">Plant</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="sr" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-differences-only");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const data = [
+            ["Protein", "25 g", "25 g"],
+            ["Servings", "30", "30"],
+            ["Sugar", "1 g", "1 g"],
+            ["Source", "Milk", "Pea"],
+            ["Price", "$54.99", "$59.99"],
+            ["Shipping", "Free", "Free"],
+          ];
+          const tbl = $(".tbl"),
+            sw = $(".sw"),
+            sr = $("[role=status]");
+          let t;
+          data.forEach(([k, ...v]) => {
+            const tr = document.createElement("tr");
+            tr.className = new Set(v).size > 1 ? "diff" : "same";
+            [k, ...v].forEach((x) => {
+              const td = document.createElement("td");
+              td.textContent = x;
+              tr.append(td);
+            });
+            $("tbody").append(tr);
+          });
+          const set = (on) => {
+            clearTimeout(t);
+            sw.setAttribute("aria-checked", on);
+            const same = $$(".same");
+            if (on) {
+              tbl.classList.add("on");
+              t = setTimeout(() => same.forEach((r) => (r.hidden = true)), still ? 0 : 300);
+              sr.textContent = `Showing ${data.length - same.length} rows that differ.`;
+            } else {
+              same.forEach((r) => (r.hidden = false));
+              void tbl.offsetWidth;
+              tbl.classList.remove("on");
+              sr.textContent = `Showing all ${data.length} rows.`;
+            }
+          };
+          sw.onclick = () => set(sw.getAttribute("aria-checked") !== "true");
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                set(false);
+                sr.textContent = "";
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

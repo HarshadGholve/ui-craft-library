@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Text before assets</title>
+    <!--
+  Text before assets (usability) from ui-craft-library.
+  Idea: Names and prices show at once while images load into space already reserved for them, so nothing jumps.
+  Use: Product grids, feeds, articles, any list with images.
+  Avoid: Hiding a card until its image arrives, or images without a set size that push the text down when they load.
+  Timing: Image fades in over 400ms ease-out; text never waits
+  Accessibility: Give every product image real alt text; while it loads the name and price are already readable by everyone.
+  Porting: Port only the After state. Use real img elements with width and height attributes (or aspect-ratio) and loading="lazy" below the fold; fade them in on the load event. Drop the data-demo switch, the Reload button and the fake timers.
+  How to reuse: everything is scoped under the class uc-text-before-assets, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-text-before-assets {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-text-before-assets .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-text-before-assets {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-text-before-assets * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-text-before-assets {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-text-before-assets button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-text-before-assets button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-text-before-assets button:focus-visible,
+      .uc-text-before-assets [tabindex]:focus-visible,
+      .uc-text-before-assets[tabindex]:focus-visible,
+      .uc-text-before-assets input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-text-before-assets input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-text-before-assets svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-text-before-assets small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-text-before-assets *,
+        .uc-text-before-assets *:before,
+        .uc-text-before-assets *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-text-before-assets .cmp,
+      .uc-text-before-assets.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-text-before-assets .cmp-b,
+      .uc-text-before-assets.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-text-before-assets .cmp-b[aria-pressed="true"],
+      .uc-text-before-assets.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-text-before-assets .sr,
+      .uc-text-before-assets.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-text-before-assets .shop,
+      .uc-text-before-assets.shop {
+        width: min(250px, 84%);
+      }
+      .uc-text-before-assets .hd,
+      .uc-text-before-assets.hd {
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 8px;
+      }
+      .uc-text-before-assets .grid,
+      .uc-text-before-assets.grid {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        align-items: start;
+      }
+      .uc-text-before-assets .it,
+      .uc-text-before-assets.it {
+        display: grid;
+        gap: 3px;
+      }
+      .uc-text-before-assets .ph,
+      .uc-text-before-assets.ph {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--c) 16%, var(--card));
+      }
+      .uc-text-before-assets .ph::after,
+      .uc-text-before-assets.ph::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(60% 55% at 38% 30%, #ffffff70, transparent 65%), var(--c);
+        opacity: 0;
+        transition: opacity 0.4s ease-out;
+      }
+      .uc-text-before-assets .on .ph::after,
+      .uc-text-before-assets.on .ph::after {
+        opacity: 1;
+      }
+      .uc-text-before-assets .nm,
+      .uc-text-before-assets.nm {
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .uc-text-before-assets .pr,
+      .uc-text-before-assets.pr {
+        font-size: 10px;
+        color: var(--mute);
+      }
+      .uc-text-before-assets .before .ph,
+      .uc-text-before-assets.before .ph {
+        aspect-ratio: auto;
+        height: 0;
+      }
+      .uc-text-before-assets .before .on .ph,
+      .uc-text-before-assets.before .on .ph {
+        height: auto;
+        aspect-ratio: 1;
+      }
+      .uc-text-before-assets .before .it:not(.on) :is(.nm, .pr),
+      .uc-text-before-assets.before .it:not(.on) :is(.nm, .pr) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-text-before-assets">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <section class="shop" aria-label="Best sellers">
+        <p class="hd">Best sellers</p>
+        <ul class="grid">
+          <li class="it">
+            <div class="ph" role="img" aria-label="Vanilla whey tub" style="--c: #e8d3a8"></div>
+            <p class="nm">Vanilla Whey</p>
+            <p class="pr">$54.99</p>
+          </li>
+          <li class="it">
+            <div class="ph" role="img" aria-label="Chocolate whey tub" style="--c: #8a5a3c"></div>
+            <p class="nm">Chocolate Whey</p>
+            <p class="pr">$54.99</p>
+          </li>
+          <li class="it">
+            <div
+              class="ph"
+              role="img"
+              aria-label="Matcha plant protein tub"
+              style="--c: #8fb573"
+            ></div>
+            <p class="nm">Matcha Plant</p>
+            <p class="pr">$59.99</p>
+          </li>
+        </ul>
+      </section>
+      <button type="button" class="rl rp" data-demo>Reload</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-text-before-assets");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          let t = [];
+          const load = () => {
+            t.forEach(clearTimeout);
+            t = [];
+            $$(".it").forEach((it, i) => {
+              it.classList.remove("on");
+              t.push(setTimeout(() => it.classList.add("on"), [900, 1700, 600][i]));
+            });
+          }; /* demo only: fakes slow image loads */
+          $(".rl").onclick = load;
+          load();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                load();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

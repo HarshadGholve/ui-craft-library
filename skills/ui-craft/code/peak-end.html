@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peak-end rule</title>
+    <!--
+  Peak-end rule (principles) from ui-craft-library.
+  Idea: People judge an experience by its best moment and its last one, so make the end of a flow feel like a reward.
+  Use: The end of onboarding, a finished checkout, a completed workout or lesson, a first goal reached.
+  Avoid: Celebrating routine actions; save it for real milestones, or it becomes noise.
+  Timing: Check draws in 450ms, confetti 900ms, then the screen settles
+  Accessibility: Announce the success in a status region, skip the confetti when the user prefers reduced motion, and move focus to the next action.
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-peak-end, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgxygUcOb7F/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-peak-end {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-peak-end .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-peak-end {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-peak-end * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-peak-end {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-peak-end button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-peak-end button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-peak-end button:focus-visible,
+      .uc-peak-end [tabindex]:focus-visible,
+      .uc-peak-end input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-peak-end input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-peak-end svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-peak-end small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-peak-end *,
+        .uc-peak-end *:before,
+        .uc-peak-end *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-peak-end {
+        flex-direction: column;
+        gap: 6px;
+        --hi: #c9f24a;
+      }
+      .uc-peak-end .rp {
+        position: static;
+      }
+      .uc-peak-end .pe-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-peak-end .pe-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-peak-end .pe-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-peak-end .pe-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-peak-end .pe-plain {
+        height: 156px;
+        padding: 9px;
+        border-radius: 14px;
+        background: #fff;
+        color: #141a33;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .uc-peak-end .pe-pt {
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .uc-peak-end .pe-pbar {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: #c9ccd8;
+      }
+      .uc-peak-end .pe-pm {
+        margin: auto 0;
+        text-align: center;
+        font-size: 9.5px;
+        color: #6b7090;
+      }
+      .uc-peak-end .pe-ok {
+        padding: 6px 0;
+        border: 0;
+        border-radius: 8px;
+        background: #e6e8ef;
+        color: #8a8fa8;
+        font-size: 9.5px;
+      }
+      .uc-peak-end .pe-end {
+        position: relative;
+        height: 156px;
+        padding: 12px 10px 10px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: radial-gradient(80% 60% at 50% 0, #2a3215, transparent 70%), #0b0d12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+      }
+      .uc-peak-end .pe-fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .uc-peak-end .pe-cf {
+        position: absolute;
+        left: 50%;
+        top: 34px;
+        width: 5px;
+        height: 8px;
+        border-radius: 1px;
+      }
+      .uc-peak-end .pe-chk {
+        width: 38px;
+        height: 38px;
+        color: #0b0d12;
+        stroke-width: 4;
+      }
+      .uc-peak-end .pe-chk circle {
+        fill: var(--hi);
+        stroke: none;
+        transform-origin: 24px 24px;
+      }
+      .uc-peak-end .pe-chk path {
+        stroke-dasharray: 30;
+        stroke-dashoffset: 0;
+      }
+      .uc-peak-end .go .pe-chk circle {
+        animation: uc-peak-end-pe-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+      }
+      .uc-peak-end .go .pe-chk path {
+        animation: uc-peak-end-pe-draw 0.45s 0.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+      }
+      .uc-peak-end .go .pe-h,
+      .uc-peak-end .go .pe-sub,
+      .uc-peak-end .go .pe-go {
+        animation: uc-peak-end-pe-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .uc-peak-end .go .pe-h {
+        animation-delay: 0.35s;
+      }
+      .uc-peak-end .go .pe-sub {
+        animation-delay: 0.45s;
+      }
+      .uc-peak-end .go .pe-go {
+        animation-delay: 0.55s;
+      }
+      @keyframes uc-peak-end-pe-pop {
+        from {
+          transform: scale(0);
+        }
+      }
+      @keyframes uc-peak-end-pe-draw {
+        from {
+          stroke-dashoffset: 30;
+        }
+      }
+      @keyframes uc-peak-end-pe-rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .uc-peak-end .pe-h {
+        margin-top: 4px;
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        font-stretch: condensed;
+        color: #fff;
+      }
+      .uc-peak-end .pe-sub {
+        font-size: 8.5px;
+        color: #9aa0b4;
+      }
+      .uc-peak-end .pe-go {
+        margin-top: auto;
+        width: 100%;
+        padding: 8px 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--hi);
+        color: #0b0d12;
+        font-size: 10px;
+        font-weight: 750;
+        transition: transform 0.12s;
+      }
+      .uc-peak-end .pe-go:active {
+        transform: scale(0.96);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-peak-end">
+      <div class="pe-g">
+        <figure class="pe-ph">
+          <figcaption class="pe-cap"><b>Before</b> it just stops</figcaption>
+          <div class="pe-plain">
+            <p class="pe-pt">Setup</p>
+            <i class="pe-pbar"></i>
+            <p class="pe-pm">Setup complete.</p>
+            <button type="button" class="pe-ok">OK</button>
+          </div>
+        </figure>
+        <figure class="pe-ph">
+          <figcaption class="pe-cap"><b>After</b> it ends on a high</figcaption>
+          <div class="pe-end">
+            <div class="pe-fx" aria-hidden="true"></div>
+            <svg class="pe-chk" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" />
+              <path d="M15 24.5l6 6 12-13" />
+            </svg>
+            <p class="pe-h" role="status">You're all set</p>
+            <p class="pe-sub">Your 12-week plan is ready</p>
+            <button type="button" class="pe-go">Let's go</button>
+          </div>
+        </figure>
+      </div>
+      <button type="button" class="rp" data-demo>Replay</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-peak-end");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, still }) => {
+          const fx = $(".pe-fx"),
+            cols = ["#c9f24a", "#38bdf8", "#ff6b9d", "#ffb648", "#ffffff"];
+          const burst = () => {
+            fx.textContent = "";
+            for (let n = 0; n < 16; n++) {
+              const c = document.createElement("i");
+              c.className = "pe-cf";
+              c.style.background = cols[n % cols.length];
+              fx.append(c);
+              const a = (n / 16) * Math.PI * 2 + Math.random() * 0.4,
+                d = 50 + Math.random() * 30,
+                x = Math.cos(a) * d,
+                y = Math.sin(a) * d * 0.8;
+              c.animate(
+                [
+                  { transform: "translate(-50%,0) rotate(0)", opacity: 1 },
+                  {
+                    transform: `translate(calc(-50% + ${x}px),${y + 30}px) rotate(${360 + Math.random() * 360}deg)`,
+                    opacity: 0,
+                  },
+                ],
+                { duration: 900, delay: 250, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" },
+              );
+            }
+          };
+          const play = () => {
+            const e = $(".pe-end");
+            if (still) return;
+            replay(e);
+            burst();
+          };
+          $(".rp").onclick = play;
+          play();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

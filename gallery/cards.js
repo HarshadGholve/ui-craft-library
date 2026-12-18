@@ -11,6 +11,17 @@ window.CARDS=[
 "a11y": "Use a button with aria-expanded and aria-controls for each header; the panel stays in the tab order only when open."
 },
 {
+"name": "Aesthetic-usability effect",
+"slug": "aesthetic-usability",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People find a good-looking app easier to use and forgive it more, so the same feature feels better when it is designed with care.",
+"use": "First screens, home dashboards, onboarding, anything people judge in the first few seconds.",
+"avoid": "Treating polish as a fix; a pretty screen can hide real usability problems in testing, so test the flow, not the looks.",
+"timing": "Not an animation",
+"a11y": "Keep contrast at 4.5:1 for text on photos and dark cards; add a scrim behind text over images."
+},
+{
 "name": "Anticipation wind-up",
 "slug": "anticipation",
 "category": "motion",
@@ -119,6 +130,18 @@ window.CARDS=[
 "a11y": "Use role=\"status\" with text such as \"Connecting…\" that changes to the result."
 },
 {
+"name": "Contrast in every state",
+"slug": "contrast-every-state",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Placeholder, hover and disabled states get checked for contrast too, not just the resting button.",
+"use": "Design systems, themes, any new colour token.",
+"avoid": "Pale placeholders, hover colours lighter than the base, and disabled text you can't read.",
+"timing": "Hover background 150ms",
+"a11y": "Aim for 4.5:1 for text in every state (placeholder and hover included) and 3:1 for focus rings and borders; disabled text is exempt in WCAG, but keep it legible (the demo aims for 3:1).",
+"port": "Port only the After colours: drop the data-demo switch and the contrast badges (they are a gallery check). Map the palette to the project's tokens and check them with a contrast tool."
+},
+{
 "name": "Copy confirm",
 "slug": "copy-confirm",
 "category": "feedback",
@@ -164,6 +187,30 @@ window.CARDS=[
 "a11y": "Move focus to the next row (or the list) after removal and offer Undo; announce the deletion."
 },
 {
+"name": "Descriptive button text",
+"slug": "descriptive-buttons",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Buttons say what happens, such as Keep subscription and Cancel subscription, instead of OK and Cancel.",
+"use": "Confirm dialogs, destructive actions, any choice between two outcomes.",
+"avoid": "OK / Cancel or Yes / No under a question, above all when one of the outcomes is itself a cancel.",
+"timing": "Result line rises in 300ms; press scale 120ms",
+"a11y": "Use a dialog with aria-labelledby and aria-describedby; put initial focus on the safe choice and announce the result in a status region.",
+"port": "Port only the After state: drop the data-demo switch and the Ask again button. In a real app use the dialog element with showModal()."
+},
+{
+"name": "Highlight only the differences",
+"slug": "differences-only",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "A comparison table tints the rows that differ, and a Differences only switch hides the rows where every product matches.",
+"use": "Product, plan and spec comparisons with more than a few rows.",
+"avoid": "Hiding equal rows by default with no switch: people also want to confirm what is the same.",
+"timing": "Equal rows fold away in 300ms; switch thumb 200ms",
+"a11y": "Use a real button with role=\"switch\" and aria-checked, and announce how many rows are shown in a status region. Keep header cells for the products.",
+"port": "Port only the After state: drop the data-demo switch. Work out equal rows from the data (a row differs when its values are not all the same), not by hand."
+},
+{
 "name": "Doc preview",
 "slug": "doc-preview",
 "category": "lists",
@@ -178,7 +225,7 @@ window.CARDS=[
 "name": "Doherty threshold",
 "slug": "doherty-threshold",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "Respond within 400ms so the flow is not broken.",
 "use": "Likes, saves and other optimistic updates.",
 "avoid": "Payments that must wait for the server.",
@@ -279,7 +326,7 @@ window.CARDS=[
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "Bigger, closer targets are quicker to hit.",
 "use": "Placing primary actions.",
 "avoid": "Do not enlarge dangerous actions.",
@@ -308,6 +355,18 @@ window.CARDS=[
 "timing": "Body 500ms, parts settle over 800ms, 50ms stagger"
 },
 {
+"name": "Show format hints upfront",
+"slug": "format-hints",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "A hint under the label shows the expected format before typing, and the field adds the slashes as digits go in.",
+"use": "Dates, phone numbers, card expiry, postcodes, IDs.",
+"avoid": "Format only in a placeholder (it vanishes) or only in the error after submit.",
+"timing": "None; the hint is static and formatting happens as you type",
+"a11y": "Tie the hint and the error to the input with aria-describedby; use inputmode=\"numeric\" for digits and explain the actual problem on error.",
+"port": "Port only the After state: drop the data-demo switch and the generic Before message. Only auto-format when the caret is at the end, so editing the middle still works; use the locale's own date order."
+},
+{
 "name": "Frequency of use",
 "slug": "frequency-of-use",
 "category": "principles",
@@ -330,6 +389,17 @@ window.CARDS=[
 "port": "The deep blue backdrop is the root background and is part of the look: give the card a dark surface behind it in light themes too. Build the sparkline path from real data. Keep the blinking Live dot only for data that really updates live."
 },
 {
+"name": "Goal-gradient effect",
+"slug": "goal-gradient",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People speed up as they get closer to a goal, so show progress and count the steps they have already done.",
+"use": "Onboarding checklists, profile completion, sign-up flows, loyalty cards.",
+"avoid": "Fake progress people did not earn; only start above 0% for steps that are really done, such as creating the account.",
+"timing": "Bar fills in 450ms with an ease-out",
+"a11y": "Use a progressbar with aria-valuenow and a visible percentage, real checkboxes for the steps, and announce the new percentage politely."
+},
+{
 "name": "Grid to list",
 "slug": "grid-list",
 "category": "lists",
@@ -344,7 +414,7 @@ window.CARDS=[
 "name": "Hick's law",
 "slug": "hick-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "More choices make deciding slower.",
 "use": "Menus, pricing, onboarding.",
 "avoid": "Expert tools where all options are needed.",
@@ -365,7 +435,7 @@ window.CARDS=[
 "name": "Jakob's law",
 "slug": "jakob-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
 "idea": "People expect your app to work like the apps they already use.",
 "use": "Navigation, cart, search, account menus.",
 "avoid": "Places where novelty is the point, like a game.",
@@ -407,6 +477,18 @@ window.CARDS=[
 "port": "The demo is a 440x190 thumbnail: scale the card up for a real page (about 880x520, 44px inputs and buttons) and keep the 900ms timing. Under about 720px wide, drop the panel and show one form at a time with a plain \"Create account\" or \"Sign in\" link, keeping the other form inert. Replace the demo onsubmit with your auth call."
 },
 {
+"name": "Mark optional fields",
+"slug": "mark-optional",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Optional fields say (optional) in their label, and the form says once that everything else is required.",
+"use": "Checkout, sign-up, contact and profile forms.",
+"avoid": "Unmarked forms where people fill in everything just in case. Better still, drop optional fields you can ask for later.",
+"timing": "None; static labels",
+"a11y": "Put (optional) inside the label text so screen readers read it; mark required fields with the required attribute too, and name the missing field in the error.",
+"port": "Port only the After state: drop the data-demo switch and the Before message. If most fields are required, mark the optional ones; never rely on colour or an asterisk alone."
+},
+{
 "name": "Menu to close",
 "slug": "menu-to-close",
 "category": "controls",
@@ -421,11 +503,23 @@ window.CARDS=[
 "name": "Miller's law",
 "slug": "miller-law",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
-"idea": "People hold about 7 things at once, so chunk long strings.",
-"use": "Card numbers, phone numbers, codes, IBANs.",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People hold only a few things in mind at once, so chunk long strings and split long forms.",
+"use": "Card numbers, phone numbers, codes, IBANs, long sign-up forms.",
 "avoid": "Values people copy and paste as one block.",
 "timing": "Not an animation"
+},
+{
+"name": "Readable tables on mobile",
+"slug": "mobile-tables",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "On narrow screens each table row becomes a small card, and every value keeps its column label beside it.",
+"use": "Pricing, plans, orders, specs: tables with a few columns.",
+"avoid": "Shrinking the font or forcing a sideways scroll to read one row.",
+"timing": "None; layout switches at the breakpoint",
+"a11y": "Keep it a real table. Some browsers drop table semantics once rows are display:block, so add role=\"table\", \"row\", \"columnheader\" and \"cell\" when you stack; take the labels from data-label so they match the headers.",
+"port": "Port only the After rules: drop the data-demo switch, the width slider and the .before rules. The demo uses a container query; a media query such as max-width 600px works the same for full-width tables."
 },
 {
 "name": "Modal pop",
@@ -493,6 +587,29 @@ window.CARDS=[
 "avoid": "Dense tables.",
 "timing": "300ms",
 "a11y": "Decorative unless it is a control; as a control it needs a button role and a label."
+},
+{
+"name": "Show password rules upfront",
+"slug": "password-rules",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "The rules sit under the field from the start and tick off as the person types, so the first try can succeed.",
+"use": "Sign-up, password change and any field with format rules.",
+"avoid": "Rules that only appear in an error after submit, or rules hidden in a tooltip.",
+"timing": "Tick fills and draws in 250ms per rule",
+"a11y": "Tie the list to the input with aria-describedby, give each rule a hidden done / not yet text, and put the submit result in a polite live region. Offer a Show password button with aria-pressed.",
+"port": "Port only the After state: drop the data-demo switch and the generic Before message. Keep the rules in sync with the server's real policy."
+},
+{
+"name": "Peak-end rule",
+"slug": "peak-end",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "People judge an experience by its best moment and its last one, so make the end of a flow feel like a reward.",
+"use": "The end of onboarding, a finished checkout, a completed workout or lesson, a first goal reached.",
+"avoid": "Celebrating routine actions; save it for real milestones, or it becomes noise.",
+"timing": "Check draws in 450ms, confetti 900ms, then the screen settles",
+"a11y": "Announce the success in a status region, skip the confetti when the user prefers reduced motion, and move focus to the next action."
 },
 {
 "name": "Play and pause",
@@ -835,6 +952,18 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the before branch. Build the shorter-search suggestion from the query, as the demo does."
 },
 {
+"name": "Text before assets",
+"slug": "text-before-assets",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Names and prices show at once while images load into space already reserved for them, so nothing jumps.",
+"use": "Product grids, feeds, articles, any list with images.",
+"avoid": "Hiding a card until its image arrives, or images without a set size that push the text down when they load.",
+"timing": "Image fades in over 400ms ease-out; text never waits",
+"a11y": "Give every product image real alt text; while it loads the name and price are already readable by everyone.",
+"port": "Port only the After state. Use real img elements with width and height attributes (or aspect-ratio) and loading=\"lazy\" below the fold; fade them in on the load event. Drop the data-demo switch, the Reload button and the fake timers."
+},
+{
 "name": "Text decode",
 "slug": "text-decode",
 "category": "signature",
@@ -891,6 +1020,18 @@ window.CARDS=[
 "a11y": "Use role=\"status\" with text such as \"Assistant is typing\"."
 },
 {
+"name": "Undo, don't confirm",
+"slug": "undo-not-confirm",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Remove happens on the first tap, and a toast offers Undo for a few seconds that puts the item back where it was.",
+"use": "Removing cart items, archiving, deleting drafts, clearing filters: anything you can restore.",
+"avoid": "Undo for things that leave your system, such as a sent email or a charged card. Confirm those instead (see Separate destructive actions).",
+"timing": "Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line",
+"a11y": "Announce the removal and that Undo is available in a status region; pause the timer while the toast is hovered or focused, and return focus to the restored row after Undo.",
+"port": "Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo."
+},
+{
 "name": "Unlock",
 "slug": "unlock",
 "category": "feedback",
@@ -911,5 +1052,28 @@ window.CARDS=[
 "avoid": "Unknown duration (use a spinner).",
 "timing": "Matches real progress",
 "a11y": "Use a real file input behind the button and role=\"progressbar\" for the upload progress."
+},
+{
+"name": "Visible keyboard focus",
+"slug": "visible-focus",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"idea": "Every link, field and button shows a clear ring when reached with the keyboard.",
+"use": "Every interactive element on every page.",
+"avoid": "outline:none with nothing to replace it, and rings that only show on mouse focus.",
+"timing": "Ring offset 150ms",
+"a11y": "Style :focus-visible with at least 3:1 contrast against the background and a 2px or thicker ring; never remove the outline without a replacement.",
+"port": "Port only the After state: drop the data-demo switch, the Tab button and the .demo-ring class (it only fakes keyboard focus for the gallery)."
+},
+{
+"name": "Von Restorff effect",
+"slug": "von-restorff",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"idea": "The one thing that looks different is the one people notice and remember, so give only the main action the accent colour.",
+"use": "Primary buttons, the recommended plan on a pricing page, the one new or urgent item in a list.",
+"avoid": "Colouring every tag, row and button; when everything is loud, nothing stands out.",
+"timing": "Not an animation",
+"a11y": "Do not rely on colour alone: the standout item also differs in size, weight or position, and its text keeps 4.5:1 contrast."
 }
 ];

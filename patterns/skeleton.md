@@ -12,3 +12,4 @@ a11y: Mark the container aria-busy="true" and hide the shapes from screen reader
 
 Code: `skills/ui-craft/code/skeleton.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/loading.js`, block `ui('skeleton', ...)`
+Related: [Text before assets](text-before-assets.md) when the text is ready before the images.

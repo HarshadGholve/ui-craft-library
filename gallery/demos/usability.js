@@ -1,4 +1,4 @@
-/* Usability: ten everyday UX rules, each with a working component.
+/* Usability: everyday UX rules, each with a working component.
    Every demo has a Before / After switch (marked data-demo). The After state is the pattern;
    rules under .before only exist to show the mistake. Original code written from a tips reel. */
 
@@ -116,3 +116,148 @@ j:({s,$,$$,still})=>{const tx=$('.tx'),m=$('.meter');
 const measure=()=>{const cs=getComputedStyle(tx),c=document.createElement('canvas').getContext('2d');c.font=`${cs.fontSize} ${cs.fontFamily}`;const sample='Your first order ships within two business days. You can pause, skip or change',avg=c.measureText(sample).width/sample.length;const n=Math.round(parseFloat(cs.width)/avg),good=n>=45&&n<=75;m.innerHTML=`About <b>${n}</b> characters per line · <span class="${good?'good':'bad'}">${good?'easy to read':'too long'}</span> (aim for 45 to 75)`};
 tx.addEventListener('transitionend',measure);measure();
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));still?measure():setTimeout(measure,480)})}});
+
+/* Usability, second set: ten more everyday UX rules from a follow-up tips reel. Same Before / After switch. */
+{
+const CMP=`<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>`;
+const CMPC=`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+`;
+
+ui('text-before-assets',{h:`${CMP}<section class="shop" aria-label="Best sellers"><p class="hd">Best sellers</p><ul class="grid"><li class="it"><div class="ph" role="img" aria-label="Vanilla whey tub" style="--c:#e8d3a8"></div><p class="nm">Vanilla Whey</p><p class="pr">$54.99</p></li><li class="it"><div class="ph" role="img" aria-label="Chocolate whey tub" style="--c:#8a5a3c"></div><p class="nm">Chocolate Whey</p><p class="pr">$54.99</p></li><li class="it"><div class="ph" role="img" aria-label="Matcha plant protein tub" style="--c:#8fb573"></div><p class="nm">Matcha Plant</p><p class="pr">$59.99</p></li></ul></section><button type="button" class="rl rp" data-demo>Reload</button>`,
+c:`${CMPC}.shop{width:min(250px,84%)}.hd{font-size:12px;font-weight:650;margin-bottom:8px}.grid{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}.it{display:grid;gap:3px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--c) 16%,var(--card))}.ph::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 38% 30%,#ffffff70,transparent 65%),var(--c);opacity:0;transition:opacity .4s ease-out}.on .ph::after{opacity:1}
+.nm{font-size:10.5px;font-weight:600;line-height:1.25}.pr{font-size:10px;color:var(--mute)}
+.before .ph{aspect-ratio:auto;height:0}.before .on .ph{height:auto;aspect-ratio:1}.before .it:not(.on) :is(.nm,.pr){visibility:hidden}`,
+j:({s,$,$$})=>{let t=[];
+const load=()=>{t.forEach(clearTimeout);t=[];$$('.it').forEach((it,i)=>{it.classList.remove('on');t.push(setTimeout(()=>it.classList.add('on'),[900,1700,600][i]))})};/* demo only: fakes slow image loads */
+$('.rl').onclick=load;load();
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));load()})}});
+
+ui('undo-not-confirm',{h:`${CMP}<div class="cart"><p class="hd">Your cart</p><ul class="rows"></ul><div class="ask" role="alertdialog" aria-label="Remove item?" hidden><p>Remove this item?</p><div><button type="button" class="no">Cancel</button><button type="button" class="yes">Remove</button></div></div></div><div class="toast"><span class="tm"></span><button type="button" class="undo">Undo</button><i class="bar"></i></div><p class="sr" role="status"></p><button type="button" class="fill rp" data-demo>Refill</button>`,
+c:`${CMPC}.cart{position:relative;width:min(230px,80%);margin-bottom:24px}.hd{font-size:12px;font-weight:650;margin-bottom:4px}.rows{list-style:none;display:grid}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:11.5px;overflow:hidden}.sw{width:18px;height:18px;flex:none;border-radius:5px;background:var(--c)}.nm{flex:1;font-weight:600}.pr{font-size:10.5px;color:var(--mute)}.rm{padding:2px 6px;border:0;background:none;color:#ff8a8a;font-size:10.5px}.empty{padding:10px 0;font-size:11px;color:var(--mute)}
+.ask{position:absolute;inset:-6px;display:grid;place-content:center;gap:10px;text-align:center;border-radius:14px;background:#0e1330f2;font-size:12px}.ask[hidden]{display:none}.ask div{display:flex;gap:8px;justify-content:center}.ask button{padding:6px 12px;font-size:11.5px}.yes{background:#e5484d;border-color:transparent;color:#fff}
+.toast{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:7px 8px 9px 12px;border-radius:12px;background:#eef1ff;color:#0a0d1f;font-size:11.5px;overflow:hidden;visibility:hidden;transform:translateY(150%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}.toast.show{visibility:visible;transform:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.undo{padding:3px 9px;border:0;background:none;color:#4b3bdb;font-size:11.5px;font-weight:700}.bar{position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--a);transform-origin:left}.show .bar{animation:shrink 5s linear forwards}.hold .bar{animation-play-state:paused}@keyframes shrink{to{transform:scaleX(0)}}`,
+j:({s,$,$$,still})=>{const all=[['Vanilla Whey','$54.99','#e8d3a8'],['Chocolate Whey','$54.99','#8a5a3c'],['Matcha Plant','$59.99','#8fb573']];
+const rows=$('.rows'),toast=$('.toast'),bar=$('.bar'),sr=$('.sr'),ask=$('.ask');let items=all.slice(),last=null,timer,busy=false;
+const draw=()=>{rows.innerHTML=items.length?items.map(([n,p,c],i)=>`<li class="row" data-i="${i}"><i class="sw" style="--c:${c}"></i><span class="nm">${n}</span><span class="pr">${p}</span><button type="button" class="rm" aria-label="Remove ${n}">Remove</button></li>`).join(''):'<li class="empty">Your cart is empty.</li>'};
+const hide=()=>{clearTimeout(timer);toast.classList.remove('show','hold');last=null};
+const arm=()=>{clearTimeout(timer);toast.classList.remove('hold');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';timer=setTimeout(hide,5000)};
+const collapse=(li,done)=>{if(still||!li.animate)return done();li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=done};
+const remove=i=>{const it=items[i];
+if(s.classList.contains('before')){ask.hidden=false;$('.yes').focus();$('.yes').onclick=()=>{ask.hidden=true;items.splice(i,1);draw();sr.textContent=it[0]+' removed.'};$('.no').onclick=()=>{ask.hidden=true;rows.children[i].querySelector('.rm').focus()};return}
+if(busy)return;busy=true;collapse(rows.children[i],()=>{busy=false;items.splice(i,1);draw();last={it,i};$('.tm').textContent=it[0]+' removed';sr.textContent=it[0]+' removed. Undo is available for 5 seconds.';toast.classList.add('show');arm()})};
+rows.onclick=e=>{const b=e.target.closest('.rm');if(b)remove(+b.closest('.row').dataset.i)};
+$('.undo').onclick=()=>{if(!last)return;const{it,i}=last;items.splice(i,0,it);hide();draw();sr.textContent=it[0]+' is back in your cart.';rows.children[i].querySelector('.rm').focus()};
+const hold=()=>{if(toast.classList.contains('show')){clearTimeout(timer);toast.classList.add('hold')}},go=()=>{if(toast.classList.contains('show')&&!toast.matches(':hover,:focus-within'))arm()};
+toast.onmouseenter=hold;toast.onfocusin=hold;toast.onmouseleave=go;toast.onfocusout=()=>setTimeout(go);
+const reset=()=>{items=all.slice();hide();ask.hidden=true;draw()};$('.fill').onclick=reset;draw();
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});
+
+ui('differences-only',{h:`${CMP}<div class="tbl"><div class="top"><p class="hd" id="do-h">Compare</p><button type="button" class="sw" role="switch" aria-checked="false">Differences only<i aria-hidden="true"></i></button></div><table aria-labelledby="do-h"><thead><tr><th scope="col"><span class="sr">Detail</span></th><th scope="col">Whey</th><th scope="col">Plant</th></tr></thead><tbody></tbody></table><p class="sr" role="status"></p></div>`,
+c:`${CMPC}.tbl{width:min(250px,84%);margin-top:14px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.hd{font-size:12px;font-weight:650}
+.sw{display:flex;align-items:center;gap:6px;padding:2px 0;border:0;background:none;font-size:10.5px;color:var(--mute)}.sw i{position:relative;width:26px;height:15px;border-radius:9px;background:var(--line);transition:background .2s}.sw i::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.2,.8,.2,1)}.sw[aria-checked=true]{color:var(--ink)}.sw[aria-checked=true] i{background:var(--a)}.sw[aria-checked=true] i::after{transform:translateX(11px)}
+table{width:100%;border-collapse:collapse;font-size:10.5px}th{padding:3px 6px;text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line)}td{padding:3px 6px;line-height:1.35;border-bottom:1px solid #2a315866;transition:line-height .3s cubic-bezier(.2,.8,.2,1),padding .3s cubic-bezier(.2,.8,.2,1),opacity .2s,background .3s}td:first-child{color:var(--mute)}
+.diff td{background:color-mix(in srgb,var(--warm) 13%,transparent);font-weight:600}.diff td:first-child{color:var(--ink)}.on .same td{line-height:0;padding-top:0;padding-bottom:0;opacity:0;border-color:transparent}
+.before .sw{display:none}.before .diff td{background:none;font-weight:400}.before .diff td:first-child{color:var(--mute)}`,
+j:({s,$,$$,still})=>{const data=[['Protein','25 g','25 g'],['Servings','30','30'],['Sugar','1 g','1 g'],['Source','Milk','Pea'],['Price','$54.99','$59.99'],['Shipping','Free','Free']];
+const tbl=$('.tbl'),sw=$('.sw'),sr=$('[role=status]');let t;
+data.forEach(([k,...v])=>{const tr=document.createElement('tr');tr.className=new Set(v).size>1?'diff':'same';[k,...v].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});$('tbody').append(tr)});
+const set=on=>{clearTimeout(t);sw.setAttribute('aria-checked',on);const same=$$('.same');
+if(on){tbl.classList.add('on');t=setTimeout(()=>same.forEach(r=>r.hidden=true),still?0:300);sr.textContent=`Showing ${data.length-same.length} rows that differ.`}
+else{same.forEach(r=>r.hidden=false);void tbl.offsetWidth;tbl.classList.remove('on');sr.textContent=`Showing all ${data.length} rows.`}};
+sw.onclick=()=>set(sw.getAttribute('aria-checked')!=='true');
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));set(false);sr.textContent=''})}});
+
+ui('password-rules',{h:`${CMP}<form class="form" novalidate><label class="lbl" for="pw-in">Create password</label><div class="wrap"><input class="inp" id="pw-in" type="password" autocomplete="new-password" value="shopper1" aria-describedby="pw-rules pw-msg"><button type="button" class="eye" aria-pressed="false" aria-label="Show password">Show</button></div><ul class="rules" id="pw-rules"><li data-r="len"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>At least 8 characters<span class="sr st"></span></li><li data-r="num"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>One number<span class="sr st"></span></li><li data-r="sym"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>One symbol<span class="sr st"></span></li></ul><p class="msg" id="pw-msg" aria-live="polite"></p><button class="go">Create account</button></form>`,
+c:`${CMPC}.form{width:min(240px,84%);display:grid;gap:6px;margin-top:12px}.lbl{font-size:12px;font-weight:600}.wrap{position:relative}
+.inp{width:100%;padding:9px 58px 9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}.inp[aria-invalid=true]{border-color:#ff6b6b}.ok .inp{border-color:var(--ok)}
+.eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:3px 8px;border-radius:7px;font-size:10.5px}
+.rules{list-style:none;display:grid;gap:3px;font-size:11px;color:var(--mute)}.rules li{display:flex;align-items:center;gap:6px;transition:color .2s}.rules svg{width:13px;height:13px;stroke-width:1.6}.rules circle{transition:fill .2s,stroke .2s}.rules path{stroke:#0a0d1f;stroke-dasharray:10;stroke-dashoffset:10;transition:stroke-dashoffset .25s ease-out}
+.rules .met{color:var(--ok)}.met circle{fill:var(--ok);stroke:var(--ok)}.met path{stroke-dashoffset:0}
+.msg{min-height:15px;font-size:11px;color:#ff8a8a}.ok .msg{color:var(--ok)}.go{padding:9px;border:0;border-radius:10px;background:var(--a);color:#fff;font-weight:600}
+.before .rules{display:none}`,
+j:({s,$,$$})=>{const inp=$('.inp'),msg=$('.msg'),form=$('.form'),eye=$('.eye');let tried=false;
+const tests={len:v=>v.length>=8,num:v=>/\d/.test(v),sym:v=>/[^A-Za-z0-9\s]/.test(v)},fix={len:'Use at least 8 characters.',num:'Add one number.',sym:'Add one symbol, like ! or #.'};
+const check=()=>{const miss=[];$$('.rules li').forEach(li=>{const k=li.dataset.r,ok=tests[k](inp.value);li.classList.toggle('met',ok);li.querySelector('.st').textContent=ok?', done':', not yet';if(!ok)miss.push(k)});return miss};
+const report=()=>{const miss=check(),before=s.classList.contains('before');inp.setAttribute('aria-invalid',miss.length>0);form.classList.toggle('ok',!miss.length);msg.textContent=miss.length?(before?"Password doesn't meet requirements.":fix[miss[0]]):'Account created.';return!miss.length};
+inp.oninput=()=>{tried?report():check()};
+form.onsubmit=e=>{e.preventDefault();tried=true;if(!report())inp.focus()};
+eye.onclick=()=>{const show=inp.type==='password';inp.type=show?'text':'password';eye.setAttribute('aria-pressed',show);eye.textContent=show?'Hide':'Show'};
+const reset=()=>{inp.value='shopper1';tried=false;inp.removeAttribute('aria-invalid');form.classList.remove('ok');msg.textContent='';check()};reset();
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});
+
+ui('mark-optional',{h:`${CMP}<form class="form" novalidate><p class="note">All fields are required unless marked optional.</p><div class="fld full"><label for="mo-e">Email</label><input class="inp" id="mo-e" type="email" autocomplete="email" required aria-describedby="mo-msg"></div><div class="fld"><label for="mo-c">Company <span class="opt">(optional)</span></label><input class="inp" id="mo-c" autocomplete="organization"></div><div class="fld"><label for="mo-p">Phone <span class="opt">(optional)</span></label><input class="inp" id="mo-p" type="tel" autocomplete="tel"></div><p class="msg full" id="mo-msg" aria-live="polite"></p><button class="go full">Continue</button></form>`,
+c:`${CMPC}.form{width:min(250px,86%);display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:14px}.full{grid-column:1/-1}.note{grid-column:1/-1;font-size:10.5px;color:var(--mute)}
+.fld{display:grid;gap:4px}.fld label{font-size:11.5px;font-weight:600}.opt{font-weight:400;color:var(--mute)}
+.inp{width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}.inp[aria-invalid=true]{border-color:#ff6b6b}
+.msg{min-height:14px;font-size:11px;color:#ff8a8a}.ok .msg{color:var(--ok)}.go{padding:8px;border:0;border-radius:10px;background:var(--a);color:#fff;font-weight:600}
+.before .opt,.before .note{display:none}`,
+j:({s,$,$$})=>{const form=$('.form'),email=$('#mo-e'),msg=$('.msg');
+form.onsubmit=e=>{e.preventDefault();const before=s.classList.contains('before'),v=email.value.trim(),ok=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
+if(before){const empty=$$('.inp').some(i=>!i.value.trim());email.removeAttribute('aria-invalid');form.classList.toggle('ok',!empty&&ok);msg.textContent=empty||!ok?'Please fill in all fields.':'Saved.';return}
+email.setAttribute('aria-invalid',!ok);form.classList.toggle('ok',ok);msg.textContent=ok?'Saved. Company and phone can wait.':v?'Check your email, like name@example.com.':'Add your email to continue.';if(!ok)email.focus()};
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));form.reset();email.removeAttribute('aria-invalid');form.classList.remove('ok');msg.textContent=''})}});
+
+ui('descriptive-buttons',{h:`${CMP}<div class="dlg" role="dialog" aria-labelledby="db-t" aria-describedby="db-d"><p class="t" id="db-t"></p><p class="d" id="db-d"></p><div class="acts"><button type="button" class="b1"></button><button type="button" class="b2"></button></div><p class="res" role="status"></p></div><button type="button" class="again rp" data-demo>Ask again</button>`,
+c:`${CMPC}.dlg{width:min(250px,84%);display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px #0007}.t{font-size:14px;font-weight:650}.d{font-size:11px;color:var(--mute);line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:6px}.acts button{flex:1;padding:8px 6px;font-size:11px;border-radius:9px;transition:transform .12s,background .2s}.acts button:active{transform:scale(.97)}.b1{color:#ff8a8a}.b2{background:var(--a);border-color:transparent;color:#fff}
+.res{min-height:15px;font-size:11px;color:var(--ok)}.res.warn{color:#ff8a8a}.res:not(:empty){animation:pop .3s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(4px)}}`,
+j:({s,$,$$})=>{const txt={before:['Are you sure?','This action will cancel your subscription.','Cancel','OK'],after:['Cancel your subscription?','Your next delivery on the 14th will not ship.','Cancel subscription','Keep subscription']};
+const res=$('.res'),b1=$('.b1'),b2=$('.b2');
+const draw=()=>{const k=s.classList.contains('before')?'before':'after',[t,d,x,y]=txt[k];$('.t').textContent=t;$('.d').textContent=d;b1.textContent=x;b2.textContent=y;res.textContent='';res.className='res';b1.disabled=b2.disabled=false};
+const done=(text,warn)=>{res.className='res'+(warn?' warn':'');res.textContent=text;b1.disabled=b2.disabled=true};
+b1.onclick=()=>s.classList.contains('before')?done('Did "Cancel" close this box or cancel the plan?',true):done('Subscription cancelled. No more deliveries.');
+b2.onclick=()=>s.classList.contains('before')?done('"OK" to what? The plan is now cancelled.',true):done('Subscription kept. Next delivery on the 14th.');
+$('.again').onclick=draw;draw();
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()})}});
+
+ui('format-hints',{h:`${CMP}<form class="form" novalidate><label class="lbl" for="fh-d">Start date</label><p class="hint" id="fh-h">Format: <b>DD/MM/YYYY</b></p><input class="inp" id="fh-d" inputmode="numeric" autocomplete="off" maxlength="10" aria-describedby="fh-h fh-m"><p class="msg" id="fh-m" aria-live="polite"></p><button class="go">Save</button></form>`,
+c:`${CMPC}.form{width:min(240px,84%);display:grid;gap:5px;margin-top:10px}.lbl{font-size:12px;font-weight:600}.hint{font-size:10.5px;color:var(--mute)}.hint b{font:600 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);letter-spacing:.04em}
+.inp{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;outline:none;transition:border-color .2s,box-shadow .2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}.inp[aria-invalid=true]{border-color:#ff6b6b}.ok .inp{border-color:var(--ok)}
+.msg{min-height:30px;font-size:11px;line-height:1.35;color:#ff8a8a}.ok .msg{color:var(--ok)}.go{padding:9px;border:0;border-radius:10px;background:var(--a);color:#fff;font-weight:600}
+.before .hint{display:none}`,
+j:({s,$,$$})=>{const inp=$('.inp'),msg=$('.msg'),form=$('.form');
+inp.oninput=()=>{if(s.classList.contains('before')||inp.selectionStart!==inp.value.length)return;const d=inp.value.replace(/\D/g,'').slice(0,8);inp.value=d.length>4?`${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`:d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d};
+const why=v=>{const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return'Use DD/MM/YYYY, like 25/12/2026.';const[,dd,mm,yy]=m.map(Number);if(mm<1||mm>12)return`There is no month ${mm}. Day comes first: DD/MM/YYYY.`;const max=new Date(yy,mm,0).getDate();if(dd<1||dd>max)return`That month has ${max} days.`;return''};
+form.onsubmit=e=>{e.preventDefault();const before=s.classList.contains('before'),err=why(inp.value.trim());inp.setAttribute('aria-invalid',!!err);form.classList.toggle('ok',!err);msg.textContent=err?(before?'Invalid date.':err):'Saved.';if(err)inp.focus()};
+const reset=()=>{inp.value='12/25/2026';inp.removeAttribute('aria-invalid');form.classList.remove('ok');msg.textContent=''};reset();
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});
+
+ui('visible-focus',{h:`${CMP}<div class="mini"><nav class="nav" aria-label="Store"><a href="#shop" class="lk">Shop</a><a href="#subscribe" class="lk">Subscribe</a></nav><label class="sr" for="vf-q">Search flavours</label><input class="inp" id="vf-q" type="search" placeholder="Search flavours"><button type="button" class="add">Add to cart</button></div><button type="button" class="tab rp" data-demo>Tab ⇥</button>`,
+c:`${CMPC}.mini{width:min(230px,80%);display:grid;gap:9px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.nav{display:flex;gap:12px}.lk{padding:2px 4px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink);text-decoration:none}
+.inp{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0e1330;font-size:12px}.inp::placeholder{color:var(--mute)}.add{padding:9px;border:0;border-radius:10px;background:var(--a);color:#fff;font-weight:600;font-size:12px}
+:is(.lk,.inp,.add):focus{outline:none}:is(.lk,.inp,.add):focus-visible,.demo-ring{outline:2px solid var(--warm);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--warm) 22%,transparent);transition:outline-offset .15s,box-shadow .15s}
+.before :is(.lk,.inp,.add):focus-visible,.before .demo-ring{outline:none;box-shadow:none}`,
+j:({s,$,$$})=>{const stops=$$('.lk,.inp,.add');let i=-1;
+$$('.lk').forEach(a=>a.onclick=e=>e.preventDefault());/* demo only: the links go nowhere */
+stops.forEach(el=>el.addEventListener('blur',()=>el.classList.remove('demo-ring')));
+$('.tab').onclick=()=>{i=(i+1)%stops.length;const el=stops[i];el.focus({focusVisible:true});el.classList.add('demo-ring')};/* demo only: steps focus like the Tab key */
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));i=-1})}});
+
+ui('contrast-every-state',{h:`${CMP}<div class="box"><div class="row"><input class="inp" type="search" placeholder="Search flavours" aria-label="Search flavours"><span class="bd" data-k="ph"></span></div><div class="row"><button type="button" class="add">Add to cart</button><span class="bd" data-k="hv"></span></div><div class="row"><button type="button" class="so" disabled>Sold out</button><span class="bd" data-k="ds"></span></div></div>`,
+c:`${CMPC}.box{width:min(250px,86%);display:grid;gap:10px;margin-top:12px}.row{display:grid;grid-template-columns:1fr 76px;align-items:center;gap:8px}
+.inp{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--field);font-size:12px}.inp::placeholder{color:var(--ph);opacity:1}
+.add,.so{padding:9px;border:0;border-radius:10px;font-size:12px;font-weight:600}.add{background:var(--btn);color:#fff;transition:background .15s}.add:hover,.add:focus-visible{background:var(--hov)}.so{background:var(--so);color:var(--sot);cursor:not-allowed}
+.bd{display:grid;gap:1px;padding:4px 6px;border-radius:7px;font-size:9.5px;line-height:1.2;color:var(--mute);background:#ffffff0a}.bd b{font-size:11px}.bd.pass b{color:var(--ok)}.bd.fail b{color:#ff8a8a}`,
+j:({s,$,$$})=>{const pal={before:{field:'#171d3a',ph:'#3b4266',btn:'#5a49f0',hov:'#b3abff',so:'#20264a',sot:'#363d63'},after:{field:'#171d3a',ph:'#8b93b8',btn:'#5a49f0',hov:'#4335d0',so:'#20264a',sot:'#8b93b8'}};
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const draw=()=>{const p=pal[s.classList.contains('before')?'before':'after'];Object.entries(p).forEach(([k,v])=>s.style.setProperty('--'+k,v));
+const checks={ph:['Placeholder',ratio(p.ph,p.field),4.5],hv:['Hover',ratio('#ffffff',p.hov),4.5],ds:['Sold out',ratio(p.sot,p.so),3]};
+$$('.bd').forEach(bd=>{const[name,r,min]=checks[bd.dataset.k],ok=r>=min;bd.className='bd '+(ok?'pass':'fail');bd.innerHTML=`<span>${name}</span><b>${r.toFixed(1)}:1 ${ok?'✓':'✕'}</b><span class="sr">${ok?'passes':'fails'}, needs ${min} to 1</span>`})};
+draw();$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()})}});
+
+ui('mobile-tables',{h:`${CMP}<div class="dev"><p class="hd" id="mt-h">Subscription plans</p><table class="plans" aria-labelledby="mt-h"><thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Every</th><th scope="col">You save</th></tr></thead><tbody><tr><td data-label="Plan">Bi-weekly</td><td data-label="Price">$52.99</td><td data-label="Every">2 weeks</td><td data-label="You save">15%</td></tr><tr><td data-label="Plan">Monthly</td><td data-label="Price">$54.99</td><td data-label="Every">4 weeks</td><td data-label="You save">10%</td></tr><tr><td data-label="Plan">One-time</td><td data-label="Price">$59.99</td><td data-label="Every">Once</td><td data-label="You save">0%</td></tr></tbody></table></div><label class="wd" data-demo>Screen <input type="range" min="150" max="300" value="150"></label>`,
+c:`${CMPC}.dev{width:var(--w,150px);height:150px;margin-top:-14px;padding:8px;border-radius:18px;background:#0e1330;border:1px solid var(--line);overflow:auto;scrollbar-width:thin;container-type:inline-size}.hd{margin:2px 2px 6px;font-size:11px;font-weight:650}
+.plans{width:100%;border-collapse:collapse;font-size:10px}.plans th,.plans td{padding:4px 5px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}.plans th{font-weight:600;color:var(--mute)}
+@container (max-width:240px){.plans thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.plans tr{display:block;margin-bottom:6px;padding:6px 8px;border-radius:10px;background:var(--card)}.plans td{display:flex;justify-content:space-between;gap:8px;padding:1px 0;border:0}.plans td::before{content:attr(data-label);color:var(--mute)}.plans td:first-child{margin-bottom:2px;font-size:11px;font-weight:650}.plans td:first-child::before{content:none}}
+.before .plans thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none}.before .plans tr{display:table-row;margin:0;padding:0;background:none}.before .plans td{display:table-cell;padding:4px 5px;border-bottom:1px solid var(--line);font-size:10px;font-weight:400}.before .plans td::before{content:none}
+.wd{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute)}.wd input{width:90px;accent-color:var(--a)}`,
+j:({s,$,$$})=>{const dev=$('.dev'),r=$('.wd input');
+r.oninput=()=>dev.style.setProperty('--w',r.value+'px');/* demo only: resizes the fake phone */
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));dev.scrollTop=dev.scrollLeft=0})}});
+
+}

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aesthetic-usability effect</title>
+    <!--
+  Aesthetic-usability effect (principles) from ui-craft-library.
+  Idea: People find a good-looking app easier to use and forgive it more, so the same feature feels better when it is designed with care.
+  Use: First screens, home dashboards, onboarding, anything people judge in the first few seconds.
+  Avoid: Treating polish as a fix; a pretty screen can hide real usability problems in testing, so test the flow, not the looks.
+  Timing: Not an animation
+  Accessibility: Keep contrast at 4.5:1 for text on photos and dark cards; add a scrim behind text over images.
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-aesthetic-usability, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgxygUcOb7F/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-aesthetic-usability {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-aesthetic-usability {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-aesthetic-usability * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-aesthetic-usability {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-aesthetic-usability button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-aesthetic-usability button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-aesthetic-usability button:focus-visible,
+      .uc-aesthetic-usability [tabindex]:focus-visible,
+      .uc-aesthetic-usability input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-aesthetic-usability input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-aesthetic-usability svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-aesthetic-usability small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-aesthetic-usability *,
+        .uc-aesthetic-usability *:before,
+        .uc-aesthetic-usability *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-aesthetic-usability {
+        --hi: #c9f24a;
+      }
+      .uc-aesthetic-usability .au-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-aesthetic-usability .au-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-aesthetic-usability .au-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-aesthetic-usability .au-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-aesthetic-usability .au-raw {
+        height: 172px;
+        padding: 8px;
+        background: #fff;
+        color: #000;
+        font-family: "Times New Roman", Times, serif;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        border-radius: 4px;
+      }
+      .uc-aesthetic-usability .au-rh {
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: underline;
+      }
+      .uc-aesthetic-usability .au-rs {
+        font-size: 8.5px;
+      }
+      .uc-aesthetic-usability .au-img {
+        width: 52px;
+        height: 44px;
+        background: linear-gradient(160deg, #555, #111);
+      }
+      .uc-aesthetic-usability .au-rb {
+        align-self: start;
+        padding: 1px 6px;
+        border: 1px solid #767676;
+        border-radius: 2px;
+        background: #efefef;
+        color: #000;
+        font:
+          9px Arial,
+          sans-serif;
+      }
+      .uc-aesthetic-usability .au-rl {
+        font-size: 8.5px;
+        color: #00e;
+      }
+      .uc-aesthetic-usability .au-pro {
+        position: relative;
+        height: 172px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b0d12;
+        display: flex;
+        flex-direction: column;
+        padding: 9px;
+        gap: 7px;
+      }
+      .uc-aesthetic-usability .au-hero {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        margin: -9px -9px 0;
+        padding: 9px;
+        background:
+          radial-gradient(60% 70% at 70% 20%, #3a4256, transparent 70%),
+          radial-gradient(40% 50% at 25% 35%, #252a38, transparent 70%),
+          linear-gradient(#0b0d12 0, #161a24 40%, #0b0d12 100%);
+      }
+      .uc-aesthetic-usability .au-ey {
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--hi);
+      }
+      .uc-aesthetic-usability .au-h {
+        font-size: 22px;
+        line-height: 0.95;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        font-stretch: condensed;
+        color: #fff;
+      }
+      .uc-aesthetic-usability .au-sub {
+        font-size: 7.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #9aa0b4;
+        margin-top: 2px;
+      }
+      .uc-aesthetic-usability .au-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      .uc-aesthetic-usability .au-st {
+        padding: 4px 5px;
+        border-radius: 7px;
+        background: #ffffff0d;
+        border: 1px solid #ffffff12;
+        font-size: 6.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #9aa0b4;
+      }
+      .uc-aesthetic-usability .au-st b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0;
+        color: #fff;
+      }
+      .uc-aesthetic-usability .au-pb {
+        padding: 8px 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--hi);
+        color: #0b0d12;
+        font-size: 10px;
+        font-weight: 750;
+        transition: transform 0.12s;
+      }
+      .uc-aesthetic-usability .au-pb:active {
+        transform: scale(0.96);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-aesthetic-usability">
+      <div class="au-g">
+        <figure class="au-ph">
+          <figcaption class="au-cap"><b>Before</b> it works</figcaption>
+          <div class="au-raw">
+            <p class="au-rh">LEG DAY!!</p>
+            <p class="au-rs">tuesday - legs - 50 min - 5 exercises</p>
+            <div class="au-img"></div>
+            <p class="au-rs">Do all sets!!! Rest 90 sec between sets.</p>
+            <button type="button" class="au-rb au-go">Start Workout &gt;&gt;</button>
+            <p class="au-rl"><u>stats</u> | <u>settings</u> | <u>help</u></p>
+          </div>
+        </figure>
+        <figure class="au-ph">
+          <figcaption class="au-cap"><b>After</b> same thing, designed</figcaption>
+          <div class="au-pro">
+            <div class="au-hero">
+              <p class="au-ey">Today · Week 1</p>
+              <p class="au-h">LEG DAY</p>
+              <p class="au-sub">50 min · 5 exercises · Legs</p>
+            </div>
+            <div class="au-stats">
+              <p class="au-st"><b>3/4</b>Days</p>
+              <p class="au-st"><b>8.2K</b>kg lifted</p>
+              <p class="au-st"><b>+5</b>kg PR</p>
+            </div>
+            <button type="button" class="au-pb au-go">Start workout</button>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-aesthetic-usability");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $$ }) => {
+          $$(".au-go").forEach((b) => {
+            const t = b.innerHTML;
+            b.onclick = () => {
+              b.textContent = "Started ✓";
+              clearTimeout(b._t);
+              b._t = setTimeout(() => (b.innerHTML = t), 1100);
+            };
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
