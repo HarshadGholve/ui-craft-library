@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Banner blindness</title>
+    <!--
+  Banner blindness (principles) from ui-craft-library.
+  Idea: People skip anything they think is an ad, whether it is one or not. An urgent notice styled like a banner gets fewer looks than the same notice styled like the content around it.
+  Use: Account warnings, expiring cards, failed payments, security notices and any message people must act on.
+  Avoid: Bright full-width boxes, stripes, ALL CAPS, exclamation marks, animation and "Tap here" copy for important messages, and placing them where ads usually sit (top banner, right rail).
+  Timing: No motion. Animation is one of the traits that makes content look like an ad.
+  Accessibility: Give the notice a real heading or label and a specific button ("Update card"), not a whole-box link. Announce urgent changes with a status or alert role only when they appear, not on every page load.
+  Origin: Named by Jan Panero Benway and David Lane, Rice University, 1998
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-banner-blindness, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Del7XTgsuwI/
+  Research: https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/ https://www.nngroup.com/articles/banner-blindness-original-eyetracking/ https://en.wikipedia.org/wiki/Banner_blindness
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-banner-blindness {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-banner-blindness .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-banner-blindness {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-banner-blindness * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-banner-blindness {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-banner-blindness button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-banner-blindness button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-banner-blindness button:focus-visible,
+      .uc-banner-blindness [tabindex]:focus-visible,
+      .uc-banner-blindness input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-banner-blindness input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-banner-blindness svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-banner-blindness small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-banner-blindness *,
+        .uc-banner-blindness *:before,
+        .uc-banner-blindness *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-banner-blindness {
+        flex-direction: column;
+        gap: 6px;
+        --hi: #c9f24a;
+      }
+      .uc-banner-blindness .bb-g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 92%;
+      }
+      .uc-banner-blindness .bb-ph {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-banner-blindness .bb-cap {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-banner-blindness .bb-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-banner-blindness .bb-scr {
+        position: relative;
+        height: 150px;
+        padding: 9px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        overflow: hidden;
+      }
+      .uc-banner-blindness .bb-hi {
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-banner-blindness .bb-bal {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .uc-banner-blindness .bb-bal small {
+        display: block;
+        font-size: 8px;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .uc-banner-blindness .bb-ad {
+        display: grid;
+        gap: 1px;
+        padding: 5px 6px;
+        border: 0;
+        border-radius: 4px;
+        text-align: left;
+        color: #1a1300;
+        background: repeating-linear-gradient(-45deg, #ffb648 0 6px, #ffc96e 6px 12px);
+      }
+      .uc-banner-blindness .bb-ad b {
+        font-size: 9px;
+        letter-spacing: 0.02em;
+      }
+      .uc-banner-blindness .bb-ad span {
+        font-size: 8px;
+      }
+      .uc-banner-blindness .bb-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 5px;
+        border-radius: 8px;
+        background: #ffffff08;
+        font-size: 9px;
+      }
+      .uc-banner-blindness .bb-row span {
+        display: grid;
+        flex: 1;
+        min-width: 0;
+      }
+      .uc-banner-blindness .bb-row small {
+        font-size: 8px;
+      }
+      .uc-banner-blindness .bb-row em {
+        font-style: normal;
+        font-weight: 650;
+      }
+      .uc-banner-blindness .bb-in {
+        color: var(--ok);
+      }
+      .uc-banner-blindness .bb-ic {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        background: #ffffff12;
+        font-style: normal;
+        font-size: 9px;
+      }
+      .uc-banner-blindness .bb-warn .bb-ic {
+        background: var(--warm);
+        color: #1a1300;
+        font-weight: 900;
+      }
+      .uc-banner-blindness .bb-up {
+        padding: 3px 7px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--hi);
+        color: #11160a;
+        font-size: 8.5px;
+        font-weight: 700;
+      }
+      .uc-banner-blindness .bb-fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .uc-banner-blindness .bb-fx svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        stroke: var(--sky);
+        stroke-width: 1.5;
+        opacity: 0.8;
+      }
+      .uc-banner-blindness .bb-fx polyline {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        animation: uc-banner-blindness-bb-draw 1.6s ease-in-out both;
+      }
+      .uc-banner-blindness .bb-dot {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        margin: -7.5px 0 0 -7.5px;
+        border-radius: 50%;
+        background: var(--sky);
+        color: #04121c;
+        font: 700 8.5px/15px system-ui;
+        text-align: center;
+        box-shadow: 0 0 0 3px #38bdf833;
+        animation: uc-banner-blindness-bb-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+      }
+      @keyframes uc-banner-blindness-bb-draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+      }
+      @keyframes uc-banner-blindness-bb-pop {
+        from {
+          transform: scale(0);
+        }
+      }
+      .uc-banner-blindness .bb-n {
+        font-size: 9.5px;
+        color: var(--mute);
+      }
+      .uc-banner-blindness .bb-n b {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-banner-blindness">
+      <div class="bb-g">
+        <figure class="bb-ph">
+          <figcaption class="bb-cap"><b>Before</b> looks like an ad</figcaption>
+          <div class="bb-scr">
+            <p class="bb-hi" data-g="1">Hi, Sam</p>
+            <p class="bb-bal" data-g="2"><small>Balance</small>$2,480.00</p>
+            <button type="button" class="bb-ad">
+              <b>CARD EXPIRES FRIDAY!</b><span>Tap to update now ›</span>
+            </button>
+            <div class="bb-row" data-g="3">
+              <i class="bb-ic">☕</i><span><b>Coffee</b><small>Today</small></span
+              ><em>−$4.50</em>
+            </div>
+            <div class="bb-row" data-g="4">
+              <i class="bb-ic">↓</i><span><b>Salary</b><small>Mon</small></span
+              ><em class="bb-in">+$3,200</em>
+            </div>
+          </div>
+          <p class="bb-n"></p>
+        </figure>
+        <figure class="bb-ph">
+          <figcaption class="bb-cap"><b>After</b> looks like content</figcaption>
+          <div class="bb-scr">
+            <p class="bb-hi" data-g="1">Hi, Sam</p>
+            <p class="bb-bal" data-g="2"><small>Balance</small>$2,480.00</p>
+            <div class="bb-row bb-warn" data-g="3" data-n>
+              <i class="bb-ic">!</i><span><b>Card ending 4421</b><small>Expires Friday</small></span
+              ><button type="button" class="bb-up" data-g="4" data-n>Update</button>
+            </div>
+            <div class="bb-row" data-g="5">
+              <i class="bb-ic">☕</i><span><b>Coffee</b><small>Today</small></span
+              ><em>−$4.50</em>
+            </div>
+          </div>
+          <p class="bb-n"></p>
+        </figure>
+      </div>
+      <button type="button" class="bb-gz" aria-pressed="false" data-demo>
+        Show gaze path (model)
+      </button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-banner-blindness");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const btn = $(".bb-gz");
+          $$(".bb-ph").forEach((f) => {
+            const n = f.querySelectorAll("[data-n]").length;
+            f.querySelector(".bb-n").innerHTML = `Gaze stops on the notice: <b>${n}</b>`;
+          });
+          const draw = (on) => {
+            $$(".bb-scr").forEach((scr) => {
+              scr.querySelector(".bb-fx")?.remove();
+              if (!on) return;
+              const box = scr.getBoundingClientRect(),
+                fx = document.createElement("div");
+              fx.className = "bb-fx";
+              fx.setAttribute("aria-hidden", "true");
+              const pts = [...scr.querySelectorAll("[data-g]")]
+                .sort((a, b) => a.dataset.g - b.dataset.g)
+                .map((el) => {
+                  const r = el.getBoundingClientRect();
+                  return [
+                    r.left - box.left + Math.min(r.width / 2, 46),
+                    r.top - box.top + r.height / 2,
+                  ];
+                });
+              fx.innerHTML =
+                `<svg><polyline pathLength="1" points="${pts.map((p) => p.join(",")).join(" ")}"/></svg>` +
+                pts
+                  .map(
+                    ([x, y], i) =>
+                      `<i class="bb-dot" style="left:${x}px;top:${y}px;animation-delay:${i * 0.38}s">${i + 1}</i>`,
+                  )
+                  .join("");
+              scr.append(fx);
+            });
+          };
+          btn.onclick = () => {
+            const on = btn.getAttribute("aria-pressed") !== "true";
+            btn.setAttribute("aria-pressed", on);
+            btn.textContent = on ? "Hide gaze path" : "Show gaze path (model)";
+            draw(on);
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

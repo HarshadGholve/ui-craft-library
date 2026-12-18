@@ -40,6 +40,9 @@ To make sure Claude reaches for it every time in a project, add this line to the
 
 ## Add a new pattern
 1. Add `patterns/<slug>.md` (copy an existing card; `a11y:` is optional but recommended).
+   For a law or principle, add `origin:` (who named it and when, one line) and `refs:`
+   (research links, space-separated), and write the card body as What the research says,
+   Do, Don't and Sources.
 2. Add `ui('<slug>', {h, c, j})` to `gallery/demos/<category>.js` (`h` HTML, `c` CSS, `j` script).
    Mark gallery-only controls such as Replay with `data-demo`, use real form controls, and
    read `still` in `j` for any motion the script drives.

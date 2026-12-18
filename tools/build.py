@@ -8,7 +8,7 @@ It also checks that every card has a demo."""
 import json, pathlib, shutil, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 keys = ['name', 'slug', 'category', 'sources', 'idea', 'use', 'avoid', 'timing']
-optional = ['a11y', 'port']
+optional = ['a11y', 'port', 'origin', 'refs']
 cards, errors = [], []
 for f in sorted((root / 'patterns').glob('*.md')):
     head = f.read_text().split('---')[1]
@@ -45,6 +45,10 @@ for cat in cats:
             line += f" A11y: {c['a11y']}"
         if 'port' in c:
             line += f" Port: {c['port']}"
+        if 'origin' in c:
+            line += f" Origin: {c['origin']}."
+        if 'refs' in c:
+            line += f" Research: {c['refs']}"
         skill.append(line)
 (root / 'skills' / 'ui-craft' / 'catalog.md').write_text('\n'.join(skill) + '\n')
 print(len(cards), 'cards OK')
