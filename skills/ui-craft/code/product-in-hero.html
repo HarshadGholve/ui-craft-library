@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Product in the hero</title>
+    <!--
+  Product in the hero (editorial) from ui-craft-library.
+  Idea: Show the real product (a dashboard with real-looking numbers) in the hero, with a specific promise, instead of an abstract blob and a vague slogan.
+  Use: SaaS, dashboards and apps; any product whose interface is the thing people buy.
+  Avoid: Fake screenshots with impossible numbers, or a mockup so detailed it cannot be read at hero size.
+  Timing: Not an animation
+  Accessibility: Give the mockup a short text alternative that states what it shows (role="img" with aria-label), and hide its decorative chart.
+  Porting: Build the mockup from a few real components (two or three KPI tiles and one chart) at hero size, with tabular numbers. Use real or realistic sample data. Pair it with a headline that says what the product does.
+  How to reuse: everything is scoped under the class uc-product-in-hero, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dg5ThLByVmU/
+  Research: https://www.nngroup.com/articles/image-focused-design/ https://www.nngroup.com/articles/top-ten-guidelines-for-homepage-usability/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-product-in-hero {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-product-in-hero .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-product-in-hero {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-product-in-hero * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-product-in-hero {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-product-in-hero button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-product-in-hero button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-product-in-hero button:focus-visible,
+      .uc-product-in-hero [tabindex]:focus-visible,
+      .uc-product-in-hero[tabindex]:focus-visible,
+      .uc-product-in-hero input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-product-in-hero input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-product-in-hero svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-product-in-hero small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-product-in-hero *,
+        .uc-product-in-hero *:before,
+        .uc-product-in-hero *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-product-in-hero .cmp,
+      .uc-product-in-hero.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-product-in-hero .cmp-b,
+      .uc-product-in-hero.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-product-in-hero .cmp-b[aria-pressed="true"],
+      .uc-product-in-hero.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-product-in-hero .pi-hero,
+      .uc-product-in-hero.pi-hero {
+        width: 260px;
+        display: grid;
+        gap: 10px;
+      }
+      .uc-product-in-hero .pi-copy h3,
+      .uc-product-in-hero.pi-copy h3 {
+        font:
+          700 16px/1.15 system-ui,
+          sans-serif;
+        letter-spacing: -0.01em;
+      }
+      .uc-product-in-hero .pi-copy p,
+      .uc-product-in-hero.pi-copy p {
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-product-in-hero .pi-dash,
+      .uc-product-in-hero.pi-dash {
+        padding: 8px;
+        border-radius: 12px;
+        background: #141828;
+        border: 1px solid rgb(255 255 255 / 0.08);
+      }
+      .uc-product-in-hero .pi-k,
+      .uc-product-in-hero.pi-k {
+        display: flex;
+        gap: 6px;
+      }
+      .uc-product-in-hero .pi-k span,
+      .uc-product-in-hero.pi-k span {
+        display: grid;
+        flex: 1;
+        padding: 5px 7px;
+        border-radius: 8px;
+        background: #1d2236;
+        font-size: 9px;
+      }
+      .uc-product-in-hero .pi-k b,
+      .uc-product-in-hero.pi-k b {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-product-in-hero .pi-dash svg,
+      .uc-product-in-hero.pi-dash svg {
+        width: 100%;
+        height: 40px;
+        margin-top: 6px;
+      }
+      .uc-product-in-hero .pi-blob,
+      .uc-product-in-hero.pi-blob {
+        display: none;
+        height: 96px;
+        border-radius: 40% 60% 55% 45%;
+        background: radial-gradient(circle at 30% 30%, #b9a7ff, #7c6cff 50%, #ff6b9d);
+        filter: blur(1px);
+      }
+      .uc-product-in-hero .before .pi-dash,
+      .uc-product-in-hero.before .pi-dash {
+        display: none;
+      }
+      .uc-product-in-hero .before .pi-blob,
+      .uc-product-in-hero.before .pi-blob {
+        display: block;
+      }
+      .uc-product-in-hero .pi-b,
+      .uc-product-in-hero.pi-b,
+      .uc-product-in-hero .before .pi-a,
+      .uc-product-in-hero.before .pi-a {
+        display: none;
+      }
+      .uc-product-in-hero .before .pi-b,
+      .uc-product-in-hero.before .pi-b {
+        display: inline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-product-in-hero">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <section class="pi-hero">
+        <div class="pi-copy">
+          <h3>
+            <span class="pi-a">See tomorrow's solar output, hour by hour.</span
+            ><span class="pi-b">Unlock the power of AI.</span>
+          </h3>
+          <p>Plan maintenance and trading before sunrise.</p>
+        </div>
+        <div
+          class="pi-dash"
+          role="img"
+          aria-label="Sample forecast: 742 kilowatt hours tomorrow, peaking at 1 PM"
+        >
+          <div class="pi-k">
+            <span><small>Tomorrow</small><b>742 kWh</b></span
+            ><span><small>Peak</small><b>1:00 PM</b></span>
+          </div>
+          <svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0 44C45 44 60 5 100 5S155 44 200 44"
+              style="stroke: var(--warm)"
+              stroke-width="2"
+            />
+          </svg>
+        </div>
+        <div class="pi-blob" aria-hidden="true"></div>
+      </section>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-product-in-hero");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One hero moment</title>
+    <!--
+  One hero moment (editorial) from ui-craft-library.
+  Idea: Spend the motion budget on one slow living element in the hero and keep everything else still.
+  Use: Landing page heroes, product launches, portfolio intros.
+  Avoid: Pages where several things genuinely change state, and dashboards where motion should mean new data.
+  Timing: 6s ease-in-out float, infinite
+  Accessibility: Stop the loop for prefers-reduced-motion. Never make content depend on the animation, and avoid motion that runs forever beside text people are reading.
+  Porting: Keep only the .hm-obj float and its shadow (or any single slow loop). Everything else is static. Under prefers-reduced-motion, remove the animation.
+  How to reuse: everything is scoped under the class uc-one-hero-moment, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgJsZRpztOv/
+  Research: https://www.nngroup.com/articles/animation-usability/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-one-hero-moment {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-one-hero-moment .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-one-hero-moment {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-one-hero-moment * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-one-hero-moment {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-one-hero-moment button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-one-hero-moment button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-one-hero-moment button:focus-visible,
+      .uc-one-hero-moment [tabindex]:focus-visible,
+      .uc-one-hero-moment[tabindex]:focus-visible,
+      .uc-one-hero-moment input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-one-hero-moment input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-one-hero-moment svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-one-hero-moment small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-one-hero-moment *,
+        .uc-one-hero-moment *:before,
+        .uc-one-hero-moment *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-one-hero-moment .cmp,
+      .uc-one-hero-moment.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-hero-moment .cmp-b,
+      .uc-one-hero-moment.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-hero-moment .cmp-b[aria-pressed="true"],
+      .uc-one-hero-moment.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-one-hero-moment .hm,
+      .uc-one-hero-moment.hm {
+        position: relative;
+        width: 240px;
+        height: 180px;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 4px;
+      }
+      .uc-one-hero-moment .hm-badge,
+      .uc-one-hero-moment.hm-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-hero-moment .hm-dot,
+      .uc-one-hero-moment.hm-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      .uc-one-hero-moment .hm-obj,
+      .uc-one-hero-moment.hm-obj {
+        width: 96px;
+        animation: uc-one-hero-moment-hm-float 6s ease-in-out infinite;
+      }
+      .uc-one-hero-moment .ph,
+      .uc-one-hero-moment.ph {
+        width: 100%;
+        height: auto;
+      }
+      .uc-one-hero-moment .hm-shadow,
+      .uc-one-hero-moment.hm-shadow {
+        width: 80px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 0.55);
+        filter: blur(4px);
+        animation: uc-one-hero-moment-hm-shade 6s ease-in-out infinite;
+      }
+      .uc-one-hero-moment .hm-cta,
+      .uc-one-hero-moment.hm-cta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 12px;
+      }
+      .uc-one-hero-moment .hm-btn,
+      .uc-one-hero-moment.hm-btn {
+        padding: 5px 14px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #0d0f16;
+        font-weight: 600;
+      }
+      .uc-one-hero-moment .hm-arrow,
+      .uc-one-hero-moment.hm-arrow {
+        color: var(--mute);
+      }
+      @keyframes uc-one-hero-moment-hm-float {
+        50% {
+          transform: translateY(-8px) rotate(-2deg);
+        }
+      }
+      @keyframes uc-one-hero-moment-hm-shade {
+        50% {
+          transform: scaleX(0.82);
+          opacity: 0.6;
+        }
+      }
+      .uc-one-hero-moment .before .hm-dot,
+      .uc-one-hero-moment.before .hm-dot {
+        animation: uc-one-hero-moment-hm-ping 1s infinite;
+      }
+      .uc-one-hero-moment .before .hm-btn,
+      .uc-one-hero-moment.before .hm-btn {
+        animation: uc-one-hero-moment-hm-wob 1.2s infinite;
+      }
+      .uc-one-hero-moment .before .hm-arrow,
+      .uc-one-hero-moment.before .hm-arrow {
+        animation: uc-one-hero-moment-hm-bounce 0.7s infinite;
+      }
+      .uc-one-hero-moment .before .hm-obj,
+      .uc-one-hero-moment.before .hm-obj {
+        animation-duration: 1.4s;
+      }
+      .uc-one-hero-moment .before .hm-shadow,
+      .uc-one-hero-moment.before .hm-shadow {
+        animation-duration: 1.4s;
+      }
+      .uc-one-hero-moment .before .hm-badge,
+      .uc-one-hero-moment.before .hm-badge {
+        animation: uc-one-hero-moment-hm-shine 1.5s infinite;
+      }
+      @keyframes uc-one-hero-moment-hm-ping {
+        50% {
+          box-shadow: 0 0 0 6px #2fd39a33;
+        }
+      }
+      @keyframes uc-one-hero-moment-hm-wob {
+        50% {
+          transform: scale(1.08);
+        }
+      }
+      @keyframes uc-one-hero-moment-hm-bounce {
+        50% {
+          transform: translateY(4px);
+        }
+      }
+      @keyframes uc-one-hero-moment-hm-shine {
+        50% {
+          color: var(--ink);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-one-hero-moment">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <figure class="hm">
+        <p class="hm-badge"><span class="hm-dot"></span>Shipping now</p>
+        <div class="hm-obj">
+          <svg class="ph" viewBox="0 0 160 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="ph-m" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--hl, #5a6178)" />
+                <stop offset=".55" stop-color="#2a2f40" />
+                <stop offset="1" stop-color="#14161f" />
+              </linearGradient>
+            </defs>
+            <path d="M30 92C30 34 130 34 130 92" stroke="#2a2f40" stroke-width="11" />
+            <path
+              d="M30 92C30 34 130 34 130 92"
+              style="stroke: var(--hl, #5a6178)"
+              stroke-width="2"
+              opacity=".7"
+            />
+            <rect x="14" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="112" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="40" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+            <rect x="111" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+          </svg>
+        </div>
+        <span class="hm-shadow" aria-hidden="true"></span>
+        <p class="hm-cta">
+          <span class="hm-btn">Buy</span><span class="hm-arrow" aria-hidden="true">↓</span>
+        </p>
+      </figure>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-one-hero-moment");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

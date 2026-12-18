@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sequenced hero entrance</title>
+    <!--
+  Sequenced hero entrance (editorial) from ui-craft-library.
+  Idea: Bring the hero in as a short, ordered sequence (headline first, then the line under it, the actions, then the product) instead of everything at once.
+  Use: The first view of a landing page, a launch page or a portfolio intro: once per visit.
+  Avoid: Content further down the page, repeat visits, and long sequences that keep people waiting to read.
+  Timing: 600ms ease-out per item, 110ms apart (about 1s total)
+  Accessibility: Content must be in the page and readable without the animation: animate only from a class added by script, and skip it for prefers-reduced-motion.
+  Porting: Give each item --i (0, 1, 2...) and animate with animation-delay: calc(var(--i) * 110ms) and fill-mode both, only when the parent has the go class. Drop the Replay button (data-demo).
+  How to reuse: everything is scoped under the class uc-sequenced-hero-entrance, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dg5ThLByVmU/
+  Research: https://www.nngroup.com/articles/scroll-animations/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-sequenced-hero-entrance {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-sequenced-hero-entrance .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-sequenced-hero-entrance {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-sequenced-hero-entrance * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-sequenced-hero-entrance {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-sequenced-hero-entrance button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-sequenced-hero-entrance button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-sequenced-hero-entrance button:focus-visible,
+      .uc-sequenced-hero-entrance [tabindex]:focus-visible,
+      .uc-sequenced-hero-entrance[tabindex]:focus-visible,
+      .uc-sequenced-hero-entrance input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-sequenced-hero-entrance input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-sequenced-hero-entrance svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-sequenced-hero-entrance small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-sequenced-hero-entrance *,
+        .uc-sequenced-hero-entrance *:before,
+        .uc-sequenced-hero-entrance *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-sequenced-hero-entrance .cmp,
+      .uc-sequenced-hero-entrance.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-sequenced-hero-entrance .cmp-b,
+      .uc-sequenced-hero-entrance.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-sequenced-hero-entrance .cmp-b[aria-pressed="true"],
+      .uc-sequenced-hero-entrance.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-sequenced-hero-entrance .se,
+      .uc-sequenced-hero-entrance.se {
+        width: 240px;
+        text-align: center;
+      }
+      .uc-sequenced-hero-entrance .se h3,
+      .uc-sequenced-hero-entrance.se h3 {
+        font:
+          700 20px/1.1 system-ui,
+          sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .uc-sequenced-hero-entrance .se p,
+      .uc-sequenced-hero-entrance.se p {
+        margin-top: 5px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-sequenced-hero-entrance .se-cta,
+      .uc-sequenced-hero-entrance.se-cta {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+      .uc-sequenced-hero-entrance .se-btn,
+      .uc-sequenced-hero-entrance.se-btn {
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: var(--warm);
+        color: #1a1205;
+        font-weight: 600;
+      }
+      .uc-sequenced-hero-entrance .se-ghost,
+      .uc-sequenced-hero-entrance.se-ghost {
+        padding: 4px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+      }
+      .uc-sequenced-hero-entrance .se-card,
+      .uc-sequenced-hero-entrance.se-card {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        margin-top: 10px;
+        padding: 6px;
+        border-radius: 10px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-sequenced-hero-entrance .se-card span,
+      .uc-sequenced-hero-entrance.se-card span {
+        height: 26px;
+        border-radius: 6px;
+        background: #232a50;
+      }
+      .uc-sequenced-hero-entrance .se.go .se-i,
+      .uc-sequenced-hero-entrance.se.go .se-i {
+        animation: uc-sequenced-hero-entrance-se-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--i) * 110ms);
+      }
+      .uc-sequenced-hero-entrance .before .se.go .se-i,
+      .uc-sequenced-hero-entrance.before .se.go .se-i {
+        animation-delay: 0ms;
+      }
+      @keyframes uc-sequenced-hero-entrance-se-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+          filter: blur(4px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-sequenced-hero-entrance">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <section class="se go">
+        <h3 class="se-i" style="--i: 0">See tomorrow's output.</h3>
+        <p class="se-i" style="--i: 1">Hour by hour, with honest error bars.</p>
+        <p class="se-i se-cta" style="--i: 2">
+          <span class="se-btn">Try it free</span><span class="se-ghost">How it works</span>
+        </p>
+        <div class="se-i se-card" style="--i: 3"><span></span><span></span><span></span></div>
+      </section>
+      <button type="button" class="rp" data-demo>Replay</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-sequenced-hero-entrance");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$ }) => {
+          $(".rp").onclick = () => replay($(".se"));
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                replay($(".se"));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

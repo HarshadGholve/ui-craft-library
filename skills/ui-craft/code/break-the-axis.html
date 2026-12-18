@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Break the axis</title>
+    <!--
+  Break the axis (editorial) from ui-craft-library.
+  Idea: Float the product dead centre over the giant headline, so image and type overlap instead of sitting side by side.
+  Use: Hero sections with one hero product, object or portrait and a short display word.
+  Avoid: When the overlap would hide the words people need to read, or on pages with many products.
+  Timing: Not an animation
+  Accessibility: Overlapped letters are decoration: keep the readable name and description as normal text nearby, and mark the giant word aria-hidden if it repeats them.
+  Porting: Stack the word and the product in one grid cell (or position the product absolutely), give the product a higher z-index and a grounded shadow. Use a cut-out image with a transparent background.
+  How to reuse: everything is scoped under the class uc-break-the-axis, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgJsZRpztOv/
+  Research: https://www.nngroup.com/articles/good-visual-design/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-break-the-axis {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-break-the-axis .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
+   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
+   project's design tokens, including its light theme if it has one. */
+      .uc-break-the-axis {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #7c6cff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-break-the-axis * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-break-the-axis {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-break-the-axis button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-break-the-axis button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: #fff;
+      }
+      .uc-break-the-axis button:focus-visible,
+      .uc-break-the-axis [tabindex]:focus-visible,
+      .uc-break-the-axis[tabindex]:focus-visible,
+      .uc-break-the-axis input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-break-the-axis input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-break-the-axis svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-break-the-axis small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-break-the-axis *,
+        .uc-break-the-axis *:before,
+        .uc-break-the-axis *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          transition-delay: 0s !important;
+          animation-delay: 0s !important;
+        }
+      }
+      .uc-break-the-axis .cmp,
+      .uc-break-the-axis.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-break-the-axis .cmp-b,
+      .uc-break-the-axis.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-break-the-axis .cmp-b[aria-pressed="true"],
+      .uc-break-the-axis.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-break-the-axis .ba,
+      .uc-break-the-axis.ba {
+        position: relative;
+        width: 270px;
+        height: 170px;
+        display: grid;
+        place-items: center;
+      }
+      .uc-break-the-axis .ba-word,
+      .uc-break-the-axis.ba-word {
+        position: absolute;
+        inset: auto 0 46px;
+        text-align: center;
+        font:
+          900 82px/0.8 system-ui,
+          sans-serif;
+        letter-spacing: -0.06em;
+        color: #e9e6dc;
+      }
+      .uc-break-the-axis .ba-obj,
+      .uc-break-the-axis.ba-obj {
+        position: relative;
+        z-index: 2;
+        width: 122px;
+        translate: 0 -6px;
+        filter: drop-shadow(0 18px 14px rgb(0 0 0 / 0.45));
+      }
+      .uc-break-the-axis .ph,
+      .uc-break-the-axis.ph {
+        width: 100%;
+        height: auto;
+      }
+      .uc-break-the-axis .ba-cap,
+      .uc-break-the-axis.ba-cap {
+        position: absolute;
+        left: 0;
+        bottom: 4px;
+        display: grid;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-break-the-axis .ba-cap b,
+      .uc-break-the-axis.ba-cap b {
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .uc-break-the-axis .before .ba,
+      .uc-break-the-axis.before .ba {
+        grid-template-columns: 1fr 1fr;
+        place-items: center start;
+      }
+      .uc-break-the-axis .before .ba-word,
+      .uc-break-the-axis.before .ba-word {
+        position: static;
+        font:
+          600 24px/1 Georgia,
+          serif;
+        letter-spacing: 0;
+        color: var(--ink);
+        text-align: left;
+      }
+      .uc-break-the-axis .before .ba-obj,
+      .uc-break-the-axis.before .ba-obj {
+        width: 92px;
+        translate: 0;
+        justify-self: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-break-the-axis">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <figure class="ba">
+        <p class="ba-word" aria-hidden="true">ORBIT</p>
+        <div class="ba-obj">
+          <svg class="ph" viewBox="0 0 160 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="ph-m" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--hl, #5a6178)" />
+                <stop offset=".55" stop-color="#2a2f40" />
+                <stop offset="1" stop-color="#14161f" />
+              </linearGradient>
+            </defs>
+            <path d="M30 92C30 34 130 34 130 92" stroke="#2a2f40" stroke-width="11" />
+            <path
+              d="M30 92C30 34 130 34 130 92"
+              style="stroke: var(--hl, #5a6178)"
+              stroke-width="2"
+              opacity=".7"
+            />
+            <rect x="14" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="112" y="80" width="34" height="58" rx="15" fill="url(#ph-m)" stroke="none" />
+            <rect x="40" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+            <rect x="111" y="88" width="9" height="42" rx="4" fill="#0d0f16" stroke="none" />
+          </svg>
+        </div>
+        <figcaption class="ba-cap"><b>Orbit 1</b><span>Wireless over-ear</span></figcaption>
+      </figure>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-break-the-axis");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
