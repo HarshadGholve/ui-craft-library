@@ -15,7 +15,8 @@
   How to reuse: everything is scoped under the class uc-peak-end, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DgxygUcOb7F/
@@ -48,15 +49,18 @@
       }
     </style>
     <style>
-      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
-   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
-   project's design tokens, including its light theme if it has one. */
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
       .uc-peak-end {
         --ink: #eef1ff;
         --mute: #8b93b8;
         --line: #2a3158;
         --card: #171d3a;
-        --a: #7c6cff;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
         --b: #ff6b9d;
         --ok: #2fd39a;
         --warm: #ffb648;
@@ -89,7 +93,7 @@
       .uc-peak-end button.p {
         background: var(--a);
         border-color: transparent;
-        color: #fff;
+        color: var(--on-a);
       }
       .uc-peak-end button:focus-visible,
       .uc-peak-end [tabindex]:focus-visible,
@@ -97,7 +101,9 @@
         outline: 2px solid var(--sky);
         outline-offset: 2px;
       }
-      .uc-peak-end input {
+      .uc-peak-end input,
+      .uc-peak-end textarea,
+      .uc-peak-end select {
         font: inherit;
         color: inherit;
       }
@@ -118,9 +124,12 @@
         .uc-peak-end *:after {
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
-          transition-duration: 1ms !important;
-          transition-delay: 0s !important;
           animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
         }
       }
       .uc-peak-end {
@@ -173,14 +182,14 @@
         margin: auto 0;
         text-align: center;
         font-size: 9.5px;
-        color: #6b7090;
+        color: #4b5275;
       }
       .uc-peak-end .pe-ok {
         padding: 6px 0;
         border: 0;
         border-radius: 8px;
         background: #e6e8ef;
-        color: #8a8fa8;
+        color: #4b5275;
         font-size: 9.5px;
       }
       .uc-peak-end .pe-end {
@@ -287,6 +296,37 @@
       }
       .uc-peak-end .pe-go:active {
         transform: scale(0.96);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-peak-end-pe-pop {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-peak-end-pe-draw {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-peak-end-pe-rise {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-peak-end .go .pe-chk circle,
+        .uc-peak-end .go .pe-chk path,
+        .uc-peak-end .go .pe-h,
+        .uc-peak-end .go .pe-sub,
+        .uc-peak-end .go .pe-go {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
       }
     </style>
   </head>

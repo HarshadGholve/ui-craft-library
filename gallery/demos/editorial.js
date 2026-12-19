@@ -23,7 +23,7 @@ ui('ai-design-tells', {
 .at-cta{display:flex;justify-content:center;align-items:center;gap:8px}.at-btn{padding:5px 10px;border-radius:999px;background:#2b2a27;color:#fff}.at-st{color:#8a826f}
 .at-clean{display:none}
 .at.mark .t{outline:1.5px dashed var(--b);outline-offset:2px;border-radius:4px}
-.at.mark .t::after{content:attr(data-n);position:absolute;translate:-4px -10px;width:13px;height:13px;border-radius:50%;background:var(--b);color:#fff;font:700 8px/13px system-ui;font-style:normal}
+.at.mark .t::after{content:attr(data-n);position:absolute;translate:-4px -10px;width:13px;height:13px;border-radius:50%;background:var(--b);color:#0a0d1f;font:700 8px/13px system-ui;font-style:normal}
 .at-tog{position:absolute;left:10px;bottom:9px;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute)}.at-tog input{accent-color:var(--b)}
 .after .at{background:#0b0c10;color:#f3f3f1;text-align:left;padding:18px}
 .after .at>:not(.at-clean){display:none}

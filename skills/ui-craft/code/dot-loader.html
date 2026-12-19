@@ -14,7 +14,8 @@
   How to reuse: everything is scoped under the class uc-dot-loader, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DgFUOPxtOJK/
@@ -39,15 +40,18 @@
       }
     </style>
     <style>
-      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
-   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
-   project's design tokens, including its light theme if it has one. */
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
       .uc-dot-loader {
         --ink: #eef1ff;
         --mute: #8b93b8;
         --line: #2a3158;
         --card: #171d3a;
-        --a: #7c6cff;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
         --b: #ff6b9d;
         --ok: #2fd39a;
         --warm: #ffb648;
@@ -80,7 +84,7 @@
       .uc-dot-loader button.p {
         background: var(--a);
         border-color: transparent;
-        color: #fff;
+        color: var(--on-a);
       }
       .uc-dot-loader button:focus-visible,
       .uc-dot-loader [tabindex]:focus-visible,
@@ -88,7 +92,9 @@
         outline: 2px solid var(--sky);
         outline-offset: 2px;
       }
-      .uc-dot-loader input {
+      .uc-dot-loader input,
+      .uc-dot-loader textarea,
+      .uc-dot-loader select {
         font: inherit;
         color: inherit;
       }
@@ -109,9 +115,12 @@
         .uc-dot-loader *:after {
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
-          transition-duration: 1ms !important;
-          transition-delay: 0s !important;
           animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
         }
       }
       .uc-dot-loader i {

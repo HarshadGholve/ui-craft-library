@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Autosave status</title>
+    <!--
+  Autosave status (business) from ui-craft-library.
+  Idea: A form that saves by itself shows one quiet status line in place: Saving…, Saved at 14:32, or Couldn't save, retrying (with Retry now). No toast.
+  Use: Long forms and drafts that save on change: invoice drafts, notes, project details.
+  Avoid: Toasts that vanish before anyone reads them, a Saved that shows before the server confirms, and autosave for changes that affect other people or can't be undone (use an explicit Save there).
+  Timing: Save 800ms after typing stops; the status text fades in over 150ms; retry every 3s while it fails
+  Accessibility: The status line is role=status, so screen readers hear Saved and Couldn't save without losing focus; only state changes are written to it, not every keystroke; each state has an icon and words, never colour alone.
+  Porting: Port only the After state: drop the data-demo switch, the toast and the Simulate checkbox. Keep a local copy of unsent edits, warn before leaving the page while a save is pending, use the app's own clock format, and back off between retries. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-autosave-status, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://primer.style/ui-patterns/saving https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+  Research: https://design.va.gov/components/form/autosave
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-autosave-status {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-autosave-status .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-autosave-status {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-autosave-status * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-autosave-status {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-autosave-status button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-autosave-status button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-autosave-status button:focus-visible,
+      .uc-autosave-status [tabindex]:focus-visible,
+      .uc-autosave-status[tabindex]:focus-visible,
+      .uc-autosave-status input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-autosave-status input,
+      .uc-autosave-status textarea,
+      .uc-autosave-status select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-autosave-status svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-autosave-status small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-autosave-status *,
+        .uc-autosave-status *:before,
+        .uc-autosave-status *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-autosave-status .cmp,
+      .uc-autosave-status.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-autosave-status .cmp-b,
+      .uc-autosave-status.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-autosave-status .cmp-b[aria-pressed="true"],
+      .uc-autosave-status.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-autosave-status .as,
+      .uc-autosave-status.as {
+        width: min(250px, 86%);
+        display: grid;
+        gap: 4px;
+      }
+      .uc-autosave-status .ttl,
+      .uc-autosave-status.ttl {
+        font-size: 12.5px;
+        font-weight: 650;
+      }
+      .uc-autosave-status .dr,
+      .uc-autosave-status.dr {
+        margin-left: 4px;
+        padding: 0 6px;
+        border-radius: 999px;
+        border: 1px solid var(--mute);
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .uc-autosave-status .stl,
+      .uc-autosave-status.stl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 20px;
+        margin-bottom: 4px;
+      }
+      .uc-autosave-status .st,
+      .uc-autosave-status.st {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-autosave-status .ico svg,
+      .uc-autosave-status.ico svg {
+        width: 13px;
+      }
+      .uc-autosave-status .saved .ico,
+      .uc-autosave-status.saved .ico {
+        color: var(--ok);
+      }
+      .uc-autosave-status .failed .st,
+      .uc-autosave-status.failed .st {
+        color: var(--warm);
+      }
+      .uc-autosave-status .st.chg,
+      .uc-autosave-status.st.chg {
+        animation: uc-autosave-status-as-fade 0.15s ease-out;
+      }
+      @keyframes uc-autosave-status-as-fade {
+        from {
+          opacity: 0.4;
+        }
+      }
+      .uc-autosave-status .rt,
+      .uc-autosave-status.rt {
+        padding: 2px 8px;
+        border-radius: 7px;
+        font-size: 10.5px;
+      }
+      .uc-autosave-status .rt[hidden],
+      .uc-autosave-status.rt[hidden] {
+        display: none;
+      }
+      .uc-autosave-status .lbl,
+      .uc-autosave-status.lbl {
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .uc-autosave-status .inp,
+      .uc-autosave-status.inp {
+        width: 100%;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--mute);
+        background: var(--card);
+        font-size: 11.5px;
+        line-height: 1.4;
+        resize: none;
+      }
+      .uc-autosave-status .inp:focus-visible,
+      .uc-autosave-status.inp:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 1px;
+      }
+      .uc-autosave-status .sim,
+      .uc-autosave-status.sim {
+        position: absolute;
+        left: 10px;
+        bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-autosave-status .sim input,
+      .uc-autosave-status.sim input {
+        accent-color: var(--a-ink);
+      }
+      .uc-autosave-status .toast,
+      .uc-autosave-status.toast {
+        position: absolute;
+        left: 50%;
+        bottom: 30px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #0e1330;
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0;
+        transform: translate(-50%, 6px);
+        transition:
+          opacity 0.2s,
+          transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: none;
+      }
+      .uc-autosave-status .toast.show,
+      .uc-autosave-status.toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .uc-autosave-status .toast,
+      .uc-autosave-status.toast {
+        display: none;
+      }
+      .uc-autosave-status .before .toast,
+      .uc-autosave-status.before .toast {
+        display: block;
+      }
+      .uc-autosave-status .before .stl,
+      .uc-autosave-status.before .stl {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-autosave-status-as-fade {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-autosave-status .st.chg,
+        .uc-autosave-status.st.chg {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-autosave-status">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="as" novalidate>
+        <p class="ttl">INV-0142 <span class="dr">Draft</span></p>
+        <div class="stl">
+          <p class="st" role="status">
+            <span class="ico" aria-hidden="true"></span><span class="tx"></span>
+          </p>
+          <button type="button" class="rt" hidden>Retry now</button>
+        </div>
+        <label class="lbl" for="as-ref">Client reference</label
+        ><input class="inp" id="as-ref" value="PO-2291" autocomplete="off" /><label
+          class="lbl"
+          for="as-note"
+          >Notes</label
+        ><textarea class="inp" id="as-note" rows="2">Panels delivered to site.</textarea>
+      </form>
+      <label class="sim" data-demo
+        ><input type="checkbox" class="off" /> Simulate no connection</label
+      >
+      <p class="toast" role="status"></p>
+      <template class="t-saving"
+        ><svg viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg></template
+      ><template class="t-saved"
+        ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></svg></template
+      ><template class="t-failed"
+        ><svg viewBox="0 0 24 24">
+          <path d="M12 4L2.5 20h19z" />
+          <path d="M12 10v4M12 17v.01" /></svg
+      ></template>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-autosave-status");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const tx = $(".tx"),
+            st = $(".st"),
+            ico = $(".ico"),
+            rt = $(".rt"),
+            off = $(".off"),
+            toast = $(".toast");
+          let state, wait, net, retry, tt;
+          const clock = () =>
+            new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+            });
+          const set = (k, t) => {
+            if (state === k && tx.textContent === t) return;
+            state = k;
+            s.classList.remove("saving", "saved", "failed");
+            s.classList.add(k);
+            ico.replaceChildren($(".t-" + k).content.firstElementChild.cloneNode(true));
+            tx.textContent = t;
+            rt.hidden = k !== "failed";
+            if (!still) {
+              st.classList.remove("chg");
+              void st.offsetWidth;
+              st.classList.add("chg");
+            }
+          };
+          const pop = (t) => {
+            clearTimeout(tt);
+            toast.textContent = t;
+            toast.classList.add("show");
+            tt = setTimeout(() => toast.classList.remove("show"), 1200);
+          };
+          /* Demo stand-in for the request: 500ms, fails while "no connection" is ticked. */
+          const save = () => {
+            clearTimeout(net);
+            clearTimeout(retry);
+            net = setTimeout(() => {
+              const before = s.classList.contains("before");
+              if (off.checked) {
+                if (before) {
+                  pop("Error");
+                  return;
+                }
+                set("failed", "Couldn't save. Retrying…");
+                retry = setTimeout(save, 3000);
+              } else {
+                if (before) {
+                  pop("Saved!");
+                  return;
+                }
+                set("saved", "Saved at " + clock());
+              }
+            }, 500);
+          };
+          $$(".inp").forEach(
+            (i) =>
+              (i.oninput = () => {
+                if (state !== "failed") set("saving", "Saving…");
+                clearTimeout(wait);
+                wait = setTimeout(save, 800);
+              }),
+          );
+          rt.onclick = () => {
+            set("saving", "Saving…");
+            save();
+          };
+          const reset = () => {
+            [wait, net, retry, tt].forEach(clearTimeout);
+            toast.classList.remove("show");
+            off.checked = false;
+            state = "";
+            set("saved", "Saved at " + clock());
+          };
+          reset();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

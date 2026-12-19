@@ -15,7 +15,7 @@ header p{color:#8b93b8;margin-top:10px}
 .bar{position:sticky;top:0;z-index:20;max-width:1180px;margin:0 auto 16px;padding:10px 0;background:#0a0d1fee;display:flex;gap:8px;overflow-x:auto}
 .bar input,.bar button{font:inherit;color:inherit;background:#171d3a;border:1px solid #2a3158;border-radius:20px;padding:7px 14px;flex:none}
 .bar input{width:170px}
-.bar button[aria-pressed=true]{background:#7c6cff;border-color:transparent}
+.bar button[aria-pressed=true]{background:#6656ec;border-color:transparent}
 main{max-width:1180px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 article{background:#10142bcc;border:1px solid #232a50;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 article.wide{grid-column:1/-1}
@@ -43,8 +43,9 @@ a{color:#38bdf8}
 <script src="demos/usability.js"></script>
 <script src="demos/polish.js"></script>
 <script src="demos/editorial.js"></script>
+<script src="demos/business.js"></script>
 <script>
-const order=['signature','controls','feedback','loading','lists','overlays','motion','principles','usability','polish','editorial'];
+const order=['signature','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','editorial'];
 const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
 let cat='all';
 const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')).map(c=>{
@@ -55,7 +56,7 @@ const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.
   if(c.a11y)set('.y span',c.a11y);else el.querySelector('.y').remove();
   if(c.origin)set('.o span',c.origin);else el.querySelector('.o').remove();
   const code=document.createElement('a');code.href=`../skills/ui-craft/code/${c.slug}.html`;code.target='_blank';code.textContent='Clean code';el.querySelector('.l').append(code,' ');
-  c.sources.split(' ').forEach((u,i,a)=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent='Source reel'+(a.length>1?' '+(i+1):'');el.querySelector('.l').append(l,' ')});
+  c.sources.split(' ').forEach((u,i,a)=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent=(/instagram\.com/.test(u)?'Source reel':'Source')+(a.length>1?' '+(i+1):'');el.querySelector('.l').append(l,' ')});
   (c.refs||'').split(' ').filter(Boolean).forEach((u,i)=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent=`Research ${i+1} (${new URL(u).hostname.replace(/^www\./,'')})`;el.querySelector('.l').append(l,' ')});
   main.append(el);mount(el.querySelector('.stage'),c.slug);return{el,c};
 });

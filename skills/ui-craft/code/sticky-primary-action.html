@@ -15,7 +15,8 @@
   How to reuse: everything is scoped under the class uc-sticky-primary-action, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
-  Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
   Source: https://www.instagram.com/reel/DgWIRkYtR2T/
@@ -48,15 +49,18 @@
       }
     </style>
     <style>
-      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,
-   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the
-   project's design tokens, including its light theme if it has one. */
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
       .uc-sticky-primary-action {
         --ink: #eef1ff;
         --mute: #8b93b8;
         --line: #2a3158;
         --card: #171d3a;
-        --a: #7c6cff;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
         --b: #ff6b9d;
         --ok: #2fd39a;
         --warm: #ffb648;
@@ -89,7 +93,7 @@
       .uc-sticky-primary-action button.p {
         background: var(--a);
         border-color: transparent;
-        color: #fff;
+        color: var(--on-a);
       }
       .uc-sticky-primary-action button:focus-visible,
       .uc-sticky-primary-action [tabindex]:focus-visible,
@@ -98,7 +102,9 @@
         outline: 2px solid var(--sky);
         outline-offset: 2px;
       }
-      .uc-sticky-primary-action input {
+      .uc-sticky-primary-action input,
+      .uc-sticky-primary-action textarea,
+      .uc-sticky-primary-action select {
         font: inherit;
         color: inherit;
       }
@@ -119,9 +125,12 @@
         .uc-sticky-primary-action *:after {
           animation-duration: 1ms !important;
           animation-iteration-count: 1 !important;
-          transition-duration: 1ms !important;
-          transition-delay: 0s !important;
           animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
         }
       }
       .uc-sticky-primary-action .cmp,
@@ -244,6 +253,20 @@
         color: var(--mute);
         line-height: 1.4;
       }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-sticky-primary-action-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-sticky-primary-action .row.in,
+        .uc-sticky-primary-action.row.in {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -306,16 +329,23 @@
             ],
           ];
           let i = 0;
+          const E = (t, c, ...k) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            e.append(...k);
+            return e;
+          };
           const draw = () => {
             const [t, rows, label] = steps[i];
             $(".ttl").textContent = t;
             $(".cta").textContent = label;
-            $(".rows").innerHTML = rows
-              .map(
-                ([k, v], n) =>
-                  `<li class="row${still ? "" : " in"}" style="animation-delay:${n * 40}ms"><span>${k}</span><b>${v}</b></li>`,
-              )
-              .join("");
+            $(".rows").replaceChildren(
+              ...rows.map(([k, v], n) => {
+                const li = E("li", "row" + (still ? "" : " in"), E("span", "", k), E("b", "", v));
+                li.style.animationDelay = n * 40 + "ms";
+                return li;
+              }),
+            );
             $(".scr").scrollTop = 0;
           };
           $(".cta").onclick = () => {

@@ -12,7 +12,7 @@ j:({$,$$})=>{$('button').onclick=()=>$$('i').forEach(e=>replay(e))}});
 
 ui('anticipation',{h:`<div class="g"><figure><figcaption><b>Before</b>No wind-up</figcaption><i>→</i></figure><figure><figcaption><b>After</b>Small pull back first</figcaption><i>→</i></figure></div><button class="p">Go</button>`,
 c:`.s{flex-direction:column;gap:10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}figure{position:relative;height:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}figcaption{position:absolute;top:8px;left:10px;font-size:11px;color:var(--mute)}figcaption b{display:block;color:var(--ink);font-size:12px}
-i{position:absolute;left:14px;bottom:30px;width:42px;height:28px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--a),var(--b))}
+i{position:absolute;left:14px;bottom:30px;width:42px;height:28px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--a),#b8327a)}
 figure:first-of-type .go{animation:a .5s cubic-bezier(.5,0,.2,1) forwards}figure:last-of-type .go{animation:w .7s forwards}
 @keyframes a{to{transform:translateX(68px)}}
 @keyframes w{0%{animation-timing-function:cubic-bezier(.3,0,.4,1)}30%{transform:translateX(-12px) scaleX(.86);animation-timing-function:cubic-bezier(.5,0,.2,1)}100%{transform:translateX(68px)}}`,

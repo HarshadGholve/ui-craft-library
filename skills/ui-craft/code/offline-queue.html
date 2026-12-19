@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Offline queue</title>
+    <!--
+  Offline queue (business) from ui-craft-library.
+  Idea: Entries made without signal appear in the list at once with a Queued chip and a line saying "2 waiting for signal. They send by themselves."; when the connection returns they send one by one, oldest first, with progress in place. Never an error, never lost.
+  Use: Field and site work on phones: expenses, site visits, job cards, attendance, delivery notes.
+  Avoid: "Network error" with the entry thrown away, a full-screen loader while sending, and grey-only styling for waiting rows (grey reads as disabled).
+  Timing: A new row fades in and drops 4px over 200ms (fade only for reduced motion); each send shows a 500ms progress line; 150ms between sends
+  Accessibility: The connection line is role=status and the waiting count a polite live region; each row's state is a chip with an icon and a word (Queued, Sending, Sent), never colour alone.
+  Porting: Port only the After state: drop the data-demo switch and the Signal button. Store the queue in IndexedDB, give each entry its own id so a retried send can't create it twice, and listen to the online and offline events but also retry with backoff, because those events are not reliable. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-offline-queue, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-offline-queue {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-offline-queue .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-offline-queue {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-offline-queue * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-offline-queue {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-offline-queue button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-offline-queue button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-offline-queue button:focus-visible,
+      .uc-offline-queue [tabindex]:focus-visible,
+      .uc-offline-queue[tabindex]:focus-visible,
+      .uc-offline-queue input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-offline-queue input,
+      .uc-offline-queue textarea,
+      .uc-offline-queue select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-offline-queue svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-offline-queue small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-offline-queue *,
+        .uc-offline-queue *:before,
+        .uc-offline-queue *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-offline-queue .cmp,
+      .uc-offline-queue.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-offline-queue .cmp-b,
+      .uc-offline-queue.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-offline-queue .cmp-b[aria-pressed="true"],
+      .uc-offline-queue.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-offline-queue .sr,
+      .uc-offline-queue.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-offline-queue .oq,
+      .uc-offline-queue.oq {
+        width: min(270px, 92%);
+        display: grid;
+        gap: 6px;
+        margin-top: 30px;
+      }
+      .uc-offline-queue .net,
+      .uc-offline-queue.net {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--mute);
+        min-height: 16px;
+      }
+      .uc-offline-queue .ni svg,
+      .uc-offline-queue.ni svg {
+        width: 14px;
+      }
+      .uc-offline-queue .online .ni,
+      .uc-offline-queue.online .ni {
+        color: var(--ok);
+      }
+      .uc-offline-queue .add,
+      .uc-offline-queue.add {
+        display: flex;
+        gap: 6px;
+      }
+      .uc-offline-queue .inp,
+      .uc-offline-queue.inp {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--mute);
+        background: var(--card);
+        font-size: 11.5px;
+      }
+      .uc-offline-queue .inp::placeholder,
+      .uc-offline-queue.inp::placeholder {
+        color: var(--mute);
+      }
+      .uc-offline-queue .go,
+      .uc-offline-queue.go {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 0;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .uc-offline-queue .err,
+      .uc-offline-queue.err {
+        font-size: 11px;
+        color: #ff8a8a;
+      }
+      .uc-offline-queue .err:empty,
+      .uc-offline-queue.err:empty {
+        display: none;
+      }
+      .uc-offline-queue .list,
+      .uc-offline-queue.list {
+        list-style: none;
+        display: grid;
+        gap: 3px;
+        max-height: 72px;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      .uc-offline-queue .row,
+      .uc-offline-queue.row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        background: var(--card);
+        font-size: 11px;
+        overflow: hidden;
+      }
+      .uc-offline-queue .row.in,
+      .uc-offline-queue.row.in {
+        animation: uc-offline-queue-oq-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-offline-queue .still .row.in,
+      .uc-offline-queue.still .row.in {
+        animation: uc-offline-queue-oq-fade 0.15s ease-out;
+      }
+      @keyframes uc-offline-queue-oq-in {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+      @keyframes uc-offline-queue-oq-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .uc-offline-queue .t,
+      .uc-offline-queue.t {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .uc-offline-queue .q,
+      .uc-offline-queue.q {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 0 6px 0 4px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 10px;
+        line-height: 16px;
+      }
+      .uc-offline-queue .q svg,
+      .uc-offline-queue.q svg {
+        width: 11px;
+      }
+      .uc-offline-queue .q.queued,
+      .uc-offline-queue.q.queued {
+        color: var(--warm);
+      }
+      .uc-offline-queue .q.sending,
+      .uc-offline-queue.q.sending {
+        color: var(--a-ink);
+      }
+      .uc-offline-queue .q.sent,
+      .uc-offline-queue.q.sent {
+        color: var(--ok);
+      }
+      .uc-offline-queue .bar,
+      .uc-offline-queue.bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--a-ink);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.5s linear;
+      }
+      .uc-offline-queue .bar.fill,
+      .uc-offline-queue.bar.fill {
+        transform: none;
+      }
+      .uc-offline-queue .still .bar,
+      .uc-offline-queue.still .bar {
+        display: none;
+      }
+      .uc-offline-queue .sum,
+      .uc-offline-queue.sum {
+        font-size: 11px;
+        color: var(--mute);
+        min-height: 15px;
+      }
+      .uc-offline-queue .sig,
+      .uc-offline-queue.sig {
+        top: 8px;
+        left: 8px;
+        right: auto;
+        bottom: auto;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        opacity: 1;
+      }
+      .uc-offline-queue .sig[aria-pressed="true"],
+      .uc-offline-queue.sig[aria-pressed="true"] {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-offline-queue-oq-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-offline-queue-oq-fade {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-offline-queue .row.in,
+        .uc-offline-queue.row.in,
+        .uc-offline-queue .still .row.in,
+        .uc-offline-queue.still .row.in {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-offline-queue">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="oq">
+        <p class="net" role="status">
+          <span class="ni" aria-hidden="true"></span><span class="nt"></span>
+        </p>
+        <form class="add" novalidate>
+          <label class="sr" for="oq-in">New expense</label
+          ><input
+            class="inp"
+            id="oq-in"
+            placeholder="New expense, e.g. Cable ties ₹240"
+            autocomplete="off"
+          /><button class="go">Add</button>
+        </form>
+        <p class="err" role="alert"></p>
+        <ul class="list" aria-label="Today's expenses"></ul>
+        <p class="sum" aria-live="polite"></p>
+      </div>
+      <button type="button" class="sig rp" data-demo aria-pressed="false">Signal: off</button
+      ><template class="t-queued"
+        ><svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 8v4l3 2" /></svg></template
+      ><template class="t-sending"
+        ><svg viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" /></svg></template
+      ><template class="t-sent"
+        ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></svg></template
+      ><template class="t-off"
+        ><svg viewBox="0 0 24 24">
+          <path
+            d="M3 9a14 14 0 0 1 6-3M21 9a14 14 0 0 0-8-3.4M6.5 12.5a9 9 0 0 1 4-2M17.5 12.5a9 9 0 0 0-2-1.3M12 18h.01M4 4l16 16"
+          /></svg></template
+      ><template class="t-on"
+        ><svg viewBox="0 0 24 24">
+          <path
+            d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M9.5 15.5a4 4 0 0 1 5 0M12 19h.01"
+          /></svg
+      ></template>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-offline-queue");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const mk = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const icon = (k) => $(".t-" + k).content.firstElementChild.cloneNode(true),
+            list = $(".list"),
+            inp = $(".inp"),
+            err = $(".err"),
+            sum = $(".sum"),
+            sig = $(".sig");
+          let items,
+            online,
+            run = 0,
+            nid = 0;
+          s.classList.toggle("still", still);
+          const row = (it) => {
+            const li = mk("li", "row" + (it.fresh ? " in" : "")),
+              chip = mk("span", "q " + it.state),
+              bar = mk("span", "bar" + (it.filled ? " fill" : ""));
+            it.fresh = false;
+            chip.append(
+              icon(it.state),
+              { queued: "Queued", sending: "Sending", sent: "Sent" }[it.state],
+            );
+            li.append(mk("span", "t", it.text), chip);
+            if (it.state === "sending") li.append(bar);
+            it.el = li;
+            it.bar = bar;
+            return li;
+          };
+          const draw = () => {
+            list.replaceChildren(...items.map(row));
+            const q = items.filter((i) => i.state !== "sent").length,
+              before = s.classList.contains("before");
+            $(".nt").textContent = online
+              ? "Connected"
+              : before
+                ? "Offline"
+                : "No signal. New entries are kept on this phone.";
+            $(".ni").replaceChildren(icon(online ? "on" : "off"));
+            $(".net").classList.toggle("online", online);
+            sum.textContent = before
+              ? ""
+              : q
+                ? online
+                  ? "Sending, " + q + " left…"
+                  : q + " waiting for signal. They send by themselves."
+                : "All entries sent.";
+          };
+          /* Sends the oldest waiting entry, then the next. Going offline stops after the current one. */
+          const flush = () => {
+            const id = ++run,
+              next = () => {
+                if (id !== run || !online) return;
+                const it = items.filter((i) => i.state === "queued").pop();
+                if (!it) {
+                  draw();
+                  return;
+                }
+                it.state = "sending";
+                draw();
+                if (it.bar) {
+                  void it.bar.offsetWidth;
+                  it.bar.classList.add("fill");
+                }
+                it.filled = true;
+                setTimeout(() => {
+                  if (id !== run) return;
+                  it.state = online ? "sent" : "queued";
+                  it.filled = false;
+                  draw();
+                  setTimeout(next, still ? 0 : 150);
+                }, 500);
+              };
+            next();
+          };
+          $(".add").onsubmit = (e) => {
+            e.preventDefault();
+            const t = inp.value.trim();
+            err.textContent = "";
+            if (!t) {
+              inp.focus();
+              return;
+            }
+            if (s.classList.contains("before") && !online) {
+              inp.value = "";
+              err.textContent = "Network error. Try again.";
+              return;
+            }
+            items.unshift({ id: ++nid, text: t, state: "queued", fresh: true });
+            inp.value = "";
+            draw();
+            if (online) flush();
+          };
+          sig.onclick = () => {
+            online = !online;
+            sig.setAttribute("aria-pressed", online);
+            sig.textContent = "Signal: " + (online ? "on" : "off");
+            if (online) flush();
+            else {
+              run++;
+              items.forEach((i) => {
+                if (i.state === "sending") {
+                  i.state = "queued";
+                  i.filled = false;
+                }
+              });
+              draw();
+            }
+          };
+          const reset = () => {
+            run++;
+            online = false;
+            sig.setAttribute("aria-pressed", "false");
+            sig.textContent = "Signal: off";
+            err.textContent = "";
+            inp.value = "";
+            const before = s.classList.contains("before");
+            items = (
+              before
+                ? []
+                : [
+                    { text: "Auto fare to site ₹180", state: "queued" },
+                    { text: "Cement, 10 bags ₹3,400", state: "queued" },
+                  ]
+            ).concat([{ text: "Crew lunch ₹600", state: "sent" }]);
+            draw();
+          };
+          reset();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
