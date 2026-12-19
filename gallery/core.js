@@ -8,7 +8,7 @@ window.BASE = `
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
 button.p{background:var(--a);border-color:transparent;color:var(--on-a)}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-input{font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 small{color:var(--mute)}
 /* [data-demo] marks gallery-only controls such as Replay. They are not part of the pattern. */
