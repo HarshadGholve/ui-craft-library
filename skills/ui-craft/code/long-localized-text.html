@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Long and Devanagari text</title>
+    <!--
+  Long and Devanagari text (business) from ui-craft-library.
+  Idea: Layout that survives translation: buttons and labels size to their text and wrap, Marathi or Hindi text carries lang="mr" or lang="hi", gets a Devanagari font stack and taller lines, and never gets letter-spacing or forced uppercase.
+  Use: Any app with Marathi, Hindi or other translations: buttons, tabs, labels, table headers, status chips.
+  Avoid: Fixed-width buttons and tabs, text in images, letter-spacing or text-transform on Devanagari (spacing splits conjuncts; the script has no case), and tight line heights or fixed heights that cut off matras.
+  Timing: No motion. Switching language is instant.
+  Accessibility: Set lang on the html element and on any element whose language differs, so screen readers use the right voice; write each option of a language switch in its own language with its own lang (मराठी has lang="mr").
+  Porting: Port only the After state: drop the data-demo switch and the language switch (use the app's own setting). Put the Devanagari font stack 'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui and line-height about 1.6 on :lang(mr), and scope uppercase eyebrows to :lang(en). The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-long-localized-text, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.w3.org/International/articles/article-text-size/index.en https://www.w3.org/TR/2025/DNOTE-deva-gap-20250214/
+  Research: https://www.w3.org/TR/deva-lreq/ https://www.w3.org/International/questions/qa-html-language-declarations https://developer.mozilla.org/en-US/docs/Web/CSS/Letter-spacing
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-long-localized-text {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-long-localized-text .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-long-localized-text {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-long-localized-text * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-long-localized-text {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-long-localized-text button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-long-localized-text button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-long-localized-text button:focus-visible,
+      .uc-long-localized-text [tabindex]:focus-visible,
+      .uc-long-localized-text[tabindex]:focus-visible,
+      .uc-long-localized-text input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-long-localized-text input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-long-localized-text svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-long-localized-text small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-long-localized-text *,
+        .uc-long-localized-text *:before,
+        .uc-long-localized-text *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-long-localized-text .cmp,
+      .uc-long-localized-text.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-long-localized-text .cmp-b,
+      .uc-long-localized-text.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-long-localized-text .cmp-b[aria-pressed="true"],
+      .uc-long-localized-text.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-long-localized-text .lng,
+      .uc-long-localized-text.lng {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-long-localized-text .lb,
+      .uc-long-localized-text.lb {
+        border: 0;
+        background: none;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--mute);
+      }
+      .uc-long-localized-text .lb:lang(mr),
+      .uc-long-localized-text.lb:lang(mr) {
+        font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif;
+      }
+      .uc-long-localized-text .lb[aria-pressed="true"],
+      .uc-long-localized-text.lb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+      }
+      .uc-long-localized-text .ll,
+      .uc-long-localized-text.ll {
+        width: min(260px, 88%);
+        margin-top: 26px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        line-height: 1.4;
+      }
+      .uc-long-localized-text .ll:lang(mr),
+      .uc-long-localized-text.ll:lang(mr) {
+        font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      .uc-long-localized-text .eb,
+      .uc-long-localized-text.eb {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--a-ink);
+      }
+      .uc-long-localized-text .ll:lang(en) .eb,
+      .uc-long-localized-text.ll:lang(en) .eb {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .uc-long-localized-text .ttl,
+      .uc-long-localized-text.ttl {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .uc-long-localized-text .kv,
+      .uc-long-localized-text.kv {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 4px 0 6px;
+      }
+      .uc-long-localized-text .kv dt,
+      .uc-long-localized-text.kv dt {
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-long-localized-text .kv dd,
+      .uc-long-localized-text.kv dd {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-long-localized-text .acts,
+      .uc-long-localized-text.acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .uc-long-localized-text .acts button,
+      .uc-long-localized-text.acts button {
+        padding: 3px 10px;
+        border-radius: 9px;
+        font-size: 11.5px;
+        line-height: inherit;
+      }
+      .uc-long-localized-text .acts .pri,
+      .uc-long-localized-text.acts .pri {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+        font-weight: 600;
+      }
+      .uc-long-localized-text .st,
+      .uc-long-localized-text.st {
+        min-height: 1.5em;
+        margin-top: 2px;
+        font-size: 10.5px;
+        color: var(--ok);
+      }
+      .uc-long-localized-text .before .ll,
+      .uc-long-localized-text.before .ll,
+      .uc-long-localized-text .before .ll:lang(mr),
+      .uc-long-localized-text.before .ll:lang(mr) {
+        font-family: system-ui, sans-serif;
+        line-height: 1.15;
+      }
+      .uc-long-localized-text .before .eb,
+      .uc-long-localized-text.before .eb,
+      .uc-long-localized-text .before .kv dt,
+      .uc-long-localized-text.before .kv dt {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+      .uc-long-localized-text .before .kv dt,
+      .uc-long-localized-text.before .kv dt {
+        height: 12px;
+        overflow: hidden;
+      }
+      .uc-long-localized-text .before .acts,
+      .uc-long-localized-text.before .acts {
+        flex-wrap: nowrap;
+      }
+      .uc-long-localized-text .before .acts button,
+      .uc-long-localized-text.before .acts button {
+        width: 74px;
+        height: 26px;
+        padding: 0 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-long-localized-text">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="lng" role="group" aria-label="Language" data-demo>
+        <button type="button" class="lb" aria-pressed="false" lang="en">English</button
+        ><button type="button" class="lb" aria-pressed="true" lang="mr">मराठी</button>
+      </div>
+      <div class="ll" lang="mr">
+        <p class="eb" data-k="eb"></p>
+        <p class="ttl" data-k="ttl"></p>
+        <dl class="kv">
+          <div>
+            <dt data-k="due"></dt>
+            <dd class="amt">₹48,500</dd>
+          </div>
+          <div>
+            <dt data-k="date"></dt>
+            <dd data-k="dated"></dd>
+          </div>
+        </dl>
+        <div class="acts">
+          <button type="button" class="pri" data-k="pay"></button
+          ><button type="button" data-k="draft"></button
+          ><button type="button" data-k="cancel"></button>
+        </div>
+        <p class="st" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-long-localized-text");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const T = {
+            en: {
+              eb: "Invoice",
+              ttl: "INV-0142 · Sharma Solar",
+              due: "Amount due",
+              date: "Due date",
+              dated: "31 Dec 2026",
+              pay: "Record payment",
+              draft: "Save draft",
+              cancel: "Cancel",
+              paid: "Payment recorded.",
+              saved: "Draft saved.",
+            },
+            mr: {
+              eb: "बीजक",
+              ttl: "INV-0142 · शर्मा सोलर",
+              due: "देय रक्कम",
+              date: "देय दिनांक",
+              dated: "31 डिसेंबर 2026",
+              pay: "पेमेंट नोंदवा",
+              draft: "मसुदा जतन करा",
+              cancel: "रद्द करा",
+              paid: "पेमेंट नोंदवले.",
+              saved: "मसुदा जतन केला.",
+            },
+          };
+          const card = $(".ll"),
+            st = $(".st");
+          let lang = "mr";
+          const draw = () => {
+            card.lang = lang;
+            $$("[data-k]").forEach((e) => (e.textContent = T[lang][e.dataset.k]));
+            st.textContent = "";
+          };
+          $("[data-k=pay]").onclick = () => (st.textContent = T[lang].paid);
+          $("[data-k=draft]").onclick = () => (st.textContent = T[lang].saved);
+          $("[data-k=cancel]").onclick = () => (st.textContent = "");
+          $$(".lb").forEach(
+            (b) =>
+              (b.onclick = () => {
+                lang = b.lang;
+                $$(".lb").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                draw();
+              }),
+          );
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

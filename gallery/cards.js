@@ -58,6 +58,19 @@ window.CARDS=[
 "timing": "Wind-up 150-200ms, move 350-500ms"
 },
 {
+"name": "Autosave status",
+"slug": "autosave-status",
+"category": "business",
+"sources": "https://primer.style/ui-patterns/saving https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+"refs": "https://design.va.gov/components/form/autosave",
+"idea": "A form that saves by itself shows one quiet status line in place: Saving…, Saved at 14:32, or Couldn't save, retrying (with Retry now). No toast.",
+"use": "Long forms and drafts that save on change: invoice drafts, notes, project details.",
+"avoid": "Toasts that vanish before anyone reads them, a Saved that shows before the server confirms, and autosave for changes that affect other people or can't be undone (use an explicit Save there).",
+"timing": "Save 800ms after typing stops; the status text fades in over 150ms; retry every 3s while it fails",
+"a11y": "The status line is role=status, so screen readers hear Saved and Couldn't save without losing focus; only state changes are written to it, not every keystroke; each state has an icon and words, never colour alone.",
+"port": "Port only the After state: drop the data-demo switch, the toast and the Simulate checkbox. Keep a local copy of unsent edits, warn before leaving the page while a save is pending, use the app's own clock format, and back off between retries. The project's own design tokens and motion limits win over the demo's values."
+},
+{
 "name": "Avatar fan-out",
 "slug": "avatar-fan-out",
 "category": "lists",
@@ -127,6 +140,19 @@ window.CARDS=[
 "refs": "https://www.nngroup.com/articles/good-visual-design/",
 "a11y": "Overlapped letters are decoration: keep the readable name and description as normal text nearby, and mark the giant word aria-hidden if it repeats them.",
 "port": "Stack the word and the product in one grid cell (or position the product absolutely), give the product a higher z-index and a grounded shadow. Use a cut-out image with a transparent background."
+},
+{
+"name": "Bulk actions",
+"slug": "bulk-actions",
+"category": "business",
+"sources": "https://carbondesignsystem.com/components/data-table/usage/ https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/select-all-actions",
+"refs": "https://design-system.agriculture.gov.au/patterns/selectable-table-with-batch-actions",
+"idea": "Rows get checkboxes, the header checkbox shows all, none or some (indeterminate), and a sticky bar appears with \"3 selected\" and the actions, plus \"Select all 248\" to reach past the current page.",
+"use": "Tables where people act on many records at once: mark invoices paid, export, assign, archive.",
+"avoid": "Per-row buttons as the only way to act on many records, a select-all that silently means only the visible page, and destructive bulk actions that don't state the real scope (\"Archive 248 invoices\").",
+"timing": "The bar rises 6px and fades in over 200ms (a 150ms fade only for reduced motion); selection itself is instant",
+"a11y": "Real checkboxes, each named \"Select INV-0142\"; the header checkbox is named \"Select all invoices on this page\" and gets el.indeterminate = true when some rows are chosen; the selected count goes to a polite live region; after an action, focus returns to the header checkbox and the result is announced.",
+"port": "Port only the After state: drop the data-demo switch and the per-row Mark paid column (Before only). Store \"all results\" as the query plus excluded ids, never as a list of loaded ids; on success clear the selection, on failure keep it. Keep the bar sticky at the bottom of the table's scroll area. The project's own design tokens and motion limits win over the demo's values."
 },
 {
 "name": "Card flip",
@@ -480,6 +506,18 @@ window.CARDS=[
 "port": "An inline SVG with feTurbulence (fractalNoise, baseFrequency about 0.8, 3 octaves) and a desaturate step, stretched over the gradient with mix-blend-mode: overlay and low opacity. Give the filter a unique id. Drop the slider (data-demo)."
 },
 {
+"name": "Filter chips",
+"slug": "filter-chips",
+"category": "business",
+"sources": "https://baymard.com/blog/how-to-design-applied-filters https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+"idea": "Every applied filter shows as a removable chip above the list, with a live result count and Clear all, so people always see why the list looks the way it does.",
+"use": "Any filtered list or table: invoices, clients, projects, payments, audit logs.",
+"avoid": "A bare \"Filters (3)\" count with the filters themselves hidden in a panel, and hidden auto-applied filters (show those as chips too).",
+"timing": "A new chip fades and grows in 180ms; rows fade in 150ms; removing a chip is instant",
+"a11y": "Each chip is a real button named \"Remove filter: Status Unpaid\" (the visible text is part of the name); the result count sits in a polite live region; after a chip is removed, focus moves to the next chip, or to Add filter when none are left.",
+"port": "Port only the After state: drop the data-demo switch and the .before rules. Keep the applied filters in the URL query (for example ?status=unpaid&client=sharma) so reload, Back and a shared link keep them. Filters of the same type are OR, different types are AND. The project's own design tokens and motion limits win over the demo's values."
+},
+{
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
@@ -661,6 +699,19 @@ window.CARDS=[
 "port": "The demo is a 440x190 thumbnail: scale the card up for a real page (about 880x520, 44px inputs and buttons) and keep the 900ms timing. Under about 720px wide, drop the panel and show one form at a time with a plain \"Create account\" or \"Sign in\" link, keeping the other form inert. Replace the demo onsubmit with your auth call."
 },
 {
+"name": "Long and Devanagari text",
+"slug": "long-localized-text",
+"category": "business",
+"sources": "https://www.w3.org/International/articles/article-text-size/index.en https://www.w3.org/TR/2025/DNOTE-deva-gap-20250214/",
+"refs": "https://www.w3.org/TR/deva-lreq/ https://www.w3.org/International/questions/qa-html-language-declarations https://developer.mozilla.org/en-US/docs/Web/CSS/Letter-spacing",
+"idea": "Layout that survives translation: buttons and labels size to their text and wrap, Marathi or Hindi text carries lang=\"mr\" or lang=\"hi\", gets a Devanagari font stack and taller lines, and never gets letter-spacing or forced uppercase.",
+"use": "Any app with Marathi, Hindi or other translations: buttons, tabs, labels, table headers, status chips.",
+"avoid": "Fixed-width buttons and tabs, text in images, letter-spacing or text-transform on Devanagari (spacing splits conjuncts; the script has no case), and tight line heights or fixed heights that cut off matras.",
+"timing": "No motion. Switching language is instant.",
+"a11y": "Set lang on the html element and on any element whose language differs, so screen readers use the right voice; write each option of a language switch in its own language with its own lang (मराठी has lang=\"mr\").",
+"port": "Port only the After state: drop the data-demo switch and the language switch (use the app's own setting). Put the Devanagari font stack 'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui and line-height about 1.6 on :lang(mr), and scope uppercase eyebrows to :lang(en). The project's own design tokens and motion limits win over the demo's values."
+},
+{
 "name": "Mark optional fields",
 "slug": "mark-optional",
 "category": "usability",
@@ -786,6 +837,18 @@ window.CARDS=[
 "timing": "Border and fill 200ms, check draws in 250ms",
 "a11y": "Keep native radio inputs inside a fieldset with a legend so arrow keys work, and show focus on the whole card with :has(:focus-visible).",
 "port": "Port only the After state: drop the data-demo switch and the .before rules. Uses :has(), supported in all current browsers."
+},
+{
+"name": "Offline queue",
+"slug": "offline-queue",
+"category": "business",
+"sources": "https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+"idea": "Entries made without signal appear in the list at once with a Queued chip and a line saying \"2 waiting for signal. They send by themselves.\"; when the connection returns they send one by one, oldest first, with progress in place. Never an error, never lost.",
+"use": "Field and site work on phones: expenses, site visits, job cards, attendance, delivery notes.",
+"avoid": "\"Network error\" with the entry thrown away, a full-screen loader while sending, and grey-only styling for waiting rows (grey reads as disabled).",
+"timing": "A new row fades in and drops 4px over 200ms (fade only for reduced motion); each send shows a 500ms progress line; 150ms between sends",
+"a11y": "The connection line is role=status and the waiting count a polite live region; each row's state is a chip with an icon and a word (Queued, Sending, Sent), never colour alone.",
+"port": "Port only the After state: drop the data-demo switch and the Signal button. Store the queue in IndexedDB, give each entry its own id so a retried send can't create it twice, and listen to the online and offline events but also retry with backoff, because those events are not reliable. The project's own design tokens and motion limits win over the demo's values."
 },
 {
 "name": "One hero moment",
@@ -916,6 +979,18 @@ window.CARDS=[
 "timing": "Detail slides in over 280ms; the return is instant",
 "a11y": "Return focus to the item that was opened so keyboard and screen reader users keep their place too.",
 "port": "Port only the After state. For full page loads keep history.scrollRestoration = 'auto' and avoid scrolling on load; if you render the list late, save scrollY on pagehide (sessionStorage) and restore it on pageshow once the list exists. In a single-page app keep the list mounted, or save its scrollTop per route."
+},
+{
+"name": "Print-ready document",
+"slug": "print-document",
+"category": "business",
+"sources": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Printing https://developer.mozilla.org/en-US/docs/Web/CSS/break-inside",
+"idea": "A print stylesheet turns the screen into a clean A4 page: app chrome and buttons hidden, black on white, table headers repeated on every page, rows and totals never split, and link addresses written out after body links.",
+"use": "Invoices, quotes, receipts, delivery notes, reports: anything people print or save as PDF from the browser.",
+"avoid": "Printing the screen styles (dark backgrounds, buttons and nav on paper, rows cut across pages), and hiding content people need on paper.",
+"timing": "No motion. Print styles apply at once.",
+"a11y": "Build the document from real headings, a table with th scope and a dl for totals, so the screen, the printout and a saved PDF read in order; keep printed text at least 4.5:1 (the demo uses #000 and #444 on white).",
+"port": "Port the @media print block and the @page rule as they are; the .pv:not(.before) rules and the Print preview button are gallery-only stand-ins. @page only works from the document's own stylesheet, not inside a shadow root. Mark app chrome with a no-print class. The project's own design tokens and motion limits win over the demo's values."
 },
 {
 "name": "Product in the hero",

@@ -25,7 +25,7 @@ c:`nav{position:relative;display:flex;background:var(--card);border-radius:12px;
 j:({$,$$})=>$$('button').forEach((b,i)=>b.onclick=()=>$('i').style.transform=`translateX(${i*100}%)`)});
 
 ui('float-label',{h:`<label><input placeholder=" "><span>Work email</span></label>`,
-c:`label{position:relative;width:220px}input{width:100%;background:none;border:1.5px solid var(--line);border-radius:12px;padding:20px 14px 8px;outline:0}span{position:absolute;left:14px;top:15px;color:var(--mute);pointer-events:none;transition:.18s}input:focus{border-color:var(--a)}input:focus+span,input:not(:placeholder-shown)+span{top:5px;font-size:11px;color:var(--a)}`});
+c:`label{position:relative;width:220px}input{width:100%;background:none;border:1.5px solid var(--line);border-radius:12px;padding:20px 14px 8px;outline:0}span{position:absolute;left:14px;top:15px;color:var(--mute);pointer-events:none;transition:.18s}input:focus{border-color:var(--a)}input:focus+span,input:not(:placeholder-shown)+span{top:5px;font-size:11px;color:var(--a-ink)}`});
 
 ui('search-expand',{h:`<form><input placeholder="Search…" aria-label="Search"><button type="button" aria-label="Open search"><svg width="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>`,
 c:`form{display:flex;background:var(--card);border-radius:24px;width:46px;transition:width .32s cubic-bezier(.2,.9,.3,1)}form.on{width:230px}input{flex:1;min-width:0;width:0;background:none;border:0;outline:0;padding:0;opacity:0}.on input{padding-left:18px;opacity:1}button{width:46px;height:46px;border:0;background:none;display:grid;place-items:center;padding:0}`,

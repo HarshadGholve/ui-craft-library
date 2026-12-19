@@ -1,61 +1,80 @@
 ---
 name: ui-craft
-description: Use whenever you design or build a user interface or add motion to one - a page, screen, component, form, login or sign-up, dashboard, landing page, list, modal, loader, toggle or button - or when asked for UI that feels premium, creative, polished, alive or animated. Picks from a curated library of 124 interaction, animation, usability and art-direction patterns, each with readable, scoped, working code.
+description: A lookup shelf of 130 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft
 
-Everything this skill needs is in its own folder (the folder that holds this SKILL.md):
+A shelf of patterns to look things up in, not a rulebook. Take the idea and the structure from a pattern; take every value from the project.
 
-- `catalog.md`: every pattern in one file, with idea, when to use, when to avoid and timing. Component patterns also carry an **A11y** note, and some a **Port** note. Laws and principles also carry **Origin** and **Research** links: use them when you explain a design choice.
-- `code/<slug>.html`: one standalone file per pattern. It opens in a browser as is. Its CSS is scoped under `.uc-<slug>` and its keyframe names are prefixed, so it does not restyle the rest of a page.
+## Who decides
+
+1. **The project.** Its `DESIGN.md` (or design system docs), its tokens, its lint rules, its tests (for example a motion or contrast test) and any design skill it already uses (such as Impeccable) decide durations, easing curves, colours, radii, shadows, fonts, copy style and which effects are allowed at all. If the project bans something a pattern uses (bounce, glass, shimmer, animated numbers), leave that part out or skip the pattern.
+2. **The user's request** for this piece of work.
+3. **This library**, only where the first two say nothing. Then its values are a sensible default.
+
+If a pattern and the project disagree, the project wins, and you say in one line what you changed ("used our 220 ms sheet token instead of the pattern's 320 ms"). Never edit a project's DESIGN.md to fit a pattern.
 
 Skip this skill for back-end work, or when the user wants plain, unstyled markup.
 
+## Where things are (in this skill's own folder)
+
+- `catalog/index.md`: every pattern by name and slug, grouped, with which file holds its full entry. **Read this first, and only this.**
+- `catalog/usability.md`: everyday UX rules (labels, errors, empty states, focus, undo) and business software (filters, bulk actions, autosave, printing, offline, long translations). Start here for forms, lists and office apps.
+- `catalog/components.md`: controls, feedback, loading, lists and overlays.
+- `catalog/polish.md`: small visual details for any screen (tabular numbers, concentric radius, origin-aware popovers and so on).
+- `catalog/rules.md`: motion principles and UX laws (Fitts, Hick, peak-end and so on). Guidance, not components.
+- `catalog/marketing.md`: signature moments and editorial art direction for landing pages, heroes and portfolios.
+- `catalog/phone.md`: the entries that matter most on touch screens, copied from the files above.
+- `code/<slug>.html`: one standalone file per pattern. It opens in a browser as is. Its CSS is scoped under `.uc-<slug>` and its keyframe names are prefixed, so it does not restyle the rest of a page.
+- `porting.md`: React and Tailwind notes, a light-theme value set for the shared tokens, and how to build text safely.
+
 ## Workflow
 
-1. Read `catalog.md`.
-2. Pick what fits the screen and say in one line which patterns you chose.
-   - One big moment per screen. The **signature** category lists patterns that can carry a screen. You may use one of them as the big moment; it is allowed, not required. When the user asks for something calm or "not over the top", keep it small or skip it. Others from that category are fine in a quieter form (shorter, run once, no loop).
+1. Read the project's design rules first if it has them (`DESIGN.md`, a tokens file, `CLAUDE.md`).
+2. Read `catalog/index.md`. Then read only the catalog file (or files) that the screen needs: a business app usually needs `usability.md` and perhaps `components.md` or `polish.md`, rarely `marketing.md`.
+3. Pick what fits and say in one line which patterns you chose and what you adapted to the project's rules.
    - Respect each **Avoid**.
-   - **Motion** and **principles** entries are rules to apply (anticipation, easing, Fitts, Hick and so on), not components. Their demos show Before and After side by side: take only the After.
-   - **Usability** entries are everyday UX rules that come with a working component (labels above inputs, errors that explain the fix, undo instead of confirm, visible focus, readable mobile tables and so on). Apply them to every form and flow you build. Their demos have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
-   - **Polish** entries are small visual details to apply everywhere: tabular numbers, optical centering, concentric radius, alpha borders, layered shadows, balanced headlines, origin-aware popovers, a strong ease-out curve, masked scroll edges and a tactile press. Most are one or two CSS lines (see each **Port** note). Their demos also have a Before / After switch marked `data-demo`.
-   - **Editorial** entries are art direction for landing pages, heroes and portfolios. Start with **AI design tells** as a checklist: count the generated defaults on the page and remove them. Then pick a few of the others (monumental type, break the axis, studio light, corner-pinned specs, glass dock, one hero moment, film grain, sequenced hero entrance, cursor tilt, product in the hero). Do not use all of them on one page: one living hero moment, one glass element.
-3. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting" below).
-4. Check keyboard use, visible focus, touch and `prefers-reduced-motion` before calling it done.
+   - **Signature** patterns can carry a screen: at most one per screen, and only where the project allows that kind of motion. When the user asks for something calm, keep it small or skip it.
+   - **Rules** entries (motion and principles) are things to apply, not components. Their demos show Before and After side by side: take only the After.
+   - **Usability**, **business** and **polish** entries have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Editorial** entries are art direction for marketing pages. Start with **AI design tells** as a checklist. Don't use them in office or business software unless asked.
+4. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting").
+5. Check keyboard use, visible focus, contrast (4.5:1 for text, 3:1 for icons, input borders and focus rings), touch targets and `prefers-reduced-motion` before calling it done.
 
 ## Porting
 
-Each code file has three parts: a **Demo staging** style block, the **pattern** style block, and the markup and script. Port like this:
+Each code file has three parts: a **Demo staging** style block, the **pattern** style block, and the markup and script.
 
-- **Keep** the structure, durations and easing curves exactly. They are the design.
-- **Leave out** the Demo staging block (it only centres the demo on its page), anything marked `data-demo` (Replay buttons and similar gallery controls), and any line commented `demo only`.
-- **Resize to fit.** The demos are sized for a small gallery tile (often about 200px tall). Resize widths, heights and font sizes for where the pattern goes: up for a hero, down for an inline control such as a like button in a row. Keep the timings. Where a script holds a size (for example a digit height), a comment says which CSS value it must match: change both.
-- **Real content.** Text and numbers are samples. Build charts and sparklines from real data.
-- **Tokens.** `--ink`, `--mute`, `--line`, `--card`, `--a` (accent), `--b`, `--ok`, `--warm` and `--sky` are a dark theme. Map them to the project's tokens, and give them light values too if the project has a light theme (check contrast).
-- **Scoping.** Keep the scope class (rename it if you like). Rules such as `.uc-x span` or `.uc-x button` assume the root holds only this pattern: if your root wraps other content, or patterns nest (a checkbox inside a list row), change those rules to classes. Never paste rules as bare tag selectors.
-- **Several patterns on one page.** Every file repeats the same shared base (tokens, reset, `button`, `input`, `svg`). Put it once on a page-level scope, then add each pattern's own rules.
-- **Many instances.** Each script sets up one instance. For lists and repeated components, run the logic for each instance or use event delegation, and build rows with `textContent`, never `innerHTML` with user text.
+- **Keep the structure:** the markup, the states, the order of steps, what moves relative to what, and the accessibility wiring.
+- **Map every value to the project.** Durations, delays, easing curves, colours, radii, shadows and font sizes come from the project's tokens and motion classes. The pattern's numbers only tell you the size of the moment (a quick response, a calm arrival, a hero beat): pick the project token of that size. Only when the project has no tokens, keep the pattern's values.
+- **Leave out** the Demo staging block, anything marked `data-demo` (Replay buttons, Before / After switches) and any line commented `demo only`.
+- **Resize to fit.** The demos are sized for a small gallery tile. Where a script holds a size (for example a digit height), a comment says which CSS value it must match: change both.
+- **Real content.** Text and numbers are samples. Build lists, charts and sparklines from real data, with `textContent` or your framework's normal rendering, never `innerHTML` with data.
+- **Tokens.** `--ink`, `--mute`, `--line`, `--card`, `--a` (accent fill), `--on-a` (text on the accent), `--a-ink` (accent as text or icon), `--b`, `--ok`, `--warm` and `--sky` are a dark theme. Map them to the project's tokens. `porting.md` has a light set.
+- **Scoping.** Keep the scope class (rename it if you like). Rules such as `.uc-x span` assume the root holds only this pattern: if it wraps other content or patterns nest, change those rules to classes. Never paste rules as bare tag selectors.
+- **Several patterns on one page.** Every file repeats the same shared base (tokens, reset, `button`, `input`, `svg`, reduced motion). Put it once on a page-level scope, then add each pattern's own rules.
+- **Many instances.** Each script sets up one instance. For lists and repeated components, run the logic per instance or use event delegation.
+- **Reduced motion.** Every move, scale and slide becomes an opacity fade of 150 ms or less (or the project's own reduced-motion rule). Colour changes stay. Nothing loops.
 - **A11y and Port notes.** Apply them from the catalog. Where a note asks for more than the demo code does, the note wins.
 
 ## The script in each file
 
-Most files end with a small script (CSS-only patterns such as checkbox, spinner and skeleton have none). It calls the pattern's function with:
-`s` (the pattern's root element), `$` and `$$` (query inside the root), `still` (true when the user prefers reduced motion) and, where used, `replay(el, cls)` (restarts a CSS animation by removing and re-adding `cls`, which defaults to `go`).
+Most files end with a small script. It calls the pattern's function with `s` (the pattern's root element), `$` and `$$` (query inside the root), `still` (true when the user prefers reduced motion) and, where used, `replay(el, cls)` (restarts a CSS animation by removing and re-adding `cls`, which defaults to `go`).
 
 ## Per stack
 
+Short notes here; `porting.md` has a worked React example.
+
 - **Plain HTML:** paste the pattern style block and the markup, and run the script after the markup exists.
-- **React or Next.js:** turn the markup into JSX (`class` to `className`, `for` to `htmlFor`, self-close inputs). Put the CSS in a CSS module or global stylesheet and keep the scope class. Run the script logic in `useEffect` with a ref as `s`, and clean up timers, listeners and animation frames on unmount. Use `useId` for ids. Add `'use client'` in the Next.js App Router. Using state instead of `classList` toggles is fine, but keep the CSS transitions.
-- **Tailwind v4:** use utilities for layout and spacing. Keep keyframes, clip-paths and custom cubic-bezier curves in plain CSS (or as `--animate-*` and `--ease-*` variables in `@theme`). Don't swap the curves for Tailwind's default easings. For a class-based dark mode, declare `@custom-variant dark (&:where(.dark, .dark *));`.
-- **Tailwind v3:** the same, with `theme.extend` in `tailwind.config.js` and `darkMode: 'class'`.
-- **Vue or Svelte:** same as React, with `onMounted` and `onUnmounted` (or `onDestroy`).
+- **React or Next.js:** JSX markup, CSS in a module or global stylesheet with the scope class, script logic in `useEffect` with a ref as `s` and cleanup on unmount, `useId` for ids, `'use client'` in the App Router. State instead of `classList` toggles is fine; keep the CSS transitions.
+- **Tailwind:** utilities for layout and spacing; use the project's `--ease-*` and duration tokens, and only add a pattern's curve when the project has none.
+- **Vue or Svelte:** as React, with `onMounted` and `onUnmounted` (or `onDestroy`).
 
-## Taste rules
+## Taste rules (defaults when the project has none)
 
-- Motion explains a change: feedback 150-300ms, layout 250-450ms, hero moments under 900ms.
-- Animate on first view or on user action, not on every data refresh, and never loop forever unless it shows live state.
+- Motion explains a change: feedback 150 to 300 ms, layout 250 to 450 ms, hero moments under 900 ms. The more often people see a motion, the shorter and quieter it should be.
+- Animate on first view or on user action, not on every data refresh, and never loop unless it shows live state.
 
 ## Showing the user
 

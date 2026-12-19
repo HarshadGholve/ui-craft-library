@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Filter chips</title>
+    <!--
+  Filter chips (business) from ui-craft-library.
+  Idea: Every applied filter shows as a removable chip above the list, with a live result count and Clear all, so people always see why the list looks the way it does.
+  Use: Any filtered list or table: invoices, clients, projects, payments, audit logs.
+  Avoid: A bare "Filters (3)" count with the filters themselves hidden in a panel, and hidden auto-applied filters (show those as chips too).
+  Timing: A new chip fades and grows in 180ms; rows fade in 150ms; removing a chip is instant
+  Accessibility: Each chip is a real button named "Remove filter: Status Unpaid" (the visible text is part of the name); the result count sits in a polite live region; after a chip is removed, focus moves to the next chip, or to Add filter when none are left.
+  Porting: Port only the After state: drop the data-demo switch and the .before rules. Keep the applied filters in the URL query (for example ?status=unpaid&client=sharma) so reload, Back and a shared link keep them. Filters of the same type are OR, different types are AND. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-filter-chips, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://baymard.com/blog/how-to-design-applied-filters https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-filter-chips {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-filter-chips .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-filter-chips {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-filter-chips * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-filter-chips {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-filter-chips button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-filter-chips button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-filter-chips button:focus-visible,
+      .uc-filter-chips [tabindex]:focus-visible,
+      .uc-filter-chips[tabindex]:focus-visible,
+      .uc-filter-chips input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-filter-chips input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-filter-chips svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-filter-chips small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-filter-chips *,
+        .uc-filter-chips *:before,
+        .uc-filter-chips *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-filter-chips .cmp,
+      .uc-filter-chips.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-filter-chips .cmp-b,
+      .uc-filter-chips.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-filter-chips .cmp-b[aria-pressed="true"],
+      .uc-filter-chips.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-filter-chips .sr,
+      .uc-filter-chips.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-filter-chips .fc,
+      .uc-filter-chips.fc {
+        width: min(280px, 94%);
+        display: grid;
+        gap: 7px;
+        margin-top: 24px;
+      }
+      .uc-filter-chips .tb,
+      .uc-filter-chips.tb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .uc-filter-chips .add,
+      .uc-filter-chips.add {
+        font: inherit;
+        font-size: 11.5px;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--mute);
+        border-radius: 8px;
+        padding: 4px 6px;
+        cursor: pointer;
+      }
+      .uc-filter-chips .add:focus-visible,
+      .uc-filter-chips.add:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-filter-chips .cnt,
+      .uc-filter-chips.cnt {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-filter-chips .applied,
+      .uc-filter-chips.applied {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        min-height: 22px;
+      }
+      .uc-filter-chips .chips,
+      .uc-filter-chips.chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        list-style: none;
+      }
+      .uc-filter-chips .chip,
+      .uc-filter-chips.chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px 2px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--a-ink);
+        background: var(--card);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .uc-filter-chips .chip:hover,
+      .uc-filter-chips.chip:hover {
+        background: #1f2650;
+      }
+      .uc-filter-chips .chip .k,
+      .uc-filter-chips.chip .k {
+        color: var(--mute);
+      }
+      .uc-filter-chips .chip svg,
+      .uc-filter-chips.chip svg {
+        width: 12px;
+        color: var(--a-ink);
+      }
+      .uc-filter-chips .chip.in,
+      .uc-filter-chips.chip.in {
+        animation: uc-filter-chips-fc-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-filter-chips-fc-in {
+        from {
+          opacity: 0;
+          transform: scale(0.94);
+        }
+      }
+      .uc-filter-chips .clr,
+      .uc-filter-chips.clr {
+        border: 0;
+        background: none;
+        padding: 2px 4px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: var(--a-ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .uc-filter-chips .clr[hidden],
+      .uc-filter-chips.clr[hidden] {
+        display: none;
+      }
+      .uc-filter-chips .rows,
+      .uc-filter-chips.rows {
+        list-style: none;
+        height: 78px;
+        overflow: auto;
+        display: grid;
+        align-content: start;
+        gap: 3px;
+        scrollbar-width: thin;
+      }
+      .uc-filter-chips .row,
+      .uc-filter-chips.row {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 8px;
+        align-items: center;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: var(--card);
+        font-size: 11px;
+      }
+      .uc-filter-chips .row.in,
+      .uc-filter-chips.row.in {
+        animation: uc-filter-chips-fc-fade 0.15s ease-out;
+      }
+      @keyframes uc-filter-chips-fc-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .uc-filter-chips .row .n,
+      .uc-filter-chips.row .n,
+      .uc-filter-chips .row .am,
+      .uc-filter-chips.row .am {
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-filter-chips .row .n,
+      .uc-filter-chips.row .n {
+        color: var(--mute);
+      }
+      .uc-filter-chips .st,
+      .uc-filter-chips.st {
+        font-size: 10px;
+        padding: 0 6px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+      }
+      .uc-filter-chips .st.Paid,
+      .uc-filter-chips.st.Paid {
+        color: var(--ok);
+      }
+      .uc-filter-chips .st.Unpaid,
+      .uc-filter-chips.st.Unpaid {
+        color: var(--warm);
+      }
+      .uc-filter-chips .st.Overdue,
+      .uc-filter-chips.st.Overdue {
+        color: #ff8a8a;
+      }
+      .uc-filter-chips .empty,
+      .uc-filter-chips.empty {
+        padding: 8px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-filter-chips .before .applied,
+      .uc-filter-chips.before .applied,
+      .uc-filter-chips .before .cnt,
+      .uc-filter-chips.before .cnt {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-filter-chips-fc-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-filter-chips-fc-fade {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-filter-chips .chip.in,
+        .uc-filter-chips.chip.in,
+        .uc-filter-chips .row.in,
+        .uc-filter-chips.row.in {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-filter-chips">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="fc">
+        <div class="tb">
+          <label class="sr" for="fc-add">Add a filter</label
+          ><select class="add" id="fc-add">
+            <option value="">+ Add filter</option>
+            <option value="status:Paid">Status: Paid</option>
+            <option value="status:Unpaid">Status: Unpaid</option>
+            <option value="status:Overdue">Status: Overdue</option>
+            <option value="client:Sharma Solar">Client: Sharma Solar</option>
+            <option value="client:Patil Electricals">Client: Patil Electricals</option>
+            <option value="amount:50000">Amount: over ₹50,000</option>
+          </select>
+          <p class="cnt" aria-live="polite"></p>
+        </div>
+        <div class="applied">
+          <ul class="chips" aria-label="Applied filters"></ul>
+          <button type="button" class="clr">Clear all</button>
+        </div>
+        <ul class="rows" aria-label="Invoices"></ul>
+      </div>
+      <template class="t-x"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg
+      ></template>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-filter-chips");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const mk = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const data = [
+            ["0142", "Sharma Solar", "Unpaid", 48500],
+            ["0141", "Patil Electricals", "Paid", 12400],
+            ["0140", "Sharma Solar", "Overdue", 96000],
+            ["0139", "Joshi Builders", "Paid", 8200],
+            ["0138", "Sharma Solar", "Paid", 21750],
+            ["0137", "Patil Electricals", "Unpaid", 63000],
+            ["0136", "Joshi Builders", "Overdue", 5400],
+            ["0135", "Sharma Solar", "Unpaid", 15900],
+            ["0134", "Patil Electricals", "Paid", 74200],
+            ["0133", "Joshi Builders", "Unpaid", 31000],
+            ["0132", "Sharma Solar", "Paid", 9900],
+            ["0131", "Patil Electricals", "Overdue", 52600],
+          ];
+          const add = $(".add"),
+            chips = $(".chips"),
+            rows = $(".rows"),
+            cnt = $(".cnt"),
+            clr = $(".clr"),
+            x = $(".t-x").content.firstElementChild;
+          let on = [];
+          const name = (v) => {
+            const [k, val] = v.split(":");
+            return k === "amount"
+              ? ["Amount", "over ₹50,000"]
+              : [k[0].toUpperCase() + k.slice(1), val];
+          };
+          /* Same type: any of them (OR). Different types: all of them (AND). */
+          const match = (r) => {
+            const by = {};
+            on.forEach((v) => {
+              const [k, val] = v.split(":");
+              (by[k] = by[k] || []).push(val);
+            });
+            return (
+              (!by.status || by.status.includes(r[2])) &&
+              (!by.client || by.client.includes(r[1])) &&
+              (!by.amount || r[3] > 50000)
+            );
+          };
+          const draw = (fresh) => {
+            const hits = data.filter(match);
+            rows.replaceChildren(
+              ...(hits.length
+                ? hits.map((r) => {
+                    const li = mk("li", "row" + (still ? "" : " in"));
+                    li.append(
+                      mk("span", "n", "INV-" + r[0]),
+                      mk("span", "c", r[1]),
+                      mk("span", "st " + r[2], r[2]),
+                      mk("span", "am", "₹" + r[3].toLocaleString("en-IN")),
+                    );
+                    return li;
+                  })
+                : [mk("li", "empty", "No invoices match these filters.")]),
+            );
+            chips.replaceChildren(
+              ...on.map((v) => {
+                const [k, val] = name(v),
+                  li = mk("li"),
+                  b = mk("button", "chip" + (v === fresh && !still ? " in" : ""));
+                b.type = "button";
+                b.setAttribute("aria-label", "Remove filter: " + k + " " + val);
+                b.append(mk("span", "k", k), " " + val, x.cloneNode(true));
+                b.onclick = () => remove(v);
+                li.append(b);
+                return li;
+              }),
+            );
+            clr.hidden = !on.length;
+            [...add.options].forEach((o) => (o.disabled = !!o.value && on.includes(o.value)));
+            cnt.textContent = hits.length + " of " + data.length + " invoices";
+          };
+          const remove = (v) => {
+            const i = on.indexOf(v);
+            on.splice(i, 1);
+            draw();
+            const bs = $$(".chip");
+            (bs[Math.min(i, bs.length - 1)] || add).focus();
+          };
+          add.onchange = () => {
+            const v = add.value;
+            add.value = "";
+            if (v && !on.includes(v)) {
+              on.push(v);
+              draw(v);
+            }
+          };
+          clr.onclick = () => {
+            on = [];
+            draw();
+            add.focus();
+          };
+          const reset = () => {
+            on = ["status:Unpaid", "client:Sharma Solar"];
+            draw();
+          };
+          reset();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

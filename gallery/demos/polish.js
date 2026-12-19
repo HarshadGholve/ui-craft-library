@@ -19,7 +19,7 @@ $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent
 
 ui('optical-centering',{h:`<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div><button type="button" class="oc-btn" aria-label="Play"><svg class="oc-ico oc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><svg class="oc-ico oc-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg></button><span class="oc-guide" aria-hidden="true" data-demo></span><p class="oc-cap" data-demo>Tap to play. Only the triangle gets nudged.</p>`,
 c:`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:#fff}
-.oc-btn{position:relative;width:84px;height:84px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#9a8cff,var(--a) 60%,#5a48e8);box-shadow:0 0 0 1px rgb(255 255 255 / .12) inset,0 10px 30px #7c6cff55;transition:transform .12s cubic-bezier(.22,1,.36,1)}
+.oc-btn{position:relative;width:84px;height:84px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#8576ff,var(--a) 60%,#5a48e8);box-shadow:0 0 0 1px rgb(255 255 255 / .12) inset,0 10px 30px #7c6cff55;transition:transform .12s cubic-bezier(.22,1,.36,1)}
 .oc-btn:active{transform:scale(.96)}
 .oc-ico{grid-area:1/1;width:34px;height:34px;fill:currentColor;stroke:none;transition:opacity .18s,transform .18s cubic-bezier(.22,1,.36,1)}
 .oc-play{transform:translateX(14%)}
@@ -46,7 +46,7 @@ c:`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;b
 .ab-bg{display:grid;place-items:center;width:230px;height:140px;border-radius:18px;background:#f6f6f8;transition:background .3s}
 .ab-bg[data-bg=tint]{background:#ffe7d6}.ab-bg[data-bg=photo]{background:radial-gradient(70% 90% at 20% 20%,#ffd166,transparent),radial-gradient(80% 90% at 90% 80%,#06d6a0,transparent),#118ab2}
 .ab-card{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;color:#18181b;background:rgb(255 255 255 / .7);backdrop-filter:blur(10px);border:1px solid rgb(0 0 0 / .08)}
-.ab-card b{display:block;font-size:13px}.ab-card small{color:#71717a;font-size:11px}
+.ab-card b{display:block;font-size:13px}.ab-card small{color:#52525b;font-size:11px}
 .ab-img{width:44px;height:44px;border-radius:10px;background:linear-gradient(160deg,#fbfbf7,#ecebe4);outline:1px solid rgb(0 0 0 / .1);outline-offset:-1px}
 .before .ab-card{border-color:#c9c9d1}.before .ab-img{outline:0}
 .ab-pick{position:absolute;bottom:10px;display:flex;gap:6px}.ab-pick button{padding:3px 10px;font-size:11px;border-radius:999px}.ab-pick [aria-pressed=true]{border-color:var(--a);color:#fff}`,

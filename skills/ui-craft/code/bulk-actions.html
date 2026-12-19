@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bulk actions</title>
+    <!--
+  Bulk actions (business) from ui-craft-library.
+  Idea: Rows get checkboxes, the header checkbox shows all, none or some (indeterminate), and a sticky bar appears with "3 selected" and the actions, plus "Select all 248" to reach past the current page.
+  Use: Tables where people act on many records at once: mark invoices paid, export, assign, archive.
+  Avoid: Per-row buttons as the only way to act on many records, a select-all that silently means only the visible page, and destructive bulk actions that don't state the real scope ("Archive 248 invoices").
+  Timing: The bar rises 6px and fades in over 200ms (a 150ms fade only for reduced motion); selection itself is instant
+  Accessibility: Real checkboxes, each named "Select INV-0142"; the header checkbox is named "Select all invoices on this page" and gets el.indeterminate = true when some rows are chosen; the selected count goes to a polite live region; after an action, focus returns to the header checkbox and the result is announced.
+  Porting: Port only the After state: drop the data-demo switch and the per-row Mark paid column (Before only). Store "all results" as the query plus excluded ids, never as a list of loaded ids; on success clear the selection, on failure keep it. Keep the bar sticky at the bottom of the table's scroll area. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-bulk-actions, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://carbondesignsystem.com/components/data-table/usage/ https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/select-all-actions
+  Research: https://design-system.agriculture.gov.au/patterns/selectable-table-with-batch-actions
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-bulk-actions {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-bulk-actions .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-bulk-actions {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-bulk-actions * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-bulk-actions {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-bulk-actions button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-bulk-actions button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-bulk-actions button:focus-visible,
+      .uc-bulk-actions [tabindex]:focus-visible,
+      .uc-bulk-actions[tabindex]:focus-visible,
+      .uc-bulk-actions input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-bulk-actions input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-bulk-actions svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-bulk-actions small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-bulk-actions *,
+        .uc-bulk-actions *:before,
+        .uc-bulk-actions *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-bulk-actions .cmp,
+      .uc-bulk-actions.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-bulk-actions .cmp-b,
+      .uc-bulk-actions.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-bulk-actions .cmp-b[aria-pressed="true"],
+      .uc-bulk-actions.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-bulk-actions .sr,
+      .uc-bulk-actions.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-bulk-actions .ba,
+      .uc-bulk-actions.ba {
+        width: min(284px, 94%);
+        display: grid;
+        gap: 6px;
+        margin-top: 26px;
+      }
+      .uc-bulk-actions .tb,
+      .uc-bulk-actions.tb {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+      }
+      .uc-bulk-actions .tb th,
+      .uc-bulk-actions.tb th,
+      .uc-bulk-actions .tb td,
+      .uc-bulk-actions.tb td {
+        padding: 3px 6px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      .uc-bulk-actions .tb thead th,
+      .uc-bulk-actions.tb thead th {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--mute);
+      }
+      .uc-bulk-actions .tb tbody th,
+      .uc-bulk-actions.tb tbody th {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-bulk-actions .tb tr.sel > *,
+      .uc-bulk-actions.tb tr.sel > * {
+        background: #1f2650;
+      }
+      .uc-bulk-actions .ck,
+      .uc-bulk-actions.ck {
+        width: 26px;
+      }
+      .uc-bulk-actions .ck input,
+      .uc-bulk-actions.ck input {
+        display: block;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        accent-color: var(--a-ink);
+        cursor: pointer;
+      }
+      .uc-bulk-actions .stt,
+      .uc-bulk-actions.stt {
+        color: var(--warm);
+      }
+      .uc-bulk-actions .stt.p,
+      .uc-bulk-actions.stt.p {
+        color: var(--ok);
+      }
+      .uc-bulk-actions .bar,
+      .uc-bulk-actions.bar {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 7px 8px;
+        border-radius: 10px;
+        background: #1f2650;
+        border: 1px solid var(--a-ink);
+      }
+      .uc-bulk-actions .bar[hidden],
+      .uc-bulk-actions.bar[hidden] {
+        display: none;
+      }
+      .uc-bulk-actions .bar.in,
+      .uc-bulk-actions.bar.in {
+        animation: uc-bulk-actions-ba-up 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-bulk-actions .bar.fade,
+      .uc-bulk-actions.bar.fade {
+        animation: uc-bulk-actions-ba-fade 0.15s ease-out;
+      }
+      @keyframes uc-bulk-actions-ba-up {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @keyframes uc-bulk-actions-ba-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .uc-bulk-actions .n,
+      .uc-bulk-actions.n {
+        font-size: 11.5px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-bulk-actions .every,
+      .uc-bulk-actions.every {
+        border: 0;
+        background: none;
+        padding: 2px 4px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: var(--a-ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .uc-bulk-actions .every[hidden],
+      .uc-bulk-actions.every[hidden] {
+        display: none;
+      }
+      .uc-bulk-actions .acts,
+      .uc-bulk-actions.acts {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .uc-bulk-actions .acts button,
+      .uc-bulk-actions.acts button {
+        padding: 4px 9px;
+        border-radius: 8px;
+        font-size: 11px;
+      }
+      .uc-bulk-actions .paid,
+      .uc-bulk-actions.paid {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+        font-weight: 600;
+      }
+      .uc-bulk-actions .msg,
+      .uc-bulk-actions.msg {
+        min-height: 15px;
+        font-size: 11px;
+        color: var(--ok);
+      }
+      .uc-bulk-actions .msg:empty,
+      .uc-bulk-actions.msg:empty {
+        display: none;
+      }
+      .uc-bulk-actions .act,
+      .uc-bulk-actions.act {
+        display: none;
+      }
+      .uc-bulk-actions .act button,
+      .uc-bulk-actions.act button {
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 10.5px;
+      }
+      .uc-bulk-actions .before .act,
+      .uc-bulk-actions.before .act {
+        display: table-cell;
+      }
+      .uc-bulk-actions .before .ck,
+      .uc-bulk-actions.before .ck,
+      .uc-bulk-actions .before .bar,
+      .uc-bulk-actions.before .bar {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-bulk-actions-ba-up {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-bulk-actions-ba-fade {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-bulk-actions .bar.in,
+        .uc-bulk-actions.bar.in,
+        .uc-bulk-actions .bar.fade,
+        .uc-bulk-actions.bar.fade {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-bulk-actions">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ba">
+        <table class="tb">
+          <caption class="sr">
+            Invoices, page 1 of 62
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="ck">
+                <input type="checkbox" class="all" aria-label="Select all invoices on this page" />
+              </th>
+              <th scope="col">Invoice</th>
+              <th scope="col">Client</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="act"><span class="sr">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="bar" hidden>
+          <span class="n"></span><button type="button" class="every"></button>
+          <div class="acts">
+            <button type="button" class="paid">Mark paid</button
+            ><button type="button" class="exp">Export</button
+            ><button type="button" class="x" aria-label="Clear selection">Clear</button>
+          </div>
+        </div>
+        <p class="msg" role="status"></p>
+        <p class="sr live" aria-live="polite"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-bulk-actions");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const mk = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const total = 248,
+            page = [
+              ["0142", "Sharma Solar"],
+              ["0141", "Patil Electricals"],
+              ["0140", "Joshi Builders"],
+              ["0139", "Kulkarni Infra"],
+            ];
+          const head = $(".all"),
+            bar = $(".bar"),
+            msg = $(".msg"),
+            live = $(".live"),
+            every = $(".every"),
+            body = $("tbody");
+          let sel, excl, all, paid, tt;
+          /* "All 248" is stored as all + excluded ids, never as 248 loaded ids. */
+          const isOn = (id) => (all ? !excl.has(id) : sel.has(id)),
+            count = () => (all ? total - excl.size : sel.size);
+          const rows = page.map(([id, client]) => {
+            const tr = mk("tr"),
+              c1 = mk("td", "ck"),
+              cb = mk("input"),
+              th = mk("th", null, "INV-" + id),
+              st = mk("span", "stt"),
+              c4 = mk("td"),
+              c5 = mk("td", "act"),
+              one = mk("button", null, "Mark paid");
+            cb.type = "checkbox";
+            cb.setAttribute("aria-label", "Select INV-" + id);
+            th.scope = "row";
+            one.type = "button";
+            one.setAttribute("aria-label", "Mark INV-" + id + " paid");
+            c1.append(cb);
+            c4.append(st);
+            c5.append(one);
+            tr.append(c1, th, mk("td", null, client), c4, c5);
+            body.append(tr);
+            cb.onchange = () => {
+              if (all) cb.checked ? excl.delete(id) : excl.add(id);
+              else cb.checked ? sel.add(id) : sel.delete(id);
+              sync();
+            };
+            one.onclick = () => {
+              paid.add(id);
+              say("Marked INV-" + id + " paid.");
+            };
+            return { id, tr, cb, st };
+          });
+          const say = (t) => {
+            clearTimeout(tt);
+            msg.textContent = t;
+            tt = setTimeout(() => (msg.textContent = ""), 3000);
+            sync();
+          };
+          const sync = () => {
+            const before = s.classList.contains("before"),
+              was = bar.hidden;
+            rows.forEach((r) => {
+              const on = isOn(r.id);
+              r.cb.checked = on;
+              r.tr.classList.toggle("sel", on);
+              r.st.textContent = paid.has(r.id) ? "Paid" : "Due";
+              r.st.classList.toggle("p", paid.has(r.id));
+            });
+            const k = rows.filter((r) => isOn(r.id)).length,
+              n = count();
+            head.checked = k === rows.length;
+            head.indeterminate = k > 0 && k < rows.length;
+            bar.hidden = !n || before;
+            $(".n").textContent = all ? "All " + n + " selected" : n + " selected";
+            every.hidden = !all && k < rows.length;
+            every.textContent = all ? "Select only this page" : "Select all " + total;
+            live.textContent = n ? (all ? "All " + n + " invoices selected" : n + " selected") : "";
+            if (was && !bar.hidden) {
+              bar.classList.remove("in", "fade");
+              void bar.offsetWidth;
+              bar.classList.add(still ? "fade" : "in");
+            }
+          };
+          const clear = () => {
+            sel = new Set();
+            excl = new Set();
+            all = false;
+          };
+          head.onchange = () => {
+            if (head.checked) {
+              rows.forEach((r) => (all ? excl.delete(r.id) : sel.add(r.id)));
+            } else clear();
+            sync();
+          };
+          every.onclick = () => {
+            if (all) {
+              clear();
+              rows.forEach((r) => sel.add(r.id));
+            } else {
+              all = true;
+              excl = new Set();
+            }
+            sync();
+          };
+          const act = (verb) => {
+            const n = count();
+            rows.forEach((r) => {
+              if (verb === "paid" && isOn(r.id)) paid.add(r.id);
+            });
+            clear();
+            say(
+              (verb === "paid" ? "Marked " : "Exported ") +
+                n +
+                " invoice" +
+                (n > 1 ? "s" : "") +
+                (verb === "paid" ? " paid." : " to CSV."),
+            );
+            head.focus();
+          };
+          $(".paid").onclick = () => act("paid");
+          $(".exp").onclick = () => act("export");
+          $(".x").onclick = () => {
+            clear();
+            sync();
+            head.focus();
+          };
+          const reset = () => {
+            clear();
+            paid = new Set(["0141"]);
+            clearTimeout(tt);
+            msg.textContent = "";
+            sync();
+          };
+          reset();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

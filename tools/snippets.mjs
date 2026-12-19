@@ -63,6 +63,8 @@ function scopeCss(css, P, renames, rootTouched) {
     if (/^@keyframes/.test(head)) {
       const name = head.split(/\s+/)[1];
       res += `@keyframes ${renames.get(name)}{${body}}\n`;
+    } else if (/^@(page|font-face)/.test(head)) {
+      res += `${head}{${body}}\n`;                                      /* page-level at-rules: not scoped */
     } else if (/^@(media|supports|container)/.test(head)) {
       res += `${head}{\n${scopeCss(body, P, renames, rootTouched)}}\n`;
     } else {
@@ -114,8 +116,8 @@ for (const card of ctx.CARDS) {
   const j = d.j ? String(d.j) : '';
   const rootTouched = /\bs\.(classList|setAttribute|dataset|style)|replay\(s\b/.test(j);
   const { base, staging, rp } = splitBase(ctx.BASE, P);
-  const allCss = base + (d.c || '');
-  const css = '/* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent,\n   --b pink, --ok success, --warm amber, --sky blue. They are a dark theme: map them to the\n   project\'s design tokens, including its light theme if it has one. */\n'
+  const allCss = base + (d.c || '') + ctx.RM(d.c || '');
+  const css = '/* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,\n   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,\n   --sky blue. They are a dark theme. The project\'s own tokens, motion limits and DESIGN.md win:\n   map every colour, duration and curve here to them (light values: porting.md in the skill). */\n'
     + scopeCss(allCss, P, keyframeNames(allCss, P), rootTouched);
   const usesReplay = /\breplay\(/.test(j);
   const note = [
@@ -128,7 +130,8 @@ for (const card of ctx.CARDS) {
     'How to reuse: everything is scoped under the class ' + P.slice(1) + ', so it can be pasted as is.',
     'Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.',
     'The second style block (Demo staging) only centres the pattern on this page: leave it out.',
-    'Sizes are set for a small gallery tile: resize them to fit the page and keep the timings. Where the script holds a size, a comment says which CSS value it must match.',
+    'The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).',
+    'Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.',
     'Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.',
     'Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.',
     `Source: ${card.sources}`,

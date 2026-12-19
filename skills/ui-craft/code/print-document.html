@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Print-ready document</title>
+    <!--
+  Print-ready document (business) from ui-craft-library.
+  Idea: A print stylesheet turns the screen into a clean A4 page: app chrome and buttons hidden, black on white, table headers repeated on every page, rows and totals never split, and link addresses written out after body links.
+  Use: Invoices, quotes, receipts, delivery notes, reports: anything people print or save as PDF from the browser.
+  Avoid: Printing the screen styles (dark backgrounds, buttons and nav on paper, rows cut across pages), and hiding content people need on paper.
+  Timing: No motion. Print styles apply at once.
+  Accessibility: Build the document from real headings, a table with th scope and a dl for totals, so the screen, the printout and a saved PDF read in order; keep printed text at least 4.5:1 (the demo uses #000 and #444 on white).
+  Porting: Port the @media print block and the @page rule as they are; the .pv:not(.before) rules and the Print preview button are gallery-only stand-ins. @page only works from the document's own stylesheet, not inside a shadow root. Mark app chrome with a no-print class. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-print-document, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Printing https://developer.mozilla.org/en-US/docs/Web/CSS/break-inside
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-print-document {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-print-document .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-print-document {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-print-document * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-print-document {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-print-document button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-print-document button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-print-document button:focus-visible,
+      .uc-print-document [tabindex]:focus-visible,
+      .uc-print-document[tabindex]:focus-visible,
+      .uc-print-document input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-print-document input {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-print-document svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-print-document small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-print-document *,
+        .uc-print-document *:before,
+        .uc-print-document *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-print-document .cmp,
+      .uc-print-document.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-print-document .cmp-b,
+      .uc-print-document.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-print-document .cmp-b[aria-pressed="true"],
+      .uc-print-document.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-print-document .pd,
+      .uc-print-document.pd {
+        width: min(284px, 94%);
+        height: 140px;
+      }
+      .uc-print-document .vp,
+      .uc-print-document.vp {
+        height: 100%;
+        overflow: auto;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #0e1330;
+        scrollbar-width: thin;
+      }
+      .uc-print-document .app,
+      .uc-print-document.app {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 8px;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .uc-print-document .brand,
+      .uc-print-document.brand {
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .uc-print-document .sp,
+      .uc-print-document.sp {
+        flex: 1;
+      }
+      .uc-print-document .app button,
+      .uc-print-document.app button {
+        padding: 3px 7px;
+        border-radius: 7px;
+        font-size: 10px;
+      }
+      .uc-print-document .app .pri,
+      .uc-print-document.app .pri {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-print-document .doc,
+      .uc-print-document.doc {
+        margin: 8px;
+        padding: 10px;
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 9.5px;
+        line-height: 1.4;
+      }
+      .uc-print-document .dh,
+      .uc-print-document.dh {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .uc-print-document .co,
+      .uc-print-document.co {
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .uc-print-document .dt,
+      .uc-print-document.dt {
+        font-size: 11px;
+      }
+      .uc-print-document .rt,
+      .uc-print-document.rt {
+        text-align: right;
+      }
+      .uc-print-document .mu,
+      .uc-print-document.mu {
+        color: var(--mute);
+      }
+      .uc-print-document .bt,
+      .uc-print-document.bt {
+        margin-bottom: 6px;
+      }
+      .uc-print-document .it,
+      .uc-print-document.it {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .uc-print-document .it th,
+      .uc-print-document.it th,
+      .uc-print-document .it td,
+      .uc-print-document.it td {
+        padding: 3px 2px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+      }
+      .uc-print-document .it th,
+      .uc-print-document.it th {
+        font-weight: 600;
+        color: var(--mute);
+      }
+      .uc-print-document .it .n,
+      .uc-print-document.it .n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-print-document .tot,
+      .uc-print-document.tot {
+        display: grid;
+        justify-content: end;
+        gap: 1px;
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-print-document .tot div,
+      .uc-print-document.tot div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .uc-print-document .tot dd,
+      .uc-print-document.tot dd {
+        text-align: right;
+      }
+      .uc-print-document .tot .g,
+      .uc-print-document.tot .g {
+        font-weight: 700;
+        font-size: 10.5px;
+      }
+      .uc-print-document .ft,
+      .uc-print-document.ft {
+        margin-top: 8px;
+      }
+      .uc-print-document .ext,
+      .uc-print-document.ext {
+        color: var(--sky);
+      }
+      .uc-print-document .pvb,
+      .uc-print-document.pvb {
+        opacity: 1;
+        font-size: 11px;
+      }
+      .uc-print-document .pvb[aria-pressed="true"],
+      .uc-print-document.pvb[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--a-ink);
+      }
+      .uc-print-document .pv .vp,
+      .uc-print-document.pv .vp {
+        background: #3a3f55;
+      }
+      .uc-print-document .pv .sheet,
+      .uc-print-document.pv .sheet {
+        width: 200px;
+        min-height: 283px;
+        margin: 10px auto;
+        box-shadow: 0 4px 14px #0007;
+        background: #0e1330;
+        overflow: hidden;
+      }
+      .uc-print-document .pv:not(.before) .no-print,
+      .uc-print-document.pv:not(.before) .no-print {
+        display: none;
+      }
+      .uc-print-document .pv:not(.before) .sheet,
+      .uc-print-document.pv:not(.before) .sheet,
+      .uc-print-document .pv:not(.before) .doc,
+      .uc-print-document.pv:not(.before) .doc {
+        background: #fff;
+        color: #000;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .uc-print-document .pv:not(.before) .sheet,
+      .uc-print-document.pv:not(.before) .sheet {
+        box-shadow: 0 4px 14px #0007;
+      }
+      .uc-print-document .pv:not(.before) .doc,
+      .uc-print-document.pv:not(.before) .doc {
+        margin: 0;
+        padding: 14px 12px;
+      }
+      .uc-print-document .pv:not(.before) .mu,
+      .uc-print-document.pv:not(.before) .mu,
+      .uc-print-document .pv:not(.before) .it th,
+      .uc-print-document.pv:not(.before) .it th {
+        color: #444;
+      }
+      .uc-print-document .pv:not(.before) .it th,
+      .uc-print-document.pv:not(.before) .it th,
+      .uc-print-document .pv:not(.before) .it td,
+      .uc-print-document.pv:not(.before) .it td {
+        border-bottom-color: #777;
+      }
+      .uc-print-document .pv:not(.before) .ext,
+      .uc-print-document.pv:not(.before) .ext {
+        color: #000;
+      }
+      .uc-print-document .pv:not(.before) .ext::after,
+      .uc-print-document.pv:not(.before) .ext::after {
+        content: " (" attr(href) ")";
+        font-size: 0.85em;
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 15mm 12mm;
+        }
+        .uc-print-document .no-print,
+        .uc-print-document.no-print,
+        .uc-print-document [data-demo],
+        .uc-print-document[data-demo] {
+          display: none !important;
+        }
+        .uc-print-document,
+        .uc-print-document .pd,
+        .uc-print-document.pd,
+        .uc-print-document .vp,
+        .uc-print-document.vp,
+        .uc-print-document .sheet,
+        .uc-print-document.sheet,
+        .uc-print-document .doc,
+        .uc-print-document.doc {
+          display: block;
+          width: auto;
+          height: auto;
+          overflow: visible;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+          background: #fff;
+          color: #000;
+          box-shadow: none;
+        }
+        .uc-print-document .doc,
+        .uc-print-document.doc {
+          font-size: 10.5pt;
+        }
+        .uc-print-document .mu,
+        .uc-print-document.mu,
+        .uc-print-document .it th,
+        .uc-print-document.it th {
+          color: #444;
+        }
+        .uc-print-document .it th,
+        .uc-print-document.it th,
+        .uc-print-document .it td,
+        .uc-print-document.it td {
+          border-bottom-color: #777;
+        }
+        .uc-print-document .it thead,
+        .uc-print-document.it thead {
+          display: table-header-group;
+        }
+        .uc-print-document .it tfoot,
+        .uc-print-document.it tfoot {
+          display: table-footer-group;
+        }
+        .uc-print-document .it tr,
+        .uc-print-document.it tr,
+        .uc-print-document .tot,
+        .uc-print-document.tot,
+        .uc-print-document .dh,
+        .uc-print-document.dh {
+          break-inside: avoid;
+        }
+        .uc-print-document .dh,
+        .uc-print-document.dh,
+        .uc-print-document .bt,
+        .uc-print-document.bt {
+          break-after: avoid;
+        }
+        .uc-print-document .ext,
+        .uc-print-document.ext {
+          color: #000;
+        }
+        .uc-print-document .ext::after,
+        .uc-print-document.ext::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-print-document">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="pd">
+        <div class="vp">
+          <div class="sheet">
+            <header class="app no-print">
+              <span class="brand">KK Group</span><span class="sp"></span
+              ><button type="button">Download PDF</button
+              ><button type="button" class="pri">Record payment</button>
+            </header>
+            <article class="doc">
+              <div class="dh">
+                <div>
+                  <p class="co">KK Electrical</p>
+                  <p class="mu">Chinchwad, Pune</p>
+                </div>
+                <div class="rt">
+                  <h3 class="dt">Tax invoice</h3>
+                  <p class="mu">INV-0142 · 12 Dec 2026</p>
+                </div>
+              </div>
+              <p class="bt"><span class="mu">Bill to</span> Sharma Solar, Wakad, Pune</p>
+              <table class="it">
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col" class="n">Qty</th>
+                    <th scope="col" class="n">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Solar panel 540 W</td>
+                    <td class="n">6</td>
+                    <td class="n">₹1,26,000</td>
+                  </tr>
+                  <tr>
+                    <td>Inverter 5 kW</td>
+                    <td class="n">1</td>
+                    <td class="n">₹48,000</td>
+                  </tr>
+                  <tr>
+                    <td>Mounting structure</td>
+                    <td class="n">1</td>
+                    <td class="n">₹18,500</td>
+                  </tr>
+                  <tr>
+                    <td>Wiring and labour</td>
+                    <td class="n">1</td>
+                    <td class="n">₹12,000</td>
+                  </tr>
+                </tbody>
+              </table>
+              <dl class="tot">
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd>₹2,04,500</dd>
+                </div>
+                <div>
+                  <dt>GST 12%</dt>
+                  <dd>₹24,540</dd>
+                </div>
+                <div class="g">
+                  <dt>Total</dt>
+                  <dd>₹2,29,040</dd>
+                </div>
+              </dl>
+              <p class="ft">
+                Pay by UPI or online at
+                <a class="ext" href="https://example.com/pay/INV-0142">example.com/pay</a>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="pvb rp" data-demo aria-pressed="false">Print preview</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-print-document");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const pvb = $(".pvb");
+          pvb.onclick = () => {
+            const on = !s.classList.contains("pv");
+            s.classList.toggle("pv", on);
+            pvb.setAttribute("aria-pressed", on);
+            $(".vp").scrollTop = 0;
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((y) => y.setAttribute("aria-pressed", y === b));
+                $(".vp").scrollTop = 0;
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
