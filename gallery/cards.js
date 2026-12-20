@@ -460,6 +460,19 @@ window.CARDS=[
 "a11y": "Offer a keyboard way to reorder (move up and down buttons, or arrow keys on a focused handle) and announce the new position."
 },
 {
+"name": "Ask the easy questions first",
+"slug": "easy-questions-first",
+"category": "principles",
+"sources": "https://www.instagram.com/reel/Dgr0uSIoVEH/",
+"origin": "The foot-in-the-door effect, first tested by Freedman and Fraser (1966)",
+"refs": "https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Influence_Compliance/Freedman_Fraser_Foot-in-the-door.pdf https://design-system.service.gov.uk/patterns/question-pages",
+"idea": "Open with questions people can answer in one tap and want to answer (what they need, how big it is), and ask for the personal detail (phone, email) last, once they have started.",
+"use": "Enquiry and quote forms, sign-up flows, onboarding, surveys, and any flow that ends by asking for contact details.",
+"avoid": "Hiding what the flow is for until the last step, or adding easy questions you will never use just to build momentum. People should know from the first screen that you will ask how to reach them.",
+"timing": "Not an animation. In the demo the rows move to their new order in 400ms with an ease-out",
+"a11y": "Say on the first screen what the flow is for and roughly how long it is. Keep the visual order and the reading order the same."
+},
+{
 "name": "Elevation by lightness",
 "slug": "elevation-by-lightness",
 "category": "theming",
@@ -471,6 +484,19 @@ window.CARDS=[
 "refs": "https://developer.apple.com/design/human-interface-guidelines/dark-mode https://codelabs.developers.google.com/codelabs/design-material-darktheme/",
 "a11y": "Neighbouring surfaces are only 1.1 to 1.2:1 apart, which is fine for decoration, but a control's edge must still reach 3:1, so give inputs and buttons a border or fill that does. Check text on the lightest surface too: #A0A6AE on #30353D is 5.03:1.",
 "port": "Tokens --s0 #121417, --s1 #1C1F24, --s2 #262A31, --s3 #30353D. Cards use --s1, menus and raised cards --s2, sheets and dialogs --s3. Drop the data-demo shadows-only switch. A faint shadow under a sheet can stay as a second cue."
+},
+{
+"name": "Enquiry on every page",
+"slug": "enquiry-on-every-page",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/Dgr0uSIoVEH/",
+"refs": "https://www.w3.org/WAI/WCAG22/Techniques/general/G220",
+"idea": "Put the first question of the enquiry at the end of every page, in the same place, so a tap there starts the enquiry where people already are instead of sending them to a Contact page.",
+"use": "Service, agency and freelancer sites, and portfolios, where the point of most pages is to start a conversation.",
+"avoid": "Stacking it on top of a pop-up, a chat bubble and a sticky bar; putting it in the middle of reading; more than one copy on a page.",
+"timing": "When a choice is tapped the strip fades in its next question over 240ms",
+"a11y": "The block is a section with a heading (the question). Focus moves to the next question after a tap. Keep a Contact link in the same place in the main menu on every page (WCAG 2.2 success criterion 3.2.6, Consistent Help).",
+"port": "Port only the After state: drop the data-demo switch and Start again. Build the block once as a component so every page shows the same question in the same place; prefill the full flow with the answer from the tap."
 },
 {
 "name": "Equalizer",
@@ -653,7 +679,7 @@ window.CARDS=[
 "name": "Goal-gradient effect",
 "slug": "goal-gradient",
 "category": "principles",
-"sources": "https://www.instagram.com/reel/DgxygUcOb7F/",
+"sources": "https://www.instagram.com/reel/DgxygUcOb7F/ https://www.instagram.com/reel/Dgr0uSIoVEH/",
 "idea": "People speed up as they get closer to a goal, so show progress and count the steps they have already done.",
 "use": "Onboarding checklists, profile completion, sign-up flows, loyalty cards.",
 "avoid": "Fake progress people did not earn; only start above 0% for steps that are really done, such as creating the account.",
@@ -691,6 +717,19 @@ window.CARDS=[
 "avoid": "Large illustrations.",
 "timing": "200ms",
 "a11y": "Change the accessible name with the icon (for example \"Copy\" then \"Copied\")."
+},
+{
+"name": "Instant lead alert",
+"slug": "instant-lead-alert",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/Dgr0uSIoVEH/",
+"refs": "https://whatsapp.com/faq/en/general/26000030 https://scholarsarchive.byu.edu/facpub/9711 https://blog.hubspot.com/sales/how-to-handle-the-ticking-time-bomb-that-is-an-inbound-lead",
+"idea": "Turn the answers into one short message (need, size, how to reach them) that lands where the owner already looks, such as WhatsApp, so they can reply while the person is still interested.",
+"use": "Small businesses, freelancers and agencies that get enquiries from their site and answer them from a phone.",
+"avoid": "Sending a phone number to a chat app without saying so on the form; a chat link as the only way to reach you; promising a reply time you can't keep.",
+"timing": "The alert drops in 18px and fades over 320ms with an ease-out; fade only for reduced motion",
+"a11y": "The feed is a polite live region. The reply button names the person (\"Reply to Asha\"). On the form, say where the answer goes and how you will reply.",
+"port": "Port only the After state: drop the data-demo switch and the test button. Without a server, build a click-to-chat link, https://wa.me/<number>?text=<encoded answers>, with the number in international format without + or spaces; the visitor's WhatsApp opens with the message filled in and they press Send. With a server, post the answers to your back end and send the alert from there (WhatsApp Business Platform, email or a bot), and still show a clear \"Sent\" screen."
 },
 {
 "name": "Jakob's law",
@@ -767,7 +806,7 @@ window.CARDS=[
 "name": "Mark optional fields",
 "slug": "mark-optional",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/Dgr0uSIoVEH/",
 "idea": "Optional fields say (optional) in their label, and the form says once that everything else is required.",
 "use": "Checkout, sign-up, contact and profile forms.",
 "avoid": "Unmarked forms where people fill in everything just in case. Better still, drop optional fields you can ask for later.",
@@ -927,6 +966,19 @@ window.CARDS=[
 "refs": "https://www.nngroup.com/articles/animation-usability/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics",
 "a11y": "Stop the loop for prefers-reduced-motion. Never make content depend on the animation, and avoid motion that runs forever beside text people are reading.",
 "port": "Keep only the .hm-obj float and its shadow (or any single slow loop). Everything else is static. Under prefers-reduced-motion, remove the animation."
+},
+{
+"name": "One question at a time",
+"slug": "one-question-form",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/Dgr0uSIoVEH/",
+"idea": "Replace a long contact form with a short flow that shows one question per screen, answered with big tap choices where possible, with \"Step 2 of 3\" and a thin bar on top and the personal detail asked last.",
+"use": "Enquiry, quote and booking forms on service websites, lead forms on landing pages, and any short form that people mostly fill in on a phone.",
+"avoid": "Forms people fill in from documents (tax, insurance) or by experts who want to see everything at once; more than about 5 steps; questions you could skip. Splitting a 12-field form into 12 screens is still 12 questions.",
+"timing": "Each new question slides in 14px and fades over 260ms with an ease-out (from the left when going back); the bar fills in 450ms. Fade only for reduced motion.",
+"refs": "https://design-system.service.gov.uk/patterns/question-pages https://designnotes.blog.gov.uk/2015/07/03/one-thing-per-page/ https://baymard.com/blog/checkout-flow-average-form-fields",
+"a11y": "Each step is a fieldset whose legend is the question, and focus moves to that legend when the step changes, so a screen reader reads the new question. \"Step 2 of 3\" is a polite live region and the bar is a progressbar. Choices are real buttons with aria-pressed, so going back shows the earlier answer. A Back button sits at the top, the browser Back must work in a real multi-page version, and errors name the fix.",
+"port": "Port only the After state: drop the data-demo switch, the long Before form and the Start again button. Keep every answer when people go back. Send the answers in one request at the end, or save them as people go if the flow is long. The project's own tokens and motion limits win over the demo's values."
 },
 {
 "name": "Open folder",
@@ -1422,7 +1474,7 @@ window.CARDS=[
 "name": "Step progress",
 "slug": "step-progress",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/ https://www.instagram.com/reel/Dgr0uSIoVEH/",
 "idea": "A segmented bar and 'Step 2 of 3' tell people how far they are and how much is left.",
 "use": "Checkouts, onboarding, sign-up and any form split into 3 to 5 steps.",
 "avoid": "Long or branching flows where the step count keeps changing; show the section name instead.",

@@ -240,3 +240,23 @@ jams.slice(0,n).forEach((t,i)=>{const r=document.createElement('input');r.type='
 sw.onchange=e=>{pk.textContent=e.target.value;add.disabled=false;add.textContent='Add to cart'};
 add.onclick=()=>{add.textContent='Added ✓'};
 f.querySelector('.co-bar i').style.setProperty('--v',f.dataset.v+'%');{const b=document.createElement('b');b.textContent=f.dataset.v+'%';f.querySelector('.co-n').replaceChildren(b,' bought')}})}});
+
+/* Ask the cheap questions first and the personal one last (reel: heyyaliweb, Dec 8 2026).
+   The rows move to their new order; with reduced motion they simply swap. */
+ui('easy-questions-first',{h:`<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<div class="eq"><p class="eh">Ask in this order</p><ol class="rows" aria-label="Question order"><li class="r" data-k="need"><span class="n" aria-hidden="true"></span><span class="t">What do you need?</span><span class="cost tap">1 tap</span></li><li class="r" data-k="size"><span class="n" aria-hidden="true"></span><span class="t">How big is it?</span><span class="cost tap">1 tap</span></li><li class="r" data-k="phone"><span class="n" aria-hidden="true"></span><span class="t">Your WhatsApp number</span><span class="cost type">Type 10+ digits</span></li></ol><p class="note" role="status"></p></div>`,
+c:`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:var(--on-a)}
+.eq{width:min(260px,90%);display:grid;gap:8px;margin-top:14px}.eh{font-size:13px;font-weight:750}
+.rows{list-style:none;position:relative;height:120px}.r{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:11.5px;transform:translateY(calc(var(--i)*40px));transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.n{width:18px;height:18px;flex:none;border-radius:6px;display:grid;place-items:center;background:var(--ink);color:#0e1330;font-size:10px;font-weight:750}.t{flex:1;font-weight:600}
+.cost{padding:1px 7px;border-radius:999px;font-size:9.5px;font-weight:650;border:1px solid currentColor}.tap{color:var(--ok)}.type{color:var(--warm)}
+.first{border-color:var(--warm)}.note{min-height:28px;font-size:10.5px;line-height:1.35;color:var(--mute)}`,
+j:({s,$,$$})=>{
+  const order={after:['need','size','phone'],before:['phone','need','size']};
+  const draw=()=>{const b=s.classList.contains('before'),o=b?order.before:order.after,ol=$('.rows');
+    const rows=o.map(k=>ol.querySelector(`[data-k=${k}]`));rows.forEach((r,i)=>{r.style.setProperty('--i',i);r.querySelector('.n').textContent=i+1;r.classList.toggle('first',b&&i===0)});
+    ol.append(...rows); /* keep the DOM order the same as the visual order for screen readers */
+    $('.note').textContent=b?'The first screen asks for a phone number before people have said what they want.':'Two easy taps first. By the time the number comes up, people have already started.'};
+  draw();
+  $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+}});

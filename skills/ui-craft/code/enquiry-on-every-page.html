@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Enquiry on every page</title>
+    <!--
+  Enquiry on every page (editorial) from ui-craft-library.
+  Idea: Put the first question of the enquiry at the end of every page, in the same place, so a tap there starts the enquiry where people already are instead of sending them to a Contact page.
+  Use: Service, agency and freelancer sites, and portfolios, where the point of most pages is to start a conversation.
+  Avoid: Stacking it on top of a pop-up, a chat bubble and a sticky bar; putting it in the middle of reading; more than one copy on a page.
+  Timing: When a choice is tapped the strip fades in its next question over 240ms
+  Accessibility: The block is a section with a heading (the question). Focus moves to the next question after a tap. Keep a Contact link in the same place in the main menu on every page (WCAG 2.2 success criterion 3.2.6, Consistent Help).
+  Porting: Port only the After state: drop the data-demo switch and Start again. Build the block once as a component so every page shows the same question in the same place; prefill the full flow with the answer from the tap.
+  How to reuse: everything is scoped under the class uc-enquiry-on-every-page, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgr0uSIoVEH/
+  Research: https://www.w3.org/WAI/WCAG22/Techniques/general/G220
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-enquiry-on-every-page {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-enquiry-on-every-page .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-enquiry-on-every-page {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-enquiry-on-every-page * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-enquiry-on-every-page {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-enquiry-on-every-page button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-enquiry-on-every-page button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-enquiry-on-every-page button:focus-visible,
+      .uc-enquiry-on-every-page [tabindex]:focus-visible,
+      .uc-enquiry-on-every-page[tabindex]:focus-visible,
+      .uc-enquiry-on-every-page input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-enquiry-on-every-page input,
+      .uc-enquiry-on-every-page textarea,
+      .uc-enquiry-on-every-page select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-enquiry-on-every-page svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-enquiry-on-every-page small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-enquiry-on-every-page *,
+        .uc-enquiry-on-every-page *:before,
+        .uc-enquiry-on-every-page *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-enquiry-on-every-page .cmp,
+      .uc-enquiry-on-every-page.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-enquiry-on-every-page .cmp-b,
+      .uc-enquiry-on-every-page.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-enquiry-on-every-page .cmp-b[aria-pressed="true"],
+      .uc-enquiry-on-every-page.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-enquiry-on-every-page .ep,
+      .uc-enquiry-on-every-page.ep {
+        width: min(270px, 92%);
+        margin-top: 16px;
+        padding: 8px;
+        border-radius: 14px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        display: grid;
+        gap: 7px;
+      }
+      .uc-enquiry-on-every-page .nv,
+      .uc-enquiry-on-every-page.nv {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+      }
+      .uc-enquiry-on-every-page .lg,
+      .uc-enquiry-on-every-page.lg {
+        font-weight: 800;
+      }
+      .uc-enquiry-on-every-page .tabs,
+      .uc-enquiry-on-every-page.tabs {
+        display: flex;
+        gap: 2px;
+        margin-left: auto;
+      }
+      .uc-enquiry-on-every-page .tb,
+      .uc-enquiry-on-every-page.tb {
+        padding: 2px 6px;
+        border: 0;
+        background: none;
+        border-radius: 6px;
+        font-size: 10px;
+        color: var(--mute);
+      }
+      .uc-enquiry-on-every-page .tb[aria-current="page"],
+      .uc-enquiry-on-every-page.tb[aria-current="page"] {
+        background: var(--card);
+        color: var(--ink);
+      }
+      .uc-enquiry-on-every-page .ct,
+      .uc-enquiry-on-every-page.ct {
+        font-weight: 700;
+        color: var(--a-ink);
+        text-decoration: none;
+      }
+      .uc-enquiry-on-every-page .pg,
+      .uc-enquiry-on-every-page.pg {
+        display: grid;
+        gap: 4px;
+      }
+      .uc-enquiry-on-every-page .pt,
+      .uc-enquiry-on-every-page.pt {
+        font-size: 12px;
+        font-weight: 750;
+      }
+      .uc-enquiry-on-every-page .ln,
+      .uc-enquiry-on-every-page.ln {
+        display: block;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      .uc-enquiry-on-every-page .ln.s,
+      .uc-enquiry-on-every-page.ln.s {
+        width: 60%;
+      }
+      .uc-enquiry-on-every-page .img,
+      .uc-enquiry-on-every-page.img {
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(120deg, #1f2750, #2c3570);
+      }
+      .uc-enquiry-on-every-page .strip,
+      .uc-enquiry-on-every-page.strip {
+        display: grid;
+        gap: 5px;
+        padding: 8px 9px;
+        border-radius: 11px;
+        border: 1px solid var(--a);
+        background: color-mix(in srgb, var(--a) 12%, var(--card));
+      }
+      .uc-enquiry-on-every-page .st,
+      .uc-enquiry-on-every-page.st {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--a-ink);
+      }
+      .uc-enquiry-on-every-page .sq,
+      .uc-enquiry-on-every-page.sq {
+        font-size: 11.5px;
+        font-weight: 700;
+        outline: none;
+      }
+      .uc-enquiry-on-every-page .ch,
+      .uc-enquiry-on-every-page.ch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .uc-enquiry-on-every-page .chip,
+      .uc-enquiry-on-every-page.chip {
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .uc-enquiry-on-every-page .chip[aria-pressed="true"],
+      .uc-enquiry-on-every-page.chip[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        border-color: transparent;
+      }
+      .uc-enquiry-on-every-page .strip.go,
+      .uc-enquiry-on-every-page.strip.go {
+        animation: uc-enquiry-on-every-page-epIn 0.24s ease-out;
+      }
+      @keyframes uc-enquiry-on-every-page-epIn {
+        from {
+          opacity: 0.4;
+        }
+      }
+      .uc-enquiry-on-every-page .hid,
+      .uc-enquiry-on-every-page.hid {
+        display: none;
+        font-size: 10px;
+        color: var(--mute);
+      }
+      .uc-enquiry-on-every-page .before .strip,
+      .uc-enquiry-on-every-page.before .strip {
+        display: none;
+      }
+      .uc-enquiry-on-every-page .before .hid,
+      .uc-enquiry-on-every-page.before .hid {
+        display: block;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-enquiry-on-every-page-epIn {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-enquiry-on-every-page .strip.go,
+        .uc-enquiry-on-every-page.strip.go {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-enquiry-on-every-page">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ep">
+        <nav class="nv" aria-label="Site">
+          <span class="lg">Brightline</span
+          ><span class="tabs"
+            ><button type="button" class="tb" aria-current="page">Home</button
+            ><button type="button" class="tb">Services</button
+            ><button type="button" class="tb">About</button></span
+          ><a class="ct" href="#ep-strip">Contact</a>
+        </nav>
+        <div class="pg">
+          <p class="pt">Home</p>
+          <i class="ln"></i><i class="ln s"></i>
+          <div class="img"></div>
+        </div>
+        <section class="strip" id="ep-strip" aria-labelledby="ep-q">
+          <p class="st" aria-live="polite"></p>
+          <p class="sq" id="ep-q" tabindex="-1"></p>
+          <div class="ch"></div>
+        </section>
+        <p class="hid">Want to work with us? Visit the Contact page.</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-enquiry-on-every-page");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const steps = [
+            ["What do you need?", ["Website", "Store", "Redesign"]],
+            ["How big is the project?", ["Small", "Medium", "Large"]],
+          ];
+          let i = 0;
+          const picked = [];
+          const draw = (focus) => {
+            const strip = $(".strip");
+            if (i === steps.length) {
+              $(".st").textContent = "Step 3 of 3";
+              $(".sq").textContent = `${picked.join(", ")}. Last one: your WhatsApp number`;
+              const again = E("button", "chip", "Start again");
+              again.type = "button";
+              again.dataset.demo = "";
+              again.onclick = () => {
+                i = 0;
+                picked.length = 0;
+                draw(true);
+              };
+              $(".ch").replaceChildren(again);
+            } else {
+              const [q, opts] = steps[i];
+              $(".st").textContent = `Step ${i + 1} of 3`;
+              $(".sq").textContent = q;
+              $(".ch").replaceChildren(
+                ...opts.map((o) => {
+                  const b = E("button", "chip", o);
+                  b.type = "button";
+                  b.setAttribute("aria-pressed", "false");
+                  b.onclick = () => {
+                    picked[i] = o;
+                    i++;
+                    draw(true);
+                  };
+                  return b;
+                }),
+              );
+            }
+            replay(strip, "go");
+            if (focus) $(".sq").focus();
+          };
+          $$(".tb").forEach(
+            (t) =>
+              (t.onclick = () => {
+                $$(".tb").forEach((x) =>
+                  x === t
+                    ? x.setAttribute("aria-current", "page")
+                    : x.removeAttribute("aria-current"),
+                );
+                $(".pt").textContent = t.textContent;
+              }),
+          );
+          draw(false);
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

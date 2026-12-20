@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Instant lead alert</title>
+    <!--
+  Instant lead alert (usability) from ui-craft-library.
+  Idea: Turn the answers into one short message (need, size, how to reach them) that lands where the owner already looks, such as WhatsApp, so they can reply while the person is still interested.
+  Use: Small businesses, freelancers and agencies that get enquiries from their site and answer them from a phone.
+  Avoid: Sending a phone number to a chat app without saying so on the form; a chat link as the only way to reach you; promising a reply time you can't keep.
+  Timing: The alert drops in 18px and fades over 320ms with an ease-out; fade only for reduced motion
+  Accessibility: The feed is a polite live region. The reply button names the person ("Reply to Asha"). On the form, say where the answer goes and how you will reply.
+  Porting: Port only the After state: drop the data-demo switch and the test button. Without a server, build a click-to-chat link, https://wa.me/<number>?text=<encoded answers>, with the number in international format without + or spaces; the visitor's WhatsApp opens with the message filled in and they press Send. With a server, post the answers to your back end and send the alert from there (WhatsApp Business Platform, email or a bot), and still show a clear "Sent" screen.
+  How to reuse: everything is scoped under the class uc-instant-lead-alert, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgr0uSIoVEH/
+  Research: https://whatsapp.com/faq/en/general/26000030 https://scholarsarchive.byu.edu/facpub/9711 https://blog.hubspot.com/sales/how-to-handle-the-ticking-time-bomb-that-is-an-inbound-lead
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-instant-lead-alert {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-instant-lead-alert .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-instant-lead-alert {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-instant-lead-alert * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-instant-lead-alert {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-instant-lead-alert button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-instant-lead-alert button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-instant-lead-alert button:focus-visible,
+      .uc-instant-lead-alert [tabindex]:focus-visible,
+      .uc-instant-lead-alert[tabindex]:focus-visible,
+      .uc-instant-lead-alert input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-instant-lead-alert input,
+      .uc-instant-lead-alert textarea,
+      .uc-instant-lead-alert select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-instant-lead-alert svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-instant-lead-alert small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-instant-lead-alert *,
+        .uc-instant-lead-alert *:before,
+        .uc-instant-lead-alert *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-instant-lead-alert .cmp,
+      .uc-instant-lead-alert.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-instant-lead-alert .cmp-b,
+      .uc-instant-lead-alert.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-instant-lead-alert .cmp-b[aria-pressed="true"],
+      .uc-instant-lead-alert.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-instant-lead-alert {
+        flex-direction: column;
+      }
+      .uc-instant-lead-alert .la,
+      .uc-instant-lead-alert.la {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .uc-instant-lead-alert .ph,
+      .uc-instant-lead-alert.ph {
+        width: 150px;
+        height: 168px;
+        padding: 8px 7px;
+        border-radius: 24px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        box-shadow: 0 18px 40px #0008;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: hidden;
+      }
+      .uc-instant-lead-alert .sb,
+      .uc-instant-lead-alert.sb {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 6px;
+        font-size: 9px;
+        font-weight: 700;
+      }
+      .uc-instant-lead-alert .dots,
+      .uc-instant-lead-alert.dots {
+        width: 22px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      .uc-instant-lead-alert .feed,
+      .uc-instant-lead-alert.feed {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .uc-instant-lead-alert .card,
+      .uc-instant-lead-alert.card {
+        padding: 7px 8px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 9.5px;
+        line-height: 1.35;
+        animation: uc-instant-lead-alert-laIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-instant-lead-alert-laIn {
+        from {
+          opacity: 0;
+          transform: translateY(-18px) scale(0.97);
+        }
+      }
+      .uc-instant-lead-alert .hd,
+      .uc-instant-lead-alert.hd {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 2px;
+        font-size: 9px;
+        color: var(--mute);
+      }
+      .uc-instant-lead-alert .ic,
+      .uc-instant-lead-alert.ic {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        background: var(--ok);
+        color: #0e1330;
+      }
+      .uc-instant-lead-alert .ic svg,
+      .uc-instant-lead-alert.ic svg {
+        width: 9px;
+        stroke-width: 3;
+      }
+      .uc-instant-lead-alert .hd b,
+      .uc-instant-lead-alert.hd b {
+        color: var(--ink);
+        font-size: 9.5px;
+      }
+      .uc-instant-lead-alert .row b,
+      .uc-instant-lead-alert.row b {
+        font-weight: 650;
+      }
+      .uc-instant-lead-alert .reply,
+      .uc-instant-lead-alert.reply {
+        margin-top: 5px;
+        width: 100%;
+        padding: 4px 0;
+        border-radius: 8px;
+        font-size: 9.5px;
+        font-weight: 650;
+        border-color: transparent;
+        background: var(--ok);
+        color: #0e1330;
+      }
+      .uc-instant-lead-alert .mail,
+      .uc-instant-lead-alert.mail {
+        color: var(--mute);
+      }
+      .uc-instant-lead-alert .mail b,
+      .uc-instant-lead-alert.mail b {
+        color: var(--ink);
+      }
+      .uc-instant-lead-alert .send,
+      .uc-instant-lead-alert.send {
+        padding: 6px 14px;
+        font-size: 11.5px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-instant-lead-alert-laIn {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-instant-lead-alert .card,
+        .uc-instant-lead-alert.card {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-instant-lead-alert">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="la">
+        <div class="ph" aria-label="Owner's phone" role="group">
+          <div class="sb"><span>9:41</span><span class="dots" aria-hidden="true"></span></div>
+          <div class="feed" aria-live="polite"></div>
+        </div>
+        <button type="button" class="send" data-demo>Send a test enquiry</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-instant-lead-alert");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const leads = [
+            ["Website", "Medium", "+91 90000 01234", "Asha"],
+            ["Online store", "Large", "+91 90000 05678", "Ravi"],
+            ["Redesign", "Small", "+91 90000 09012", "Meera"],
+          ];
+          let n = 0;
+          const feed = $(".feed");
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const row = (k, v) => {
+            const p = E("p", "row");
+            p.append(E("b", "", k + ": "), v);
+            return p;
+          };
+          const push = () => {
+            const [need, size, phone, who] = leads[n++ % leads.length];
+            let c;
+            if (s.classList.contains("before")) {
+              c = E("div", "card mail");
+              const h = E("div", "hd");
+              h.append(E("b", "", "Mail"), " · 2 days later");
+              c.append(
+                h,
+                E("p", "", `Website form submission #${4180 + n}`),
+                E("p", "", "Name: " + who + ", Email: …, Company: …, Budget: …, Message: …"),
+              );
+            } else {
+              c = E("div", "card");
+              const h = E("div", "hd");
+              const ic = E("span", "ic");
+              ic.innerHTML =
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+              h.append(ic, E("b", "", "New enquiry"), " · now");
+              const r = E("button", "reply", "Reply to " + who);
+              r.type = "button";
+              r.onclick = () => {
+                r.textContent = "Opening chat…";
+              };
+              c.append(h, row("Need", need), row("Size", size), row("WhatsApp", phone), r);
+            }
+            feed.prepend(c);
+            while (feed.children.length > 2) feed.lastElementChild.remove();
+          };
+          $(".send").onclick = push;
+          push();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                feed.replaceChildren();
+                push();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
