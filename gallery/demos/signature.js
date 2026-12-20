@@ -76,3 +76,87 @@ j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
 
 ui('rubber-band',{h:`<div class="w"><ul>${['Pull me','down or up','past the edge','and let go'].map(t=>`<li>${t}</li>`).join('')}</ul></div>`,c:`.w{width:200px;height:170px;overflow:hidden;border-radius:14px;border:1px solid var(--line);touch-action:none;cursor:grab}ul{list-style:none;padding:6px}li{padding:11px;margin-bottom:6px;border-radius:9px;background:var(--card)}`,
 j:({$})=>{const w=$('.w'),u=$('ul');let y=null,pos=0,at=0;const min=()=>Math.min(0,170-u.offsetHeight);w.onpointerdown=e=>{y=e.clientY;at=pos;u.style.transition='none';w.setPointerCapture(e.pointerId)};w.onpointermove=e=>{if(y===null)return;let p=at+e.clientY-y;const lim=Math.max(min(),Math.min(0,p)),over=p-lim;pos=lim+over/(1+Math.abs(over)/60);u.style.transform=`translateY(${pos}px)`};w.onpointerup=w.onpointercancel=()=>{y=null;pos=Math.max(min(),Math.min(0,pos));u.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';u.style.transform=`translateY(${pos}px)`}}});
+
+/* Original implementation of a pull-cord lamp sign-in, after code_and_craft.dev's "Atelier Pendant".
+   The cord is a real button (Enter and Space work); a labelled Light button in the corner does the same job
+   for people who never find the cord. The form stays readable with the lamp off: the light only adds warmth. */
+ui('pull-cord-lamp',{h:`<div class="room" data-lit="false">
+<div class="pool" aria-hidden="true"></div>
+<div class="rig">
+<i class="wire" aria-hidden="true"></i>
+<div class="cone" aria-hidden="true"></div>
+<svg class="shade" viewBox="0 0 120 48" aria-hidden="true"><rect class="collar" x="53" y="0" width="14" height="10" rx="2"/><path class="dome" d="M12 43 C18 20 38 10 60 10 C82 10 102 20 108 43 Z"/><ellipse class="bulb" cx="60" cy="43" rx="28" ry="4.5"/></svg>
+<button type="button" class="cord" aria-pressed="false" aria-label="Lamp cord"><i></i><b></b></button>
+</div>
+<form class="plate" novalidate aria-labelledby="pl-t">
+<h3 id="pl-t">Sign in</h3>
+<label class="vh" for="pl-e">Email</label><input id="pl-e" type="email" autocomplete="username" placeholder="Email">
+<label class="vh" for="pl-p">Password</label><input id="pl-p" type="password" autocomplete="current-password" placeholder="Password">
+<button class="go-btn">Sign in</button>
+</form>
+<div class="hud-l"><button type="button" class="lt" aria-pressed="false">Light</button></div>
+<div class="hud-r"><button type="button" class="snd" role="switch" aria-checked="false">Sound</button>
+<label class="wm"><span class="vh">Warmth</span><input type="range" min="2200" max="4000" step="100" value="2700"><output>2700K</output></label></div>
+</div>`,
+c:`.room{--wall:#0e0c0a;--plate:#1a1714;--well:#110f0d;--ink:#f3eee6;--mute:#aaa397;--brass:#e3c58f;--glow:rgb(255,167,87);position:relative;width:min(600px,96%);height:210px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#1c1916,var(--wall));color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pool{position:absolute;inset:0;background:radial-gradient(42% 60% at 50% 92%,color-mix(in srgb,var(--glow) 15%,transparent),transparent 72%);opacity:0;transition:opacity .45s ease}
+.rig{position:absolute;left:50%;top:0;width:0;height:0;z-index:1}
+.wire{position:absolute;left:-1px;top:0;width:2px;height:14px;background:#3d362e}
+.shade{position:absolute;top:12px;left:-40px;width:80px;height:32px;overflow:visible}
+.dome{fill:#26221e;stroke:#ffffff1a;stroke-width:1}
+.collar{fill:#b89a66;stroke:none}
+.bulb{fill:#3a332a;stroke:none;transition:fill .3s ease}
+.cone{position:absolute;top:40px;left:-175px;width:350px;height:200px;background:radial-gradient(60% 100% at 50% 0,color-mix(in srgb,var(--glow) 32%,transparent),transparent 78%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:0;transition:opacity .45s ease;pointer-events:none}
+.cord{position:absolute;top:41px;left:-14px;width:28px;height:30px;padding:0;border:0;border-radius:8px;background:none;cursor:grab}
+.cord i,.cord b{position:absolute;left:50%;display:block}
+.cord i{top:0;width:1.5px;height:15px;margin-left:-.75px;background:#7a7063}
+.cord b{top:14px;width:8px;height:12px;margin-left:-4px;border-radius:3px;background:var(--brass)}
+.cord:active i,.cord:active b{transform:translateY(6px)}
+.cord.tug i,.cord.tug b{animation:tug .32s cubic-bezier(.22,1,.36,1)}
+@keyframes tug{40%{transform:translateY(7px)}}
+.plate{position:absolute;left:50%;top:74px;z-index:2;transform:translateX(-50%);width:208px;padding:11px 13px;display:grid;gap:6px;border-radius:14px;background:var(--plate);border:1px solid #ffffff14;box-shadow:0 18px 40px -16px #000c;transition:border-color .45s ease,box-shadow .45s ease}
+.plate h3{font:400 17px/1.1 Georgia,'Times New Roman',serif;color:var(--ink)}
+.plate input{height:23px;padding:0 9px;border-radius:7px;border:1px solid #ffffff1c;background:var(--well);color:var(--ink);font-size:11.5px;outline:none}
+.plate input::placeholder{color:var(--mute)}
+.plate input:focus{border-color:var(--brass)}
+.go-btn{height:25px;padding:0;border:0;border-radius:7px;background:var(--brass);color:#1a150e;font-size:12px;font-weight:600}
+.hud-l,.hud-r{position:absolute;top:10px;display:grid;gap:6px;font:10.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.hud-l{left:12px;justify-items:start}.hud-r{right:12px;justify-items:end}
+.lt,.snd{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:#1f1b17;border:1px solid #ffffff1f;color:var(--ink);font:inherit}
+.lt::before,.snd::before{content:'';width:6px;height:6px;border-radius:50%;background:#5a5247;transition:background .3s ease,box-shadow .3s ease}
+.lt[aria-pressed=true]::before,.snd[aria-checked=true]::before{background:var(--brass);box-shadow:0 0 6px var(--brass)}
+.wm{display:flex;align-items:center;gap:6px}
+.wm input{width:64px;accent-color:var(--brass)}
+.wm output{min-width:38px;text-align:right;color:var(--mute)}
+.room[data-lit=true] .cone,.room[data-lit=true] .pool{opacity:1}
+.room[data-lit=true] .bulb{fill:var(--glow)}
+.room[data-lit=true] .plate{border-color:color-mix(in srgb,var(--glow) 38%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glow) 34%,transparent),0 22px 48px -18px #000e,0 -12px 40px -22px color-mix(in srgb,var(--glow) 45%,transparent)}`,
+j:({$,still})=>{
+  const room=$('.room'),rig=$('.rig'),cord=$('.cord'),lt=$('.lt'),snd=$('.snd'),wm=$('.wm input'),out=$('.wm output');
+  $('.plate').onsubmit=e=>e.preventDefault(); /* demo only: wire this to your auth */
+  /* kelvin to rgb, after Tanner Helland's curve fit of blackbody colours (good from 1000K to 40000K) */
+  const kelvin=k=>{const t=k/100,c=v=>Math.round(Math.max(0,Math.min(255,v)));
+    return `rgb(${c(t<=66?255:329.7*Math.pow(t-60,-.1332))},${c(t<=66?99.47*Math.log(t)-161.12:288.12*Math.pow(t-60,-.0755))},${c(t>=66?255:t<=19?0:138.52*Math.log(t-10)-305.04)})`};
+  const warm=()=>{room.style.setProperty('--glow',kelvin(+wm.value));out.textContent=wm.value+'K';wm.setAttribute('aria-valuetext',wm.value+' kelvin')};
+  wm.oninput=warm;warm();
+  /* sound is off until the person turns it on; the AudioContext is made inside that click (autoplay rules) */
+  let ac=null;
+  const click=on=>{if(snd.getAttribute('aria-checked')!=='true'||!ac)return;
+    const len=.045,buf=ac.createBuffer(1,Math.round(ac.sampleRate*len),ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4); /* a short burst of fading noise */
+    const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    src.buffer=buf;f.type='bandpass';f.frequency.value=on?2600:1800;f.Q.value=2.5;g.gain.value=.22;
+    src.connect(f).connect(g).connect(ac.destination);src.start()};
+  /* a pull sets the lamp swinging: a damped spring that settles in about 1.5s */
+  let raf=0;
+  const swing=()=>{if(still)return;cancelAnimationFrame(raf);const t0=performance.now();
+    const step=n=>{const t=(n-t0)/1000,a=3*Math.exp(-3*t)*Math.sin(t*9);rig.style.transform=`rotate(${a.toFixed(2)}deg)`;
+      if(t<1.5)raf=requestAnimationFrame(step);else rig.style.transform=''};
+    raf=requestAnimationFrame(step)};
+  const set=lit=>{room.dataset.lit=lit;cord.setAttribute('aria-pressed',lit);lt.setAttribute('aria-pressed',lit);click(lit)};
+  cord.onclick=()=>{set(room.dataset.lit!=='true');swing();if(!still)replay(cord,'tug')};
+  lt.onclick=()=>set(room.dataset.lit!=='true');
+  snd.onclick=()=>{const on=snd.getAttribute('aria-checked')!=='true';snd.setAttribute('aria-checked',on);
+    if(on){ac=ac||new AudioContext();ac.resume()}};
+}});
