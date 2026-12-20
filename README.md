@@ -11,7 +11,7 @@ opens that pattern on its own page.
 ## For Claude Code
 
 The `ui-craft` skill is self-contained: `skills/ui-craft/` holds the instructions, a short index,
-catalog files by kind of work (usability and business, components, polish, rules, marketing, colour, phone),
+catalog files by kind of work (usability and business, components, polish, rules, marketing, colour and dark themes, phone),
 porting notes and one readable code file per pattern. Claude reads the index first and then only the
 file the screen needs. Pick one way to install it.
 
@@ -69,7 +69,9 @@ For a project with no design system of its own, this is enough:
    `.claude-plugin/plugin.json`, commit.
 
 ## Accessibility checks
-`tools/contrast.mjs` (run by the build) reads each demo's CSS and checks text and icon contrast. It
+`tools/contrast.mjs` (run by the build) reads each demo's CSS and checks text and icon contrast.
+A rule that only sets custom properties on a class (such as `.x.dk{--bg:#121417}`) counts as a theme,
+and every rule that uses `var()` is checked once per theme. It
 can't see gradients, images, hover-only states or colours set from scripts, so a real-browser check
 with axe is still worth doing after big changes. Accepted exceptions, each with a reason, are in
 `tools/contrast-allow.txt`.

@@ -43,10 +43,11 @@ a{color:#38bdf8}
 <script src="demos/usability.js"></script>
 <script src="demos/polish.js"></script>
 <script src="demos/palettes.js"></script>
+<script src="demos/theming.js"></script>
 <script src="demos/editorial.js"></script>
 <script src="demos/business.js"></script>
 <script>
-const order=['signature','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','palettes','editorial'];
+const order=['signature','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','palettes','theming','editorial'];
 const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
 let cat='all';
 const items=CARDS.slice().sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')||(b.slug==='pull-cord-lamp')-(a.slug==='pull-cord-lamp')).map(c=>{

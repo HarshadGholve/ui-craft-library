@@ -14,7 +14,7 @@ port: box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .06), 0 4px 
 
 Code: `skills/ui-craft/code/layered-shadows.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/polish.js`, block `ui('layered-shadows', ...)`
-Related: [Alpha borders](alpha-borders.md) provides the 1px ring this stack starts with. [Studio light](studio-light-shadow.md) applies the same one-light rule to a hero product, with a contact shadow.
+Related: [Alpha borders](alpha-borders.md) provides the 1px ring this stack starts with. [Studio light](studio-light-shadow.md) applies the same one-light rule to a hero product, with a contact shadow. In a dark theme, shadows barely show: use [Elevation by lightness](elevation-by-lightness.md) instead.
 
 ## Why it works
 

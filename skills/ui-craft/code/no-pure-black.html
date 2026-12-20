@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>No pure black</title>
+    <!--
+  No pure black (theming) from ui-craft-library.
+  Idea: Make the dark page a very dark grey such as #121417, not #000000, so light text is softer and there is room for surfaces to step up.
+  Use: The base (page) colour of any dark theme.
+  Avoid: Pure #000000 pages with pure white text; going so light (around #202328) that dark mode reads as grey.
+  Timing: Not an animation
+  Accessibility: Dark grey still leaves lots of contrast: #E6E8EB on #121417 is 15.03:1 and #A0A6AE is 7.52:1. Black is not needed for legibility.
+  Porting: Use #121417 (or the project's own near-black) as --bg and build surfaces from it. Drop the page-colour slider: it is a gallery control. If the product has an OLED "true black" option, keep it as a separate, opt-in theme.
+  How to reuse: everything is scoped under the class uc-no-pure-black, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgayat5pgPa/
+  Research: https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-no-pure-black {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-no-pure-black {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-no-pure-black * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-no-pure-black {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-no-pure-black button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-no-pure-black button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-no-pure-black button:focus-visible,
+      .uc-no-pure-black [tabindex]:focus-visible,
+      .uc-no-pure-black input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-no-pure-black input,
+      .uc-no-pure-black textarea,
+      .uc-no-pure-black select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-no-pure-black svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-no-pure-black small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-no-pure-black *,
+        .uc-no-pure-black *:before,
+        .uc-no-pure-black *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-no-pure-black .nb {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px;
+      }
+      .uc-no-pure-black .nb-sc {
+        --bg: #121417;
+        --s1: #1c1f24;
+        --tx: #e6e8eb;
+        --tx2: #a0a6ae;
+        width: min(100%, 270px);
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--bg);
+        border: 1px solid #2a3158;
+        transition: background-color 0.2s;
+      }
+      .uc-no-pure-black .nb-card {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--s1);
+        transition: background-color 0.2s;
+      }
+      .uc-no-pure-black .nb-card .nb-k {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--tx2);
+      }
+      .uc-no-pure-black .nb-card .nb-v {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--tx);
+      }
+      .uc-no-pure-black .nb-card .nb-m {
+        font-size: 12px;
+        color: var(--tx2);
+      }
+      .uc-no-pure-black .nb-l {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+      .uc-no-pure-black .nb-l input {
+        width: 130px;
+        accent-color: var(--a);
+      }
+      .uc-no-pure-black .nb-out {
+        min-height: 2.6em;
+        max-width: 290px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--mute);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-no-pure-black">
+      <div class="nb">
+        <div class="nb-sc">
+          <div class="nb-card">
+            <p class="nb-k">Balance</p>
+            <p class="nb-v">$4,210.50</p>
+            <p class="nb-m">Updated just now</p>
+          </div>
+        </div>
+        <label class="nb-l"
+          >Page colour
+          <input type="range" min="0" max="4" step="1" value="2" aria-describedby="nb-out"
+        /></label>
+        <p class="nb-out" id="nb-out" aria-live="polite">
+          #121417 page, #1C1F24 card. Room to step surfaces up.
+        </p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-no-pure-black");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const sc = $(".nb-sc"),
+            r = $("input"),
+            out = $(".nb-out");
+          /* page, card one step up, what it means. Card = page lifted by the same step each time. */
+          const steps = [
+            [
+              "#000000",
+              "#16181C",
+              "Pure black: light text glares (17.1:1 for #E6E8EB, 21:1 for white) and nothing sits below the page, so depth only goes up.",
+            ],
+            ["#0B0C0E", "#16181C", "Almost black: better, still very hard next to bright content."],
+            ["#121417", "#1C1F24", "#121417 page, #1C1F24 card. Room to step surfaces up."],
+            ["#181B1F", "#22262C", "Also fine: a bit softer, a bit less contrast."],
+            [
+              "#202328",
+              "#2A2E35",
+              "Too light: reads as grey, and every lighter surface above it gets washed out.",
+            ],
+          ];
+          const set = () => {
+            const [bg, s1, t] = steps[r.value];
+            sc.style.setProperty("--bg", bg);
+            sc.style.setProperty("--s1", s1);
+            out.textContent = t;
+          };
+          r.oninput = set;
+          set();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

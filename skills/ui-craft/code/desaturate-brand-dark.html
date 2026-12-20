@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Desaturate the brand on dark</title>
+    <!--
+  Desaturate the brand on dark (theming) from ui-craft-library.
+  Idea: Give the brand colour a lighter, less saturated dark-theme value (the reel takes #3D5AFE from 76% to 45% saturation, giving #8C9EFF) so it stops glowing and passes contrast.
+  Use: Primary buttons, links, selected states, chart highlights and focus rings in a dark theme.
+  Avoid: The light theme's vivid brand on a dark surface; desaturating so far that the brand is lost.
+  Timing: Not an animation
+  Accessibility: #3D5AFE as link text on #1C1F24 is 3.22:1 (fails); #8C9EFF is 6.65:1. On a #8C9EFF button, dark text #121417 (7.42:1) passes and white does not, so the label colour changes with the theme (--on-br).
+  Porting: --br #8C9EFF with --on-br #121417 in dark; --br #3D5AFE with --on-br #FFFFFF in light. Drop the saturation slider: it is a gallery control. Keep the hue; change saturation and lightness only.
+  How to reuse: everything is scoped under the class uc-desaturate-brand-dark, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgayat5pgPa/
+  Research: https://design.google/library/material-design-dark-theme https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-desaturate-brand-dark {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-desaturate-brand-dark {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-desaturate-brand-dark * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-desaturate-brand-dark {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-desaturate-brand-dark button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-desaturate-brand-dark button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-desaturate-brand-dark button:focus-visible,
+      .uc-desaturate-brand-dark [tabindex]:focus-visible,
+      .uc-desaturate-brand-dark input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-desaturate-brand-dark input,
+      .uc-desaturate-brand-dark textarea,
+      .uc-desaturate-brand-dark select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-desaturate-brand-dark svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-desaturate-brand-dark small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-desaturate-brand-dark *,
+        .uc-desaturate-brand-dark *:before,
+        .uc-desaturate-brand-dark *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-desaturate-brand-dark .db {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px;
+      }
+      .uc-desaturate-brand-dark .db-sc {
+        --s1: #1c1f24;
+        --tx: #e6e8eb;
+        --tx2: #a0a6ae;
+        --br: #8c9eff;
+        --on-br: #121417;
+        --bar: #30353d;
+        width: min(100%, 270px);
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--s1);
+      }
+      .uc-desaturate-brand-dark .db-sc .db-k {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--tx2);
+      }
+      .uc-desaturate-brand-dark .db-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 44px;
+        margin: 6px 0;
+      }
+      .uc-desaturate-brand-dark .db-bars i {
+        flex: 1;
+        border-radius: 4px 4px 2px 2px;
+        background: var(--bar);
+      }
+      .uc-desaturate-brand-dark .db-bars .db-hi {
+        background: var(--br);
+      }
+      .uc-desaturate-brand-dark .db-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .uc-desaturate-brand-dark .db-sc .db-b {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--br);
+        color: var(--on-br);
+      }
+      .uc-desaturate-brand-dark .db-sc .db-a {
+        padding: 2px 0;
+        border: 0;
+        background: none;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--br);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .uc-desaturate-brand-dark .db-l {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+      .uc-desaturate-brand-dark .db-l input {
+        width: 130px;
+        accent-color: var(--a);
+      }
+      .uc-desaturate-brand-dark .db-out {
+        min-height: 2.6em;
+        max-width: 290px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--mute);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-desaturate-brand-dark">
+      <div class="db">
+        <div class="db-sc">
+          <p class="db-k">Spending this week</p>
+          <div class="db-bars" aria-hidden="true">
+            <i style="height: 40%"></i><i style="height: 65%"></i><i style="height: 30%"></i
+            ><i class="db-hi" style="height: 90%"></i><i style="height: 50%"></i>
+          </div>
+          <p class="db-row">
+            <button type="button" class="db-b">Send money</button
+            ><button type="button" class="db-a">See all</button>
+          </p>
+        </div>
+        <label class="db-l"
+          >Brand saturation
+          <input type="range" min="25" max="76" step="1" value="45" aria-describedby="db-out"
+        /></label>
+        <p class="db-out" id="db-out" aria-live="polite"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-desaturate-brand-dark");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const sc = $(".db-sc"),
+            r = $("input"),
+            out = $(".db-out");
+          /* HSB with the reel's hue and full brightness: 45% gives #8C9EFF, 76% is about the light-theme brand #3D5AFE. */
+          const H = 230.9;
+          const hsv = (h, s, v) => {
+            const f = (n) => {
+              const k = (n + h / 60) % 6;
+              return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+            };
+            return [f(5), f(3), f(1)];
+          };
+          const hex = (c) =>
+            "#" +
+            c
+              .map((x) =>
+                Math.round(x * 255)
+                  .toString(16)
+                  .padStart(2, "0"),
+              )
+              .join("")
+              .toUpperCase();
+          const lum = (c) =>
+            c
+              .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+              .reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+          const cr = (a, b) => {
+            const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+            return (x + 0.05) / (y + 0.05);
+          };
+          const S1 = [28, 31, 36].map((x) => x / 255),
+            DK = [18, 20, 23].map((x) => x / 255),
+            W = [1, 1, 1];
+          const set = () => {
+            const c = hsv(H, r.value / 100, 1),
+              onDark = cr(c, DK),
+              onW = cr(c, W),
+              link = cr(c, S1);
+            sc.style.setProperty("--br", hex(c));
+            sc.style.setProperty("--on-br", onW >= onDark ? "#FFFFFF" : "#121417");
+            out.textContent =
+              `${hex(c)}: link on card ${link.toFixed(1)}:1 ${link >= 4.5 ? "(passes)" : "(fails 4.5:1)"}, button label ${Math.max(onW, onDark).toFixed(1)}:1` +
+              (r.value >= 70 ? ". Vivid enough to vibrate on dark." : "");
+          };
+          r.oninput = set;
+          set();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

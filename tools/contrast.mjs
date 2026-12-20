@@ -118,14 +118,21 @@ let failures = 0, checked = 0;
 const report = [];
 for (const [slug, d] of Object.entries(ctx.UI)) {
   const rs = rules(d.c || '');
-  const local = { ...tokens };
-  for (const r of rs) if (/^(\.s|:host)$/.test(r.sel)) for (const [k, v] of Object.entries(r.d)) if (k.startsWith('--')) local[k] = v;
+  const stage = { ...tokens };
+  for (const r of rs) if (/^(\.s|:host)$/.test(r.sel)) for (const [k, v] of Object.entries(r.d)) if (k.startsWith('--')) stage[k] = v;
+  /* Theme rules: a rule that sets only custom properties on a class, such as .x-sc.dk{--bg:#121417},
+     is a theme. Rules that use var() are checked once with the shared tokens and once per theme. */
+  const themes = rs.filter(r => !/^(\.s|:host)$/.test(r.sel) && !/\.before|print|reduced/.test(r.sel + r.media)
+    && Object.keys(r.d).length && Object.keys(r.d).every(k => k.startsWith('--')));
+  for (const theme of [null, ...themes]) {
+  const local = { ...stage, ...(theme ? theme.d : {}) };
   const resolve = (v, own) => {
     for (let n = 0; n < 5 && /var\(/.test(v); n++)
       v = v.replace(/var\((--[\w-]+)(?:,\s*([^)]+))?\)/g, (_, name, fb) => own[name] ?? local[name] ?? fb ?? 'unknown');
     return v;
   };
   for (const r of rs) {
+    if (theme && !/var\(/.test(Object.values(r.d).join(';'))) continue;
     if (/print|prefers-reduced-motion|prefers-color-scheme:\s*light/.test(r.media)) continue;
     if (/\.before|:disabled|\[disabled|aria-disabled|\[data-demo|\.cmp|\.rp\b|::placeholder|::selection/.test(r.sel)) continue;
     const own = Object.fromEntries(Object.entries(r.d).filter(([k]) => k.startsWith('--')));
@@ -155,10 +162,11 @@ for (const [slug, d] of Object.entries(ctx.UI)) {
       checked++;
       if (cr + 1e-9 < need && !allow.has(`${slug} ${r.sel}`)) {
         failures++;
-        report.push(`${slug}  ${r.sel}  ${f} on ${bg}  ${cr.toFixed(2)}:1 (needs ${need}:1)`);
+        report.push(`${slug}  ${r.sel}${theme ? ` (theme ${theme.sel})` : ''}  ${f} on ${bg}  ${cr.toFixed(2)}:1 (needs ${need}:1)`);
         break;
       }
     }
+  }
   }
 }
 if (report.length) console.log(report.join('\n'));
