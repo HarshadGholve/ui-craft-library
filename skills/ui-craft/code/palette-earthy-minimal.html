@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Earthy minimal</title>
+    <!--
+  Earthy minimal (palettes) from ui-craft-library.
+  Idea: Forest green text on warm off-white, sand for surfaces, sage for secondary details and one terracotta accent for the call to action.
+  Use: Interiors and architecture, food and hospitality, wellness, lifestyle and craft brands, portfolios.
+  Avoid: Sage #6B7F5B for small text (4.03:1, large text only), white labels on terracotta #C96F4F (3.58:1) and terracotta on sage (1.22:1).
+  Timing: Not an animation
+  Accessibility: Text: #2E3A2F on #F8F6EE (11.01:1) and on sand #D9C9B2 (7.35:1). Sage passes only at 24px or 18.66px bold. Terracotta passes as an icon (3.31:1 on the page) but needs a darker step under white text.
+  Porting: Forest is --ink, off-white is --bg, sand is --card or a chip, terracotta is --a with the darker #B95A39 under white labels, sage is a large-text or icon colour. Keep terracotta to one or two things per screen.
+  How to reuse: everything is scoped under the class uc-palette-earthy-minimal, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/p/DgVUDPPEysa/
+  Research: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-palette-earthy-minimal {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-palette-earthy-minimal {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-palette-earthy-minimal * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-palette-earthy-minimal {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-palette-earthy-minimal button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-palette-earthy-minimal button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-palette-earthy-minimal button:focus-visible,
+      .uc-palette-earthy-minimal [tabindex]:focus-visible,
+      .uc-palette-earthy-minimal input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-palette-earthy-minimal input,
+      .uc-palette-earthy-minimal textarea,
+      .uc-palette-earthy-minimal select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-palette-earthy-minimal svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-palette-earthy-minimal small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-palette-earthy-minimal *,
+        .uc-palette-earthy-minimal *:before,
+        .uc-palette-earthy-minimal *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-palette-earthy-minimal .pl {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 14px;
+        background: #f8f6ee;
+        color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl :focus-visible {
+        outline-color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl-ui {
+        position: relative;
+        padding: 8px 12px 8px 16px;
+        border-radius: 12px;
+        border: 1px solid #d9c9b2;
+      }
+      .uc-palette-earthy-minimal .pl-bar {
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        border-radius: 2px;
+        background: #c96f4f;
+      }
+      .uc-palette-earthy-minimal .pl .pl-k {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #637655;
+      }
+      .uc-palette-earthy-minimal .pl .pl-h {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl .pl-t {
+        font-size: 12px;
+        color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .uc-palette-earthy-minimal .pl .pl-btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #b95a39;
+        color: #ffffff;
+      }
+      .uc-palette-earthy-minimal .pl .pl-chip {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #d9c9b2;
+        color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl-sw {
+        list-style: none;
+        display: flex;
+        gap: 6px;
+      }
+      .uc-palette-earthy-minimal .pl .pl-b {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 2px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+      }
+      .uc-palette-earthy-minimal .pl-b i {
+        width: 34px;
+        height: 22px;
+        border-radius: 7px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      }
+      .uc-palette-earthy-minimal .pl-b[aria-pressed="true"] i {
+        box-shadow:
+          inset 0 0 0 1px rgb(0 0 0 / 0.12),
+          0 0 0 2px #f8f6ee,
+          0 0 0 4px #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl .pl-b span {
+        font:
+          10px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: #2e3a2f;
+      }
+      .uc-palette-earthy-minimal .pl .pl-out {
+        min-height: 2.6em;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #2e3a2f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-palette-earthy-minimal">
+      <div class="pl">
+        <div class="pl-ui">
+          <i class="pl-bar"></i>
+          <p class="pl-k">STUDIO</p>
+          <h3 class="pl-h">Made by hand</h3>
+          <p class="pl-t">Forest, sage, sand and clay.</p>
+          <p class="pl-row">
+            <button type="button" class="pl-btn">Book a visit</button
+            ><span class="pl-chip">Pune</span>
+          </p>
+        </div>
+        <ul class="pl-sw" aria-label="Swatches">
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#2E3A2F Primary: text-safe with white (11.92:1)"
+            >
+              <i style="background: #2e3a2f"></i><span>2E3A2F</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#6B7F5B Secondary: icons and large text only (best pair white, 4.36:1)"
+            >
+              <i style="background: #6b7f5b"></i><span>6B7F5B</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#D9C9B2 Tertiary: text-safe with #2E3A2F (7.35:1)"
+            >
+              <i style="background: #d9c9b2"></i><span>D9C9B2</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#C96F4F Accent: icons and large text only (best pair white, 3.58:1)"
+            >
+              <i style="background: #c96f4f"></i><span>C96F4F</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#F8F6EE Background: text-safe with #2E3A2F (11.01:1)"
+            >
+              <i style="background: #f8f6ee"></i><span>F8F6EE</span>
+            </button>
+          </li>
+        </ul>
+        <p class="pl-out" aria-live="polite">Tap a swatch</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-palette-earthy-minimal");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const out = $(".pl-out");
+          $$(".pl-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$(".pl-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                out.textContent = b.dataset.n;
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

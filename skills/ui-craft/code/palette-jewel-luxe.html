@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jewel and gold</title>
+    <!--
+  Jewel and gold (palettes) from ui-craft-library.
+  Idea: Cream paper, deep bottle green and plum, charcoal, and a brushed gold used like foil: thin lines, small marks, text on the dark colours.
+  Use: Premium plans and memberships, restaurants and hotels, invitations, jewellery and fashion, high-end portfolios.
+  Avoid: Gold text on cream (2.24:1) or on white (2.83:1), green next to plum or charcoal as text pairs (about 1.1:1), and more than a touch of gold.
+  Timing: Not an animation
+  Accessibility: Text: green, plum or charcoal on cream (10.15 to 12.24:1); cream on any of the three darks; gold on charcoal (5.48:1), on green (4.79:1) and on plum (4.54:1, just). Gold on the light colours is for decoration only.
+  Porting: Cream is --bg, green is --ink, plum is --a with cream --on-a, charcoal is a dark --card, gold is decoration and the text colour on dark cards. These hex values were sampled from a screenshot, so match them by eye to your own brand before you use them.
+  How to reuse: everything is scoped under the class uc-palette-jewel-luxe, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/p/DgVUDPPEysa/
+  Research: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-palette-jewel-luxe {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-palette-jewel-luxe {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-palette-jewel-luxe * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-palette-jewel-luxe {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-palette-jewel-luxe button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-palette-jewel-luxe button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-palette-jewel-luxe button:focus-visible,
+      .uc-palette-jewel-luxe [tabindex]:focus-visible,
+      .uc-palette-jewel-luxe input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-palette-jewel-luxe input,
+      .uc-palette-jewel-luxe textarea,
+      .uc-palette-jewel-luxe select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-palette-jewel-luxe svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-palette-jewel-luxe small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-palette-jewel-luxe *,
+        .uc-palette-jewel-luxe *:before,
+        .uc-palette-jewel-luxe *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-palette-jewel-luxe .pl {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 14px;
+        background: #e9e4d9;
+        color: #23312c;
+      }
+      .uc-palette-jewel-luxe .pl :focus-visible {
+        outline-color: #23312c;
+      }
+      .uc-palette-jewel-luxe .pl-ui {
+        position: relative;
+        padding: 8px 12px 8px 16px;
+        border-radius: 12px;
+        border: 1px solid #b49560;
+      }
+      .uc-palette-jewel-luxe .pl-bar {
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        border-radius: 2px;
+        background: #b49560;
+      }
+      .uc-palette-jewel-luxe .pl .pl-k {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #561f2e;
+      }
+      .uc-palette-jewel-luxe .pl .pl-h {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #23312c;
+      }
+      .uc-palette-jewel-luxe .pl .pl-t {
+        font-size: 12px;
+        color: #23312c;
+      }
+      .uc-palette-jewel-luxe .pl-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .uc-palette-jewel-luxe .pl .pl-btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #561f2e;
+        color: #e9e4d9;
+      }
+      .uc-palette-jewel-luxe .pl .pl-chip {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #242424;
+        color: #b49560;
+      }
+      .uc-palette-jewel-luxe .pl-sw {
+        list-style: none;
+        display: flex;
+        gap: 6px;
+      }
+      .uc-palette-jewel-luxe .pl .pl-b {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 2px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+      }
+      .uc-palette-jewel-luxe .pl-b i {
+        width: 34px;
+        height: 22px;
+        border-radius: 7px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      }
+      .uc-palette-jewel-luxe .pl-b[aria-pressed="true"] i {
+        box-shadow:
+          inset 0 0 0 1px rgb(0 0 0 / 0.12),
+          0 0 0 2px #e9e4d9,
+          0 0 0 4px #23312c;
+      }
+      .uc-palette-jewel-luxe .pl .pl-b span {
+        font:
+          10px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: #23312c;
+      }
+      .uc-palette-jewel-luxe .pl .pl-out {
+        min-height: 2.6em;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #23312c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-palette-jewel-luxe">
+      <div class="pl">
+        <div class="pl-ui">
+          <i class="pl-bar"></i>
+          <p class="pl-k">RESERVE</p>
+          <h3 class="pl-h">Private table</h3>
+          <p class="pl-t">Cream, bottle green, plum, gold.</p>
+          <p class="pl-row">
+            <button type="button" class="pl-btn">Reserve</button
+            ><span class="pl-chip">Members</span>
+          </p>
+        </div>
+        <ul class="pl-sw" aria-label="Swatches">
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#B49560 Gold: text-safe with #242424 (5.48:1), sampled"
+            >
+              <i style="background: #b49560"></i><span>B49560</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#E9E4D9 Cream: text-safe with #242424 (12.24:1), sampled"
+            >
+              <i style="background: #e9e4d9"></i><span>E9E4D9</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#23312C Bottle green: text-safe with white (13.57:1), sampled"
+            >
+              <i style="background: #23312c"></i><span>23312C</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#561F2E Plum: text-safe with white (12.87:1), sampled"
+            >
+              <i style="background: #561f2e"></i><span>561F2E</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#242424 Charcoal: text-safe with white (15.52:1), sampled"
+            >
+              <i style="background: #242424"></i><span>242424</span>
+            </button>
+          </li>
+        </ul>
+        <p class="pl-out" aria-live="polite">Tap a swatch</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-palette-jewel-luxe");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const out = $(".pl-out");
+          $$(".pl-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$(".pl-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                out.textContent = b.dataset.n;
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

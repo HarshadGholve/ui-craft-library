@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: A lookup shelf of 133 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
+description: A lookup shelf of 139 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft
@@ -25,6 +25,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
 - `catalog/polish.md`: small visual details for any screen (tabular numbers, concentric radius, origin-aware popovers and so on).
 - `catalog/rules.md`: motion principles and UX laws (Fitts, Hick, peak-end and so on). Guidance, not components.
 - `catalog/marketing.md`: signature moments and editorial art direction for landing pages, heroes and portfolios.
+- `catalog/colour.md`: ready-made palettes, each with the colour pairs that pass contrast and darker text-safe steps. Only for a project with no colours of its own.
 - `catalog/phone.md`: the entries that matter most on touch screens, copied from the files above.
 - `code/<slug>.html`: one standalone file per pattern. It opens in a browser as is. Its CSS is scoped under `.uc-<slug>` and its keyframe names are prefixed, so it does not restyle the rest of a page.
 - `porting.md`: React and Tailwind notes, a light-theme value set for the shared tokens, and how to build text safely.
@@ -38,6 +39,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
    - **Signature** patterns can carry a screen: at most one per screen, and only where the project allows that kind of motion. When the user asks for something calm, keep it small or skip it.
    - **Rules** entries (motion and principles) are things to apply, not components. Their demos show Before and After side by side: take only the After.
    - **Usability**, **business** and **polish** entries have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Palettes** are starting colours, never a replacement for the project's tokens. Use only the pairs the entry lists as safe for text, and the darker steps where it gives them.
    - **Editorial** entries are art direction for marketing pages. Start with **AI design tells** as a checklist. Don't use them in office or business software unless asked.
 4. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting").
 5. Check keyboard use, visible focus, contrast (4.5:1 for text, 3:1 for icons, input borders and focus rings), touch targets and `prefers-reduced-motion` before calling it done.
