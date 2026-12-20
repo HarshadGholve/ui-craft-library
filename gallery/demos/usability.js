@@ -171,17 +171,27 @@ else{same.forEach(r=>r.hidden=false);void tbl.offsetWidth;tbl.classList.remove('
 sw.onclick=()=>set(sw.getAttribute('aria-checked')!=='true');
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));set(false);sr.textContent=''})}});
 
-ui('password-rules',{h:`${CMP}<form class="form" novalidate><label class="lbl" for="pw-in">Create password</label><div class="wrap"><input class="inp" id="pw-in" type="password" autocomplete="new-password" value="shopper1" aria-describedby="pw-rules pw-msg"><button type="button" class="eye" aria-pressed="false" aria-label="Show password">Show</button></div><ul class="rules" id="pw-rules"><li data-r="len"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>At least 8 characters<span class="sr st"></span></li><li data-r="num"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>One number<span class="sr st"></span></li><li data-r="sym"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>One symbol<span class="sr st"></span></li></ul><p class="msg" id="pw-msg" aria-live="polite"></p><button class="go">Create account</button></form>`,
+/* Rules follow NIST SP 800-63B-4: length and a check against common and breached passwords, no character-mix rules.
+   The strength meter is guidance only; the toy estimate here stands in for a real estimator such as zxcvbn. */
+ui('password-rules',{h:`${CMP}<form class="form" novalidate><label class="lbl" for="pw-in">Create password</label><div class="wrap"><input class="inp" id="pw-in" type="password" autocomplete="new-password" value="shopper1" aria-describedby="pw-rules pw-str pw-msg"><button type="button" class="eye" aria-pressed="false" aria-label="Show password">Show</button></div><ul class="rules" id="pw-rules"><li data-r="len"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>15 or more characters<span class="sr st"></span></li><li data-r="common"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>Not a common password<span class="sr st"></span></li></ul><div class="str"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="pw-str">Strength: too weak</span></div><p class="msg" id="pw-msg" aria-live="polite"></p><button class="go">Create account</button></form>`,
 c:`${CMPC}.form{width:min(240px,84%);display:grid;gap:6px;margin-top:12px}.lbl{font-size:12px;font-weight:600}.wrap{position:relative}
 .inp{width:100%;padding:9px 58px 9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}.inp[aria-invalid=true]{border-color:#ff6b6b}.ok .inp{border-color:var(--ok)}
 .eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:3px 8px;border-radius:7px;font-size:10.5px}
 .rules{list-style:none;display:grid;gap:3px;font-size:11px;color:var(--mute)}.rules li{display:flex;align-items:center;gap:6px;transition:color .2s}.rules svg{width:13px;height:13px;stroke-width:1.6}.rules circle{transition:fill .2s,stroke .2s}.rules path{stroke:#0a0d1f;stroke-dasharray:10;stroke-dashoffset:10;transition:stroke-dashoffset .25s ease-out}
 .rules .met{color:var(--ok)}.met circle{fill:var(--ok);stroke:var(--ok)}.met path{stroke-dashoffset:0}
-.msg{min-height:15px;font-size:11px;color:#ff8a8a}.ok .msg{color:var(--ok)}.go{padding:9px;border:0;border-radius:10px;background:var(--a);color:#fff;font-weight:600}
-.before .rules{display:none}`,
-j:({s,$,$$})=>{const inp=$('.inp'),msg=$('.msg'),form=$('.form'),eye=$('.eye');let tried=false;
-const tests={len:v=>v.length>=8,num:v=>/\d/.test(v),sym:v=>/[^A-Za-z0-9\s]/.test(v)},fix={len:'Use at least 8 characters.',num:'Add one number.',sym:'Add one symbol, like ! or #.'};
-const check=()=>{const miss=[];$$('.rules li').forEach(li=>{const k=li.dataset.r,ok=tests[k](inp.value);li.classList.toggle('met',ok);li.querySelector('.st').textContent=ok?', done':', not yet';if(!ok)miss.push(k)});return miss};
+.str{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--mute)}.bars{display:flex;gap:3px;flex:1}.bars i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}
+.s1 .bars i:nth-child(1){background:#ff8a8a}.s2 .bars i:nth-child(-n+2){background:var(--warm)}.s3 .bars i{background:var(--ok)}
+.msg{min-height:15px;font-size:11px;color:#ff8a8a}.ok .msg{color:var(--ok)}.go{padding:9px;border:0;border-radius:10px;background:var(--a);color:var(--on-a);font-weight:600}
+.before .rules,.before .str{display:none}`,
+j:({s,$,$$})=>{const inp=$('.inp'),msg=$('.msg'),form=$('.form'),eye=$('.eye'),str=$('.str'),lab=$('#pw-str');let tried=false;
+/* demo list only: on a real site, check the whole password on the server against a large breached-password list */
+const COMMON=['password','password1','password123','12345678','123456789','1234567890','qwerty123','iloveyou','letmein123','welcome123','passw0rd'];
+const common=v=>COMMON.includes(v.toLowerCase());
+const tests={len:v=>v.length>=15,common:v=>v.length>0&&!common(v)},fix={len:'Use 15 or more characters. A short phrase is easier to remember.',common:'That one is too common. Try a phrase only you would use.'};
+/* toy estimate: length does most of the work, many different characters adds a little */
+const score=v=>{if(v.length<8||common(v))return 0;let n=v.length>=15?2:1;if(v.length>=20||new Set(v).size>=12)n++;return Math.min(n,3)};
+const check=()=>{const miss=[];$$('.rules li').forEach(li=>{const k=li.dataset.r,ok=tests[k](inp.value);li.classList.toggle('met',ok);li.querySelector('.st').textContent=ok?', done':', not yet';if(!ok)miss.push(k)});
+const n=score(inp.value);str.className='str s'+n;lab.textContent='Strength: '+['too weak','weak','good','strong'][n];return miss};
 const report=()=>{const miss=check(),before=s.classList.contains('before');inp.setAttribute('aria-invalid',miss.length>0);form.classList.toggle('ok',!miss.length);msg.textContent=miss.length?(before?"Password doesn't meet requirements.":fix[miss[0]]):'Account created.';return!miss.length};
 inp.oninput=()=>{tried?report():check()};
 form.onsubmit=e=>{e.preventDefault();tried=true;if(!report())inp.focus()};
@@ -259,5 +269,60 @@ c:`${CMPC}.dev{width:var(--w,150px);height:150px;margin-top:-14px;padding:8px;bo
 j:({s,$,$$})=>{const dev=$('.dev'),r=$('.wd input');
 r.oninput=()=>dev.style.setProperty('--w',r.value+'px');/* demo only: resizes the fake phone */
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));dev.scrollTop=dev.scrollLeft=0})}});
+
+/* Original implementation: one form with two modes. Switching mode changes the heading text, the button,
+   the name field and, most important, the password field's autocomplete, so password managers fill the
+   saved password on sign-in and offer a new one on sign-up. */
+ui('auth-mode-switch',{h:`<div class="am">
+<div class="tabs" role="tablist" aria-label="Account"><button type="button" role="tab" id="am-ti" aria-selected="true" aria-controls="am-pn">Sign in</button><button type="button" role="tab" id="am-tu" aria-selected="false" aria-controls="am-pn" tabindex="-1">Create account</button></div>
+<div id="am-pn" role="tabpanel" aria-labelledby="am-ti"><form class="form" novalidate>
+<div class="fld nm" hidden><label for="am-n">Name</label><input class="inp" id="am-n" autocomplete="name" aria-describedby="am-m"></div>
+<div class="fld"><label for="am-e">Email</label><input class="inp" id="am-e" type="email" autocomplete="username" required aria-describedby="am-m"></div>
+<div class="fld"><label for="am-pw"><span>Password</span><span class="req" id="am-r" hidden>15+ characters</span></label><div class="pw"><input class="inp" id="am-pw" type="password" autocomplete="current-password" required aria-describedby="am-m"><button type="button" class="eye" aria-pressed="false" aria-label="Show password as plain text. Warning: this will display your password on the screen.">Show</button></div></div>
+<button class="go">Sign in</button>
+<p class="foot"><span class="msg" id="am-m" role="status"></span><code class="hint" data-demo aria-hidden="true">autocomplete="<span>current-password</span>"</code></p>
+</form></div></div>`,
+c:`.am{width:min(240px,86%);display:grid;gap:7px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:10px;border:1px solid var(--line);background:#0e1226}
+.tabs button{border:0;background:none;padding:4px 6px;border-radius:7px;font-size:11.5px;color:var(--mute)}
+.tabs [aria-selected=true]{background:var(--card);color:var(--ink)}
+.form{display:grid;gap:5px}
+.fld{display:grid;gap:2px}
+.fld label{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600}
+.req{font-weight:400;color:var(--mute)}
+.inp{width:100%;height:24px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:11.5px;outline:none}
+.inp:focus{border-color:var(--a)}
+.inp[aria-invalid=true]{border-color:#ff6b6b}
+.pw{position:relative}.pw .inp{padding-right:46px}
+.eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);padding:1px 7px;border-radius:5px;font-size:10px}
+.go{margin-top:2px;height:26px;padding:0;border:0;border-radius:8px;background:var(--a);color:var(--on-a);font-weight:600;font-size:12px}
+.foot{min-height:13px;font-size:10.5px}
+.msg{color:#ff8a8a}.ok .msg{color:var(--ok)}
+.msg:not(:empty)+.hint{display:none}
+.hint{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.hint span{color:var(--a-ink)}`,
+j:({$,$$})=>{
+  const tabs=$$('[role=tab]'),panel=$('[role=tabpanel]'),form=$('.form'),nm=$('.nm'),name=$('#am-n'),email=$('#am-e'),pw=$('#am-pw'),eye=$('.eye'),req=$('#am-r'),go=$('.go'),msg=$('.msg'),hint=$('.hint span');
+  let up=false;
+  const hide=()=>{pw.type='password';eye.setAttribute('aria-pressed','false');eye.textContent='Show'};
+  const clear=()=>{$$('.inp').forEach(i=>i.removeAttribute('aria-invalid'));msg.textContent='';form.classList.remove('ok')};
+  const setMode=next=>{up=next;
+    tabs.forEach((t,i)=>{const sel=(i===1)===up;t.setAttribute('aria-selected',sel);t.tabIndex=sel?0:-1});
+    panel.setAttribute('aria-labelledby',up?'am-tu':'am-ti');
+    nm.hidden=!up;req.hidden=!up;
+    pw.autocomplete=up?'new-password':'current-password';hint.textContent=pw.autocomplete;
+    go.textContent=up?'Create account':'Sign in';hide();clear()};
+  tabs.forEach((t,i)=>{t.onclick=()=>setMode(i===1);
+    t.onkeydown=e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const j=1-i;setMode(j===1);tabs[j].focus()}});
+  eye.onclick=()=>{const show=pw.type==='password';pw.type=show?'text':'password';eye.setAttribute('aria-pressed',show);eye.textContent=show?'Hide':'Show'};
+  $$('.inp').forEach(i=>i.oninput=()=>{i.removeAttribute('aria-invalid');if(!$$('.inp[aria-invalid=true]').length)msg.textContent=''});
+  form.onsubmit=e=>{e.preventDefault();clear(); /* demo only: send to your auth here, and check the password against a breached list on the server */
+    const bad=[];
+    if(up&&!name.value.trim())bad.push([name,'Add your name.']);
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))bad.push([email,'Check your email, like name@example.com.']);
+    if(up?pw.value.length<15:!pw.value)bad.push([pw,up?'Use 15 or more characters. A short phrase works.':'Enter your password.']);
+    if(bad.length){bad.forEach(([i])=>i.setAttribute('aria-invalid','true'));msg.textContent=bad[0][1];bad[0][0].focus();return}
+    form.classList.add('ok');msg.textContent=up?'Account created (demo).':'Signed in (demo).'};
+}});
 
 }

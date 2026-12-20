@@ -41,3 +41,49 @@ j:({$})=>$('button').onclick=e=>replay(e.currentTarget)});
 ui('unlock',{h:`<button aria-label="Unlock"><svg width="44" viewBox="0 0 24 24"><path class="h" d="M8 11V7a4 4 0 018 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></button>`,
 c:`button{padding:16px;border-radius:18px;transition:.35s}.h{transition:.35s cubic-bezier(.3,1.8,.5,1);transform-origin:16px 11px}.on{color:var(--ok);border-color:var(--ok)}.on .h{transform:translateY(-3px) rotate(28deg)}`,
 j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
+
+/* Original implementation: every sound is made in the browser with the Web Audio API (no files), starts off,
+   and only ever repeats what the screen already shows. */
+ui('opt-in-ui-sound',{h:`<div class="sd">
+<button type="button" class="sw" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span>Sound</button>
+<label class="vol">Volume <input type="range" min="0" max="100" value="40"></label>
+<div class="pads"><button type="button" data-s="tap">Tap</button><button type="button" data-s="done">Done</button><button type="button" data-s="oops">Error</button></div>
+<p class="note" role="status">Sound is off. Every action still shows on screen.</p>
+</div>`,
+c:`.sd{display:grid;gap:12px;justify-items:center}
+.sw{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px}
+.knob{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line);transition:background .2s ease}
+.knob::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.sw[aria-checked=true] .knob{background:var(--a)}
+.sw[aria-checked=true] .knob::after{transform:translateX(14px)}
+.vol{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.vol input{width:110px;accent-color:var(--a)}
+.pads{display:flex;gap:8px}
+.pads button{min-width:64px}
+.pads .hit{animation:hit .3s cubic-bezier(.22,1,.36,1)}
+@keyframes hit{from{transform:scale(.94)}}
+.pads .ok{border-color:var(--ok)}
+.pads .bad{border-color:#ff8a8a}
+.note{max-width:240px;min-height:30px;font-size:11.5px;text-align:center;color:var(--mute)}`,
+j:({$,$$,still})=>{
+  const sw=$('.sw'),vol=$('.vol input'),note=$('.note');
+  let ac=null;
+  const on=()=>sw.getAttribute('aria-checked')==='true';
+  /* one note: a sine or triangle wave with a 5ms attack and a quick exponential fade */
+  const note1=(freq,at,dur,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain(),peak=.3*vol.value/100;
+    o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(peak,at+.005);
+    g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+dur+.02)};
+  const tick=at=>{const len=.035,buf=ac.createBuffer(1,Math.round(ac.sampleRate*len),ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=2200;f.Q.value=2;
+    g.gain.value=.5*vol.value/100;s.connect(f).connect(g).connect(ac.destination);s.start(at)};
+  const play={tap:t=>tick(t),done:t=>{note1(660,t,.09);note1(990,t+.08,.14)},oops:t=>{note1(330,t,.11,'triangle');note1(247,t+.1,.16,'triangle')}};
+  sw.onclick=()=>{const next=!on();sw.setAttribute('aria-checked',next);
+    if(next){ac=ac||new AudioContext();ac.resume()} /* created inside the click, so the browser lets it play */
+    note.textContent=next?'Sound is on. Short and quiet, never the only signal.':'Sound is off. Every action still shows on screen.'};
+  $$('.pads button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
+    $$('.pads button').forEach(x=>x.classList.remove('ok','bad'));
+    if(k==='done')b.classList.add('ok');if(k==='oops')b.classList.add('bad');
+    if(!still)replay(b,'hit');
+    if(on()&&ac)play[k](ac.currentTime)});
+}});

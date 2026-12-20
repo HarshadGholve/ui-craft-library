@@ -58,6 +58,19 @@ window.CARDS=[
 "timing": "Wind-up 150-200ms, move 350-500ms"
 },
 {
+"name": "Sign in and sign up in one form",
+"slug": "auth-mode-switch",
+"category": "usability",
+"sources": "https://www.instagram.com/p/Dg-dNYWFALa/",
+"idea": "Two tabs switch one form between Sign in and Create account, and the switch changes everything a browser and a password manager rely on, not just the heading.",
+"use": "A single auth page or dialog where people often land on the wrong mode.",
+"avoid": "Hiding the mode switch, or reusing one password field without changing its autocomplete; long sign-up forms (give those their own page).",
+"timing": "Instant; no animation needed",
+"refs": "https://web.dev/articles/sign-in-form-best-practices https://web.dev/articles/sign-up-form-best-practices https://pages.nist.gov/800-63-4/sp800-63b.html",
+"a11y": "Tabs use role=\"tablist\", \"tab\" and \"tabpanel\" with aria-selected, roving tabindex and arrow keys. Labels sit above the inputs. Errors set aria-invalid, focus the first bad field and are announced in a role=\"status\" line. The Show password button says it will display the password.",
+"port": "Port the form and the setMode function; drop the autocomplete hint (data-demo). Keep autocomplete=\"username\" on the email field in both modes, and switch the password between current-password and new-password. Check the new password against a breached list on the server."
+},
+{
 "name": "Autosave status",
 "slug": "autosave-status",
 "category": "business",
@@ -875,6 +888,19 @@ window.CARDS=[
 "a11y": "Decorative unless it is a control; as a control it needs a button role and a label."
 },
 {
+"name": "Opt-in UI sound",
+"slug": "opt-in-ui-sound",
+"category": "feedback",
+"sources": "https://www.instagram.com/p/Dg-dNYWFALa/",
+"idea": "Tiny sounds made in the browser (a click, a rising two-note done, a falling error) that stay off until the person turns them on, and only repeat what the screen already shows.",
+"use": "Playful products, creative tools, games, and one signature moment such as a lamp switch or a toggle.",
+"avoid": "Business tools used all day, shared offices, sound as the only signal, sound on page load, background music.",
+"timing": "30 to 150ms per sound, peak gain about 0.3 or less",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html https://learn.microsoft.com/en-us/windows/win32/uxguide/vis-sound",
+"a11y": "Off by default behind a labelled switch (role=\"switch\", aria-checked) with a volume control. Every sound has a visual twin, so deaf and muted users miss nothing. Nothing longer than 3 seconds plays by itself (WCAG 1.4.2). Remember the choice.",
+"port": "Copy the switch and the play functions. Create the AudioContext inside the click that turns sound on (browsers block it otherwise). Save the choice in localStorage. Keep each sound under about 150ms and quiet; test on laptop speakers and headphones."
+},
+{
 "name": "Optical centering",
 "slug": "optical-centering",
 "category": "polish",
@@ -918,13 +944,14 @@ window.CARDS=[
 "name": "Show password rules upfront",
 "slug": "password-rules",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
-"idea": "The rules sit under the field from the start and tick off as the person types, so the first try can succeed.",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/p/Dg-dNYWFALa/",
+"idea": "The rules sit under the field from the start and tick off as the person types, so the first try can succeed; a short strength meter adds guidance without adding rules.",
 "use": "Sign-up, password change and any field with format rules.",
-"avoid": "Rules that only appear in an error after submit, or rules hidden in a tooltip.",
-"timing": "Tick fills and draws in 250ms per rule",
-"a11y": "Tie the list to the input with aria-describedby, give each rule a hidden done / not yet text, and put the submit result in a polite live region. Offer a Show password button with aria-pressed.",
-"port": "Port only the After state: drop the data-demo switch and the generic Before message. Keep the rules in sync with the server's real policy."
+"avoid": "Rules that only appear in an error after submit, rules hidden in a tooltip, and character-mix rules (one number, one symbol), which NIST now says not to impose.",
+"timing": "Tick fills and draws in 250ms per rule; meter segments 250ms",
+"a11y": "Tie the list and the strength text to the input with aria-describedby, give each rule a hidden done / not yet text, and put the submit result in a polite live region. The meter's bars are aria-hidden; its words (Strength: good) carry the meaning, not the colour. Offer a Show password button with aria-pressed.",
+"port": "Port only the After state: drop the data-demo switch and the generic Before message. Keep the rules in sync with the server's real policy, check the whole password against a large breached list on the server, and replace the demo's toy score with a real estimator such as zxcvbn.",
+"refs": "https://pages.nist.gov/800-63-4/sp800-63b.html https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/ur https://dropbox.tech/security/zxcvbn-realistic-password-strength-estimation"
 },
 {
 "name": "Peak-end rule",
@@ -1026,6 +1053,19 @@ window.CARDS=[
 "avoid": "Comparing many values.",
 "timing": "900ms ease-out",
 "a11y": "Use role=\"progressbar\" with aria-valuenow, min and max; keep the number as text."
+},
+{
+"name": "Pull-cord lamp sign-in",
+"slug": "pull-cord-lamp",
+"category": "signature",
+"sources": "https://www.instagram.com/p/Dg-dNYWFALa/",
+"idea": "A pendant lamp hangs over the sign-in card; pulling its cord switches on a warm cone of light that falls on the form, and the lamp swings a little as it settles.",
+"use": "A brand's own sign-in or welcome page where one memorable moment fits: studios, architecture, interiors, hospitality, creative tools.",
+"avoid": "Apps people sign in to many times a day, enterprise and banking logins, any page where the light is the only way to reach or read the form.",
+"timing": "Cone and card warm-up 450ms ease; cord dip 320ms; swing a damped spring that settles in about 1.5s",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html https://web.dev/articles/sign-in-form-best-practices",
+"a11y": "The cord is a real button with aria-pressed and a label, so Enter and Space pull it. Keep a labelled Light button too, because many people never find a cord. The form must pass contrast with the lamp off; the light only adds warmth. No swing and no dip with reduced motion. Sound starts off behind a switch.",
+"port": "Scale the plate to a real sign-in size (about 360px wide, 44px inputs and button, visible labels above the inputs) and keep the lamp above it. The warmth slider and the sound switch are optional; drop them before the Light button. Replace the demo onsubmit with your auth call. On phones keep the lamp small and put the form first in the reading order."
 },
 {
 "name": "Pulse to confirm",

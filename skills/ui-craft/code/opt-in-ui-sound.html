@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Opt-in UI sound</title>
+    <!--
+  Opt-in UI sound (feedback) from ui-craft-library.
+  Idea: Tiny sounds made in the browser (a click, a rising two-note done, a falling error) that stay off until the person turns them on, and only repeat what the screen already shows.
+  Use: Playful products, creative tools, games, and one signature moment such as a lamp switch or a toggle.
+  Avoid: Business tools used all day, shared offices, sound as the only signal, sound on page load, background music.
+  Timing: 30 to 150ms per sound, peak gain about 0.3 or less
+  Accessibility: Off by default behind a labelled switch (role="switch", aria-checked) with a volume control. Every sound has a visual twin, so deaf and muted users miss nothing. Nothing longer than 3 seconds plays by itself (WCAG 1.4.2). Remember the choice.
+  Porting: Copy the switch and the play functions. Create the AudioContext inside the click that turns sound on (browsers block it otherwise). Save the choice in localStorage. Keep each sound under about 150ms and quiet; test on laptop speakers and headphones.
+  How to reuse: everything is scoped under the class uc-opt-in-ui-sound, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/p/Dg-dNYWFALa/
+  Research: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html https://learn.microsoft.com/en-us/windows/win32/uxguide/vis-sound
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-opt-in-ui-sound {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-opt-in-ui-sound {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-opt-in-ui-sound * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-opt-in-ui-sound {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-opt-in-ui-sound button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-opt-in-ui-sound button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-opt-in-ui-sound button:focus-visible,
+      .uc-opt-in-ui-sound [tabindex]:focus-visible,
+      .uc-opt-in-ui-sound input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-opt-in-ui-sound input,
+      .uc-opt-in-ui-sound textarea,
+      .uc-opt-in-ui-sound select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-opt-in-ui-sound svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-opt-in-ui-sound small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-opt-in-ui-sound *,
+        .uc-opt-in-ui-sound *:before,
+        .uc-opt-in-ui-sound *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-opt-in-ui-sound .sd {
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      .uc-opt-in-ui-sound .sw {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 14px 5px 5px;
+        border-radius: 999px;
+      }
+      .uc-opt-in-ui-sound .knob {
+        position: relative;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--line);
+        transition: background 0.2s ease;
+      }
+      .uc-opt-in-ui-sound .knob::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--ink);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .uc-opt-in-ui-sound .sw[aria-checked="true"] .knob {
+        background: var(--a);
+      }
+      .uc-opt-in-ui-sound .sw[aria-checked="true"] .knob::after {
+        transform: translateX(14px);
+      }
+      .uc-opt-in-ui-sound .vol {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-opt-in-ui-sound .vol input {
+        width: 110px;
+        accent-color: var(--a);
+      }
+      .uc-opt-in-ui-sound .pads {
+        display: flex;
+        gap: 8px;
+      }
+      .uc-opt-in-ui-sound .pads button {
+        min-width: 64px;
+      }
+      .uc-opt-in-ui-sound .pads .hit {
+        animation: uc-opt-in-ui-sound-hit 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes uc-opt-in-ui-sound-hit {
+        from {
+          transform: scale(0.94);
+        }
+      }
+      .uc-opt-in-ui-sound .pads .ok {
+        border-color: var(--ok);
+      }
+      .uc-opt-in-ui-sound .pads .bad {
+        border-color: #ff8a8a;
+      }
+      .uc-opt-in-ui-sound .note {
+        max-width: 240px;
+        min-height: 30px;
+        font-size: 11.5px;
+        text-align: center;
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-opt-in-ui-sound-hit {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-opt-in-ui-sound .pads .hit {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-opt-in-ui-sound">
+      <div class="sd">
+        <button type="button" class="sw" role="switch" aria-checked="false">
+          <span class="knob" aria-hidden="true"></span>Sound
+        </button>
+        <label class="vol">Volume <input type="range" min="0" max="100" value="40" /></label>
+        <div class="pads">
+          <button type="button" data-s="tap">Tap</button
+          ><button type="button" data-s="done">Done</button
+          ><button type="button" data-s="oops">Error</button>
+        </div>
+        <p class="note" role="status">Sound is off. Every action still shows on screen.</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-opt-in-ui-sound");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $, $$, still }) => {
+          const sw = $(".sw"),
+            vol = $(".vol input"),
+            note = $(".note");
+          let ac = null;
+          const on = () => sw.getAttribute("aria-checked") === "true";
+          /* one note: a sine or triangle wave with a 5ms attack and a quick exponential fade */
+          const note1 = (freq, at, dur, type = "sine") => {
+            const o = ac.createOscillator(),
+              g = ac.createGain(),
+              peak = (0.3 * vol.value) / 100;
+            o.type = type;
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(0, at);
+            g.gain.linearRampToValueAtTime(peak, at + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+            o.connect(g).connect(ac.destination);
+            o.start(at);
+            o.stop(at + dur + 0.02);
+          };
+          const tick = (at) => {
+            const len = 0.035,
+              buf = ac.createBuffer(1, Math.round(ac.sampleRate * len), ac.sampleRate),
+              d = buf.getChannelData(0);
+            for (let i = 0; i < d.length; i++)
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+            const s = ac.createBufferSource(),
+              f = ac.createBiquadFilter(),
+              g = ac.createGain();
+            s.buffer = buf;
+            f.type = "bandpass";
+            f.frequency.value = 2200;
+            f.Q.value = 2;
+            g.gain.value = (0.5 * vol.value) / 100;
+            s.connect(f).connect(g).connect(ac.destination);
+            s.start(at);
+          };
+          const play = {
+            tap: (t) => tick(t),
+            done: (t) => {
+              note1(660, t, 0.09);
+              note1(990, t + 0.08, 0.14);
+            },
+            oops: (t) => {
+              note1(330, t, 0.11, "triangle");
+              note1(247, t + 0.1, 0.16, "triangle");
+            },
+          };
+          sw.onclick = () => {
+            const next = !on();
+            sw.setAttribute("aria-checked", next);
+            if (next) {
+              ac = ac || new AudioContext();
+              ac.resume();
+            } /* created inside the click, so the browser lets it play */
+            note.textContent = next
+              ? "Sound is on. Short and quiet, never the only signal."
+              : "Sound is off. Every action still shows on screen.";
+          };
+          $$(".pads button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const k = b.dataset.s;
+                $$(".pads button").forEach((x) => x.classList.remove("ok", "bad"));
+                if (k === "done") b.classList.add("ok");
+                if (k === "oops") b.classList.add("bad");
+                if (!still) replay(b, "hit");
+                if (on() && ac) play[k](ac.currentTime);
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
