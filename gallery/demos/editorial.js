@@ -297,3 +297,46 @@ ui('product-in-hero', {
     );
   },
 });
+
+/* The first question of the enquiry sits at the end of every page, in the same place, and a tap
+   continues the enquiry right there (reel: heyyaliweb, Dec 8 2026). */
+ui('enquiry-on-every-page', {
+  h: `<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<div class="ep"><nav class="nv" aria-label="Site"><span class="lg">Brightline</span><span class="tabs"><button type="button" class="tb" aria-current="page">Home</button><button type="button" class="tb">Services</button><button type="button" class="tb">About</button></span><a class="ct" href="#ep-strip">Contact</a></nav>
+<div class="pg"><p class="pt">Home</p><i class="ln"></i><i class="ln s"></i><div class="img"></div></div>
+<section class="strip" id="ep-strip" aria-labelledby="ep-q"><p class="st" aria-live="polite"></p><p class="sq" id="ep-q" tabindex="-1"></p><div class="ch"></div></section>
+<p class="hid">Want to work with us? Visit the Contact page.</p></div>`,
+  c: `.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:var(--on-a)}
+.ep{width:min(270px,92%);margin-top:16px;padding:8px;border-radius:14px;background:#0e1330;border:1px solid var(--line);display:grid;gap:7px}
+.nv{display:flex;align-items:center;gap:6px;font-size:10px}.lg{font-weight:800}.tabs{display:flex;gap:2px;margin-left:auto}.tb{padding:2px 6px;border:0;background:none;border-radius:6px;font-size:10px;color:var(--mute)}.tb[aria-current=page]{background:var(--card);color:var(--ink)}.ct{font-weight:700;color:var(--a-ink);text-decoration:none}
+.pg{display:grid;gap:4px}.pt{font-size:12px;font-weight:750}.ln{display:block;height:5px;border-radius:3px;background:var(--line)}.ln.s{width:60%}.img{height:30px;border-radius:8px;background:linear-gradient(120deg,#1f2750,#2c3570)}
+.strip{display:grid;gap:5px;padding:8px 9px;border-radius:11px;border:1px solid var(--a);background:color-mix(in srgb,var(--a) 12%,var(--card))}.st{font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-ink)}.sq{font-size:11.5px;font-weight:700;outline:none}
+.ch{display:flex;flex-wrap:wrap;gap:4px}.chip{padding:4px 9px;border-radius:999px;font-size:10px;font-weight:600}.chip[aria-pressed=true]{background:var(--ink);color:#0e1330;border-color:transparent}
+.strip.go{animation:epIn .24s ease-out}@keyframes epIn{from{opacity:.4}}
+.hid{display:none;font-size:10px;color:var(--mute)}.before .strip{display:none}.before .hid{display:block}`,
+  j: ({ s, $, $$ }) => {
+    const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const steps = [['What do you need?', ['Website', 'Store', 'Redesign']], ['How big is the project?', ['Small', 'Medium', 'Large']]];
+    let i = 0; const picked = [];
+    const draw = (focus) => {
+      const strip = $('.strip');
+      if (i === steps.length) {
+        $('.st').textContent = 'Step 3 of 3';
+        $('.sq').textContent = `${picked.join(', ')}. Last one: your WhatsApp number`;
+        const again = E('button', 'chip', 'Start again'); again.type = 'button'; again.dataset.demo = '';
+        again.onclick = () => { i = 0; picked.length = 0; draw(true); };
+        $('.ch').replaceChildren(again);
+      } else {
+        const [q, opts] = steps[i];
+        $('.st').textContent = `Step ${i + 1} of 3`;
+        $('.sq').textContent = q;
+        $('.ch').replaceChildren(...opts.map((o) => { const b = E('button', 'chip', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { picked[i] = o; i++; draw(true); }; return b; }));
+      }
+      replay(strip, 'go');
+      if (focus) $('.sq').focus();
+    };
+    $$('.tb').forEach((t) => (t.onclick = () => { $$('.tb').forEach((x) => (x === t ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'))); $('.pt').textContent = t.textContent; }));
+    draw(false);
+    $$('.cmp-b').forEach((b) => (b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+  },
+});

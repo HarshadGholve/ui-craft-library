@@ -47,7 +47,7 @@ GROUPS = {
 PHONE = ['bigger-hit-areas', 'fitts-law', 'sticky-primary-action', 'mobile-tables', 'swipe-actions', 'drag-lift',
          'ripple-tap', 'tactile-press', 'masked-scroll-edges', 'offline-queue', 'toast-stack', 'modal-pop',
          'format-hints', 'labels-above-inputs', 'step-progress', 'preserve-scroll', 'undo-not-confirm',
-         'filter-chips', 'bulk-actions', 'long-localized-text', 'skeleton', 'upload', 'stepper', 'toggle']
+         'filter-chips', 'one-question-form', 'bulk-actions', 'long-localized-text', 'skeleton', 'upload', 'stepper', 'toggle']
 for g, (_, gcats) in GROUPS.items():
     missing_cats = [c for c in gcats if c not in cats]
     if missing_cats:

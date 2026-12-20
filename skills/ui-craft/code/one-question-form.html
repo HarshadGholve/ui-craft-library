@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One question at a time</title>
+    <!--
+  One question at a time (usability) from ui-craft-library.
+  Idea: Replace a long contact form with a short flow that shows one question per screen, answered with big tap choices where possible, with "Step 2 of 3" and a thin bar on top and the personal detail asked last.
+  Use: Enquiry, quote and booking forms on service websites, lead forms on landing pages, and any short form that people mostly fill in on a phone.
+  Avoid: Forms people fill in from documents (tax, insurance) or by experts who want to see everything at once; more than about 5 steps; questions you could skip. Splitting a 12-field form into 12 screens is still 12 questions.
+  Timing: Each new question slides in 14px and fades over 260ms with an ease-out (from the left when going back); the bar fills in 450ms. Fade only for reduced motion.
+  Accessibility: Each step is a fieldset whose legend is the question, and focus moves to that legend when the step changes, so a screen reader reads the new question. "Step 2 of 3" is a polite live region and the bar is a progressbar. Choices are real buttons with aria-pressed, so going back shows the earlier answer. A Back button sits at the top, the browser Back must work in a real multi-page version, and errors name the fix.
+  Porting: Port only the After state: drop the data-demo switch, the long Before form and the Start again button. Keep every answer when people go back. Send the answers in one request at the end, or save them as people go if the flow is long. The project's own tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-one-question-form, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgr0uSIoVEH/
+  Research: https://design-system.service.gov.uk/patterns/question-pages https://designnotes.blog.gov.uk/2015/07/03/one-thing-per-page/ https://baymard.com/blog/checkout-flow-average-form-fields
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-one-question-form {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-one-question-form .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-one-question-form {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-one-question-form * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-one-question-form {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-one-question-form button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-one-question-form button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-one-question-form button:focus-visible,
+      .uc-one-question-form [tabindex]:focus-visible,
+      .uc-one-question-form[tabindex]:focus-visible,
+      .uc-one-question-form input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-one-question-form input,
+      .uc-one-question-form textarea,
+      .uc-one-question-form select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-one-question-form svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-one-question-form small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-one-question-form *,
+        .uc-one-question-form *:before,
+        .uc-one-question-form *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-one-question-form .cmp,
+      .uc-one-question-form.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-question-form .cmp-b,
+      .uc-one-question-form.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-question-form .cmp-b[aria-pressed="true"],
+      .uc-one-question-form.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-one-question-form .oq,
+      .uc-one-question-form.oq {
+        width: min(250px, 88%);
+        min-height: 176px;
+        margin-top: 16px;
+        padding: 12px 14px 14px;
+        border-radius: 18px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .uc-one-question-form .top,
+      .uc-one-question-form.top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 20px;
+      }
+      .uc-one-question-form .bk,
+      .uc-one-question-form.bk {
+        border: 0;
+        background: none;
+        padding: 2px 0;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-question-form .bk[hidden],
+      .uc-one-question-form.bk[hidden] {
+        display: block;
+        visibility: hidden;
+      }
+      .uc-one-question-form .where,
+      .uc-one-question-form.where {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .uc-one-question-form .where b,
+      .uc-one-question-form.where b {
+        color: var(--warm);
+        letter-spacing: 0;
+        text-transform: none;
+        font-weight: 650;
+      }
+      .uc-one-question-form .bar,
+      .uc-one-question-form.bar {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .uc-one-question-form .bar i,
+      .uc-one-question-form.bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 2px;
+        background: var(--a);
+        transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-one-question-form .stage,
+      .uc-one-question-form.stage {
+        display: grid;
+      }
+      .uc-one-question-form .step,
+      .uc-one-question-form.step {
+        border: 0;
+        display: grid;
+        gap: 9px;
+        justify-items: center;
+        text-align: center;
+        animation: uc-one-question-form-oqIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-one-question-form .step.back,
+      .uc-one-question-form.step.back {
+        animation-name: uc-one-question-form-oqBack;
+      }
+      @keyframes uc-one-question-form-oqIn {
+        from {
+          opacity: 0;
+          transform: translateX(14px);
+        }
+      }
+      @keyframes uc-one-question-form-oqBack {
+        from {
+          opacity: 0;
+          transform: translateX(-14px);
+        }
+      }
+      .uc-one-question-form .q,
+      .uc-one-question-form.q {
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        outline: none;
+      }
+      .uc-one-question-form .opts,
+      .uc-one-question-form.opts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+      .uc-one-question-form .opt,
+      .uc-one-question-form.opt {
+        padding: 8px 13px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        transition:
+          transform 0.12s,
+          background 0.15s,
+          color 0.15s;
+      }
+      .uc-one-question-form .opt:active,
+      .uc-one-question-form.opt:active {
+        transform: scale(0.96);
+      }
+      .uc-one-question-form .opt[aria-pressed="true"],
+      .uc-one-question-form.opt[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        border-color: transparent;
+      }
+      .uc-one-question-form .fld,
+      .uc-one-question-form.fld {
+        display: grid;
+        gap: 4px;
+        width: 100%;
+        text-align: left;
+        font-size: 10.5px;
+        color: var(--mute);
+      }
+      .uc-one-question-form .inp,
+      .uc-one-question-form.inp {
+        width: 100%;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+      }
+      .uc-one-question-form .inp:focus,
+      .uc-one-question-form.inp:focus {
+        border-color: var(--a);
+      }
+      .uc-one-question-form .inp[aria-invalid="true"],
+      .uc-one-question-form.inp[aria-invalid="true"] {
+        border-color: #ff6b6b;
+      }
+      .uc-one-question-form .go,
+      .uc-one-question-form.go {
+        width: 100%;
+        padding: 9px 0;
+        border: 0;
+        border-radius: 11px;
+        background: var(--a);
+        color: var(--on-a);
+        font-weight: 650;
+        font-size: 12px;
+      }
+      .uc-one-question-form .msg,
+      .uc-one-question-form.msg {
+        min-height: 13px;
+        font-size: 10.5px;
+        color: #ff8a8a;
+      }
+      .uc-one-question-form .done,
+      .uc-one-question-form.done {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+        text-align: center;
+      }
+      .uc-one-question-form .ok,
+      .uc-one-question-form.ok {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--ok) 22%, transparent);
+        color: var(--ok);
+      }
+      .uc-one-question-form .ok svg,
+      .uc-one-question-form.ok svg {
+        width: 16px;
+      }
+      .uc-one-question-form .sum,
+      .uc-one-question-form.sum {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-question-form .again,
+      .uc-one-question-form.again {
+        padding: 5px 12px;
+        font-size: 11px;
+      }
+      .uc-one-question-form .long,
+      .uc-one-question-form.long {
+        display: none;
+      }
+      .uc-one-question-form .before .oq,
+      .uc-one-question-form.before .oq {
+        display: none;
+      }
+      .uc-one-question-form .before .long,
+      .uc-one-question-form.before .long {
+        display: grid;
+        gap: 4px;
+        width: min(230px, 84%);
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        font-size: 9px;
+        color: var(--mute);
+      }
+      .uc-one-question-form .lt,
+      .uc-one-question-form.lt {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .uc-one-question-form .long label,
+      .uc-one-question-form.long label {
+        display: grid;
+        gap: 1px;
+      }
+      .uc-one-question-form .li,
+      .uc-one-question-form.li {
+        width: 100%;
+        height: 16px;
+        padding: 0 6px;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 9px;
+      }
+      .uc-one-question-form textarea.li {
+        height: 22px;
+        resize: none;
+      }
+      .uc-one-question-form .lgo,
+      .uc-one-question-form.lgo {
+        margin-top: 3px;
+        padding: 5px 0;
+        border: 0;
+        border-radius: 7px;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 10px;
+        font-weight: 600;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-one-question-form-oqIn {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-one-question-form-oqBack {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-one-question-form .step,
+        .uc-one-question-form.step,
+        .uc-one-question-form .step.back,
+        .uc-one-question-form.step.back {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-one-question-form">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="oq" novalidate>
+        <div class="top">
+          <button type="button" class="bk">Back</button>
+          <p class="where" aria-live="polite"></p>
+        </div>
+        <div
+          class="bar"
+          role="progressbar"
+          aria-label="Enquiry progress"
+          aria-valuemin="0"
+          aria-valuemax="3"
+        >
+          <i></i>
+        </div>
+        <div class="stage"></div>
+      </form>
+      <form class="long" novalidate aria-label="Contact us">
+        <p class="lt">Contact us</p>
+        <label>Full name *<input class="li" autocomplete="name" /></label
+        ><label>Email *<input class="li" type="email" autocomplete="email" /></label
+        ><label>Phone *<input class="li" type="tel" autocomplete="tel" /></label
+        ><label>Company<input class="li" autocomplete="organization" /></label
+        ><label
+          >Budget *<select class="li">
+            <option>Select a range</option>
+          </select></label
+        ><label>Message *<textarea class="li"></textarea></label
+        ><button class="lgo">Submit enquiry</button>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-one-question-form");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const Q = [
+            { q: "What do you need?", k: "need", o: ["Website", "Online store", "Redesign"] },
+            { q: "How big is the project?", k: "size", o: ["Small", "Medium", "Large"] },
+            { q: "What's your WhatsApp number?", k: "phone" },
+          ];
+          const ans = {};
+          let i = 0,
+            dir = "";
+          const stage = $(".stage"),
+            bk = $(".bk"),
+            where = $(".where"),
+            bar = $(".bar"),
+            fill = $(".bar i");
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const draw = (focus) => {
+            const doneNow = i === Q.length;
+            fill.style.width = (doneNow ? 100 : (i / Q.length) * 100) + "%";
+            bar.setAttribute("aria-valuenow", i);
+            bk.hidden = i === 0 || doneNow;
+            where.replaceChildren(doneNow ? "Sent" : `Step ${i + 1} of ${Q.length}`);
+            if (i === Q.length - 1) where.append(" ", E("b", "", "· last one"));
+            let el;
+            if (doneNow) {
+              el = E("div", "done");
+              const ok = E("span", "ok");
+              ok.innerHTML =
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+              const h = E("p", "q", "Thanks, we have it");
+              h.tabIndex = -1;
+              const again = E("button", "again", "Start again");
+              again.type = "button";
+              again.dataset.demo = "";
+              again.onclick = () => {
+                for (const k in ans) delete ans[k];
+                i = 0;
+                dir = "";
+                draw(true);
+              };
+              el.append(
+                ok,
+                h,
+                E("p", "sum", `${ans.need} · ${ans.size} · ${ans.phone}`),
+                E("p", "sum", "We reply on WhatsApp, usually within the hour."),
+                again,
+              );
+            } else {
+              const st = Q[i];
+              el = E("fieldset", "step" + (dir === "back" ? " back" : ""));
+              const lg = E("legend", "q", st.q);
+              lg.tabIndex = -1;
+              el.append(lg);
+              if (st.o) {
+                const row = E("div", "opts");
+                st.o.forEach((o) => {
+                  const b = E("button", "opt", o);
+                  b.type = "button";
+                  b.setAttribute("aria-pressed", ans[st.k] === o);
+                  b.onclick = () => {
+                    ans[st.k] = o;
+                    i++;
+                    dir = "";
+                    draw(true);
+                  };
+                  row.append(b);
+                });
+                el.append(row);
+              } else {
+                const f = E("label", "fld", "Include the country code");
+                const inp = E("input", "inp");
+                inp.type = "tel";
+                inp.inputMode = "tel";
+                inp.autocomplete = "tel";
+                inp.placeholder = "+91 90000 01234";
+                inp.value = ans.phone || "";
+                inp.setAttribute("aria-describedby", "oq-m");
+                f.prepend(inp);
+                const go = E("button", "go", "Send enquiry");
+                const m = E("p", "msg");
+                m.id = "oq-m";
+                m.setAttribute("role", "status");
+                inp.oninput = () => {
+                  inp.removeAttribute("aria-invalid");
+                  m.textContent = "";
+                };
+                go.onclick = (e) => {
+                  e.preventDefault();
+                  const digits = inp.value.replace(/\D/g, "");
+                  if (digits.length < 8) {
+                    inp.setAttribute("aria-invalid", "true");
+                    m.textContent =
+                      "Add the full number with the country code, like +91 90000 01234.";
+                    inp.focus();
+                    return;
+                  }
+                  ans.phone = inp.value.trim();
+                  i++;
+                  dir = "";
+                  draw(true);
+                };
+                el.append(f, go, m);
+              }
+            }
+            stage.replaceChildren(el);
+            if (focus) el.querySelector(".q").focus();
+          };
+          bk.onclick = () => {
+            i = Math.max(0, i - 1);
+            dir = "back";
+            draw(true);
+          };
+          $(".oq").onsubmit = (e) => e.preventDefault();
+          $(".long").onsubmit = (e) => e.preventDefault();
+          draw(false);
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

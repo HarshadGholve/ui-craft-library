@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ask the easy questions first</title>
+    <!--
+  Ask the easy questions first (principles) from ui-craft-library.
+  Idea: Open with questions people can answer in one tap and want to answer (what they need, how big it is), and ask for the personal detail (phone, email) last, once they have started.
+  Use: Enquiry and quote forms, sign-up flows, onboarding, surveys, and any flow that ends by asking for contact details.
+  Avoid: Hiding what the flow is for until the last step, or adding easy questions you will never use just to build momentum. People should know from the first screen that you will ask how to reach them.
+  Timing: Not an animation. In the demo the rows move to their new order in 400ms with an ease-out
+  Accessibility: Say on the first screen what the flow is for and roughly how long it is. Keep the visual order and the reading order the same.
+  Origin: The foot-in-the-door effect, first tested by Freedman and Fraser (1966)
+  This demo shows Before and After side by side: port only the After figure.
+  How to reuse: everything is scoped under the class uc-easy-questions-first, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgr0uSIoVEH/
+  Research: https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Influence_Compliance/Freedman_Fraser_Foot-in-the-door.pdf https://design-system.service.gov.uk/patterns/question-pages
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-easy-questions-first {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-easy-questions-first .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-easy-questions-first {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-easy-questions-first * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-easy-questions-first {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-easy-questions-first button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-easy-questions-first button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-easy-questions-first button:focus-visible,
+      .uc-easy-questions-first [tabindex]:focus-visible,
+      .uc-easy-questions-first[tabindex]:focus-visible,
+      .uc-easy-questions-first input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-easy-questions-first input,
+      .uc-easy-questions-first textarea,
+      .uc-easy-questions-first select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-easy-questions-first svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-easy-questions-first small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-easy-questions-first *,
+        .uc-easy-questions-first *:before,
+        .uc-easy-questions-first *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-easy-questions-first .cmp,
+      .uc-easy-questions-first.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-easy-questions-first .cmp-b,
+      .uc-easy-questions-first.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-easy-questions-first .cmp-b[aria-pressed="true"],
+      .uc-easy-questions-first.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-easy-questions-first .eq,
+      .uc-easy-questions-first.eq {
+        width: min(260px, 90%);
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .uc-easy-questions-first .eh,
+      .uc-easy-questions-first.eh {
+        font-size: 13px;
+        font-weight: 750;
+      }
+      .uc-easy-questions-first .rows,
+      .uc-easy-questions-first.rows {
+        list-style: none;
+        position: relative;
+        height: 120px;
+      }
+      .uc-easy-questions-first .r,
+      .uc-easy-questions-first.r {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-radius: 11px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 11.5px;
+        transform: translateY(calc(var(--i) * 40px));
+        transition:
+          transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+          border-color 0.2s;
+      }
+      .uc-easy-questions-first .n,
+      .uc-easy-questions-first.n {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        background: var(--ink);
+        color: #0e1330;
+        font-size: 10px;
+        font-weight: 750;
+      }
+      .uc-easy-questions-first .t,
+      .uc-easy-questions-first.t {
+        flex: 1;
+        font-weight: 600;
+      }
+      .uc-easy-questions-first .cost,
+      .uc-easy-questions-first.cost {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 650;
+        border: 1px solid currentColor;
+      }
+      .uc-easy-questions-first .tap,
+      .uc-easy-questions-first.tap {
+        color: var(--ok);
+      }
+      .uc-easy-questions-first .type,
+      .uc-easy-questions-first.type {
+        color: var(--warm);
+      }
+      .uc-easy-questions-first .first,
+      .uc-easy-questions-first.first {
+        border-color: var(--warm);
+      }
+      .uc-easy-questions-first .note,
+      .uc-easy-questions-first.note {
+        min-height: 28px;
+        font-size: 10.5px;
+        line-height: 1.35;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-easy-questions-first">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="eq">
+        <p class="eh">Ask in this order</p>
+        <ol class="rows" aria-label="Question order">
+          <li class="r" data-k="need">
+            <span class="n" aria-hidden="true"></span><span class="t">What do you need?</span
+            ><span class="cost tap">1 tap</span>
+          </li>
+          <li class="r" data-k="size">
+            <span class="n" aria-hidden="true"></span><span class="t">How big is it?</span
+            ><span class="cost tap">1 tap</span>
+          </li>
+          <li class="r" data-k="phone">
+            <span class="n" aria-hidden="true"></span><span class="t">Your WhatsApp number</span
+            ><span class="cost type">Type 10+ digits</span>
+          </li>
+        </ol>
+        <p class="note" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-easy-questions-first");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const order = { after: ["need", "size", "phone"], before: ["phone", "need", "size"] };
+          const draw = () => {
+            const b = s.classList.contains("before"),
+              o = b ? order.before : order.after,
+              ol = $(".rows");
+            const rows = o.map((k) => ol.querySelector(`[data-k=${k}]`));
+            rows.forEach((r, i) => {
+              r.style.setProperty("--i", i);
+              r.querySelector(".n").textContent = i + 1;
+              r.classList.toggle("first", b && i === 0);
+            });
+            ol.append(
+              ...rows,
+            ); /* keep the DOM order the same as the visual order for screen readers */
+            $(".note").textContent = b
+              ? "The first screen asks for a phone number before people have said what they want."
+              : "Two easy taps first. By the time the number comes up, people have already started.";
+          };
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

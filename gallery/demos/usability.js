@@ -326,3 +326,83 @@ j:({$,$$})=>{
 }});
 
 }
+
+/* From the "delete your Contact Us page" reel (heyyaliweb, Dec 8 2026). One question per screen,
+   easy taps first, the contact detail last. The answers are kept when people go back. */
+ui('one-question-form',{h:`<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<form class="oq" novalidate>
+<div class="top"><button type="button" class="bk">Back</button><p class="where" aria-live="polite"></p></div>
+<div class="bar" role="progressbar" aria-label="Enquiry progress" aria-valuemin="0" aria-valuemax="3"><i></i></div>
+<div class="stage"></div>
+</form>
+<form class="long" novalidate aria-label="Contact us"><p class="lt">Contact us</p><label>Full name *<input class="li" autocomplete="name"></label><label>Email *<input class="li" type="email" autocomplete="email"></label><label>Phone *<input class="li" type="tel" autocomplete="tel"></label><label>Company<input class="li" autocomplete="organization"></label><label>Budget *<select class="li"><option>Select a range</option></select></label><label>Message *<textarea class="li"></textarea></label><button class="lgo">Submit enquiry</button></form>`,
+c:`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:var(--on-a)}
+.oq{width:min(250px,88%);min-height:176px;margin-top:16px;padding:12px 14px 14px;border-radius:18px;background:#0e1330;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:20px}.bk{border:0;background:none;padding:2px 0;font-size:11px;color:var(--mute)}.bk[hidden]{display:block;visibility:hidden}
+.where{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.where b{color:var(--warm);letter-spacing:0;text-transform:none;font-weight:650}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--a);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.stage{display:grid}.step{border:0;display:grid;gap:9px;justify-items:center;text-align:center;animation:oqIn .26s cubic-bezier(.2,.8,.2,1)}.step.back{animation-name:oqBack}
+@keyframes oqIn{from{opacity:0;transform:translateX(14px)}}@keyframes oqBack{from{opacity:0;transform:translateX(-14px)}}
+.q{font-size:15px;font-weight:750;line-height:1.2;letter-spacing:-.01em;outline:none}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.opt{padding:8px 13px;border-radius:12px;font-size:12px;font-weight:600;transition:transform .12s,background .15s,color .15s}.opt:active{transform:scale(.96)}.opt[aria-pressed=true]{background:var(--ink);color:#0e1330;border-color:transparent}
+.fld{display:grid;gap:4px;width:100%;text-align:left;font-size:10.5px;color:var(--mute)}.inp{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;outline:none}.inp:focus{border-color:var(--a)}.inp[aria-invalid=true]{border-color:#ff6b6b}
+.go{width:100%;padding:9px 0;border:0;border-radius:11px;background:var(--a);color:var(--on-a);font-weight:650;font-size:12px}.msg{min-height:13px;font-size:10.5px;color:#ff8a8a}
+.done{display:grid;gap:6px;justify-items:center;text-align:center}.ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.ok svg{width:16px}.sum{font-size:11px;color:var(--mute)}.again{padding:5px 12px;font-size:11px}
+.long{display:none}
+.before .oq{display:none}.before .long{display:grid;gap:4px;width:min(230px,84%);margin-top:16px;padding:10px 12px;border-radius:14px;background:#0e1330;border:1px solid var(--line);font-size:9px;color:var(--mute)}
+.lt{font-size:12px;font-weight:700;color:var(--ink)}.long label{display:grid;gap:1px}.li{width:100%;height:16px;padding:0 6px;border-radius:5px;border:1px solid var(--line);background:var(--card);font-size:9px}textarea.li{height:22px;resize:none}.lgo{margin-top:3px;padding:5px 0;border:0;border-radius:7px;background:var(--a);color:var(--on-a);font-size:10px;font-weight:600}`,
+j:({s,$,$$})=>{
+  const Q=[{q:'What do you need?',k:'need',o:['Website','Online store','Redesign']},{q:'How big is the project?',k:'size',o:['Small','Medium','Large']},{q:"What's your WhatsApp number?",k:'phone'}];
+  const ans={};let i=0,dir='';const stage=$('.stage'),bk=$('.bk'),where=$('.where'),bar=$('.bar'),fill=$('.bar i');
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const draw=(focus)=>{
+    const doneNow=i===Q.length;
+    fill.style.width=(doneNow?100:i/Q.length*100)+'%';bar.setAttribute('aria-valuenow',i);bk.hidden=i===0||doneNow;
+    where.replaceChildren(doneNow?'Sent':`Step ${i+1} of ${Q.length}`);if(i===Q.length-1)where.append(' ',E('b','','· last one'));
+    let el;
+    if(doneNow){el=E('div','done');const ok=E('span','ok');ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+      const h=E('p','q','Thanks, we have it');h.tabIndex=-1;const again=E('button','again','Start again');again.type='button';again.dataset.demo='';
+      again.onclick=()=>{for(const k in ans)delete ans[k];i=0;dir='';draw(true)};
+      el.append(ok,h,E('p','sum',`${ans.need} · ${ans.size} · ${ans.phone}`),E('p','sum','We reply on WhatsApp, usually within the hour.'),again)}
+    else{const st=Q[i];el=E('fieldset','step'+(dir==='back'?' back':''));const lg=E('legend','q',st.q);lg.tabIndex=-1;el.append(lg);
+      if(st.o){const row=E('div','opts');st.o.forEach(o=>{const b=E('button','opt',o);b.type='button';b.setAttribute('aria-pressed',ans[st.k]===o);b.onclick=()=>{ans[st.k]=o;i++;dir='';draw(true)};row.append(b)});el.append(row)}
+      else{const f=E('label','fld','Include the country code');const inp=E('input','inp');inp.type='tel';inp.inputMode='tel';inp.autocomplete='tel';inp.placeholder='+91 90000 01234';inp.value=ans.phone||'';inp.setAttribute('aria-describedby','oq-m');
+        f.prepend(inp);const go=E('button','go','Send enquiry');const m=E('p','msg');m.id='oq-m';m.setAttribute('role','status');
+        inp.oninput=()=>{inp.removeAttribute('aria-invalid');m.textContent=''};
+        go.onclick=e=>{e.preventDefault();const digits=inp.value.replace(/\D/g,'');if(digits.length<8){inp.setAttribute('aria-invalid','true');m.textContent='Add the full number with the country code, like +91 90000 01234.';inp.focus();return}
+          ans.phone=inp.value.trim();i++;dir='';draw(true)};
+        el.append(f,go,m)}}
+    stage.replaceChildren(el);if(focus)(el.querySelector('.q')).focus()};
+  bk.onclick=()=>{i=Math.max(0,i-1);dir='back';draw(true)};
+  $('.oq').onsubmit=e=>e.preventDefault();$('.long').onsubmit=e=>e.preventDefault();
+  draw(false);
+  $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+}});
+
+/* The enquiry arrives as one short message the owner can answer from their phone. */
+ui('instant-lead-alert',{h:`<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<div class="la"><div class="ph" aria-label="Owner's phone" role="group"><div class="sb"><span>9:41</span><span class="dots" aria-hidden="true"></span></div><div class="feed" aria-live="polite"></div></div>
+<button type="button" class="send" data-demo>Send a test enquiry</button></div>`,
+c:`.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:var(--on-a)}
+.s{flex-direction:column}.la{display:grid;justify-items:center;gap:8px;margin-top:14px}
+.ph{width:150px;height:168px;padding:8px 7px;border-radius:24px;background:#0e1330;border:1px solid var(--line);box-shadow:0 18px 40px #0008;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.sb{display:flex;justify-content:space-between;padding:0 6px;font-size:9px;font-weight:700}.dots{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.feed{display:flex;flex-direction:column;gap:5px}.card{padding:7px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:9.5px;line-height:1.35;animation:laIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes laIn{from{opacity:0;transform:translateY(-18px) scale(.97)}}
+.hd{display:flex;align-items:center;gap:5px;margin-bottom:2px;font-size:9px;color:var(--mute)}.ic{width:14px;height:14px;border-radius:4px;display:grid;place-items:center;background:var(--ok);color:#0e1330}.ic svg{width:9px;stroke-width:3}
+.hd b{color:var(--ink);font-size:9.5px}.row b{font-weight:650}.reply{margin-top:5px;width:100%;padding:4px 0;border-radius:8px;font-size:9.5px;font-weight:650;border-color:transparent;background:var(--ok);color:#0e1330}
+.mail{color:var(--mute)}.mail b{color:var(--ink)}.send{padding:6px 14px;font-size:11.5px}`,
+j:({s,$,$$})=>{
+  const leads=[['Website','Medium','+91 90000 01234','Asha'],['Online store','Large','+91 90000 05678','Ravi'],['Redesign','Small','+91 90000 09012','Meera']];let n=0;const feed=$('.feed');
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const row=(k,v)=>{const p=E('p','row');p.append(E('b','',k+': '),v);return p};
+  const push=()=>{const[need,size,phone,who]=leads[n++%leads.length];let c;
+    if(s.classList.contains('before')){c=E('div','card mail');const h=E('div','hd');h.append(E('b','','Mail'),' · 2 days later');
+      c.append(h,E('p','',`Website form submission #${4180+n}`),E('p','','Name: '+who+', Email: …, Company: …, Budget: …, Message: …'))}
+    else{c=E('div','card');const h=E('div','hd');const ic=E('span','ic');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';h.append(ic,E('b','','New enquiry'),' · now');
+      const r=E('button','reply','Reply to '+who);r.type='button';r.onclick=()=>{r.textContent='Opening chat…'};
+      c.append(h,row('Need',need),row('Size',size),row('WhatsApp',phone),r)}
+    feed.prepend(c);while(feed.children.length>2)feed.lastElementChild.remove()};
+  $('.send').onclick=push;push();
+  $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));feed.replaceChildren();push()});
+}});
