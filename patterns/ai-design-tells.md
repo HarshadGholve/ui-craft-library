@@ -2,7 +2,7 @@
 name: AI design tells
 slug: ai-design-tells
 category: editorial
-sources: https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/Dg5ThLByVmU/
+sources: https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/Dg5ThLByVmU/ https://www.instagram.com/reel/DgbdGymIfzP/
 idea: Audit a page for the defaults that make it read as generated, and remove them until what is left is a choice.
 use: Reviewing any landing page, hero or portfolio built fast or with an AI tool, before you ship it.
 avoid: Treating the list as a ban: one tell on its own is fine. It is the stack of five or more that reads as generated.
@@ -29,6 +29,7 @@ Tells the reels name (10 of the first reel's 20 were readable, plus what the sec
 - Words like "real" that add nothing, and made-up stats (99.9%, 12M+) nobody measured.
 - Random bold words in body copy, a pastel gradient glow behind the hero, a ghost secondary button beside every primary one.
 - Flat digital gradients with no texture (second reel), and a serif headline with an italic word, which commenters still read as generated.
+- The third reel (li.on.ai, nine tricks) opens with the two it calls most common: a cream background with a burnt-orange or terracotta accent, and a serif display face with an italic word set beside a grotesk body face. Its fix is to drop both, pick one typeface, and replace the generic stats card in the hero with one real subject (see Product in the hero, Studio light, Depth layers and Focus lock for the rest of its list).
 
 Anthropic's own guidance for frontend prompts names the same family: overused fonts (Inter, Roboto, system fonts), purple gradients on white, predictable layouts and plain solid backgrounds.
 
@@ -49,3 +50,4 @@ Anthropic's own guidance for frontend prompts names the same family: overused fo
 - Reel: Charles Liu (charles.unemployed), "10 underrated tips to unslop your website", Dec 2026, https://www.instagram.com/reel/Dg5ThLByVmU/
 - Anthropic cookbook: Prompting for frontend aesthetics: https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics
 - NN/g: Good visual design, explained: https://www.nngroup.com/articles/good-visual-design/
+- Reel: li.on.ai (Li, AI & tech; Instagram labels the profile AI-generated), "9 (niche) UI tricks to fix your Claude slop website", Dec 2026, https://www.instagram.com/reel/DgbdGymIfzP/

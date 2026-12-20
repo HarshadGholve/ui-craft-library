@@ -25,7 +25,7 @@ window.CARDS=[
 "name": "AI design tells",
 "slug": "ai-design-tells",
 "category": "editorial",
-"sources": "https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/Dg5ThLByVmU/",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/Dg5ThLByVmU/ https://www.instagram.com/reel/DgbdGymIfzP/",
 "idea": "Audit a page for the defaults that make it read as generated, and remove them until what is left is a choice.",
 "use": "Reviewing any landing page, hero or portfolio built fast or with an AI tool, before you ship it.",
 "avoid": "Treating the list as a ban: one tell on its own is fine. It is the stack of five or more that reads as generated.",
@@ -369,6 +369,19 @@ window.CARDS=[
 "a11y": "Move focus to the next row (or the list) after removal and offer Undo; announce the deletion."
 },
 {
+"name": "Depth layers",
+"slug": "depth-layers",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgbdGymIfzP/",
+"idea": "Build the hero image from three planes (far, mid, close) and let each move at its own speed as the page scrolls, so a flat picture gains real depth.",
+"use": "A hero or section image with a clear subject and a background: landscapes, product shots, portraits, a card floating over a backdrop.",
+"avoid": "Moving text with the layers, more than three planes, big offsets, or parallax that keeps running for people who asked for less motion.",
+"timing": "Scroll-linked, no duration. Far about 0.05 of the scroll, mid about 0.15, close about 0.4 (in pixels per pixel scrolled), capped to the first screen.",
+"refs": "https://www.nngroup.com/articles/parallax-usability/ https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/",
+"a11y": "Scroll-linked motion is the kind that can make people with vestibular disorders dizzy. Turn it off under prefers-reduced-motion and behind any pause switch, and keep text still.",
+"port": "Three absolutely placed layers in an overflow-hidden frame, each moved with the translate property (so it composes with any transform it already has). Set one --p (0 to 1) from a passive, rAF-throttled scroll handler, or use animation-timeline view() where supported. Drop the Before / After switch and the hint (data-demo)."
+},
+{
 "name": "Desaturate the brand on dark",
 "slug": "desaturate-brand-dark",
 "category": "theming",
@@ -616,6 +629,19 @@ window.CARDS=[
 "timing": "180ms",
 "a11y": "Keep a real <label for>, not only a placeholder; the floating text is that label.",
 "port": "The 220px width is demo staging: let the field fill its container."
+},
+{
+"name": "Focus lock",
+"slug": "focus-lock",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgbdGymIfzP/",
+"idea": "Viewfinder brackets close in on the one subject of the image and lock on, then a small tag names one real detail about it.",
+"use": "A hero photo or product shot with one clear subject; portfolio portraits; anything where one specific, true detail sells more than a list.",
+"avoid": "Several boxes at once, tags with made-up numbers, or brackets over faces of people who did not agree to be framed like that.",
+"timing": "Lock-on 700ms with a strong ease-out (cubic-bezier(.22,1,.36,1)); tag fades in 200ms after it lands. Reduced motion: shown locked, 150ms fade.",
+"refs": "https://www.nngroup.com/articles/image-focused-design/",
+"a11y": "The brackets are decoration (aria-hidden). The tag is real text, so it must meet 4.5:1 on its own solid or glass chip, never straight on the photo.",
+"port": "An absolutely placed box over the image with four corner spans (two borders each), animated from the full frame to the subject's box in percentages, plus one caption chip. Measure the subject's box once per image. Drop Replay (data-demo)."
 },
 {
 "name": "Follow through",
@@ -888,7 +914,7 @@ window.CARDS=[
 "name": "Monumental type",
 "slug": "monumental-type",
 "category": "editorial",
-"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/DgbdGymIfzP/",
 "idea": "One bold typeface set huge, edge to edge, so the headline becomes the layout.",
 "use": "Product launches, portfolios and brand heroes with a short name or a few words.",
 "avoid": "Long headlines, body copy, and pages where the headline must wrap to several lines on phones.",
@@ -1218,7 +1244,7 @@ window.CARDS=[
 "name": "Product in the hero",
 "slug": "product-in-hero",
 "category": "editorial",
-"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/",
+"sources": "https://www.instagram.com/reel/Dg5ThLByVmU/ https://www.instagram.com/reel/DgbdGymIfzP/",
 "idea": "Show the real product (a dashboard with real-looking numbers) in the hero, with a specific promise, instead of an abstract blob and a vague slogan.",
 "use": "SaaS, dashboards and apps; any product whose interface is the thing people buy.",
 "avoid": "Fake screenshots with impossible numbers, or a mockup so detailed it cannot be read at hero size.",
@@ -1339,6 +1365,19 @@ window.CARDS=[
 "avoid": "Mouse-only dense tables.",
 "timing": "Resistance while dragging, 450ms return",
 "a11y": "Only for touch overscroll; never block normal scrolling or keyboard scrolling."
+},
+{
+"name": "Scroll zoom reveal",
+"slug": "scroll-zoom-reveal",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DgbdGymIfzP/",
+"idea": "As the section scrolls through the screen, the image eases in towards its subject and a glass info card slides in beside it, both tied to the scroll position.",
+"use": "One feature section, an About photo or a product close-up: the moment you want people to slow down on.",
+"avoid": "Zooming text, zooming more than about 15% in a real layout, or using it on every section.",
+"timing": "Scroll-linked over the section's pass through the screen: zoom over the first 65%, card over 28% to 50%, smoothstep easing. Paused or reduced motion: final state, no zoom.",
+"refs": "https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/ https://developer.chrome.com/docs/css-ui/scroll-driven-animations https://www.nngroup.com/articles/parallax-usability/ https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions",
+"a11y": "The card is real text in the DOM from the start (only its opacity and position change), so screen readers and people who scroll fast still get it. Under reduced motion, show it in place and leave the image unscaled.",
+"port": "Work out one progress value p for the section, (viewport height minus its top) divided by (viewport height plus its height), from a passive, rAF-throttled scroll handler that runs only while an IntersectionObserver says the section is near. Map p to --z (image scale, transform-origin on the subject) and --c (card opacity and slide). animation-timeline view() does the same in CSS where supported. Drop the hint (data-demo)."
 },
 {
 "name": "Expanding search",
@@ -1530,6 +1569,19 @@ window.CARDS=[
 "a11y": "Mark the current item with aria-current=\"page\"; the pill is decorative."
 },
 {
+"name": "Stripe wipe",
+"slug": "stripe-wipe",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DgbdGymIfzP/",
+"idea": "A row of thin vertical bars drops in at staggered times to cover the old view, the content swaps behind them, then the bars pull away to show the new one.",
+"use": "Switching between big full-bleed states: a portfolio project to the next one, a chapter change, a before and after.",
+"avoid": "Small UI changes (a tab, a filter), anything people do many times in a row, or bars in many bright colours.",
+"timing": "Each bar 380ms with cubic-bezier(.77,0,.175,1), 25ms stagger, swap at full cover, then the same out; about 1.2s in all. Reduced motion: 150ms crossfade, no bars.",
+"refs": "https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions",
+"a11y": "Move focus or announce the new view as you would without the effect, and mark the outgoing view inert or hidden once it is covered. Under reduced motion, crossfade instead.",
+"port": "An aria-hidden overlay of N absolutely placed bars, each with its own delay (and a slightly different length for an uneven edge). Animate scaleY from the top, swap the views when the last bar lands, then animate scaleY back with transform-origin at the bottom. Drop the Next button (data-demo); call the swap from your router."
+},
+{
 "name": "Strong ease-out",
 "slug": "strong-ease-out",
 "category": "polish",
@@ -1546,7 +1598,7 @@ window.CARDS=[
 "name": "Studio light",
 "slug": "studio-light-shadow",
 "category": "editorial",
-"sources": "https://www.instagram.com/reel/DgJsZRpztOv/",
+"sources": "https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/DgbdGymIfzP/",
 "idea": "Light the hero product from one direction, with a soft cast shadow and a tight contact shadow where it meets the ground.",
 "use": "Product heroes, 3D objects, cut-out photos, device mockups.",
 "avoid": "Neon glows and coloured halos instead of shadows; shadows that point in different directions on one page.",

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Scroll zoom reveal</title>
+    <!--
+  Scroll zoom reveal (editorial) from ui-craft-library.
+  Idea: As the section scrolls through the screen, the image eases in towards its subject and a glass info card slides in beside it, both tied to the scroll position.
+  Use: One feature section, an About photo or a product close-up: the moment you want people to slow down on.
+  Avoid: Zooming text, zooming more than about 15% in a real layout, or using it on every section.
+  Timing: Scroll-linked over the section's pass through the screen: zoom over the first 65%, card over 28% to 50%, smoothstep easing. Paused or reduced motion: final state, no zoom.
+  Accessibility: The card is real text in the DOM from the start (only its opacity and position change), so screen readers and people who scroll fast still get it. Under reduced motion, show it in place and leave the image unscaled.
+  Porting: Work out one progress value p for the section, (viewport height minus its top) divided by (viewport height plus its height), from a passive, rAF-throttled scroll handler that runs only while an IntersectionObserver says the section is near. Map p to --z (image scale, transform-origin on the subject) and --c (card opacity and slide). animation-timeline view() does the same in CSS where supported. Drop the hint (data-demo).
+  How to reuse: everything is scoped under the class uc-scroll-zoom-reveal, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgbdGymIfzP/
+  Research: https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/ https://developer.chrome.com/docs/css-ui/scroll-driven-animations https://www.nngroup.com/articles/parallax-usability/ https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-scroll-zoom-reveal {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-scroll-zoom-reveal .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-scroll-zoom-reveal {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-scroll-zoom-reveal * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-scroll-zoom-reveal {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-scroll-zoom-reveal button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-scroll-zoom-reveal button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-scroll-zoom-reveal button:focus-visible,
+      .uc-scroll-zoom-reveal [tabindex]:focus-visible,
+      .uc-scroll-zoom-reveal input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-scroll-zoom-reveal input,
+      .uc-scroll-zoom-reveal textarea,
+      .uc-scroll-zoom-reveal select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-scroll-zoom-reveal svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-scroll-zoom-reveal small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-scroll-zoom-reveal *,
+        .uc-scroll-zoom-reveal *:before,
+        .uc-scroll-zoom-reveal *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-scroll-zoom-reveal .sz-view {
+        position: relative;
+        width: 260px;
+        height: 170px;
+        border-radius: 14px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+      }
+      .uc-scroll-zoom-reveal .sz-view::-webkit-scrollbar {
+        display: none;
+      }
+      .uc-scroll-zoom-reveal .sz-scene {
+        position: sticky;
+        top: 0;
+        height: 170px;
+        overflow: hidden;
+        --z: 1;
+        --c: 1;
+      }
+      .uc-scroll-zoom-reveal .sz-art {
+        display: block;
+        width: 260px;
+        height: 170px;
+        transform: scale(var(--z));
+        transform-origin: 62% 60%;
+      }
+      .uc-scroll-zoom-reveal .sz-card {
+        position: absolute;
+        right: 8px;
+        top: 10px;
+        width: 112px;
+        display: grid;
+        gap: 2px;
+        padding: 8px;
+        border-radius: 10px;
+        background: rgb(14 18 38 / 0.9);
+        border: 1px solid rgb(255 255 255 / 0.12);
+        opacity: var(--c);
+        transform: translateX(calc((1 - var(--c)) * 30px));
+      }
+      .uc-scroll-zoom-reveal .sz-card small {
+        font-size: 9px;
+        color: #a6aecf;
+      }
+      .uc-scroll-zoom-reveal .sz-card b {
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+      .uc-scroll-zoom-reveal .sz-card dl {
+        display: grid;
+        gap: 2px;
+        margin-top: 2px;
+      }
+      .uc-scroll-zoom-reveal .sz-card dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding-top: 2px;
+        border-top: 1px solid rgb(255 255 255 / 0.1);
+        font-size: 9px;
+      }
+      .uc-scroll-zoom-reveal .sz-card dt {
+        color: #a6aecf;
+      }
+      .uc-scroll-zoom-reveal .sz-space {
+        height: 240px;
+      }
+      .uc-scroll-zoom-reveal .sz-hint {
+        position: absolute;
+        bottom: 9px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-scroll-zoom-reveal">
+      <div class="sz-view" tabindex="0" aria-label="Scroll inside the frame to zoom in on the bird">
+        <div class="sz-scene">
+          <svg class="sz-art" viewBox="0 0 260 170" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f3c98b" />
+                <stop offset=".45" stop-color="#7d8db0" />
+                <stop offset="1" stop-color="#3a4668" />
+              </linearGradient>
+              <radialGradient id="sun" cx=".92" cy=".05" r=".7">
+                <stop offset="0" stop-color="#ffe3b0" stop-opacity=".85" />
+                <stop offset="1" stop-color="#ffe3b0" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="260" height="240" fill="url(#sky)" />
+            <rect width="260" height="240" fill="url(#sun)" />
+            <path d="M0 104 52 78l46 18 50-30 54 24 58-20V240H0Z" fill="#56638a" opacity=".85" />
+            <g fill="#2b3555">
+              <path d="M8 132l14-44 14 44Z" />
+              <path d="M34 126l14-34 14 34Z" />
+              <path d="M58 120l14-44 14 44Z" />
+              <path d="M206 132l14-34 14 34Z" />
+              <path d="M232 126l14-44 14 44Z" />
+              <path d="M252 120l14-34 14 34Z" />
+              <rect y="128" width="260" height="112" />
+            </g>
+            <path d="M40 126Q150 118 262 121" stroke="#4d3a2b" stroke-width="7" />
+            <path
+              d="M40 126Q150 118 262 121"
+              stroke="#7a5d43"
+              stroke-width="2"
+              transform="translate(0 -2)"
+            />
+            <rect y="129" width="260" height="111" fill="#1a2138" />
+            <g class="bird">
+              <path d="M143 101 124 92l5 17Z" fill="#6a4a36" />
+              <ellipse cx="160" cy="104" rx="21" ry="15" fill="#9a5a38" />
+              <ellipse cx="165" cy="109" rx="13" ry="9" fill="#e8a46a" />
+              <circle cx="177" cy="89" r="11" fill="#6a4a36" />
+              <circle cx="181" cy="86.5" r="2.2" fill="#111" />
+              <circle cx="181.6" cy="85.9" r=".7" fill="#fff" />
+              <path d="M187 88l8 2.5-8 2.5Z" fill="#e0a24a" />
+              <path d="M156 118v6M166 118v6" stroke="#3a2a20" stroke-width="2" />
+              <path d="M150 94q10-8 22 0" stroke="#c98b5f" stroke-width="1.5" />
+            </g>
+          </svg>
+          <div class="sz-card">
+            <small>Feeder 1 · 06:12</small><b>Pip</b>
+            <dl>
+              <div>
+                <dt>Regular since</dt>
+                <dd>March</dd>
+              </div>
+              <div>
+                <dt>Visits this week</dt>
+                <dd>9</dd>
+              </div>
+              <div>
+                <dt>Favourite</dt>
+                <dd>Sunflower</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="sz-space"></div>
+      </div>
+      <p class="sz-hint" data-demo>Scroll inside the frame</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-scroll-zoom-reveal");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const view = $(".sz-view"),
+            scene = $(".sz-scene");
+          const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+          if (still) {
+            $(".sz-hint").textContent = "Shown in its final state for reduced motion";
+            return;
+          }
+          const paint = () => {
+            const max = view.scrollHeight - view.clientHeight,
+              p = max > 0 ? view.scrollTop / max : 0;
+            scene.style.setProperty("--z", (1 + 0.45 * smooth(p / 0.65)).toFixed(4));
+            scene.style.setProperty("--c", smooth((p - 0.28) / 0.22).toFixed(3));
+          };
+          paint();
+          let busy = false;
+          view.addEventListener(
+            "scroll",
+            () => {
+              if (busy) return;
+              busy = true;
+              requestAnimationFrame(() => {
+                busy = false;
+                paint();
+              });
+            },
+            { passive: true },
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

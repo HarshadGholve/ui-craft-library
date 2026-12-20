@@ -2,7 +2,7 @@
 name: Monumental type
 slug: monumental-type
 category: editorial
-sources: https://www.instagram.com/reel/DgJsZRpztOv/
+sources: https://www.instagram.com/reel/DgJsZRpztOv/ https://www.instagram.com/reel/DgbdGymIfzP/
 idea: One bold typeface set huge, edge to edge, so the headline becomes the layout.
 use: Product launches, portfolios and brand heroes with a short name or a few words.
 avoid: Long headlines, body copy, and pages where the headline must wrap to several lines on phones.
@@ -21,6 +21,8 @@ The first reel's first premium step: set one bold face so large it runs edge to 
 
 Container query units make this robust: cqi is one percent of the container's inline size, so the word scales with its box, not the window. A true fit-to-width (any text, any font) still needs an experimental trick; for one known word, a tuned cqi value is enough.
 
+The third reel (li.on.ai) calls it "huge, clear header": two short lines, very large, set low over the hero image, saying one concrete thing (its example names what the product does for its subject, not a slogan).
+
 ## Do
 
 - Use one heavy face with tight tracking (negative letter-spacing) and a line height under 1.
@@ -37,3 +39,4 @@ Container query units make this robust: cqi is one percent of the container's in
 - Reel: ali.builds.things, "AI design audit: everyone knows AI built this" (headphones page), Nov 2026, https://www.instagram.com/reel/DgJsZRpztOv/
 - Chrome for Developers: Fluid scaling with container query units and clamp(): https://developer.chrome.com/docs/modern-web-guidance/guides/css/fluid-scaling
 - Roman Komarov: Fit-to-width text, a new technique (experimental): https://kizu.dev/fit-to-width/
+- Reel: li.on.ai (Li, AI & tech; Instagram labels the profile AI-generated), "9 (niche) UI tricks to fix your Claude slop website", Dec 2026, https://www.instagram.com/reel/DgbdGymIfzP/

@@ -414,3 +414,110 @@ ui('link-preview-card', {
     draw(false);
   },
 });
+
+/* Third reel (li.on.ai, "9 (niche) UI tricks to fix your Claude slop website"): a hero rebuilt from
+   one real subject with depth, one light and one detail, then moved by scroll. Original art: a small
+   bird on a branch, drawn here, shared by the next three demos. */
+const EDSKY = `<defs><linearGradient id="sky" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c98b"/><stop offset=".45" stop-color="#7d8db0"/><stop offset="1" stop-color="#3a4668"/></linearGradient><radialGradient id="sun" cx=".92" cy=".05" r=".7"><stop offset="0" stop-color="#ffe3b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe3b0" stop-opacity="0"/></radialGradient></defs><rect width="260" height="240" fill="url(#sky)"/><rect width="260" height="240" fill="url(#sun)"/>`;
+const EDHILLS = `<path d="M0 104 52 78l46 18 50-30 54 24 58-20V240H0Z" fill="#56638a" opacity=".85"/>`;
+const EDPINES = `<g fill="#2b3555">${[8, 34, 58, 206, 232, 252].map((x, i) => `<path d="M${x} ${132 - (i % 3) * 6}l14-${44 - (i % 2) * 10} 14 ${44 - (i % 2) * 10}Z"/>`).join('')}<rect y="128" width="260" height="112"/></g>`;
+const EDBIRD = `<g class="bird"><path d="M143 101 124 92l5 17Z" fill="#6a4a36"/><ellipse cx="160" cy="104" rx="21" ry="15" fill="#9a5a38"/><ellipse cx="165" cy="109" rx="13" ry="9" fill="#e8a46a"/><circle cx="177" cy="89" r="11" fill="#6a4a36"/><circle cx="181" cy="86.5" r="2.2" fill="#111"/><circle cx="181.6" cy="85.9" r=".7" fill="#fff"/><path d="M187 88l8 2.5-8 2.5Z" fill="#e0a24a"/><path d="M156 118v6M166 118v6" stroke="#3a2a20" stroke-width="2"/><path d="M150 94q10-8 22 0" stroke="#c98b5f" stroke-width="1.5"/></g>`;
+const EDBRANCH = `<path d="M40 126Q150 118 262 121" stroke="#4d3a2b" stroke-width="7"/><path d="M40 126Q150 118 262 121" stroke="#7a5d43" stroke-width="2" transform="translate(0 -2)"/><rect y="129" width="260" height="111" fill="#1a2138"/>`;
+
+/* Three planes, each with its own speed. Before: everything moves as one flat picture. */
+ui('depth-layers', {
+  h: `${EDCMP}<div class="dl-view" tabindex="0" role="img" aria-label="A bird on a branch in front of pine trees and hills. Scroll inside the frame to see the layers move at different speeds."><div class="dl-scene"><svg class="dl-far" viewBox="0 0 260 240" aria-hidden="true">${EDSKY}${EDHILLS}</svg><svg class="dl-mid" viewBox="0 0 260 240" aria-hidden="true">${EDPINES}</svg><svg class="dl-close" viewBox="0 0 260 240" aria-hidden="true">${EDBRANCH}${EDBIRD}</svg></div><div class="dl-space"></div></div><p class="dl-hint" data-demo>Scroll inside the frame</p>`,
+  c: `${EDCMPC}
+.dl-view{position:relative;width:260px;height:160px;border-radius:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:-14px 20px 36px -18px rgb(0 0 0 / .7)}
+.dl-view::-webkit-scrollbar{display:none}
+.dl-scene{position:sticky;top:0;height:160px;overflow:hidden;--p:0}
+.dl-scene svg{position:absolute;left:0;top:0;width:260px;height:240px;overflow:visible}
+.dl-far{translate:0 calc(var(--p) * -6px)}
+.dl-mid{translate:0 calc(var(--p) * -22px)}
+.dl-close{translate:0 calc(var(--p) * -62px)}
+.before .dl-far,.before .dl-mid,.before .dl-close{translate:0 calc(var(--p) * -30px)}
+.dl-space{height:220px}
+.dl-hint{position:absolute;bottom:9px;font-size:11px;color:var(--mute)}`,
+  j: ({ s, $, $$, still }) => {
+    const view = $('.dl-view'), scene = $('.dl-scene');
+    $$('.cmp-b').forEach((b, i) => b.addEventListener('click', () => {
+      $$('.cmp-b').forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+      s.classList.toggle('before', i === 0);
+    }));
+    if (still) {
+      $('.dl-hint').textContent = 'Layers stay still for reduced motion';
+      return;
+    }
+    let busy = false;
+    view.addEventListener('scroll', () => {
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(() => {
+        busy = false;
+        const max = view.scrollHeight - view.clientHeight;
+        scene.style.setProperty('--p', max > 0 ? (view.scrollTop / max).toFixed(3) : '0');
+      });
+    }, { passive: true });
+  },
+});
+
+/* Camera brackets close in from the frame edge and lock on to the subject; one true detail follows. */
+ui('focus-lock', {
+  h: `<figure class="fl"><svg viewBox="0 0 260 170" aria-hidden="true">${EDSKY}${EDHILLS}${EDPINES}${EDBRANCH}${EDBIRD}</svg><span class="fl-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption class="fl-tag"><b>Pip</b> at the feeder since March</figcaption></figure><button type="button" class="rp" data-demo>Replay</button>`,
+  c: `.fl{position:relative;width:260px;height:170px;border-radius:14px;overflow:hidden;margin:0}
+.fl svg{display:block;width:260px;height:170px}
+.fl-box{position:absolute;left:47%;top:42%;width:28%;height:32%}
+.fl.go .fl-box{animation:fl-lock .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes fl-lock{from{left:4%;top:5%;width:92%;height:90%;opacity:.4}}
+.fl-box i{position:absolute;width:10px;height:10px;border:2px solid #fff;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .5))}
+.fl-box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.fl-box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.fl-box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.fl-box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.fl-tag{position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:8px;background:#10142a;color:var(--ink);font-size:11px}
+.fl-tag b{font-weight:650}
+.fl.go .fl-tag{animation:fl-tag .2s ease-out .7s both}
+@keyframes fl-tag{from{opacity:0;transform:translateY(4px)}}`,
+  j: ({ $ }) => {
+    const f = $('.fl');
+    replay(f);
+    $('.rp').addEventListener('click', () => replay(f));
+  },
+});
+
+/* Scroll pushes the camera in on the subject and slides a glass card in beside it. */
+ui('scroll-zoom-reveal', {
+  h: `<div class="sz-view" tabindex="0" aria-label="Scroll inside the frame to zoom in on the bird"><div class="sz-scene"><svg class="sz-art" viewBox="0 0 260 170" aria-hidden="true">${EDSKY}${EDHILLS}${EDPINES}${EDBRANCH}${EDBIRD}</svg><div class="sz-card"><small>Feeder 1 · 06:12</small><b>Pip</b><dl><div><dt>Regular since</dt><dd>March</dd></div><div><dt>Visits this week</dt><dd>9</dd></div><div><dt>Favourite</dt><dd>Sunflower</dd></div></dl></div></div><div class="sz-space"></div></div><p class="sz-hint" data-demo>Scroll inside the frame</p>`,
+  c: `.sz-view{position:relative;width:260px;height:170px;border-radius:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.sz-view::-webkit-scrollbar{display:none}
+.sz-scene{position:sticky;top:0;height:170px;overflow:hidden;--z:1;--c:1}
+.sz-art{display:block;width:260px;height:170px;transform:scale(var(--z));transform-origin:62% 60%}
+.sz-card{position:absolute;right:8px;top:10px;width:112px;display:grid;gap:2px;padding:8px;border-radius:10px;background:rgb(14 18 38 / .9);border:1px solid rgb(255 255 255 / .12);opacity:var(--c);transform:translateX(calc((1 - var(--c)) * 30px))}
+.sz-card small{font-size:9px;color:#a6aecf}
+.sz-card b{font-size:17px;letter-spacing:-.01em}
+.sz-card dl{display:grid;gap:2px;margin-top:2px}
+.sz-card dl div{display:flex;justify-content:space-between;gap:6px;padding-top:2px;border-top:1px solid rgb(255 255 255 / .1);font-size:9px}
+.sz-card dt{color:#a6aecf}
+.sz-space{height:240px}
+.sz-hint{position:absolute;bottom:9px;font-size:11px;color:var(--mute)}`,
+  j: ({ $, still }) => {
+    const view = $('.sz-view'), scene = $('.sz-scene');
+    const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+    if (still) {
+      $('.sz-hint').textContent = 'Shown in its final state for reduced motion';
+      return;
+    }
+    const paint = () => {
+      const max = view.scrollHeight - view.clientHeight, p = max > 0 ? view.scrollTop / max : 0;
+      scene.style.setProperty('--z', (1 + 0.45 * smooth(p / 0.65)).toFixed(4));
+      scene.style.setProperty('--c', smooth((p - 0.28) / 0.22).toFixed(3));
+    };
+    paint();
+    let busy = false;
+    view.addEventListener('scroll', () => {
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(() => { busy = false; paint(); });
+    }, { passive: true });
+  },
+});

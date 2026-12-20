@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Focus lock</title>
+    <!--
+  Focus lock (editorial) from ui-craft-library.
+  Idea: Viewfinder brackets close in on the one subject of the image and lock on, then a small tag names one real detail about it.
+  Use: A hero photo or product shot with one clear subject; portfolio portraits; anything where one specific, true detail sells more than a list.
+  Avoid: Several boxes at once, tags with made-up numbers, or brackets over faces of people who did not agree to be framed like that.
+  Timing: Lock-on 700ms with a strong ease-out (cubic-bezier(.22,1,.36,1)); tag fades in 200ms after it lands. Reduced motion: shown locked, 150ms fade.
+  Accessibility: The brackets are decoration (aria-hidden). The tag is real text, so it must meet 4.5:1 on its own solid or glass chip, never straight on the photo.
+  Porting: An absolutely placed box over the image with four corner spans (two borders each), animated from the full frame to the subject's box in percentages, plus one caption chip. Measure the subject's box once per image. Drop Replay (data-demo).
+  How to reuse: everything is scoped under the class uc-focus-lock, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DgbdGymIfzP/
+  Research: https://www.nngroup.com/articles/image-focused-design/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-focus-lock {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-focus-lock .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-focus-lock {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-focus-lock * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-focus-lock {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-focus-lock button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-focus-lock button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-focus-lock button:focus-visible,
+      .uc-focus-lock [tabindex]:focus-visible,
+      .uc-focus-lock input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-focus-lock input,
+      .uc-focus-lock textarea,
+      .uc-focus-lock select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-focus-lock svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-focus-lock small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-focus-lock *,
+        .uc-focus-lock *:before,
+        .uc-focus-lock *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-focus-lock .fl {
+        position: relative;
+        width: 260px;
+        height: 170px;
+        border-radius: 14px;
+        overflow: hidden;
+        margin: 0;
+      }
+      .uc-focus-lock .fl svg {
+        display: block;
+        width: 260px;
+        height: 170px;
+      }
+      .uc-focus-lock .fl-box {
+        position: absolute;
+        left: 47%;
+        top: 42%;
+        width: 28%;
+        height: 32%;
+      }
+      .uc-focus-lock .fl.go .fl-box {
+        animation: uc-focus-lock-fl-lock 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes uc-focus-lock-fl-lock {
+        from {
+          left: 4%;
+          top: 5%;
+          width: 92%;
+          height: 90%;
+          opacity: 0.4;
+        }
+      }
+      .uc-focus-lock .fl-box i {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border: 2px solid #fff;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+      }
+      .uc-focus-lock .fl-box i:nth-child(1) {
+        left: 0;
+        top: 0;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .uc-focus-lock .fl-box i:nth-child(2) {
+        right: 0;
+        top: 0;
+        border-left: 0;
+        border-bottom: 0;
+      }
+      .uc-focus-lock .fl-box i:nth-child(3) {
+        left: 0;
+        bottom: 0;
+        border-right: 0;
+        border-top: 0;
+      }
+      .uc-focus-lock .fl-box i:nth-child(4) {
+        right: 0;
+        bottom: 0;
+        border-left: 0;
+        border-top: 0;
+      }
+      .uc-focus-lock .fl-tag {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: #10142a;
+        color: var(--ink);
+        font-size: 11px;
+      }
+      .uc-focus-lock .fl-tag b {
+        font-weight: 650;
+      }
+      .uc-focus-lock .fl.go .fl-tag {
+        animation: uc-focus-lock-fl-tag 0.2s ease-out 0.7s both;
+      }
+      @keyframes uc-focus-lock-fl-tag {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-focus-lock-fl-lock {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-focus-lock-fl-tag {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-focus-lock .fl.go .fl-box,
+        .uc-focus-lock .fl.go .fl-tag {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-focus-lock">
+      <figure class="fl">
+        <svg viewBox="0 0 260 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f3c98b" />
+              <stop offset=".45" stop-color="#7d8db0" />
+              <stop offset="1" stop-color="#3a4668" />
+            </linearGradient>
+            <radialGradient id="sun" cx=".92" cy=".05" r=".7">
+              <stop offset="0" stop-color="#ffe3b0" stop-opacity=".85" />
+              <stop offset="1" stop-color="#ffe3b0" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="260" height="240" fill="url(#sky)" />
+          <rect width="260" height="240" fill="url(#sun)" />
+          <path d="M0 104 52 78l46 18 50-30 54 24 58-20V240H0Z" fill="#56638a" opacity=".85" />
+          <g fill="#2b3555">
+            <path d="M8 132l14-44 14 44Z" />
+            <path d="M34 126l14-34 14 34Z" />
+            <path d="M58 120l14-44 14 44Z" />
+            <path d="M206 132l14-34 14 34Z" />
+            <path d="M232 126l14-44 14 44Z" />
+            <path d="M252 120l14-34 14 34Z" />
+            <rect y="128" width="260" height="112" />
+          </g>
+          <path d="M40 126Q150 118 262 121" stroke="#4d3a2b" stroke-width="7" />
+          <path
+            d="M40 126Q150 118 262 121"
+            stroke="#7a5d43"
+            stroke-width="2"
+            transform="translate(0 -2)"
+          />
+          <rect y="129" width="260" height="111" fill="#1a2138" />
+          <g class="bird">
+            <path d="M143 101 124 92l5 17Z" fill="#6a4a36" />
+            <ellipse cx="160" cy="104" rx="21" ry="15" fill="#9a5a38" />
+            <ellipse cx="165" cy="109" rx="13" ry="9" fill="#e8a46a" />
+            <circle cx="177" cy="89" r="11" fill="#6a4a36" />
+            <circle cx="181" cy="86.5" r="2.2" fill="#111" />
+            <circle cx="181.6" cy="85.9" r=".7" fill="#fff" />
+            <path d="M187 88l8 2.5-8 2.5Z" fill="#e0a24a" />
+            <path d="M156 118v6M166 118v6" stroke="#3a2a20" stroke-width="2" />
+            <path d="M150 94q10-8 22 0" stroke="#c98b5f" stroke-width="1.5" />
+          </g></svg
+        ><span class="fl-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <figcaption class="fl-tag"><b>Pip</b> at the feeder since March</figcaption>
+      </figure>
+      <button type="button" class="rp" data-demo>Replay</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-focus-lock");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const f = $(".fl");
+          replay(f);
+          $(".rp").addEventListener("click", () => replay(f));
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
