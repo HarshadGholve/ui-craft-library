@@ -276,12 +276,12 @@ window.CARDS=[
 "name": "Contrast in every state",
 "slug": "contrast-every-state",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
-"idea": "Placeholder, hover and disabled states get checked for contrast too, not just the resting button.",
-"use": "Design systems, themes, any new colour token.",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "Placeholder, hover and disabled states get checked for contrast too, not just the resting button, and every theme is checked on its own, dark mode included.",
+"use": "Design systems, themes, dark mode, any new colour token.",
 "avoid": "Pale placeholders, hover colours lighter than the base, and disabled text you can't read.",
 "timing": "Hover background 150ms",
-"a11y": "Aim for 4.5:1 for text in every state (placeholder and hover included) and 3:1 for focus rings and borders; disabled text is exempt in WCAG, but keep it legible (the demo aims for 3:1).",
+"a11y": "Aim for 4.5:1 for text in every state (placeholder and hover included) and 3:1 for focus rings and borders; disabled text is exempt in WCAG, but keep it legible (the demo aims for 3:1). In dark mode, check text on the lightest surface it can sit on, and watch for light-theme greys left behind: #6B7280 on #1C1F24 is 3.42:1.",
 "port": "Port only the After colours: drop the data-demo switch and the contrast badges (they are a gallery check). Map the palette to the project's tokens and check them with a contrast tool."
 },
 {
@@ -334,6 +334,19 @@ window.CARDS=[
 "port": "The two .o and .n layers only stand in for a page. In an app, call document.startViewTransition() around the theme change and animate ::view-transition-new(root) with the same clip-path circle growing from the toggle; skip the transition when reduced motion is on."
 },
 {
+"name": "Dark theme from tokens",
+"slug": "dark-theme-tokens",
+"category": "theming",
+"sources": "https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "Build dark mode by giving the same role tokens (page, surface, text, secondary text, brand) a second set of values, never by inverting the light design.",
+"use": "Adding dark mode to any app or site that already has a light design; setting up a design system's colour tokens.",
+"avoid": "filter: invert() or a hue-rotate trick on the whole page; hard-coded colours inside components; an in-app theme switch that ignores the system setting.",
+"timing": "Theme swap 200ms colour fade (demo)",
+"refs": "https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/dark-mode https://developer.apple.com/design/human-interface-guidelines/dark-mode https://codelabs.developers.google.com/codelabs/design-material-darktheme/",
+"a11y": "Follow prefers-color-scheme by default and set color-scheme: light dark on :root so form controls and scrollbars switch too. Check every text token against every surface in both themes (4.5:1 for text, 3:1 for icons and borders).",
+"port": "Components read only var(--bg), var(--s1), var(--tx), var(--tx2), var(--br), var(--on-br) and so on; the theme classes (or light-dark() values on :root) only swap those tokens. Drop the data-demo Inverted option: it shows the mistake. The dark values are in the four other theming cards (no-pure-black, elevation-by-lightness, soft-dark-text, desaturate-brand-dark); map them to the project's tokens."
+},
+{
 "name": "Day and night toggle",
 "slug": "day-night",
 "category": "controls",
@@ -354,6 +367,19 @@ window.CARDS=[
 "avoid": "Without an undo for important data.",
 "timing": "350ms",
 "a11y": "Move focus to the next row (or the list) after removal and offer Undo; announce the deletion."
+},
+{
+"name": "Desaturate the brand on dark",
+"slug": "desaturate-brand-dark",
+"category": "theming",
+"sources": "https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "Give the brand colour a lighter, less saturated dark-theme value (the reel takes #3D5AFE from 76% to 45% saturation, giving #8C9EFF) so it stops glowing and passes contrast.",
+"use": "Primary buttons, links, selected states, chart highlights and focus rings in a dark theme.",
+"avoid": "The light theme's vivid brand on a dark surface; desaturating so far that the brand is lost.",
+"timing": "Not an animation",
+"refs": "https://design.google/library/material-design-dark-theme https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+"a11y": "#3D5AFE as link text on #1C1F24 is 3.22:1 (fails); #8C9EFF is 6.65:1. On a #8C9EFF button, dark text #121417 (7.42:1) passes and white does not, so the label colour changes with the theme (--on-br).",
+"port": "--br #8C9EFF with --on-br #121417 in dark; --br #3D5AFE with --on-br #FFFFFF in light. Drop the saturation slider: it is a gallery control. Keep the hue; change saturation and lightness only."
 },
 {
 "name": "Descriptive button text",
@@ -432,6 +458,19 @@ window.CARDS=[
 "avoid": "Order has no meaning.",
 "timing": "200ms lift, 250ms reflow",
 "a11y": "Offer a keyboard way to reorder (move up and down buttons, or arrow keys on a focused handle) and announce the new position."
+},
+{
+"name": "Elevation by lightness",
+"slug": "elevation-by-lightness",
+"category": "theming",
+"sources": "https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "On dark, show what is in front by making it lighter: page, card, raised and sheet each one small step lighter, instead of relying on shadows.",
+"use": "Cards, menus, popovers, bottom sheets and dialogs in a dark theme.",
+"avoid": "Dark shadows as the only depth cue on a dark page (they vanish); steps so big that surfaces look like separate colours.",
+"timing": "Not an animation",
+"refs": "https://developer.apple.com/design/human-interface-guidelines/dark-mode https://codelabs.developers.google.com/codelabs/design-material-darktheme/",
+"a11y": "Neighbouring surfaces are only 1.1 to 1.2:1 apart, which is fine for decoration, but a control's edge must still reach 3:1, so give inputs and buttons a border or fill that does. Check text on the lightest surface too: #A0A6AE on #30353D is 5.03:1.",
+"port": "Tokens --s0 #121417, --s1 #1C1F24, --s2 #262A31, --s3 #30353D. Cards use --s1, menus and raised cards --s2, sheets and dialogs --s3. Drop the data-demo shadows-only switch. A faint shadow under a sheet can stay as a second cue."
 },
 {
 "name": "Equalizer",
@@ -815,6 +854,19 @@ window.CARDS=[
 "use": "Add to cart, fly to favourites, drag and drop return.",
 "avoid": "Tiny moves where a curve cannot be seen.",
 "timing": "600-700ms"
+},
+{
+"name": "No pure black",
+"slug": "no-pure-black",
+"category": "theming",
+"sources": "https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "Make the dark page a very dark grey such as #121417, not #000000, so light text is softer and there is room for surfaces to step up.",
+"use": "The base (page) colour of any dark theme.",
+"avoid": "Pure #000000 pages with pure white text; going so light (around #202328) that dark mode reads as grey.",
+"timing": "Not an animation",
+"refs": "https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme",
+"a11y": "Dark grey still leaves lots of contrast: #E6E8EB on #121417 is 15.03:1 and #A0A6AE is 7.52:1. Black is not needed for legibility.",
+"port": "Use #121417 (or the project's own near-black) as --bg and build surfaces from it. Drop the page-colour slider: it is a gallery control. If the product has an OLED \"true black\" option, keep it as a separate, opt-in theme."
 },
 {
 "name": "Notification bell",
@@ -1310,6 +1362,19 @@ window.CARDS=[
 "use": "Menus, dropdowns, tooltips, hover states.",
 "avoid": "Hero moments that are meant to be watched.",
 "timing": "150-300ms"
+},
+{
+"name": "Soft text on dark",
+"slug": "soft-dark-text",
+"category": "theming",
+"sources": "https://www.instagram.com/reel/Dgayat5pgPa/",
+"idea": "Use an off-white such as #E6E8EB for titles and a light grey such as #A0A6AE for everything secondary, instead of pure white for all text.",
+"use": "Lists, cards, dashboards and long reading in a dark theme.",
+"avoid": "#FFFFFF body text on near-black; greys so dim they fail 4.5:1 on the lightest surface.",
+"timing": "Not an animation",
+"refs": "https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme https://developer.apple.com/design/human-interface-guidelines/dark-mode",
+"a11y": "#E6E8EB is 13.46:1 on #1C1F24 and 10.05:1 on #30353D; #A0A6AE is 6.74:1 and 5.03:1. Both pass everywhere on the reel's surfaces. Apple asks for 7:1 for small text in custom colours where you can.",
+"port": "--tx #E6E8EB and --tx2 #A0A6AE as solid colours. Material writes the same idea as white at 87% and 60% opacity; solid tokens are safer because opacity changes contrast on every surface. Drop the data-demo pure-white switch."
 },
 {
 "name": "Spinner",

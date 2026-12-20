@@ -12,3 +12,4 @@ a11y: Use role="switch" with aria-checked and a visible or aria label such as "D
 
 Code: `skills/ui-craft/code/day-night.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/controls.js`, block `ui('day-night', ...)`
+Related: [Dark theme from tokens](dark-theme-tokens.md) for the colours the switch turns on.

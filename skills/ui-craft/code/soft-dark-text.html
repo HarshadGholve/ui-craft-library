@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Soft text on dark</title>
+    <!--
+  Soft text on dark (theming) from ui-craft-library.
+  Idea: Use an off-white such as #E6E8EB for titles and a light grey such as #A0A6AE for everything secondary, instead of pure white for all text.
+  Use: Lists, cards, dashboards and long reading in a dark theme.
+  Avoid: #FFFFFF body text on near-black; greys so dim they fail 4.5:1 on the lightest surface.
+  Timing: Not an animation
+  Accessibility: #E6E8EB is 13.46:1 on #1C1F24 and 10.05:1 on #30353D; #A0A6AE is 6.74:1 and 5.03:1. Both pass everywhere on the reel's surfaces. Apple asks for 7:1 for small text in custom colours where you can.
+  Porting: --tx #E6E8EB and --tx2 #A0A6AE as solid colours. Material writes the same idea as white at 87% and 60% opacity; solid tokens are safer because opacity changes contrast on every surface. Drop the data-demo pure-white switch.
+  How to reuse: everything is scoped under the class uc-soft-dark-text, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dgayat5pgPa/
+  Research: https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme https://developer.apple.com/design/human-interface-guidelines/dark-mode
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-soft-dark-text {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-soft-dark-text .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-soft-dark-text {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-soft-dark-text * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-soft-dark-text {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-soft-dark-text button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-soft-dark-text button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-soft-dark-text button:focus-visible,
+      .uc-soft-dark-text [tabindex]:focus-visible,
+      .uc-soft-dark-text input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-soft-dark-text input,
+      .uc-soft-dark-text textarea,
+      .uc-soft-dark-text select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-soft-dark-text svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-soft-dark-text small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-soft-dark-text *,
+        .uc-soft-dark-text *:before,
+        .uc-soft-dark-text *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-soft-dark-text .st {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px;
+      }
+      .uc-soft-dark-text .st-sc {
+        --s1: #1c1f24;
+        --tx: #e6e8eb;
+        --tx2: #a0a6ae;
+        --ok: #7fd8a6;
+        width: min(100%, 280px);
+        padding: 6px 12px;
+        border-radius: 14px;
+        background: var(--s1);
+      }
+      .uc-soft-dark-text .st-list {
+        list-style: none;
+      }
+      .uc-soft-dark-text .st-list li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid #262a31;
+      }
+      .uc-soft-dark-text .st-list li:last-child {
+        border-bottom: 0;
+      }
+      .uc-soft-dark-text .st-sc .st-t {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tx);
+      }
+      .uc-soft-dark-text .st-sc .st-m {
+        grid-row: 2;
+        font-size: 11px;
+        color: var(--tx2);
+      }
+      .uc-soft-dark-text .st-sc .st-a {
+        grid-row: 1/3;
+        grid-column: 2;
+        align-self: center;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--tx);
+      }
+      .uc-soft-dark-text .st-sc .st-list li:last-child .st-a {
+        color: var(--ok);
+      }
+      .uc-soft-dark-text .st-sc.before {
+        background: #000000;
+      }
+      .uc-soft-dark-text .st-sc.before .st-t,
+      .uc-soft-dark-text .st-sc.before .st-m,
+      .uc-soft-dark-text .st-sc.before .st-a {
+        color: #ffffff;
+        font-weight: 700;
+      }
+      .uc-soft-dark-text .st-sc.before .st-list li:last-child .st-a {
+        color: #00ff66;
+      }
+      .uc-soft-dark-text .st-out {
+        min-height: 1.3em;
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-soft-dark-text">
+      <div class="st">
+        <div class="st-sc">
+          <ul class="st-list">
+            <li>
+              <span class="st-t">Bloom Coffee</span><span class="st-m">Today, 9:12</span
+              ><span class="st-a">-$4.80</span>
+            </li>
+            <li>
+              <span class="st-t">Metro card</span><span class="st-m">Today, 8:03</span
+              ><span class="st-a">-$2.90</span>
+            </li>
+            <li>
+              <span class="st-t">Payroll</span><span class="st-m">Yesterday</span
+              ><span class="st-a">+$3,200.00</span>
+            </li>
+          </ul>
+        </div>
+        <button type="button" class="st-sw" data-demo aria-pressed="false">
+          Show all pure white
+        </button>
+        <p class="st-out" aria-live="polite">Titles #E6E8EB (13.5:1), details #A0A6AE (6.7:1)</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-soft-dark-text");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const sc = $(".st-sc"),
+            b = $(".st-sw"),
+            out = $(".st-out");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") !== "true";
+            b.setAttribute("aria-pressed", on);
+            sc.classList.toggle("before", on);
+            b.textContent = on ? "Show soft text" : "Show all pure white";
+            out.textContent = on
+              ? "Everything #FFFFFF and bold: no order to read in, and it glares"
+              : "Titles #E6E8EB (13.5:1), details #A0A6AE (6.7:1)";
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

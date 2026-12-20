@@ -41,7 +41,7 @@ GROUPS = {
     'polish': ('Small visual details for any screen', ['polish']),
     'rules': ('Motion principles and UX laws (guidance, not components)', ['motion', 'principles']),
     'marketing': ('Landing pages, heroes and portfolios', ['signature', 'editorial']),
-    'colour': ('Colour palettes with every text pairing checked', ['palettes']),
+    'colour': ('Colour palettes and dark themes, with every text pairing checked', ['palettes', 'theming']),
 }
 # Entries that matter most on touch screens; copied into catalog/phone.md as well.
 PHONE = ['bigger-hit-areas', 'fitts-law', 'sticky-primary-action', 'mobile-tables', 'swipe-actions', 'drag-lift',
