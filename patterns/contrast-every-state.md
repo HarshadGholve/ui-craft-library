@@ -13,4 +13,4 @@ port: Port only the After colours: drop the data-demo switch and the contrast ba
 
 Code: `skills/ui-craft/code/contrast-every-state.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('contrast-every-state', ...)`
-Related: [Explain disabled buttons](explain-disabled.md).
+Related: [Explain disabled buttons](explain-disabled.md). The palette cards (category palettes) list which pairs in each palette pass.

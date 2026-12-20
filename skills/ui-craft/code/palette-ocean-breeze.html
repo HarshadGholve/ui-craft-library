@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ocean breeze</title>
+    <!--
+  Ocean breeze (palettes) from ui-craft-library.
+  Idea: Deep navy carries the text and the main button, ice blue is the page, sky blue and mint are for highlights.
+  Use: Travel, wellness and health, fintech onboarding, booking flows, clean SaaS marketing.
+  Avoid: White text on sky blue #3BA7F2 (2.63:1), navy text on sky blue (3.82:1) and mint as text on the light page (1.33:1).
+  Timing: Not an animation
+  Accessibility: Text: #0B3D91 on #E8F6FF (9.12:1); white on navy buttons (10.04:1); navy on a mint chip #7FE7D6 (6.84:1). Sky blue and mint are fills and decoration; for blue links use the darker step.
+  Porting: Navy is --ink and --a, ice is --bg, mint is a success or tag fill with navy text, sky blue is decoration and charts. Add --a-ink #0C73BB if you want a lighter blue for links than the navy.
+  How to reuse: everything is scoped under the class uc-palette-ocean-breeze, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/p/DgVUDPPEysa/
+  Research: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-palette-ocean-breeze {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-palette-ocean-breeze {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-palette-ocean-breeze * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-palette-ocean-breeze {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-palette-ocean-breeze button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-palette-ocean-breeze button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-palette-ocean-breeze button:focus-visible,
+      .uc-palette-ocean-breeze [tabindex]:focus-visible,
+      .uc-palette-ocean-breeze input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-palette-ocean-breeze input,
+      .uc-palette-ocean-breeze textarea,
+      .uc-palette-ocean-breeze select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-palette-ocean-breeze svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-palette-ocean-breeze small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-palette-ocean-breeze *,
+        .uc-palette-ocean-breeze *:before,
+        .uc-palette-ocean-breeze *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-palette-ocean-breeze .pl {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 14px;
+        background: #e8f6ff;
+        color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl :focus-visible {
+        outline-color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl-ui {
+        position: relative;
+        padding: 8px 12px 8px 16px;
+        border-radius: 12px;
+        border: 1px solid #3ba7f2;
+      }
+      .uc-palette-ocean-breeze .pl-bar {
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        border-radius: 2px;
+        background: #3ba7f2;
+      }
+      .uc-palette-ocean-breeze .pl .pl-k {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #0c73bb;
+      }
+      .uc-palette-ocean-breeze .pl .pl-h {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl .pl-t {
+        font-size: 12px;
+        color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .uc-palette-ocean-breeze .pl .pl-btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #0b3d91;
+        color: #ffffff;
+      }
+      .uc-palette-ocean-breeze .pl .pl-chip {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #7fe7d6;
+        color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl-sw {
+        list-style: none;
+        display: flex;
+        gap: 6px;
+      }
+      .uc-palette-ocean-breeze .pl .pl-b {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 2px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+      }
+      .uc-palette-ocean-breeze .pl-b i {
+        width: 34px;
+        height: 22px;
+        border-radius: 7px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      }
+      .uc-palette-ocean-breeze .pl-b[aria-pressed="true"] i {
+        box-shadow:
+          inset 0 0 0 1px rgb(0 0 0 / 0.12),
+          0 0 0 2px #e8f6ff,
+          0 0 0 4px #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl .pl-b span {
+        font:
+          10px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: #0b3d91;
+      }
+      .uc-palette-ocean-breeze .pl .pl-out {
+        min-height: 2.6em;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #0b3d91;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-palette-ocean-breeze">
+      <div class="pl">
+        <div class="pl-ui">
+          <i class="pl-bar"></i>
+          <p class="pl-k">TRIP PLAN</p>
+          <h3 class="pl-h">Calm water</h3>
+          <p class="pl-t">Fresh blues with a mint lift.</p>
+          <p class="pl-row">
+            <button type="button" class="pl-btn">Book trip</button
+            ><span class="pl-chip">3 nights</span>
+          </p>
+        </div>
+        <ul class="pl-sw" aria-label="Swatches">
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#0B3D91 Primary: text-safe with white (10.04:1)"
+            >
+              <i style="background: #0b3d91"></i><span>0B3D91</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#3BA7F2 Secondary: icons and large text only (best pair #0B3D91, 3.82:1)"
+            >
+              <i style="background: #3ba7f2"></i><span>3BA7F2</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#7FE7D6 Tertiary: text-safe with #0B3D91 (6.84:1)"
+            >
+              <i style="background: #7fe7d6"></i><span>7FE7D6</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="pl-b"
+              aria-pressed="false"
+              data-n="#E8F6FF Background: text-safe with #0B3D91 (9.12:1)"
+            >
+              <i style="background: #e8f6ff"></i><span>E8F6FF</span>
+            </button>
+          </li>
+        </ul>
+        <p class="pl-out" aria-live="polite">Tap a swatch</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-palette-ocean-breeze");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const out = $(".pl-out");
+          $$(".pl-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$(".pl-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                out.textContent = b.dataset.n;
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
