@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Liquid fill like</title>
+    <!--
+  Liquid fill like (feedback) from ui-craft-library.
+  Idea: When liked, the heart fills from the bottom with liquid that rises past the top, sloshes once or twice and settles full; un-liking drains it.
+  Use: Likes, saves and favourites in consumer apps where a little delight fits the brand.
+  Avoid: Serious or work tools, lists with dozens of hearts animating at once, and money or delete actions.
+  Timing: Fill 900ms with an overshoot ease (cubic-bezier(.25,1.55,.45,1)) so the surface overshoots and settles; wave slides 1.1s twice then stops; drain 250ms ease-in.
+  Accessibility: A real button with aria-pressed and a text label (aria-label="Like"); the count is plain text next to it. Under reduced motion it simply fills.
+  Porting: An SVG with the heart as a clipPath and a wide wavy path inside it. Move the wave group up with translateY to fill, and slide the wave path sideways by exactly whole wavelengths so the loop is seamless. Give each clipPath a unique id when there are several hearts on a page.
+  How to reuse: everything is scoped under the class uc-liquid-like, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://developer.mozilla.org/docs/Web/SVG/Element/clipPath https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-liquid-like {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-liquid-like {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-liquid-like * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-liquid-like {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-liquid-like button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-liquid-like button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-liquid-like button:focus-visible,
+      .uc-liquid-like [tabindex]:focus-visible,
+      .uc-liquid-like input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-liquid-like input,
+      .uc-liquid-like textarea,
+      .uc-liquid-like select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-liquid-like svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-liquid-like small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-liquid-like *,
+        .uc-liquid-like *:before,
+        .uc-liquid-like *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-liquid-like {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .uc-liquid-like .ll {
+        width: 84px;
+        height: 84px;
+        padding: 12px;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+      }
+      .uc-liquid-like .ll svg {
+        width: 56px;
+        height: 56px;
+      }
+      .uc-liquid-like .ll-line {
+        fill: none;
+        stroke: #ff6b8a;
+        stroke-width: 2.5;
+      }
+      .uc-liquid-like .ll-wave {
+        fill: #ff4d6d;
+        stroke: none;
+      }
+      .uc-liquid-like .ll-lq {
+        transform: translateY(36px);
+        transition: transform 0.25s ease-in;
+      }
+      .uc-liquid-like .ll[aria-pressed="true"] .ll-lq {
+        transform: translateY(0);
+        transition: transform 0.9s cubic-bezier(0.25, 1.55, 0.45, 1);
+      }
+      .uc-liquid-like .ll[aria-pressed="true"] .ll-wave {
+        animation: uc-liquid-like-ll-slosh 1.1s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
+      }
+      @keyframes uc-liquid-like-ll-slosh {
+        to {
+          transform: translateX(24px);
+        }
+      }
+      .uc-liquid-like .ll-n {
+        font-size: 12px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-liquid-like .ll-n span {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-liquid-like-ll-slosh {
+          from {
+            transform: translateX(24px);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(24px);
+          }
+        }
+        .uc-liquid-like .ll[aria-pressed="true"] .ll-wave {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-liquid-like">
+      <button type="button" class="ll" aria-pressed="false" aria-label="Like">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <clipPath id="ll-heart">
+              <path
+                d="M24 41 8.6 26.2C4.6 22.3 4.4 16 8.1 12c3.6-3.8 9.6-3.9 13.3-.2L24 14.3l2.6-2.5c3.7-3.7 9.7-3.6 13.3.2 3.7 4 3.5 10.3-.5 14.2Z"
+              />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#ll-heart)">
+            <g class="ll-lq">
+              <path
+                class="ll-wave"
+                d="M-48 7q6-4 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0V60h-96Z"
+              />
+            </g>
+          </g>
+          <path
+            class="ll-line"
+            d="M24 41 8.6 26.2C4.6 22.3 4.4 16 8.1 12c3.6-3.8 9.6-3.9 13.3-.2L24 14.3l2.6-2.5c3.7-3.7 9.7-3.6 13.3.2 3.7 4 3.5 10.3-.5 14.2Z"
+          />
+        </svg>
+      </button>
+      <p class="ll-n"><span>248</span> likes</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-liquid-like");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const b = $(".ll"),
+            n = $(".ll-n span");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") !== "true";
+            b.setAttribute("aria-pressed", on);
+            n.textContent = on ? 249 : 248;
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

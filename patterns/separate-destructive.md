@@ -13,4 +13,4 @@ port: Port only the After state: drop the data-demo switch and the .before rules
 
 Code: `skills/ui-craft/code/separate-destructive.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('separate-destructive', ...)`
-Related: [Trash lid](trash.md), [Fitts's law](fitts-law.md), [Undo, don't confirm](undo-not-confirm.md) for deletes you can reverse, [Descriptive button text](descriptive-buttons.md).
+Related: [Trash lid](trash.md), [Fitts's law](fitts-law.md), [Undo, don't confirm](undo-not-confirm.md) for deletes you can reverse, [Descriptive button text](descriptive-buttons.md), [Hold to confirm](hold-to-confirm.md).

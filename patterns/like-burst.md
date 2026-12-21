@@ -12,3 +12,4 @@ a11y: Use aria-pressed on the like button; particles are decorative and skip und
 
 Code: `skills/ui-craft/code/like-burst.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('like-burst', ...)`
+Related: [Liquid fill like](liquid-like.md).

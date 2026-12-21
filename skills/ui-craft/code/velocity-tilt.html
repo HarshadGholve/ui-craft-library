@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Velocity tilt</title>
+    <!--
+  Velocity tilt (controls) from ui-craft-library.
+  Idea: A dragged label (a slider's value bubble, a dragged card) leans by how fast it is moving, trailing behind the move like something hanging from it, then springs upright when the drag slows.
+  Use: Value bubbles on sliders, dragged cards and chips, playful pickers: anywhere a small object follows the finger.
+  Avoid: Big angles, text people must read while it moves, dense data tools, and anything at all under reduced motion.
+  Timing: Angle tracks speed with an 80ms follow, capped at about 12 to 15 degrees; returns with a springy 450ms ease (cubic-bezier(.3,1.6,.5,1)).
+  Accessibility: Decoration only: the real control is a native range input with a label and aria-valuetext. Skip the tilt under prefers-reduced-motion.
+  Porting: On each input or pointermove, velocity = distance moved / time since the last event (px per ms). Set rotate to minus velocity times a factor, clamped, with transform-origin at the point where the bubble meets the thumb. Reset to 0deg after about 70ms without movement so the spring transition plays.
+  How to reuse: everything is scoped under the class uc-velocity-tilt, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions https://developer.mozilla.org/docs/Web/CSS/rotate
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-velocity-tilt {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-velocity-tilt {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-velocity-tilt * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-velocity-tilt {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-velocity-tilt button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-velocity-tilt button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-velocity-tilt button:focus-visible,
+      .uc-velocity-tilt [tabindex]:focus-visible,
+      .uc-velocity-tilt input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-velocity-tilt input,
+      .uc-velocity-tilt textarea,
+      .uc-velocity-tilt select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-velocity-tilt svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-velocity-tilt small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-velocity-tilt *,
+        .uc-velocity-tilt *:before,
+        .uc-velocity-tilt *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-velocity-tilt .vt {
+        display: grid;
+        gap: 34px;
+        width: 230px;
+      }
+      .uc-velocity-tilt .vt-lb {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-velocity-tilt .vt-wrap {
+        position: relative;
+        display: block;
+      }
+      .uc-velocity-tilt .vt input {
+        width: 100%;
+        accent-color: var(--warm);
+      }
+      .uc-velocity-tilt .vt-tip {
+        position: absolute;
+        bottom: 22px;
+        left: calc(var(--x) * 1%);
+        translate: -50% 0;
+        padding: 5px 9px;
+        border-radius: 9px;
+        background: var(--warm);
+        color: #1d1400;
+        font:
+          700 12px/1 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        transform-origin: 50% 120%;
+        rotate: var(--r, 0deg);
+        transition: rotate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .uc-velocity-tilt .vt-tip.drag {
+        transition: rotate 0.08s linear;
+      }
+      .uc-velocity-tilt .vt-tip::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 100%;
+        translate: -50% 0;
+        border: 5px solid transparent;
+        border-top-color: var(--warm);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-velocity-tilt">
+      <label class="vt"
+        ><span class="vt-lb">Volume</span
+        ><span class="vt-wrap"
+          ><output class="vt-tip" aria-hidden="true">60%</output
+          ><input
+            type="range"
+            min="0"
+            max="100"
+            value="60"
+            aria-valuetext="60%" /></span
+      ></label>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-velocity-tilt");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const r = $("input"),
+            tip = $(".vt-tip");
+          let lastV = +r.value,
+            lastT = performance.now(),
+            rest = 0;
+          const show = () => {
+            tip.textContent = r.value + "%";
+            tip.style.setProperty("--x", r.value * 0.94 + 3); // keeps the tip over the thumb
+            r.setAttribute("aria-valuetext", r.value + "%");
+          };
+          r.addEventListener("input", () => {
+            const now = performance.now(),
+              dt = Math.max(now - lastT, 8);
+            const v = ((+r.value - lastV) * r.offsetWidth) / 100 / dt; // px per ms
+            lastV = +r.value;
+            lastT = now;
+            show();
+            if (still) return;
+            const deg = Math.max(-14, Math.min(14, -v * 18)); // the tip lags behind the move
+            tip.classList.add("drag");
+            tip.style.setProperty("--r", deg.toFixed(1) + "deg");
+            clearTimeout(rest);
+            rest = setTimeout(() => {
+              tip.classList.remove("drag");
+              tip.style.setProperty("--r", "0deg");
+            }, 70);
+          });
+          show();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

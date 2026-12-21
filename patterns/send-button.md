@@ -12,3 +12,4 @@ a11y: Announce the result ("Sent") in an aria-live region and keep the button di
 
 Code: `skills/ui-craft/code/send-button.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('send-button', ...)`
+Related: [Button to progress](button-to-progress.md) when there is real progress to show.

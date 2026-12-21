@@ -521,3 +521,35 @@ ui('scroll-zoom-reveal', {
     }, { passive: true });
   },
 });
+
+/* From mangoblogger.website, "20 UI effects" (Dec 2026). Original code written from the frames. */
+
+ui('magnetic-button', {
+  h: `<div class="mg"><button type="button" class="mg-b"><span class="mg-lb">Get started →</span></button></div><small class="mg-hint" data-demo>Bring the pointer close to the button</small>`,
+  c: `.s{flex-direction:column;gap:4px}
+.mg{display:grid;place-items:center;width:240px;height:170px}
+.mg-b{padding:13px 26px;border:0;border-radius:30px;background:#eef1ff;color:#0a0d1f;font-weight:650;box-shadow:0 8px 24px #0006;translate:var(--bx,0) var(--by,0);transition:translate .5s cubic-bezier(.3,1.5,.5,1)}
+.mg-lb{display:inline-block;translate:var(--lx,0) var(--ly,0);transition:translate .5s cubic-bezier(.3,1.5,.5,1)}
+.mg.near .mg-b,.mg.near .mg-lb{transition-duration:.12s;transition-timing-function:ease-out}
+.mg-hint{font-size:11px}`,
+  j: ({ $, still }) => {
+    const zone = $('.mg'), b = $('.mg-b');
+    if (still || !matchMedia('(pointer:fine)').matches) return; // pointer effect only; nothing depends on it
+    const REACH = 90, PULL = 0.22, LABEL = 1.6; // the label travels 1.6x the button
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const near = Math.hypot(dx, dy) < REACH + r.width / 2;
+      zone.classList.toggle('near', near);
+      const cap = (v) => Math.max(-10, Math.min(10, v)); // a lean, not a chase
+      const x = near ? cap(dx * PULL) : 0, y = near ? cap(dy * PULL) : 0;
+      b.style.setProperty('--bx', x.toFixed(1) + 'px'); b.style.setProperty('--by', y.toFixed(1) + 'px');
+      b.style.setProperty('--lx', (x * (LABEL - 1)).toFixed(1) + 'px'); b.style.setProperty('--ly', (y * (LABEL - 1)).toFixed(1) + 'px');
+    });
+    zone.addEventListener('pointerleave', () => {
+      zone.classList.remove('near');
+      ['--bx', '--by', '--lx', '--ly'].forEach((k) => b.style.removeProperty(k)); // springs back
+    });
+  },
+});

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hold to confirm</title>
+    <!--
+  Hold to confirm (controls) from ui-craft-library.
+  Idea: A destructive button only fires after it is held down while a fill sweeps across it; letting go early drains the fill back and nothing happens.
+  Use: Rare, serious actions that can't be undone and where a stray tap is the real risk: deleting a project, wiping a device, ending a live stream.
+  Avoid: Anything you can undo (use Undo, don't confirm), frequent actions, and being the only way to do it. A hold is hard for some motor and switch users, so keep another path.
+  Timing: Hold 1 to 1.5s with a linear fill (the fill is a clock, not an ease); early release drains in about 400ms; result shown at once.
+  Accessibility: Holding Space or Enter must work the same as holding the pointer, and Escape cancels. Say "press and hold" in the label or right under it, announce the result in a status region, and offer a second route (a typed confirmation or a settings page) for people who can't hold.
+  Porting: A real button with a fill span scaled with transform: scaleX. Start on pointerdown (with setPointerCapture) and on keydown without repeat; cancel on pointerup, pointercancel, keyup and Escape. One setTimeout decides; the CSS transition only shows it. Block the long-press context menu on touch. Under reduced motion show the progress as text instead of a moving fill.
+  How to reuse: everything is scoped under the class uc-hold-to-confirm, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://baymard.com/blog/handling-accidental-taps-on-touch-devices https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures https://react-aria.adobe.com/useLongPress
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-hold-to-confirm {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-hold-to-confirm {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-hold-to-confirm * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-hold-to-confirm {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-hold-to-confirm button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-hold-to-confirm button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-hold-to-confirm button:focus-visible,
+      .uc-hold-to-confirm [tabindex]:focus-visible,
+      .uc-hold-to-confirm input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-hold-to-confirm input,
+      .uc-hold-to-confirm textarea,
+      .uc-hold-to-confirm select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-hold-to-confirm svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-hold-to-confirm small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-hold-to-confirm *,
+        .uc-hold-to-confirm *:before,
+        .uc-hold-to-confirm *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-hold-to-confirm {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .uc-hold-to-confirm .hc {
+        position: relative;
+        overflow: hidden;
+        width: 220px;
+        height: 46px;
+        padding: 0;
+        border-color: #6b2a35;
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--ink);
+        font-weight: 600;
+        touch-action: none;
+      }
+      .uc-hold-to-confirm .hc-fill {
+        position: absolute;
+        inset: 0;
+        background: #a8283a;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.4, 1);
+      }
+      .uc-hold-to-confirm .hc.on .hc-fill {
+        transform: scaleX(1);
+        transition: transform 1.2s linear;
+      }
+      .uc-hold-to-confirm .hc.done {
+        background: #a8283a;
+      }
+      .uc-hold-to-confirm .hc-lb {
+        position: relative;
+      }
+      .uc-hold-to-confirm .hc-st {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-hold-to-confirm .hc.on:not(.done) .hc-fill {
+          transform: scaleX(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-hold-to-confirm">
+      <button type="button" class="hc">
+        <span class="hc-fill" aria-hidden="true"></span
+        ><span class="hc-lb">Hold to delete project</span>
+      </button>
+      <p class="hc-st" role="status">Press and hold for 1.2 seconds</p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-hold-to-confirm");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const b = $(".hc"),
+            lb = $(".hc-lb"),
+            st = $(".hc-st");
+          const HOLD = 1200;
+          let timer = 0,
+            tick = 0,
+            t0 = 0,
+            done = false;
+          const start = () => {
+            if (done || timer) return;
+            t0 = performance.now();
+            b.classList.add("on");
+            st.textContent = "Keep holding…";
+            if (still)
+              tick = setInterval(
+                () =>
+                  (st.textContent =
+                    "Keep holding… " +
+                    Math.min(
+                      100,
+                      Math.round(((performance.now() - t0) / HOLD) * 100),
+                    ) +
+                    "%"),
+                200,
+              );
+            timer = setTimeout(finish, HOLD);
+          };
+          const cancel = () => {
+            if (!timer) return;
+            clearTimeout(timer);
+            clearInterval(tick);
+            timer = 0;
+            b.classList.remove("on"); // the fill drains back
+            st.textContent = "Let go early, nothing was deleted";
+          };
+          const finish = () => {
+            clearInterval(tick);
+            timer = 0;
+            done = true;
+            b.classList.add("done");
+            lb.textContent = "Deleted";
+            st.textContent = "Project deleted";
+            setTimeout(() => {
+              /* demo only: reset */ done = false;
+              b.classList.remove("on", "done");
+              lb.textContent = "Hold to delete project";
+              st.textContent = "Press and hold for 1.2 seconds";
+            }, 2200);
+          };
+          b.addEventListener("pointerdown", (e) => {
+            b.setPointerCapture(e.pointerId);
+            start();
+          });
+          ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) =>
+            b.addEventListener(ev, cancel),
+          );
+          b.addEventListener("keydown", (e) => {
+            if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+              e.preventDefault();
+              start();
+            }
+            if (e.key === "Escape") cancel();
+          });
+          b.addEventListener("keyup", (e) => {
+            if (e.key === " " || e.key === "Enter") cancel();
+          });
+          b.addEventListener("contextmenu", (e) => e.preventDefault());
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

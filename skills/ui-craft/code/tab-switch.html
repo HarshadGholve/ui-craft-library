@@ -6,10 +6,10 @@
     <title>Sliding tab switch</title>
     <!--
   Sliding tab switch (controls) from ui-craft-library.
-  Idea: A pill slides under the active tab.
+  Idea: A pill slides under the active tab, and the content slides in from the side of the tab you moved to (right for a later tab, left for an earlier one).
   Use: 2 to 4 views of the same data.
   Avoid: Tabs that navigate to very different pages.
-  Timing: 280ms ease-out
+  Timing: Pill 280ms ease-out; content 260ms, 24px offset plus fade
   Accessibility: Use role="tablist", "tab" and "tabpanel" with aria-selected and arrow-key movement.
   How to reuse: everything is scoped under the class uc-tab-switch, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -18,7 +18,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -117,11 +117,18 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
         }
+      }
+      .uc-tab-switch .tw {
+        display: grid;
+        gap: 14px;
+        justify-items: center;
+        overflow: hidden;
       }
       .uc-tab-switch nav {
         position: relative;
@@ -136,6 +143,9 @@
         border: 0;
         position: relative;
       }
+      .uc-tab-switch [aria-selected="true"] {
+        color: var(--on-a);
+      }
       .uc-tab-switch i {
         position: absolute;
         top: 4px;
@@ -146,11 +156,76 @@
         background: var(--a);
         transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
       }
+      .uc-tab-switch .tw-p {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .uc-tab-switch .tw-p.r {
+        animation: uc-tab-switch-tw-r 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .uc-tab-switch .tw-p.l {
+        animation: uc-tab-switch-tw-l 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @keyframes uc-tab-switch-tw-r {
+        from {
+          opacity: 0;
+          transform: translateX(24px);
+        }
+      }
+      @keyframes uc-tab-switch-tw-l {
+        from {
+          opacity: 0;
+          transform: translateX(-24px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-tab-switch-tw-r {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-tab-switch-tw-l {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-tab-switch .tw-p.r,
+        .uc-tab-switch .tw-p.l {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="uc-tab-switch">
-      <nav><i></i><button>Day</button><button>Week</button><button>Year</button></nav>
+      <div class="tw">
+        <nav role="tablist" aria-label="Range">
+          <i></i
+          ><button role="tab" aria-selected="true" aria-controls="tw-p">
+            Day</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="tw-p"
+            tabindex="-1"
+          >
+            Week</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="tw-p"
+            tabindex="-1"
+          >
+            Year
+          </button>
+        </nav>
+        <p id="tw-p" class="tw-p" role="tabpanel">4 tasks due today</p>
+      </div>
     </div>
     <script>
       (() => {
@@ -158,10 +233,42 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        (({ $, $$ }) =>
-          $$("button").forEach(
-            (b, i) => (b.onclick = () => ($("i").style.transform = `translateX(${i * 100}%)`)),
-          ))({ s, $, $$, still });
+        (({ $, $$ }) => {
+          const tabs = $$("[role=tab]"),
+            p = $(".tw-p"),
+            txt = [
+              "4 tasks due today",
+              "19 tasks due this week",
+              "212 tasks this year",
+            ];
+          let cur = 0;
+          const go = (i) => {
+            if (i === cur) return;
+            const dir = i > cur ? "r" : "l";
+            /* content enters from the side of the tab you moved to */ cur = i;
+            $("i").style.transform = `translateX(${i * 100}%)`;
+            tabs.forEach((t, n) => {
+              t.setAttribute("aria-selected", n === i);
+              t.tabIndex = n === i ? 0 : -1;
+            });
+            p.textContent = txt[i];
+            p.classList.remove("r", "l");
+            void p.offsetWidth;
+            p.classList.add(dir);
+          };
+          tabs.forEach((b, i) => {
+            b.onclick = () => go(i);
+            b.onkeydown = (e) => {
+              const d =
+                e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (d) {
+                const n = (i + d + 3) % 3;
+                go(n);
+                tabs[n].focus();
+              }
+            };
+          });
+        })({ s, $, $$, still });
       })();
     </script>
   </body>

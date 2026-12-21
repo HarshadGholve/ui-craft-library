@@ -9,9 +9,9 @@
   Idea: Remove happens on the first tap, and a toast offers Undo for a few seconds that puts the item back where it was.
   Use: Removing cart items, archiving, deleting drafts, clearing filters: anything you can restore.
   Avoid: Undo for things that leave your system, such as a sent email or a charged card. Confirm those instead (see Separate destructive actions).
-  Timing: Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line
+  Timing: Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line or a countdown ring with the seconds left
   Accessibility: Announce the removal and that Undo is available in a status region; pause the timer while the toast is hovered or focused, and return focus to the restored row after Undo.
-  Porting: Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo.
+  Porting: Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo. A ring is a stroke-dashoffset on a small SVG circle running for the same duration; pause it with the timer.
   How to reuse: everything is scoped under the class uc-undo-not-confirm, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgnaAdmC_qd/
+  Source: https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -127,7 +127,8 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
@@ -354,7 +355,8 @@
         </div>
       </div>
       <div class="toast">
-        <span class="tm"></span><button type="button" class="undo">Undo</button><i class="bar"></i>
+        <span class="tm"></span><button type="button" class="undo">Undo</button
+        ><i class="bar"></i>
       </div>
       <p class="sr" role="status"></p>
       <button type="button" class="fill rp" data-demo>Refill</button>
@@ -395,7 +397,14 @@
                     const rm = E("button", "rm", "Remove");
                     rm.type = "button";
                     rm.setAttribute("aria-label", "Remove " + n);
-                    const li = E("li", "row", sw, E("span", "nm", n), E("span", "pr", p), rm);
+                    const li = E(
+                      "li",
+                      "row",
+                      sw,
+                      E("span", "nm", n),
+                      E("span", "pr", p),
+                      rm,
+                    );
                     li.dataset.i = i;
                     return li;
                   })
@@ -420,7 +429,12 @@
             li.animate(
               [
                 { height: li.offsetHeight + "px", opacity: 1 },
-                { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 },
+                {
+                  height: "0px",
+                  paddingTop: "0px",
+                  paddingBottom: "0px",
+                  opacity: 0,
+                },
               ],
               { duration: 220, easing: "cubic-bezier(.4,0,1,1)" },
             ).onfinish = done;
@@ -450,7 +464,8 @@
               draw();
               last = { it, i };
               $(".tm").textContent = it[0] + " removed";
-              sr.textContent = it[0] + " removed. Undo is available for 5 seconds.";
+              sr.textContent =
+                it[0] + " removed. Undo is available for 5 seconds.";
               toast.classList.add("show");
               arm();
             });
@@ -475,7 +490,11 @@
               }
             },
             go = () => {
-              if (toast.classList.contains("show") && !toast.matches(":hover,:focus-within")) arm();
+              if (
+                toast.classList.contains("show") &&
+                !toast.matches(":hover,:focus-within")
+              )
+                arm();
             };
           toast.onmouseenter = hold;
           toast.onfocusin = hold;
@@ -493,7 +512,9 @@
             (b) =>
               (b.onclick = () => {
                 s.classList.toggle("before", b.textContent === "Before");
-                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                $$(".cmp-b").forEach((x) =>
+                  x.setAttribute("aria-pressed", x === b),
+                );
                 reset();
               }),
           );

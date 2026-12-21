@@ -6,11 +6,12 @@
     <title>Skeleton loader</title>
     <!--
   Skeleton loader (loading) from ui-craft-library.
-  Idea: Grey shapes shimmer where content will appear.
+  Idea: Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.
   Use: Lists and cards with a known layout.
   Avoid: Very fast responses.
-  Timing: 1.4s shimmer
+  Timing: 1.4s shimmer; handover 300ms crossfade
   Accessibility: Mark the container aria-busy="true" and hide the shapes from screen readers.
+  Porting: Stack the skeleton and the real content in one grid cell (grid-area: 1/1) at the same size, then crossfade them when data arrives; set aria-busy back to false. The Reload button is demo only.
   How to reuse: everything is scoped under the class uc-skeleton, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -18,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -37,6 +38,14 @@
         overflow: hidden;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
+      }
+      .uc-skeleton .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
       }
     </style>
     <style>
@@ -117,45 +126,84 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
         }
       }
-      .uc-skeleton div {
+      .uc-skeleton .sk {
+        display: grid;
         width: 220px;
       }
-      .uc-skeleton i {
+      .uc-skeleton .sk > * {
+        grid-area: 1/1;
+        transition: opacity 0.3s ease;
+      }
+      .uc-skeleton .sk-ph i {
         display: block;
         height: 10px;
         border-radius: 6px;
-        background: linear-gradient(100deg, var(--card) 30%, #2f3766 50%, var(--card) 70%) 0/300%
-          100%;
+        background: linear-gradient(
+            100deg,
+            var(--card) 30%,
+            #2f3766 50%,
+            var(--card) 70%
+          )
+          0/300% 100%;
         animation: uc-skeleton-s 1.4s linear infinite;
       }
-      .uc-skeleton .h {
-        height: 80px;
+      .uc-skeleton .sk-hero {
+        height: 80px !important;
         border-radius: 12px;
         margin-bottom: 12px;
       }
-      .uc-skeleton p {
+      .uc-skeleton .sk-row {
         display: flex;
         gap: 10px;
       }
-      .uc-skeleton .o {
+      .uc-skeleton .sk-av {
+        flex: none;
         width: 34px;
-        height: 34px;
-        border-radius: 50%;
+        height: 34px !important;
+        border-radius: 50% !important;
       }
-      .uc-skeleton span {
+      .uc-skeleton .sk-lines {
         flex: 1;
         display: grid;
         gap: 8px;
         align-content: center;
       }
-      .uc-skeleton span i:last-child {
+      .uc-skeleton .sk-ph .sk-lines i:last-child {
         width: 60%;
+      }
+      .uc-skeleton .sk-real {
+        opacity: 0;
+      }
+      .uc-skeleton .sk-img {
+        background: linear-gradient(135deg, #6656ec, #ff6b9d);
+      }
+      .uc-skeleton .sk-pic {
+        display: grid;
+        place-items: center;
+        background: #2fd39a;
+        color: #06281b;
+        font-size: 12px;
+      }
+      .uc-skeleton .sk-lines strong {
+        font-size: 12px;
+        line-height: 14px;
+      }
+      .uc-skeleton .sk-lines small {
+        font-size: 11px;
+        line-height: 14px;
+      }
+      .uc-skeleton .sk.done .sk-ph {
+        opacity: 0;
+      }
+      .uc-skeleton .sk.done .sk-real {
+        opacity: 1;
       }
       @keyframes uc-skeleton-s {
         from {
@@ -175,7 +223,7 @@
             background-position: 0 0;
           }
         }
-        .uc-skeleton i {
+        .uc-skeleton .sk-ph i {
           animation-duration: 150ms !important;
           animation-timing-function: ease-out !important;
         }
@@ -184,12 +232,48 @@
   </head>
   <body>
     <div class="uc-skeleton">
-      <div>
-        <i class="h"></i>
-        <p>
-          <i class="o"></i><span><i></i><i></i></span>
-        </p>
+      <div class="sk" aria-busy="true">
+        <div class="sk-ph" aria-hidden="true">
+          <i class="sk-hero"></i>
+          <div class="sk-row">
+            <i class="sk-av"></i><span class="sk-lines"><i></i><i></i></span>
+          </div>
+        </div>
+        <div class="sk-real">
+          <div class="sk-hero sk-img"></div>
+          <div class="sk-row">
+            <b class="sk-av sk-pic">AK</b
+            ><span class="sk-lines"
+              ><strong>Asha Kulkarni</strong
+              ><small>Posted a new design</small></span
+            >
+          </div>
+        </div>
       </div>
+      <button type="button" class="rp" data-demo>Reload</button>
     </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-skeleton");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const sk = $(".sk");
+          let t;
+          const load = () => {
+            clearTimeout(t);
+            sk.classList.remove("done");
+            sk.setAttribute("aria-busy", "true");
+            t = setTimeout(() => {
+              sk.classList.add("done");
+              sk.setAttribute("aria-busy", "false");
+            }, 1600); /* demo only: stands in for the real request */
+          };
+          $(".rp").onclick = load;
+          load();
+        })({ s, $, $$, still });
+      })();
+    </script>
   </body>
 </html>

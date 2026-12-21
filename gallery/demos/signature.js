@@ -204,3 +204,33 @@ ui('stripe-wipe', {
     });
   },
 });
+
+/* From mangoblogger.website, "20 UI effects" (Dec 2026). Original code written from the frames. */
+
+ui('collapsing-header', {
+  h: `<div class="ch"><div class="ch-bar" aria-hidden="true">Lakeside loop</div><div class="ch-sc" tabindex="0" aria-label="Trail details"><header class="ch-hero"><div class="ch-img"></div><h3 class="ch-h">Lakeside loop</h3></header><ul class="ch-body"><li><span>Distance</span><b>6.2 km</b></li><li><span>Climb</span><b>140 m</b></li><li><span>Time</span><b>1 h 50</b></li><li><span>Surface</span><b>Gravel</b></li><li><span>Best light</span><b>Morning</b></li></ul></div></div><small class="ch-hint" data-demo>Scroll the card</small>`,
+  c: `.s{flex-direction:column;gap:6px}
+.ch{position:relative;width:190px;height:190px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0d1124}
+.ch-bar{position:absolute;inset:0 0 auto;z-index:2;height:34px;display:grid;place-items:center;background:#10142a;border-bottom:1px solid var(--line);font-size:12px;font-weight:650;opacity:var(--p,0)}
+.ch-sc{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.ch-hero{position:relative;height:110px;overflow:hidden}
+.ch-img{position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 30%,#ffd28a,transparent 70%),linear-gradient(170deg,#3b4fa8 0%,#7a5fc4 45%,#1d2a4f 100%);transform:translateY(calc(var(--y,0) * 1px)) scale(calc(1 + var(--p,0) * .18));filter:blur(calc(var(--p,0) * 4px));transform-origin:50% 100%}
+.ch-h{position:absolute;left:12px;bottom:10px;padding:2px 8px;border-radius:7px;background:#0d1124cc;font-size:15px;opacity:calc(1 - var(--p,0))}
+.ch-body{position:relative;list-style:none;padding:8px 12px 40px;background:#0d1124;display:grid;gap:6px}
+.ch-body li{display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;background:var(--card);font-size:12px}
+.ch-body span{color:var(--mute)}
+.ch-hint{font-size:11px}`,
+  j: ({ $, still }) => {
+    const box = $('.ch'), sc = $('.ch-sc');
+    const RANGE = 76; // pixels of scroll over which the hero collapses
+    let busy = false;
+    const paint = () => {
+      busy = false;
+      const y = Math.min(sc.scrollTop, 110), p = Math.min(y / RANGE, 1);
+      box.style.setProperty('--p', still ? (p > 0.6 ? 1 : 0) : p.toFixed(3));
+      box.style.setProperty('--y', still ? 0 : (y * 0.6).toFixed(1)); // hero moves at 0.4x the body speed
+    };
+    sc.addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(paint); } }, { passive: true });
+    paint();
+  },
+});
