@@ -340,3 +340,77 @@ ui('enquiry-on-every-page', {
     $$('.cmp-b').forEach((b) => (b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
   },
 });
+
+ui('link-preview-card', {
+  h: `<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<div class="lp">
+<div class="chat" aria-label="Chat preview">
+<p class="in">Can I see your work?</p>
+<div class="out"><div class="pc"><div class="pi" role="img" aria-label="Share image: a terracotta mug on a blue table with the words Monsoon Ceramics"><span class="mug" aria-hidden="true"></span><b class="wm">Monsoon<br>Ceramics</b></div><div class="pt"><p class="ti"></p><p class="de"></p><p class="dm"></p></div></div><span class="ln">https://monsoonceramics.example</span></div>
+<p class="sr" role="status"></p>
+</div>
+<div class="tags" role="group" aria-label="Tags in the page head"><p class="hd">&lt;head&gt;</p>
+<button type="button" class="tg" data-k="image" aria-pressed="true">og:image</button>
+<button type="button" class="tg" data-k="title" aria-pressed="true">og:title</button>
+<button type="button" class="tg" data-k="desc" aria-pressed="true">og:description</button>
+<button type="button" class="tg" data-k="url" aria-pressed="true">og:url</button>
+<p class="hint">Tap a tag to remove it</p></div>
+</div>`,
+  c: `.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:var(--on-a)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lp{display:flex;align-items:flex-end;gap:10px;margin-top:26px}
+.chat{width:168px;display:grid;gap:5px;padding:7px;border-radius:14px;background:#0e1330;border:1px solid var(--line)}
+.in{justify-self:start;max-width:85%;padding:4px 8px;border-radius:10px 10px 10px 3px;background:var(--card);font-size:10.5px}
+.out{justify-self:end;width:100%;display:grid;gap:4px;padding:4px;border-radius:10px 10px 3px 10px;background:#243a63}
+.ln{padding:0 4px 2px;font-size:10px;color:#9fdcff;text-decoration:underline;overflow-wrap:anywhere}
+.pc{display:grid;border-radius:7px;overflow:hidden;background:#1b2c4f}
+.pc.go{animation:lpIn .22s cubic-bezier(.2,.8,.2,1)}@keyframes lpIn{from{opacity:0;transform:translateY(4px)}}
+.pi{position:relative;aspect-ratio:1.91/1;background:linear-gradient(160deg,#2b4a86 0%,#1d3366 60%,#c9653f 60.5%,#b2532f 100%)}
+.mug{position:absolute;left:58%;bottom:26%;width:30px;height:26px;border-radius:3px 3px 9px 9px;background:#e07a4f;box-shadow:inset -6px 0 0 #b9582f}.mug::after{content:'';position:absolute;right:-9px;top:5px;width:9px;height:12px;border:3px solid #e07a4f;border-left:0;border-radius:0 8px 8px 0}
+.wm{position:absolute;left:8px;top:7px;font-size:13px;line-height:1.05;font-weight:800;letter-spacing:-.01em;color:#fff}
+.pt{display:grid;gap:1px;padding:5px 6px 6px}
+.ti{font-size:10.5px;font-weight:700;line-height:1.25;color:#eef1ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.de{font-size:9.5px;line-height:1.3;color:#c3cbe8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dm{font-size:9px;color:#aab3d6}
+.no-image .pi,.no-desc .de,.no-card .pc{display:none}
+.tags{display:grid;gap:4px;width:112px}.hd{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.tg{padding:4px 7px;border-radius:7px;text-align:left;font:10.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.tg[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
+.tg[aria-pressed=false]{text-decoration:line-through}
+.hint{font-size:9.5px;color:var(--mute);line-height:1.3}
+.hl-image .pi,.hl-title .ti,.hl-desc .de,.hl-url .dm{outline:2px solid var(--warm);outline-offset:-2px;border-radius:3px}`,
+  j: ({ s, $, $$, still }) => {
+    /* What each tag fills. Without og:title the app falls back to the page's <title>. */
+    const on = { image: true, title: true, desc: true, url: true };
+    const pc = $('.pc'), ti = $('.ti'), de = $('.de'), sr = $('.sr');
+    const draw = (animate) => {
+      const card = on.image || on.title || on.desc;
+      s.classList.toggle('no-card', !card);
+      s.classList.toggle('no-image', !on.image);
+      s.classList.toggle('no-desc', !on.desc);
+      ti.textContent = on.title ? 'Monsoon Ceramics | Handmade mugs and plates, Pune' : 'Home';
+      de.textContent = 'Small-batch stoneware, glazed by hand. Visit the studio or order online.';
+      /* Without og:url the shared address, tracking parameters and all, becomes the page's ID. */
+      $('.dm').textContent = on.url ? 'monsoonceramics.example' : 'monsoonceramics.example/?ref=chat&sid=8f2c';
+      $$('.tg').forEach((b) => b.setAttribute('aria-pressed', on[b.dataset.k]));
+      sr.textContent = card
+        ? 'Preview shows ' + [on.image && 'image', on.title ? 'title' : 'the page title Home', on.desc && 'description'].filter(Boolean).join(', ')
+        : 'Only the bare link shows.';
+      if (card && animate && !still) replay(pc);
+    };
+    $$('.tg').forEach((b) => {
+      const k = b.dataset.k;
+      b.onclick = () => { on[k] = !on[k]; draw(true); };
+      b.onmouseenter = b.onfocus = () => s.classList.add('hl-' + k);
+      b.onmouseleave = b.onblur = () => s.classList.remove('hl-' + k);
+    });
+    $$('.cmp-b').forEach((b) => (b.onclick = () => {
+      const after = b.textContent === 'After';
+      s.classList.toggle('before', !after);
+      Object.keys(on).forEach((k) => (on[k] = after));
+      $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      draw(after);
+    }));
+    draw(false);
+  },
+});

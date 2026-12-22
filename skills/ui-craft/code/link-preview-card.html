@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Link preview card</title>
+    <!--
+  Link preview card (editorial) from ui-craft-library.
+  Idea: Put Open Graph tags (og:title, og:description, og:image, og:url) in every page's head so a shared link opens as a card with a picture, a title and a line of description instead of a bare blue address.
+  Use: Any page people share by chat or social: home, portfolio, product, case study, blog post, invoice or quote pages sent to clients.
+  Avoid: Pages behind a sign-in (the crawler can't see them), one generic title and image on every page, a share image that is mostly small text, and an image heavier than 600KB.
+  Timing: No motion on the page. Apps read the tags when the link is shared and keep a copy, so changes show on new shares only.
+  Accessibility: Add og:image:alt describing what the picture shows (not a caption). Keep the title readable on its own; apps cut it at about 2 lines and the description at 1 to 2.
+  Porting: Port the meta tags from the card's The tags section into each page's head, not the chat mock-up: the chat, the Before/After switch and the tag buttons are gallery-only. Write a real title, description and image per page from the page's own data. The project's own design tokens and motion limits win over the demo's values.
+  How to reuse: everything is scoped under the class uc-link-preview-card, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhIYgxXtGgb/
+  Research: https://ogp.me/ https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/ https://developers.facebook.com/documentation/sharing/webmasters/images https://developer.x.com/cards/markup
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-link-preview-card {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-link-preview-card .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-link-preview-card {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-link-preview-card * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-link-preview-card {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-link-preview-card button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-link-preview-card button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-link-preview-card button:focus-visible,
+      .uc-link-preview-card [tabindex]:focus-visible,
+      .uc-link-preview-card[tabindex]:focus-visible,
+      .uc-link-preview-card input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-link-preview-card input,
+      .uc-link-preview-card textarea,
+      .uc-link-preview-card select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-link-preview-card svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-link-preview-card small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-link-preview-card *,
+        .uc-link-preview-card *:before,
+        .uc-link-preview-card *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-link-preview-card .cmp,
+      .uc-link-preview-card.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-link-preview-card .cmp-b,
+      .uc-link-preview-card.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-link-preview-card .cmp-b[aria-pressed="true"],
+      .uc-link-preview-card.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-link-preview-card .sr,
+      .uc-link-preview-card.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-link-preview-card .lp,
+      .uc-link-preview-card.lp {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-link-preview-card .chat,
+      .uc-link-preview-card.chat {
+        width: 168px;
+        display: grid;
+        gap: 5px;
+        padding: 7px;
+        border-radius: 14px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+      }
+      .uc-link-preview-card .in,
+      .uc-link-preview-card.in {
+        justify-self: start;
+        max-width: 85%;
+        padding: 4px 8px;
+        border-radius: 10px 10px 10px 3px;
+        background: var(--card);
+        font-size: 10.5px;
+      }
+      .uc-link-preview-card .out,
+      .uc-link-preview-card.out {
+        justify-self: end;
+        width: 100%;
+        display: grid;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px 10px 3px 10px;
+        background: #243a63;
+      }
+      .uc-link-preview-card .ln,
+      .uc-link-preview-card.ln {
+        padding: 0 4px 2px;
+        font-size: 10px;
+        color: #9fdcff;
+        text-decoration: underline;
+        overflow-wrap: anywhere;
+      }
+      .uc-link-preview-card .pc,
+      .uc-link-preview-card.pc {
+        display: grid;
+        border-radius: 7px;
+        overflow: hidden;
+        background: #1b2c4f;
+      }
+      .uc-link-preview-card .pc.go,
+      .uc-link-preview-card.pc.go {
+        animation: uc-link-preview-card-lpIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-link-preview-card-lpIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+      .uc-link-preview-card .pi,
+      .uc-link-preview-card.pi {
+        position: relative;
+        aspect-ratio: 1.91/1;
+        background: linear-gradient(160deg, #2b4a86 0%, #1d3366 60%, #c9653f 60.5%, #b2532f 100%);
+      }
+      .uc-link-preview-card .mug,
+      .uc-link-preview-card.mug {
+        position: absolute;
+        left: 58%;
+        bottom: 26%;
+        width: 30px;
+        height: 26px;
+        border-radius: 3px 3px 9px 9px;
+        background: #e07a4f;
+        box-shadow: inset -6px 0 0 #b9582f;
+      }
+      .uc-link-preview-card .mug::after,
+      .uc-link-preview-card.mug::after {
+        content: "";
+        position: absolute;
+        right: -9px;
+        top: 5px;
+        width: 9px;
+        height: 12px;
+        border: 3px solid #e07a4f;
+        border-left: 0;
+        border-radius: 0 8px 8px 0;
+      }
+      .uc-link-preview-card .wm,
+      .uc-link-preview-card.wm {
+        position: absolute;
+        left: 8px;
+        top: 7px;
+        font-size: 13px;
+        line-height: 1.05;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #fff;
+      }
+      .uc-link-preview-card .pt,
+      .uc-link-preview-card.pt {
+        display: grid;
+        gap: 1px;
+        padding: 5px 6px 6px;
+      }
+      .uc-link-preview-card .ti,
+      .uc-link-preview-card.ti {
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #eef1ff;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .uc-link-preview-card .de,
+      .uc-link-preview-card.de {
+        font-size: 9.5px;
+        line-height: 1.3;
+        color: #c3cbe8;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .uc-link-preview-card .dm,
+      .uc-link-preview-card.dm {
+        font-size: 9px;
+        color: #aab3d6;
+      }
+      .uc-link-preview-card .no-image .pi,
+      .uc-link-preview-card.no-image .pi,
+      .uc-link-preview-card .no-desc .de,
+      .uc-link-preview-card.no-desc .de,
+      .uc-link-preview-card .no-card .pc,
+      .uc-link-preview-card.no-card .pc {
+        display: none;
+      }
+      .uc-link-preview-card .tags,
+      .uc-link-preview-card.tags {
+        display: grid;
+        gap: 4px;
+        width: 112px;
+      }
+      .uc-link-preview-card .hd,
+      .uc-link-preview-card.hd {
+        font:
+          10px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--mute);
+      }
+      .uc-link-preview-card .tg,
+      .uc-link-preview-card.tg {
+        padding: 4px 7px;
+        border-radius: 7px;
+        text-align: left;
+        font:
+          10.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--mute);
+      }
+      .uc-link-preview-card .tg[aria-pressed="true"],
+      .uc-link-preview-card.tg[aria-pressed="true"] {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .uc-link-preview-card .tg[aria-pressed="false"],
+      .uc-link-preview-card.tg[aria-pressed="false"] {
+        text-decoration: line-through;
+      }
+      .uc-link-preview-card .hint,
+      .uc-link-preview-card.hint {
+        font-size: 9.5px;
+        color: var(--mute);
+        line-height: 1.3;
+      }
+      .uc-link-preview-card .hl-image .pi,
+      .uc-link-preview-card.hl-image .pi,
+      .uc-link-preview-card .hl-title .ti,
+      .uc-link-preview-card.hl-title .ti,
+      .uc-link-preview-card .hl-desc .de,
+      .uc-link-preview-card.hl-desc .de,
+      .uc-link-preview-card .hl-url .dm,
+      .uc-link-preview-card.hl-url .dm {
+        outline: 2px solid var(--warm);
+        outline-offset: -2px;
+        border-radius: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-link-preview-card-lpIn {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-link-preview-card .pc.go,
+        .uc-link-preview-card.pc.go {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-link-preview-card">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="lp">
+        <div class="chat" aria-label="Chat preview">
+          <p class="in">Can I see your work?</p>
+          <div class="out">
+            <div class="pc">
+              <div
+                class="pi"
+                role="img"
+                aria-label="Share image: a terracotta mug on a blue table with the words Monsoon Ceramics"
+              >
+                <span class="mug" aria-hidden="true"></span><b class="wm">Monsoon<br />Ceramics</b>
+              </div>
+              <div class="pt">
+                <p class="ti"></p>
+                <p class="de"></p>
+                <p class="dm"></p>
+              </div>
+            </div>
+            <span class="ln">https://monsoonceramics.example</span>
+          </div>
+          <p class="sr" role="status"></p>
+        </div>
+        <div class="tags" role="group" aria-label="Tags in the page head">
+          <p class="hd">&lt;head&gt;</p>
+          <button type="button" class="tg" data-k="image" aria-pressed="true">og:image</button>
+          <button type="button" class="tg" data-k="title" aria-pressed="true">og:title</button>
+          <button type="button" class="tg" data-k="desc" aria-pressed="true">og:description</button>
+          <button type="button" class="tg" data-k="url" aria-pressed="true">og:url</button>
+          <p class="hint">Tap a tag to remove it</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-link-preview-card");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$, still }) => {
+          /* What each tag fills. Without og:title the app falls back to the page's <title>. */
+          const on = { image: true, title: true, desc: true, url: true };
+          const pc = $(".pc"),
+            ti = $(".ti"),
+            de = $(".de"),
+            sr = $(".sr");
+          const draw = (animate) => {
+            const card = on.image || on.title || on.desc;
+            s.classList.toggle("no-card", !card);
+            s.classList.toggle("no-image", !on.image);
+            s.classList.toggle("no-desc", !on.desc);
+            ti.textContent = on.title
+              ? "Monsoon Ceramics | Handmade mugs and plates, Pune"
+              : "Home";
+            de.textContent =
+              "Small-batch stoneware, glazed by hand. Visit the studio or order online.";
+            /* Without og:url the shared address, tracking parameters and all, becomes the page's ID. */
+            $(".dm").textContent = on.url
+              ? "monsoonceramics.example"
+              : "monsoonceramics.example/?ref=chat&sid=8f2c";
+            $$(".tg").forEach((b) => b.setAttribute("aria-pressed", on[b.dataset.k]));
+            sr.textContent = card
+              ? "Preview shows " +
+                [
+                  on.image && "image",
+                  on.title ? "title" : "the page title Home",
+                  on.desc && "description",
+                ]
+                  .filter(Boolean)
+                  .join(", ")
+              : "Only the bare link shows.";
+            if (card && animate && !still) replay(pc);
+          };
+          $$(".tg").forEach((b) => {
+            const k = b.dataset.k;
+            b.onclick = () => {
+              on[k] = !on[k];
+              draw(true);
+            };
+            b.onmouseenter = b.onfocus = () => s.classList.add("hl-" + k);
+            b.onmouseleave = b.onblur = () => s.classList.remove("hl-" + k);
+          });
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const after = b.textContent === "After";
+                s.classList.toggle("before", !after);
+                Object.keys(on).forEach((k) => (on[k] = after));
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw(after);
+              }),
+          );
+          draw(false);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

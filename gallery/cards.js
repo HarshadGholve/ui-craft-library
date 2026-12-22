@@ -778,6 +778,19 @@ window.CARDS=[
 "a11y": "Use aria-pressed on the like button; particles are decorative and skip under reduced motion."
 },
 {
+"name": "Link preview card",
+"slug": "link-preview-card",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DhIYgxXtGgb/",
+"refs": "https://ogp.me/ https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/ https://developers.facebook.com/documentation/sharing/webmasters/images https://developer.x.com/cards/markup",
+"idea": "Put Open Graph tags (og:title, og:description, og:image, og:url) in every page's head so a shared link opens as a card with a picture, a title and a line of description instead of a bare blue address.",
+"use": "Any page people share by chat or social: home, portfolio, product, case study, blog post, invoice or quote pages sent to clients.",
+"avoid": "Pages behind a sign-in (the crawler can't see them), one generic title and image on every page, a share image that is mostly small text, and an image heavier than 600KB.",
+"timing": "No motion on the page. Apps read the tags when the link is shared and keep a copy, so changes show on new shares only.",
+"a11y": "Add og:image:alt describing what the picture shows (not a caption). Keep the title readable on its own; apps cut it at about 2 lines and the description at 1 to 2.",
+"port": "Port the meta tags from the card's The tags section into each page's head, not the chat mock-up: the chat, the Before/After switch and the tag buttons are gallery-only. Write a real title, description and image per page from the page's own data. The project's own design tokens and motion limits win over the demo's values."
+},
+{
 "name": "Liquid login swap",
 "slug": "liquid-auth-swap",
 "category": "signature",
