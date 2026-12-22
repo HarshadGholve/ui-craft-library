@@ -12,3 +12,4 @@ a11y: Use input type="range" with a label and aria-valuetext for the shown value
 
 Code: `skills/ui-craft/code/range-slider.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/controls.js`, block `ui('range-slider', ...)`
+Related: [Velocity tilt](velocity-tilt.md) for the bubble, [Detent scrubber](detent-scrubber.md) for snap points.

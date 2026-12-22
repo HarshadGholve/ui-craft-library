@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Collapsing header</title>
+    <!--
+  Collapsing header (signature) from ui-craft-library.
+  Idea: On a detail screen the big hero image scrolls away slower than the content, softly zooms and blurs, its title fades, and a compact bar with the same title fades in at the top, so you always know where you are.
+  Use: Detail screens with a hero image: a place, a product, a profile, an article on a phone.
+  Avoid: Screens without a strong image, lists people scroll through quickly, and text that moves with the image.
+  Timing: Scroll-linked over the first 70 to 80px of scroll; image moves at 0.3 to 0.4x the body speed, scales up to about 1.2x and blurs up to 4px; compact bar fades in over the same range.
+  Accessibility: The compact bar repeats the title, so hide it from screen readers (aria-hidden) and keep the real heading in the content. Under reduced motion the image stays still and the bar simply appears once the hero has scrolled away.
+  Porting: Inside the scrolling element, put the image layer in an overflow-hidden header. A passive, rAF-throttled scroll handler sets --p (0 to 1) and --y (scrollTop x 0.6) on a wrapper; the image uses translateY(var(--y)) scale() blur(), the title opacity 1 - p, the bar opacity p. Where supported, animation-timeline: scroll() does the same without script.
+  How to reuse: everything is scoped under the class uc-collapsing-header, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://m1.material.io/patterns/scrolling-techniques.html https://developer.android.com/reference/kotlin/androidx/compose/material3/LargeTopAppBar.composable https://www.nngroup.com/articles/parallax-usability/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-collapsing-header {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-collapsing-header .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-collapsing-header {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-collapsing-header * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-collapsing-header {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-collapsing-header button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-collapsing-header button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-collapsing-header button:focus-visible,
+      .uc-collapsing-header [tabindex]:focus-visible,
+      .uc-collapsing-header input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-collapsing-header input,
+      .uc-collapsing-header textarea,
+      .uc-collapsing-header select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-collapsing-header svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-collapsing-header small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-collapsing-header *,
+        .uc-collapsing-header *:before,
+        .uc-collapsing-header *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-collapsing-header {
+        flex-direction: column;
+        gap: 6px;
+      }
+      .uc-collapsing-header .ch {
+        position: relative;
+        width: 190px;
+        height: 190px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0d1124;
+      }
+      .uc-collapsing-header .ch-bar {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 2;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        background: #10142a;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+        font-weight: 650;
+        opacity: var(--p, 0);
+      }
+      .uc-collapsing-header .ch-sc {
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+      }
+      .uc-collapsing-header .ch-hero {
+        position: relative;
+        height: 110px;
+        overflow: hidden;
+      }
+      .uc-collapsing-header .ch-img {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(60% 50% at 70% 30%, #ffd28a, transparent 70%),
+          linear-gradient(170deg, #3b4fa8 0%, #7a5fc4 45%, #1d2a4f 100%);
+        transform: translateY(calc(var(--y, 0) * 1px))
+          scale(calc(1 + var(--p, 0) * 0.18));
+        filter: blur(calc(var(--p, 0) * 4px));
+        transform-origin: 50% 100%;
+      }
+      .uc-collapsing-header .ch-h {
+        position: absolute;
+        left: 12px;
+        bottom: 10px;
+        padding: 2px 8px;
+        border-radius: 7px;
+        background: #0d1124cc;
+        font-size: 15px;
+        opacity: calc(1 - var(--p, 0));
+      }
+      .uc-collapsing-header .ch-body {
+        position: relative;
+        list-style: none;
+        padding: 8px 12px 40px;
+        background: #0d1124;
+        display: grid;
+        gap: 6px;
+      }
+      .uc-collapsing-header .ch-body li {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 9px;
+        border-radius: 9px;
+        background: var(--card);
+        font-size: 12px;
+      }
+      .uc-collapsing-header .ch-body span {
+        color: var(--mute);
+      }
+      .uc-collapsing-header .ch-hint {
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-collapsing-header">
+      <div class="ch">
+        <div class="ch-bar" aria-hidden="true">Lakeside loop</div>
+        <div class="ch-sc" tabindex="0" aria-label="Trail details">
+          <header class="ch-hero">
+            <div class="ch-img"></div>
+            <h3 class="ch-h">Lakeside loop</h3>
+          </header>
+          <ul class="ch-body">
+            <li><span>Distance</span><b>6.2 km</b></li>
+            <li><span>Climb</span><b>140 m</b></li>
+            <li><span>Time</span><b>1 h 50</b></li>
+            <li><span>Surface</span><b>Gravel</b></li>
+            <li><span>Best light</span><b>Morning</b></li>
+          </ul>
+        </div>
+      </div>
+      <small class="ch-hint" data-demo>Scroll the card</small>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-collapsing-header");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const box = $(".ch"),
+            sc = $(".ch-sc");
+          const RANGE = 76; // pixels of scroll over which the hero collapses
+          let busy = false;
+          const paint = () => {
+            busy = false;
+            const y = Math.min(sc.scrollTop, 110),
+              p = Math.min(y / RANGE, 1);
+            box.style.setProperty(
+              "--p",
+              still ? (p > 0.6 ? 1 : 0) : p.toFixed(3),
+            );
+            box.style.setProperty("--y", still ? 0 : (y * 0.6).toFixed(1)); // hero moves at 0.4x the body speed
+          };
+          sc.addEventListener(
+            "scroll",
+            () => {
+              if (!busy) {
+                busy = true;
+                requestAnimationFrame(paint);
+              }
+            },
+            { passive: true },
+          );
+          paint();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

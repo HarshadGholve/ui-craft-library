@@ -20,9 +20,9 @@ ui('stepper',{h:`<button aria-label="Less">−</button><b><span>1</span></b><but
 c:`b{width:44px;height:34px;overflow:hidden;text-align:center;font-size:26px}span{display:block;line-height:34px}button{font-size:20px}`,
 j:({$,$$,still})=>{let n=1;const v=$('span');$$('button').forEach((b,i)=>b.onclick=()=>{const m=Math.max(0,n+(i?1:-1));if(m===n)return;n=m;v.textContent=n;still||v.animate([{transform:`translateY(${i?100:-100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})})}});
 
-ui('tab-switch',{h:`<nav><i></i><button>Day</button><button>Week</button><button>Year</button></nav>`,
-c:`nav{position:relative;display:flex;background:var(--card);border-radius:12px;padding:4px}button{width:74px;background:none;border:0;position:relative}i{position:absolute;top:4px;bottom:4px;left:4px;width:74px;border-radius:9px;background:var(--a);transition:transform .28s cubic-bezier(.2,.9,.3,1)}`,
-j:({$,$$})=>$$('button').forEach((b,i)=>b.onclick=()=>$('i').style.transform=`translateX(${i*100}%)`)});
+ui('tab-switch',{h:`<div class="tw"><nav role="tablist" aria-label="Range"><i></i><button role="tab" aria-selected="true" aria-controls="tw-p">Day</button><button role="tab" aria-selected="false" aria-controls="tw-p" tabindex="-1">Week</button><button role="tab" aria-selected="false" aria-controls="tw-p" tabindex="-1">Year</button></nav><p id="tw-p" class="tw-p" role="tabpanel">4 tasks due today</p></div>`,
+c:`.tw{display:grid;gap:14px;justify-items:center;overflow:hidden}nav{position:relative;display:flex;background:var(--card);border-radius:12px;padding:4px}button{width:74px;background:none;border:0;position:relative}[aria-selected=true]{color:var(--on-a)}i{position:absolute;top:4px;bottom:4px;left:4px;width:74px;border-radius:9px;background:var(--a);transition:transform .28s cubic-bezier(.2,.9,.3,1)}.tw-p{font-size:13px;color:var(--mute)}.tw-p.r{animation:tw-r .26s cubic-bezier(.2,.9,.3,1)}.tw-p.l{animation:tw-l .26s cubic-bezier(.2,.9,.3,1)}@keyframes tw-r{from{opacity:0;transform:translateX(24px)}}@keyframes tw-l{from{opacity:0;transform:translateX(-24px)}}`,
+j:({$,$$})=>{const tabs=$$('[role=tab]'),p=$('.tw-p'),txt=['4 tasks due today','19 tasks due this week','212 tasks this year'];let cur=0;const go=i=>{if(i===cur)return;const dir=i>cur?'r':'l';/* content enters from the side of the tab you moved to */cur=i;$('i').style.transform=`translateX(${i*100}%)`;tabs.forEach((t,n)=>{t.setAttribute('aria-selected',n===i);t.tabIndex=n===i?0:-1});p.textContent=txt[i];p.classList.remove('r','l');void p.offsetWidth;p.classList.add(dir)};tabs.forEach((b,i)=>{b.onclick=()=>go(i);b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=(i+d+3)%3;go(n);tabs[n].focus()}}})}});
 
 ui('float-label',{h:`<label><input placeholder=" "><span>Work email</span></label>`,
 c:`label{position:relative;width:220px}input{width:100%;background:none;border:1.5px solid var(--line);border-radius:12px;padding:20px 14px 8px;outline:0}span{position:absolute;left:14px;top:15px;color:var(--mute);pointer-events:none;transition:.18s}input:focus{border-color:var(--a)}input:focus+span,input:not(:placeholder-shown)+span{top:5px;font-size:11px;color:var(--a-ink)}`});
@@ -38,3 +38,130 @@ j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-expanded',b.get
 ui('day-night',{h:`<span class="lb" id="dn-l">Dark mode</span><button role="switch" aria-checked="false" aria-labelledby="dn-l"><i></i></button>`,
 c:`button{width:110px;height:52px;border-radius:26px;padding:5px;background:#8fd3ff;border:0;transition:.4s}i{display:block;width:42px;height:42px;border-radius:50%;background:#ffd23f;box-shadow:inset 0 0 0 0 #1b2250;transition:.4s cubic-bezier(.4,1.4,.5,1)}[aria-checked=true]{background:#1b2250}[aria-checked=true] i{transform:translateX(58px);background:#e8ecff;box-shadow:inset -13px 5px 0 0 #9aa3cf}`,
 j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}});
+
+/* From mangoblogger.website, "20 UI effects" (Dec 2026). Original code written from the frames. */
+
+ui('hold-to-confirm', {
+  h: `<button type="button" class="hc"><span class="hc-fill" aria-hidden="true"></span><span class="hc-lb">Hold to delete project</span></button><p class="hc-st" role="status">Press and hold for 1.2 seconds</p>`,
+  c: `.s{flex-direction:column;gap:12px}
+.hc{position:relative;overflow:hidden;width:220px;height:46px;padding:0;border-color:#6b2a35;border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;touch-action:none}
+.hc-fill{position:absolute;inset:0;background:#a8283a;transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.3,.7,.4,1)}
+.hc.on .hc-fill{transform:scaleX(1);transition:transform 1.2s linear}
+.hc.done{background:#a8283a}
+.hc-lb{position:relative}
+.hc-st{font-size:12px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.hc.on:not(.done) .hc-fill{transform:scaleX(0)}}`,
+  j: ({ $, still }) => {
+    const b = $('.hc'), lb = $('.hc-lb'), st = $('.hc-st');
+    const HOLD = 1200;
+    let timer = 0, tick = 0, t0 = 0, done = false;
+    const start = () => {
+      if (done || timer) return;
+      t0 = performance.now();
+      b.classList.add('on');
+      st.textContent = 'Keep holding…';
+      if (still) tick = setInterval(() => (st.textContent = 'Keep holding… ' + Math.min(100, Math.round(((performance.now() - t0) / HOLD) * 100)) + '%'), 200);
+      timer = setTimeout(finish, HOLD);
+    };
+    const cancel = () => {
+      if (!timer) return;
+      clearTimeout(timer); clearInterval(tick); timer = 0;
+      b.classList.remove('on'); // the fill drains back
+      st.textContent = 'Let go early, nothing was deleted';
+    };
+    const finish = () => {
+      clearInterval(tick); timer = 0; done = true;
+      b.classList.add('done');
+      lb.textContent = 'Deleted';
+      st.textContent = 'Project deleted';
+      setTimeout(() => { /* demo only: reset */ done = false; b.classList.remove('on', 'done'); lb.textContent = 'Hold to delete project'; st.textContent = 'Press and hold for 1.2 seconds'; }, 2200);
+    };
+    b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); start(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => b.addEventListener(ev, cancel));
+    b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } if (e.key === 'Escape') cancel(); });
+    b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  },
+});
+
+ui('velocity-tilt', {
+  h: `<label class="vt"><span class="vt-lb">Volume</span><span class="vt-wrap"><output class="vt-tip" aria-hidden="true">60%</output><input type="range" min="0" max="100" value="60" aria-valuetext="60%"></span></label>`,
+  c: `.vt{display:grid;gap:34px;width:230px}
+.vt-lb{font-size:12px;color:var(--mute)}
+.vt-wrap{position:relative;display:block}
+.vt input{width:100%;accent-color:var(--warm)}
+.vt-tip{position:absolute;bottom:22px;left:calc(var(--x) * 1%);translate:-50% 0;padding:5px 9px;border-radius:9px;background:var(--warm);color:#1d1400;font:700 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;transform-origin:50% 120%;rotate:var(--r,0deg);transition:rotate .45s cubic-bezier(.3,1.6,.5,1)}
+.vt-tip.drag{transition:rotate .08s linear}
+.vt-tip::after{content:'';position:absolute;left:50%;top:100%;translate:-50% 0;border:5px solid transparent;border-top-color:var(--warm)}`,
+  j: ({ $, still }) => {
+    const r = $('input'), tip = $('.vt-tip');
+    let lastV = +r.value, lastT = performance.now(), rest = 0;
+    const show = () => {
+      tip.textContent = r.value + '%';
+      tip.style.setProperty('--x', r.value * 0.94 + 3); // keeps the tip over the thumb
+      r.setAttribute('aria-valuetext', r.value + '%');
+    };
+    r.addEventListener('input', () => {
+      const now = performance.now(), dt = Math.max(now - lastT, 8);
+      const v = ((+r.value - lastV) * r.offsetWidth) / 100 / dt; // px per ms
+      lastV = +r.value; lastT = now;
+      show();
+      if (still) return;
+      const deg = Math.max(-14, Math.min(14, -v * 18)); // the tip lags behind the move
+      tip.classList.add('drag');
+      tip.style.setProperty('--r', deg.toFixed(1) + 'deg');
+      clearTimeout(rest);
+      rest = setTimeout(() => { tip.classList.remove('drag'); tip.style.setProperty('--r', '0deg'); }, 70);
+    });
+    show();
+  },
+});
+
+ui('detent-scrubber', {
+  h: `<div class="ds"><div class="ds-top"><span class="ds-ch" aria-hidden="true">1 · Intro</span><span class="ds-t" aria-hidden="true">0:00</span></div><div class="ds-wrap"><input type="range" min="0" max="240" value="0" step="1" aria-label="Seek" aria-valuetext="0:00, chapter 1, Intro"><span class="ds-ticks" aria-hidden="true"></span></div><p class="ds-hint">Drag near a mark: it clicks into place. Page Up and Page Down jump between chapters.</p></div>`,
+  c: `.ds{width:240px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ds-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ds-ch{padding:3px 9px;border-radius:20px;background:#0d3a52;color:#bfe9ff;font-size:12px;font-weight:600}
+.ds-t{font:600 13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.ds-wrap{position:relative;display:block}
+.ds input{position:relative;z-index:1;width:100%;accent-color:var(--sky)}
+.ds-ticks{position:absolute;left:8px;right:8px;top:50%;height:0}
+.ds-ticks i{position:absolute;top:-9px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:#5d6a9c}
+.ds-ticks i.hit{background:var(--sky);animation:ds-pulse .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ds-pulse{40%{transform:scaleY(1.6)}}
+.ds-hint{margin-top:10px;font-size:11px;color:var(--mute)}`,
+  j: ({ $, $$ }) => {
+    const r = $('input'), ch = $('.ds-ch'), tm = $('.ds-t');
+    const CH = [[0, 'Intro'], [62, 'Hook'], [135, 'Demo'], [204, 'Outro']];
+    const ZONE = 6; // seconds either side of a mark that pull the thumb in
+    $('.ds-ticks').append(...CH.map(([s]) => Object.assign(document.createElement('i'), { style: `left:${(s / 240) * 100}%` })));
+    const ticks = $$('.ds-ticks i');
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    let dragging = false, last = -1;
+    const paint = () => {
+      const v = +r.value, i = CH.reduce((k, c, n) => (v >= c[0] ? n : k), 0);
+      ch.textContent = i + 1 + ' · ' + CH[i][1];
+      tm.textContent = fmt(v);
+      r.setAttribute('aria-valuetext', `${fmt(v)}, chapter ${i + 1}, ${CH[i][1]}`);
+    };
+    r.addEventListener('pointerdown', () => (dragging = true));
+    r.addEventListener('pointerup', () => (dragging = false));
+    r.addEventListener('input', () => {
+      const n = CH.findIndex(([s]) => Math.abs(+r.value - s) <= ZONE);
+      if (dragging && n >= 0) {
+        r.value = CH[n][0]; // the detent: snap to the mark
+        if (n !== last) { replay(ticks[n], 'hit'); navigator.vibrate?.(8); }
+      }
+      last = n;
+      paint();
+    });
+    r.addEventListener('keydown', (e) => {
+      if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+      e.preventDefault();
+      const v = +r.value;
+      const next = e.key === 'PageDown' ? CH.find(([s]) => s > v) : [...CH].reverse().find(([s]) => s < v);
+      if (next) { r.value = next[0]; replay(ticks[CH.indexOf(next)], 'hit'); paint(); }
+    });
+    paint();
+  },
+});

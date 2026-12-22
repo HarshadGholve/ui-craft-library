@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Staggered list cascade</title>
+    <!--
+  Staggered list cascade (lists) from ui-craft-library.
+  Idea: When a list appears, rows come in one after another a few tens of milliseconds apart, in reading order, so the eye is led down the list instead of hit by a block.
+  Use: The first load of a feed, a search result list, a menu or a set of cards; filtering that swaps the whole list.
+  Avoid: Long lists (stagger only the first visible rows), lists that refresh often, and delays so long that people wait for the last row.
+  Timing: Each row 260ms ease-out from 8px below; 50ms between rows (Material uses 20ms or less for dense lists); cap the delay after about 8 rows so the whole list lands within about 0.6s.
+  Accessibility: The list is usable at once (rows are only faded and moved, never hidden from screen readers). Under reduced motion turn the stagger off or show a single quick fade.
+  Porting: animation-delay: calc(min(sibling-index() - 1, 8) * 50ms) where sibling-index() is supported (feature-detect with @supports and a literal time), otherwise set --i on each row and use calc(min(var(--i), 8) * 50ms). Use fill mode both so rows wait hidden. Replay is demo only.
+  How to reuse: everything is scoped under the class uc-staggered-list, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://m1.material.io/motion/choreography.html https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations https://motion.dev/docs/stagger
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-staggered-list {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-staggered-list .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-staggered-list {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-staggered-list * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-staggered-list {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-staggered-list button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-staggered-list button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-staggered-list button:focus-visible,
+      .uc-staggered-list [tabindex]:focus-visible,
+      .uc-staggered-list input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-staggered-list input,
+      .uc-staggered-list textarea,
+      .uc-staggered-list select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-staggered-list svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-staggered-list small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-staggered-list *,
+        .uc-staggered-list *:before,
+        .uc-staggered-list *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-staggered-list .sl {
+        list-style: none;
+        display: grid;
+        gap: 6px;
+        width: 230px;
+      }
+      .uc-staggered-list .sl li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 12px;
+      }
+      .uc-staggered-list .sl-d {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--a-ink);
+      }
+      .uc-staggered-list .sl.go li {
+        animation: uc-staggered-list-sl-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1)
+          both;
+        animation-delay: calc(min(var(--i), 8) * 50ms);
+      }
+      @supports (animation-delay: calc(sibling-index() * 1ms)) {
+        .uc-staggered-list .sl.go li {
+          animation-delay: calc(min(sibling-index() - 1, 8) * 50ms);
+        }
+      }
+      @keyframes uc-staggered-list-sl-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-staggered-list-sl-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-staggered-list .sl.go li {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-staggered-list">
+      <ul class="sl" aria-label="Activity">
+        <li style="--i: 0"><b class="sl-d"></b>Design tokens updated</li>
+        <li style="--i: 1"><b class="sl-d"></b>Spring settings tuned</li>
+        <li style="--i: 2"><b class="sl-d"></b>Gestures added</li>
+        <li style="--i: 3"><b class="sl-d"></b>Shared cards linked</li>
+        <li style="--i: 4"><b class="sl-d"></b>Reduced motion checked</li>
+      </ul>
+      <button type="button" class="rp" data-demo>Replay</button>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-staggered-list");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $ }) => {
+          const l = $(".sl");
+          const play = () => replay(l);
+          $(".rp").onclick = play;
+          play();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-ui('accordion',{h:`<div><button aria-expanded="false">What is included? <b>⌄</b></button><section><p>Demos, timing notes and copy-ready code for every pattern.</p></section></div>`,c:`div{width:240px;align-self:flex-start;margin-top:40px}button{width:100%;display:flex;justify-content:space-between}b{transition:.3s}section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}p{overflow:hidden;color:var(--mute);padding:0 8px}[aria-expanded=true] b{rotate:180deg}[aria-expanded=true]+section{grid-template-rows:1fr}[aria-expanded=true]+section p{padding-top:10px}`,
+ui('accordion',{h:`<div><button aria-expanded="false">What is included? <b>⌄</b></button><section><p>Demos, timing notes and copy-ready code for every pattern.</p></section></div>`,c:`div{width:240px;align-self:flex-start;margin-top:40px}button{width:100%;display:flex;justify-content:space-between}b{transition:.3s}section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease .1s}p{overflow:hidden;color:var(--mute);padding:0 8px;opacity:0;transition:opacity .1s}[aria-expanded=true] b{rotate:180deg}[aria-expanded=true]+section{grid-template-rows:1fr;transition-delay:0s}[aria-expanded=true]+section p{padding-top:10px;opacity:1;transition:opacity .2s .14s}`,
 j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}});
 
 ui('swipe-actions',{h:`<div class="w"><nav><button>Pin</button><button>Delete</button></nav><button class="row">Swipe or tap me ←</button></div>`,c:`.w{position:relative;width:240px;height:52px;border-radius:12px;overflow:hidden}nav{position:absolute;inset:0 0 0 auto;display:flex;width:0;transition:width .3s cubic-bezier(.2,.9,.3,1)}nav button{flex:1;min-width:0;border:0;border-radius:0;padding:0;background:var(--a);overflow:hidden}nav button+button{background:var(--b)}.row{position:absolute;inset:0;width:100%;border:0;touch-action:pan-y;transition:transform .3s cubic-bezier(.2,.9,.3,1)}.on nav{width:140px}.on .row{transform:translateX(-140px)}`,
@@ -30,3 +30,21 @@ j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
 
 ui('doc-preview',{h:`<button aria-label="Preview document">${[70,100,90,100,60].map(w=>`<i style="width:${w}%"></i>`).join('')}</button>`,c:`button{width:92px;height:118px;background:#fff;border:0;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:9px;transition:.3s cubic-bezier(.3,1.3,.5,1)}i{height:6px;border-radius:3px;background:#cfd4ea}i:first-child{background:var(--b)}button:hover,.on{scale:1.4;box-shadow:0 14px 30px #000a;rotate:-2deg}`,
 j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
+
+/* From mangoblogger.website, "20 UI effects" (Dec 2026). Original code written from the frames. */
+
+ui('staggered-list', {
+  h: `<ul class="sl" aria-label="Activity"><li style="--i:0"><b class="sl-d"></b>Design tokens updated</li><li style="--i:1"><b class="sl-d"></b>Spring settings tuned</li><li style="--i:2"><b class="sl-d"></b>Gestures added</li><li style="--i:3"><b class="sl-d"></b>Shared cards linked</li><li style="--i:4"><b class="sl-d"></b>Reduced motion checked</li></ul><button type="button" class="rp" data-demo>Replay</button>`,
+  c: `.sl{list-style:none;display:grid;gap:6px;width:230px}
+.sl li{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
+.sl-d{width:8px;height:8px;border-radius:50%;background:var(--a-ink)}
+.sl.go li{animation:sl-in .26s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),8) * 50ms)}
+@supports (animation-delay:calc(sibling-index() * 1ms)){.sl.go li{animation-delay:calc(min(sibling-index() - 1,8) * 50ms)}}
+@keyframes sl-in{from{opacity:0;transform:translateY(8px)}}`,
+  j: ({ $ }) => {
+    const l = $('.sl');
+    const play = () => replay(l);
+    $('.rp').onclick = play;
+    play();
+  },
+});

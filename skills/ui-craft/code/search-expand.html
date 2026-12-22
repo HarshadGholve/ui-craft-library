@@ -6,11 +6,12 @@
     <title>Expanding search</title>
     <!--
   Expanding search (controls) from ui-craft-library.
-  Idea: A search icon grows into a field.
+  Idea: A search icon grows into a field and pushes the items next to it aside instead of covering them.
   Use: Search is secondary and space is tight.
   Avoid: Search is the main action.
   Timing: 320ms
   Accessibility: The icon is a button labelled "Search" that moves focus into the field; Escape collapses it.
+  Porting: Animate the form width (or flex-basis) so neighbours in the same flex row move with it; keep the close (x) button inside the field once it is open.
   How to reuse: everything is scoped under the class uc-search-expand, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -18,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -117,7 +118,8 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;

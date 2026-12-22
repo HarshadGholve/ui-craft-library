@@ -3,11 +3,11 @@ window.CARDS=[
 "name": "Accordion",
 "slug": "accordion",
 "category": "lists",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "The panel height opens smoothly and the chevron turns.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "The panel height opens smoothly and the chevron turns; the text fades in just after the height starts, and on close the text fades out first, so letters are never clipped by the moving edge.",
 "use": "FAQs and optional detail.",
 "avoid": "Content everyone needs.",
-"timing": "300ms",
+"timing": "Height 300ms; text fades in 200ms after a 140ms delay; on close text fades in 100ms, then the height closes",
 "a11y": "Use a button with aria-expanded and aria-controls for each header; the panel stays in the tab order only when open."
 },
 {
@@ -168,6 +168,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the per-row Mark paid column (Before only). Store \"all results\" as the query plus excluded ids, never as a list of loaded ids; on success clear the selection, on failure keep it. Keep the bar sticky at the bottom of the table's scroll area. The project's own design tokens and motion limits win over the demo's values."
 },
 {
+"name": "Button to progress",
+"slug": "button-to-progress",
+"category": "feedback",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "The button you pressed widens into its own progress bar, shows the real percentage inside it, turns into the result when done, and only then goes back to being a button.",
+"use": "One action that reports real progress and takes long enough to watch: deploying, exporting, uploading one file, processing a batch (\"3 of 50\").",
+"avoid": "Instant actions (use a pressed state), work with no real progress numbers (use a spinner or Send to Sent), and long jobs people should leave running in the background.",
+"timing": "Morph 320ms (cubic-bezier(.2,.9,.3,1)); fill follows real progress; result stays about 1.5s before the button returns.",
+"refs": "https://www.nngroup.com/articles/progress-indicators/",
+"a11y": "Mark the button aria-disabled while it works, so focus stays on it; announce the start and the result in a status region (not every percent). Keep the label readable on both the filled and unfilled parts (4.5:1 against each).",
+"port": "One button with a fill span (transform: scaleX(var(--p))) and a label span. Add a running class that changes width and radius, update --p and the label from your real progress events, then switch to a done class with the result. The random steps in the demo only stand in for real events."
+},
+{
 "name": "Card flip",
 "slug": "card-flip",
 "category": "lists",
@@ -247,6 +260,19 @@ window.CARDS=[
 "avoid": "Letting cards land exactly on the edge, or showing a sliver so thin it reads as a rendering glitch rather than a card.",
 "timing": "No motion needed. Snap on scroll; let about a third of the next card show (the reel uses 32%).",
 "a11y": "Make the scrolling row a focusable region with a label so arrow keys scroll it, and add Previous and Next buttons for people who can't swipe. Keep a full list or \"See all\" link reachable."
+},
+{
+"name": "Collapsing header",
+"slug": "collapsing-header",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "On a detail screen the big hero image scrolls away slower than the content, softly zooms and blurs, its title fades, and a compact bar with the same title fades in at the top, so you always know where you are.",
+"use": "Detail screens with a hero image: a place, a product, a profile, an article on a phone.",
+"avoid": "Screens without a strong image, lists people scroll through quickly, and text that moves with the image.",
+"timing": "Scroll-linked over the first 70 to 80px of scroll; image moves at 0.3 to 0.4x the body speed, scales up to about 1.2x and blurs up to 4px; compact bar fades in over the same range.",
+"refs": "https://m1.material.io/patterns/scrolling-techniques.html https://developer.android.com/reference/kotlin/androidx/compose/material3/LargeTopAppBar.composable https://www.nngroup.com/articles/parallax-usability/",
+"a11y": "The compact bar repeats the title, so hide it from screen readers (aria-hidden) and keep the real heading in the content. Under reduced motion the image stays still and the bar simply appears once the hero has scrolled away.",
+"port": "Inside the scrolling element, put the image layer in an overflow-hidden header. A passive, rAF-throttled scroll handler sets --p (0 to 1) and --y (scrollTop x 0.6) on a wrapper; the image uses translateY(var(--y)) scale() blur(), the title opacity 1 - p, the bar opacity p. Where supported, animation-timeline: scroll() does the same without script."
 },
 {
 "name": "Concentric radius",
@@ -407,6 +433,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the Ask again button. In a real app use the dialog element with showModal()."
 },
 {
+"name": "Detent scrubber",
+"slug": "detent-scrubber",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "A timeline scrubber with chapter marks that pull the thumb in when you drag near them, like the notches on a dial: the mark pulses, the chapter label updates and phones give a tiny tick.",
+"use": "Video and audio timelines with chapters, step sliders with a few meaningful stops, zoom levels, before and after scrubbers.",
+"avoid": "Fine values where every point matters, or so many marks that the thumb can't land between them.",
+"timing": "Snap zone about 2 to 3 percent of the track either side of a mark; mark pulse 350ms with a small overshoot; haptic tick about 8ms.",
+"refs": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-seek/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://developer.mozilla.org/docs/Web/API/Navigator/vibrate",
+"a11y": "Use a native range (or role=\"slider\") with aria-valuetext that says the time and the chapter. Snap only while a pointer drags, so arrow keys still move one step at a time, and give Page Up and Page Down chapter jumps. Clicking anywhere on the track still works, so there is a single-pointer way that is not a drag.",
+"port": "Keep a list of marks. On input, while the pointer is down, if the value is within the zone of a mark, set it to the mark; fire the pulse and navigator.vibrate only when you enter a new mark. Marks are aria-hidden spans placed by percentage over the track. vibrate has limited support (not in Safari) and needs a user gesture, so the pulse must carry the feedback."
+},
+{
 "name": "Highlight only the differences",
 "slug": "differences-only",
 "category": "usability",
@@ -550,12 +589,14 @@ window.CARDS=[
 "name": "Expand the same element",
 "slug": "expand-same-element",
 "category": "signature",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
 "idea": "The tapped item itself grows into the detail view.",
 "use": "Cards opening into details.",
 "avoid": "Unrelated destinations.",
 "timing": "400ms",
-"a11y": "The card trigger needs aria-expanded; move focus into the detail view and back when it closes."
+"refs": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/same-document-transitions https://developer.mozilla.org/docs/Web/CSS/view-transition-name",
+"a11y": "The card trigger needs aria-expanded; move focus into the detail view and back when it closes.",
+"port": "In a real app the card and the detail view are usually different elements: give both the same view-transition-name and wrap the change in document.startViewTransition() (only one element may hold a name at a time; remove temporary names when finished resolves; without support just swap). Turn the ::view-transition animations off under reduced motion and move focus into the detail heading."
 },
 {
 "name": "Explain disabled buttons",
@@ -734,6 +775,19 @@ window.CARDS=[
 "timing": "Not an animation"
 },
 {
+"name": "Hold to confirm",
+"slug": "hold-to-confirm",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "A destructive button only fires after it is held down while a fill sweeps across it; letting go early drains the fill back and nothing happens.",
+"use": "Rare, serious actions that can't be undone and where a stray tap is the real risk: deleting a project, wiping a device, ending a live stream.",
+"avoid": "Anything you can undo (use Undo, don't confirm), frequent actions, and being the only way to do it. A hold is hard for some motor and switch users, so keep another path.",
+"timing": "Hold 1 to 1.5s with a linear fill (the fill is a clock, not an ease); early release drains in about 400ms; result shown at once.",
+"refs": "https://baymard.com/blog/handling-accidental-taps-on-touch-devices https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures https://react-aria.adobe.com/useLongPress",
+"a11y": "Holding Space or Enter must work the same as holding the pointer, and Escape cancels. Say \"press and hold\" in the label or right under it, announce the result in a status region, and offer a second route (a typed confirmation or a settings page) for people who can't hold.",
+"port": "A real button with a fill span scaled with transform: scaleX. Start on pointerdown (with setPointerCapture) and on keydown without repeat; cancel on pointerup, pointercancel, keyup and Escape. One setTimeout decides; the CSS transition only shows it. Block the long-press context menu on touch. Under reduced motion show the progress as text instead of a moving fill."
+},
+{
 "name": "Icon crossfade with blur",
 "slug": "icon-crossfade",
 "category": "signature",
@@ -829,6 +883,19 @@ window.CARDS=[
 "port": "The demo is a 440x190 thumbnail: scale the card up for a real page (about 880x520, 44px inputs and buttons) and keep the 900ms timing. Under about 720px wide, drop the panel and show one form at a time with a plain \"Create account\" or \"Sign in\" link, keeping the other form inert. Replace the demo onsubmit with your auth call."
 },
 {
+"name": "Liquid fill like",
+"slug": "liquid-like",
+"category": "feedback",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "When liked, the heart fills from the bottom with liquid that rises past the top, sloshes once or twice and settles full; un-liking drains it.",
+"use": "Likes, saves and favourites in consumer apps where a little delight fits the brand.",
+"avoid": "Serious or work tools, lists with dozens of hearts animating at once, and money or delete actions.",
+"timing": "Fill 900ms with an overshoot ease (cubic-bezier(.25,1.55,.45,1)) so the surface overshoots and settles; wave slides 1.1s twice then stops; drain 250ms ease-in.",
+"refs": "https://developer.mozilla.org/docs/Web/SVG/Element/clipPath https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions",
+"a11y": "A real button with aria-pressed and a text label (aria-label=\"Like\"); the count is plain text next to it. Under reduced motion it simply fills.",
+"port": "An SVG with the heart as a clipPath and a wide wavy path inside it. Move the wave group up with translateY to fill, and slide the wave path sideways by exactly whole wavelengths so the loop is seamless. Give each clipPath a unique id when there are several hearts on a page."
+},
+{
 "name": "Long and Devanagari text",
 "slug": "long-localized-text",
 "category": "business",
@@ -840,6 +907,19 @@ window.CARDS=[
 "timing": "No motion. Switching language is instant.",
 "a11y": "Set lang on the html element and on any element whose language differs, so screen readers use the right voice; write each option of a language switch in its own language with its own lang (मराठी has lang=\"mr\").",
 "port": "Port only the After state: drop the data-demo switch and the language switch (use the app's own setting). Put the Devanagari font stack 'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui and line-height about 1.6 on :lang(mr), and scope uppercase eyebrows to :lang(en). The project's own design tokens and motion limits win over the demo's values."
+},
+{
+"name": "Magnetic button",
+"slug": "magnetic-button",
+"category": "editorial",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "As the pointer comes close, the main call to action leans a few pixels toward it and its label leans a little further, then springs back when the pointer leaves, so the one button that matters feels alive.",
+"use": "One hero call to action on a desktop landing page or portfolio.",
+"avoid": "Touch screens, every button on a page, forms and toolbars, and big pulls that make the button hard to hit.",
+"timing": "Follows the pointer (120ms ease-out); springs back over 500ms (cubic-bezier(.3,1.5,.5,1)). Pull about 0.2 of the distance, capped near 10px; label travels 1.6 times the button.",
+"refs": "https://motion.dev/blog/introducing-magnetic-cursors-in-motion-cursor https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions",
+"a11y": "Purely decorative: the button works the same without it and keeps its focus ring. Turn it off for prefers-reduced-motion and for coarse pointers.",
+"port": "On pointermove inside a zone around the button, read the offset from the button's centre and set four custom properties (--bx/--by on the button, --lx/--ly on the label) used by the translate property, so it doesn't fight other transforms. Clear them on pointerleave so the spring transition plays. Check matchMedia('(pointer: fine)') and reduced motion before adding the listener."
 },
 {
 "name": "Mark optional fields",
@@ -1383,12 +1463,13 @@ window.CARDS=[
 "name": "Expanding search",
 "slug": "search-expand",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "A search icon grows into a field.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "A search icon grows into a field and pushes the items next to it aside instead of covering them.",
 "use": "Search is secondary and space is tight.",
 "avoid": "Search is the main action.",
 "timing": "320ms",
-"a11y": "The icon is a button labelled \"Search\" that moves focus into the field; Escape collapses it."
+"a11y": "The icon is a button labelled \"Search\" that moves focus into the field; Escape collapses it.",
+"port": "Animate the form width (or flex-basis) so neighbours in the same flex row move with it; keep the close (x) button inside the field once it is open."
 },
 {
 "name": "Secondary action",
@@ -1440,12 +1521,13 @@ window.CARDS=[
 "name": "Skeleton loader",
 "slug": "skeleton",
 "category": "loading",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "Grey shapes shimmer where content will appear.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.",
 "use": "Lists and cards with a known layout.",
 "avoid": "Very fast responses.",
-"timing": "1.4s shimmer",
-"a11y": "Mark the container aria-busy=\"true\" and hide the shapes from screen readers."
+"timing": "1.4s shimmer; handover 300ms crossfade",
+"a11y": "Mark the container aria-busy=\"true\" and hide the shapes from screen readers.",
+"port": "Stack the skeleton and the real content in one grid cell (grid-area: 1/1) at the same size, then crossfade them when data arrives; set aria-busy back to false. The Reload button is demo only."
 },
 {
 "name": "Slow in and slow out",
@@ -1510,6 +1592,19 @@ window.CARDS=[
 "use": "Modals and command palettes.",
 "avoid": "Users need to read the background.",
 "timing": "250ms"
+},
+{
+"name": "Staggered list cascade",
+"slug": "staggered-list",
+"category": "lists",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "When a list appears, rows come in one after another a few tens of milliseconds apart, in reading order, so the eye is led down the list instead of hit by a block.",
+"use": "The first load of a feed, a search result list, a menu or a set of cards; filtering that swaps the whole list.",
+"avoid": "Long lists (stagger only the first visible rows), lists that refresh often, and delays so long that people wait for the last row.",
+"timing": "Each row 260ms ease-out from 8px below; 50ms between rows (Material uses 20ms or less for dense lists); cap the delay after about 8 rows so the whole list lands within about 0.6s.",
+"refs": "https://m1.material.io/motion/choreography.html https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations https://motion.dev/docs/stagger",
+"a11y": "The list is usable at once (rows are only faded and moved, never hidden from screen readers). Under reduced motion turn the stagger off or show a single quick fade.",
+"port": "animation-delay: calc(min(sibling-index() - 1, 8) * 50ms) where sibling-index() is supported (feature-detect with @supports and a literal time), otherwise set --i on each row and use calc(min(var(--i), 8) * 50ms). Use fill mode both so rows wait hidden. Replay is demo only."
 },
 {
 "name": "Star rating",
@@ -1622,11 +1717,11 @@ window.CARDS=[
 "name": "Sliding tab switch",
 "slug": "tab-switch",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "A pill slides under the active tab.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "A pill slides under the active tab, and the content slides in from the side of the tab you moved to (right for a later tab, left for an earlier one).",
 "use": "2 to 4 views of the same data.",
 "avoid": "Tabs that navigate to very different pages.",
-"timing": "280ms ease-out",
+"timing": "Pill 280ms ease-out; content 260ms, 24px offset plus fade",
 "a11y": "Use role=\"tablist\", \"tab\" and \"tabpanel\" with aria-selected and arrow-key movement."
 },
 {
@@ -1694,23 +1789,23 @@ window.CARDS=[
 "name": "Toast stack",
 "slug": "toast-stack",
 "category": "overlays",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/",
-"idea": "Notifications pile up, then expand.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "Notifications pile up with each older toast a little smaller and lower, then expand; a toast can be flicked away sideways, and a fast flick dismisses it even if it only moved a little.",
 "use": "Non-blocking updates.",
 "avoid": "Errors that need action.",
 "timing": "300ms",
 "a11y": "Render toasts in an aria-live=\"polite\" region; never put the only copy of important actions in a toast.",
-"port": "Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused."
+"port": "Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused. For swipe: track pointer x and speed; dismiss when it passes about 40% of its width or moves faster than about 0.5px per ms, otherwise spring back. Always keep a close button, because a swipe is not the only way."
 },
 {
 "name": "Toggle",
 "slug": "toggle",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "Knob slides and squashes slightly as the track fills.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "Knob slides and squashes slightly as the track fills; while pressed or travelling it stretches wider, then settles round.",
 "use": "Settings that apply instantly.",
 "avoid": "The change needs a Save button (use a checkbox).",
-"timing": "220ms, springy ease-out",
+"timing": "220ms, springy ease-out; stretch about 25% wider while pressed",
 "a11y": "Use role=\"switch\" with aria-checked, or a native checkbox, with a visible label."
 },
 {
@@ -1739,13 +1834,13 @@ window.CARDS=[
 "name": "Undo, don't confirm",
 "slug": "undo-not-confirm",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
 "idea": "Remove happens on the first tap, and a toast offers Undo for a few seconds that puts the item back where it was.",
 "use": "Removing cart items, archiving, deleting drafts, clearing filters: anything you can restore.",
 "avoid": "Undo for things that leave your system, such as a sent email or a charged card. Confirm those instead (see Separate destructive actions).",
-"timing": "Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line",
+"timing": "Row collapses in 220ms; toast slides in over 300ms; Undo window 5s, shown as a shrinking line or a countdown ring with the seconds left",
 "a11y": "Announce the removal and that Undo is available in a status region; pause the timer while the toast is hovered or focused, and return focus to the restored row after Undo.",
-"port": "Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo."
+"port": "Port only the After state: drop the data-demo switch, the Refill button and the confirm box (it only exists for Before). Keep the real delete server-side until the Undo window ends, or restore it on Undo. A ring is a stroke-dashoffset on a small SVG circle running for the same duration; pause it with the timer."
 },
 {
 "name": "Uniform connectedness",
@@ -1781,6 +1876,19 @@ window.CARDS=[
 "avoid": "Unknown duration (use a spinner).",
 "timing": "Matches real progress",
 "a11y": "Use a real file input behind the button and role=\"progressbar\" for the upload progress."
+},
+{
+"name": "Velocity tilt",
+"slug": "velocity-tilt",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"idea": "A dragged label (a slider's value bubble, a dragged card) leans by how fast it is moving, trailing behind the move like something hanging from it, then springs upright when the drag slows.",
+"use": "Value bubbles on sliders, dragged cards and chips, playful pickers: anywhere a small object follows the finger.",
+"avoid": "Big angles, text people must read while it moves, dense data tools, and anything at all under reduced motion.",
+"timing": "Angle tracks speed with an 80ms follow, capped at about 12 to 15 degrees; returns with a springy 450ms ease (cubic-bezier(.3,1.6,.5,1)).",
+"refs": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions https://developer.mozilla.org/docs/Web/CSS/rotate",
+"a11y": "Decoration only: the real control is a native range input with a label and aria-valuetext. Skip the tilt under prefers-reduced-motion.",
+"port": "On each input or pointermove, velocity = distance moved / time since the last event (px per ms). Set rotate to minus velocity times a factor, clamped, with transform-origin at the point where the bubble meets the thumb. Reset to 0deg after about 70ms without movement so the spring transition plays."
 },
 {
 "name": "Visible keyboard focus",

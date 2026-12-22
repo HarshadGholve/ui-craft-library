@@ -11,6 +11,7 @@
   Avoid: Unrelated destinations.
   Timing: 400ms
   Accessibility: The card trigger needs aria-expanded; move focus into the detail view and back when it closes.
+  Porting: In a real app the card and the detail view are usually different elements: give both the same view-transition-name and wrap the change in document.startViewTransition() (only one element may hold a name at a time; remove temporary names when finished resolves; without support just swap). Turn the ::view-transition animations off under reduced motion and move focus into the detail heading.
   How to reuse: everything is scoped under the class uc-expand-same-element, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -18,7 +19,8 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/same-document-transitions https://developer.mozilla.org/docs/Web/CSS/view-transition-name
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -117,7 +119,8 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
@@ -165,7 +168,8 @@
   <body>
     <div class="uc-expand-same-element">
       <button aria-expanded="false">
-        <i></i><b>Solar project</b><small>Tap to open. 12 panels, payment due.</small>
+        <i></i><b>Solar project</b
+        ><small>Tap to open. 12 panels, payment due.</small>
       </button>
     </div>
     <script>
@@ -177,7 +181,10 @@
         (({ $ }) => {
           const b = $("button");
           b.onclick = () =>
-            b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
+            b.setAttribute(
+              "aria-expanded",
+              b.getAttribute("aria-expanded") !== "true",
+            );
         })({ s, $, $$, still });
       })();
     </script>

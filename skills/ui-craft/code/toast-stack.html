@@ -6,12 +6,12 @@
     <title>Toast stack</title>
     <!--
   Toast stack (overlays) from ui-craft-library.
-  Idea: Notifications pile up, then expand.
+  Idea: Notifications pile up with each older toast a little smaller and lower, then expand; a toast can be flicked away sideways, and a fast flick dismisses it even if it only moved a little.
   Use: Non-blocking updates.
   Avoid: Errors that need action.
   Timing: 300ms
   Accessibility: Render toasts in an aria-live="polite" region; never put the only copy of important actions in a toast.
-  Porting: Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused.
+  Porting: Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 seconds, pausing while hovered or focused. For swipe: track pointer x and speed; dismiss when it passes about 40% of its width or moves faster than about 0.5px per ms, otherwise spring back. Always keep a close button, because a swipe is not the only way.
   How to reuse: everything is scoped under the class uc-toast-stack, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhB18uut7Kn/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -118,7 +118,8 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;

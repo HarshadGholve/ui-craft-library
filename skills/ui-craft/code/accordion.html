@@ -6,10 +6,10 @@
     <title>Accordion</title>
     <!--
   Accordion (lists) from ui-craft-library.
-  Idea: The panel height opens smoothly and the chevron turns.
+  Idea: The panel height opens smoothly and the chevron turns; the text fades in just after the height starts, and on close the text fades out first, so letters are never clipped by the moving edge.
   Use: FAQs and optional detail.
   Avoid: Content everyone needs.
-  Timing: 300ms
+  Timing: Height 300ms; text fades in 200ms after a 140ms delay; on close text fades in 100ms, then the height closes
   Accessibility: Use a button with aria-expanded and aria-controls for each header; the panel stays in the tab order only when open.
   How to reuse: everything is scoped under the class uc-accordion, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -18,7 +18,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -117,7 +117,8 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
@@ -139,21 +140,26 @@
       .uc-accordion section {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 0.3s ease;
+        transition: grid-template-rows 0.3s ease 0.1s;
       }
       .uc-accordion p {
         overflow: hidden;
         color: var(--mute);
         padding: 0 8px;
+        opacity: 0;
+        transition: opacity 0.1s;
       }
       .uc-accordion [aria-expanded="true"] b {
         rotate: 180deg;
       }
       .uc-accordion [aria-expanded="true"] + section {
         grid-template-rows: 1fr;
+        transition-delay: 0s;
       }
       .uc-accordion [aria-expanded="true"] + section p {
         padding-top: 10px;
+        opacity: 1;
+        transition: opacity 0.2s 0.14s;
       }
     </style>
   </head>
@@ -161,7 +167,9 @@
     <div class="uc-accordion">
       <div>
         <button aria-expanded="false">What is included? <b>⌄</b></button>
-        <section><p>Demos, timing notes and copy-ready code for every pattern.</p></section>
+        <section>
+          <p>Demos, timing notes and copy-ready code for every pattern.</p>
+        </section>
       </div>
     </div>
     <script>
@@ -173,7 +181,10 @@
         (({ $ }) => {
           const b = $("button");
           b.onclick = () =>
-            b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
+            b.setAttribute(
+              "aria-expanded",
+              b.getAttribute("aria-expanded") !== "true",
+            );
         })({ s, $, $$, still });
       })();
     </script>

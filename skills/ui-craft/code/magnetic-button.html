@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Magnetic button</title>
+    <!--
+  Magnetic button (editorial) from ui-craft-library.
+  Idea: As the pointer comes close, the main call to action leans a few pixels toward it and its label leans a little further, then springs back when the pointer leaves, so the one button that matters feels alive.
+  Use: One hero call to action on a desktop landing page or portfolio.
+  Avoid: Touch screens, every button on a page, forms and toolbars, and big pulls that make the button hard to hit.
+  Timing: Follows the pointer (120ms ease-out); springs back over 500ms (cubic-bezier(.3,1.5,.5,1)). Pull about 0.2 of the distance, capped near 10px; label travels 1.6 times the button.
+  Accessibility: Purely decorative: the button works the same without it and keeps its focus ring. Turn it off for prefers-reduced-motion and for coarse pointers.
+  Porting: On pointermove inside a zone around the button, read the offset from the button's centre and set four custom properties (--bx/--by on the button, --lx/--ly on the label) used by the translate property, so it doesn't fight other transforms. Clear them on pointerleave so the spring transition plays. Check matchMedia('(pointer: fine)') and reduced motion before adding the listener.
+  How to reuse: everything is scoped under the class uc-magnetic-button, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://motion.dev/blog/introducing-magnetic-cursors-in-motion-cursor https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-magnetic-button {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-magnetic-button .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-magnetic-button {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-magnetic-button * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-magnetic-button {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-magnetic-button button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-magnetic-button button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-magnetic-button button:focus-visible,
+      .uc-magnetic-button [tabindex]:focus-visible,
+      .uc-magnetic-button input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-magnetic-button input,
+      .uc-magnetic-button textarea,
+      .uc-magnetic-button select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-magnetic-button svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-magnetic-button small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-magnetic-button *,
+        .uc-magnetic-button *:before,
+        .uc-magnetic-button *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-magnetic-button {
+        flex-direction: column;
+        gap: 4px;
+      }
+      .uc-magnetic-button .mg {
+        display: grid;
+        place-items: center;
+        width: 240px;
+        height: 170px;
+      }
+      .uc-magnetic-button .mg-b {
+        padding: 13px 26px;
+        border: 0;
+        border-radius: 30px;
+        background: #eef1ff;
+        color: #0a0d1f;
+        font-weight: 650;
+        box-shadow: 0 8px 24px #0006;
+        translate: var(--bx, 0) var(--by, 0);
+        transition: translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+      }
+      .uc-magnetic-button .mg-lb {
+        display: inline-block;
+        translate: var(--lx, 0) var(--ly, 0);
+        transition: translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+      }
+      .uc-magnetic-button .mg.near .mg-b,
+      .uc-magnetic-button .mg.near .mg-lb {
+        transition-duration: 0.12s;
+        transition-timing-function: ease-out;
+      }
+      .uc-magnetic-button .mg-hint {
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-magnetic-button">
+      <div class="mg">
+        <button type="button" class="mg-b">
+          <span class="mg-lb">Get started →</span>
+        </button>
+      </div>
+      <small class="mg-hint" data-demo
+        >Bring the pointer close to the button</small
+      >
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-magnetic-button");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const zone = $(".mg"),
+            b = $(".mg-b");
+          if (still || !matchMedia("(pointer:fine)").matches) return; // pointer effect only; nothing depends on it
+          const REACH = 90,
+            PULL = 0.22,
+            LABEL = 1.6; // the label travels 1.6x the button
+          zone.addEventListener("pointermove", (e) => {
+            if (e.pointerType !== "mouse") return;
+            const r = b.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2),
+              dy = e.clientY - (r.top + r.height / 2);
+            const near = Math.hypot(dx, dy) < REACH + r.width / 2;
+            zone.classList.toggle("near", near);
+            const cap = (v) => Math.max(-10, Math.min(10, v)); // a lean, not a chase
+            const x = near ? cap(dx * PULL) : 0,
+              y = near ? cap(dy * PULL) : 0;
+            b.style.setProperty("--bx", x.toFixed(1) + "px");
+            b.style.setProperty("--by", y.toFixed(1) + "px");
+            b.style.setProperty("--lx", (x * (LABEL - 1)).toFixed(1) + "px");
+            b.style.setProperty("--ly", (y * (LABEL - 1)).toFixed(1) + "px");
+          });
+          zone.addEventListener("pointerleave", () => {
+            zone.classList.remove("near");
+            ["--bx", "--by", "--lx", "--ly"].forEach((k) =>
+              b.style.removeProperty(k),
+            ); // springs back
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

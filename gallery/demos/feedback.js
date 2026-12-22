@@ -87,3 +87,66 @@ j:({$,$$,still})=>{
     if(!still)replay(b,'hit');
     if(on()&&ac)play[k](ac.currentTime)});
 }});
+
+/* From mangoblogger.website, "20 UI effects" (Dec 2026). Original code written from the frames. */
+
+ui('button-to-progress', {
+  h: `<button type="button" class="bp"><span class="bp-fill" aria-hidden="true"></span><span class="bp-lb">Deploy</span></button><p class="bp-st" role="status"></p>`,
+  c: `.s{flex-direction:column;gap:10px}
+.bp{position:relative;overflow:hidden;width:120px;height:44px;padding:0;border-radius:22px;border-color:transparent;background:var(--a);color:var(--on-a);font-weight:600;transition:width .32s cubic-bezier(.2,.9,.3,1),border-radius .32s,background-color .2s}
+.bp.run{width:236px;border-radius:12px;background:var(--card);border-color:var(--line);color:var(--ink);cursor:progress}
+.bp.ok{width:236px;border-radius:12px;background:#13724c;color:#fff}
+.bp-fill{position:absolute;inset:0;background:#4b3bdb;transform:scaleX(var(--p,0));transform-origin:left;opacity:0}
+.bp.run .bp-fill{opacity:1}
+.bp-lb{position:relative;font-variant-numeric:tabular-nums}
+.bp-st{font-size:12px;color:var(--mute);min-height:1.2em}`,
+  j: ({ $ }) => {
+    const b = $('.bp'), lb = $('.bp-lb'), st = $('.bp-st');
+    let busy = false;
+    b.onclick = () => {
+      if (busy) return;
+      busy = true;
+      b.setAttribute('aria-disabled', 'true');
+      b.classList.add('run');
+      st.textContent = 'Deploying';
+      let p = 0;
+      const step = () => {
+        p = Math.min(100, p + 4 + Math.random() * 9); // demo only: stands in for real progress events
+        b.style.setProperty('--p', p / 100);
+        lb.textContent = 'Deploying ' + Math.round(p) + '%';
+        if (p < 100) return setTimeout(step, 140);
+        b.classList.replace('run', 'ok');
+        lb.textContent = 'Live ✓';
+        st.textContent = 'Deployed';
+        setTimeout(() => { // returns to the button once the result has been read
+          b.classList.remove('ok'); b.style.removeProperty('--p'); lb.textContent = 'Deploy';
+          b.removeAttribute('aria-disabled'); busy = false;
+        }, 1600);
+      };
+      setTimeout(step, 320);
+    };
+  },
+});
+
+ui('liquid-like', {
+  h: `<button type="button" class="ll" aria-pressed="false" aria-label="Like"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="ll-heart"><path d="M24 41 8.6 26.2C4.6 22.3 4.4 16 8.1 12c3.6-3.8 9.6-3.9 13.3-.2L24 14.3l2.6-2.5c3.7-3.7 9.7-3.6 13.3.2 3.7 4 3.5 10.3-.5 14.2Z"/></clipPath></defs><g clip-path="url(#ll-heart)"><g class="ll-lq"><path class="ll-wave" d="M-48 7q6-4 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0V60h-96Z"/></g></g><path class="ll-line" d="M24 41 8.6 26.2C4.6 22.3 4.4 16 8.1 12c3.6-3.8 9.6-3.9 13.3-.2L24 14.3l2.6-2.5c3.7-3.7 9.7-3.6 13.3.2 3.7 4 3.5 10.3-.5 14.2Z"/></svg></button><p class="ll-n"><span>248</span> likes</p>`,
+  c: `.s{flex-direction:column;gap:8px}
+.ll{width:84px;height:84px;padding:12px;border-radius:22px;display:grid;place-items:center}
+.ll svg{width:56px;height:56px}
+.ll-line{fill:none;stroke:#ff6b8a;stroke-width:2.5}
+.ll-wave{fill:#ff4d6d;stroke:none}
+.ll-lq{transform:translateY(36px);transition:transform .25s ease-in}
+.ll[aria-pressed=true] .ll-lq{transform:translateY(0);transition:transform .9s cubic-bezier(.25,1.55,.45,1)}
+.ll[aria-pressed=true] .ll-wave{animation:ll-slosh 1.1s cubic-bezier(.3,.7,.4,1) 2}
+@keyframes ll-slosh{to{transform:translateX(24px)}}
+.ll-n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ll-n span{color:var(--ink);font-weight:700}`,
+  j: ({ $ }) => {
+    const b = $('.ll'), n = $('.ll-n span');
+    b.onclick = () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      n.textContent = on ? 249 : 248;
+    };
+  },
+});

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Detent scrubber</title>
+    <!--
+  Detent scrubber (controls) from ui-craft-library.
+  Idea: A timeline scrubber with chapter marks that pull the thumb in when you drag near them, like the notches on a dial: the mark pulses, the chapter label updates and phones give a tiny tick.
+  Use: Video and audio timelines with chapters, step sliders with a few meaningful stops, zoom levels, before and after scrubbers.
+  Avoid: Fine values where every point matters, or so many marks that the thumb can't land between them.
+  Timing: Snap zone about 2 to 3 percent of the track either side of a mark; mark pulse 350ms with a small overshoot; haptic tick about 8ms.
+  Accessibility: Use a native range (or role="slider") with aria-valuetext that says the time and the chapter. Snap only while a pointer drags, so arrow keys still move one step at a time, and give Page Up and Page Down chapter jumps. Clicking anywhere on the track still works, so there is a single-pointer way that is not a drag.
+  Porting: Keep a list of marks. On input, while the pointer is down, if the value is within the zone of a mark, set it to the mark; fire the pulse and navigator.vibrate only when you enter a new mark. Marks are aria-hidden spans placed by percentage over the track. vibrate has limited support (not in Safari) and needs a user gesture, so the pulse must carry the feedback.
+  How to reuse: everything is scoped under the class uc-detent-scrubber, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Research: https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-seek/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://developer.mozilla.org/docs/Web/API/Navigator/vibrate
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-detent-scrubber {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-detent-scrubber {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-detent-scrubber * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-detent-scrubber {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-detent-scrubber button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-detent-scrubber button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-detent-scrubber button:focus-visible,
+      .uc-detent-scrubber [tabindex]:focus-visible,
+      .uc-detent-scrubber input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-detent-scrubber input,
+      .uc-detent-scrubber textarea,
+      .uc-detent-scrubber select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-detent-scrubber svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-detent-scrubber small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-detent-scrubber *,
+        .uc-detent-scrubber *:before,
+        .uc-detent-scrubber *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill,
+            stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-detent-scrubber .ds {
+        width: 240px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+      }
+      .uc-detent-scrubber .ds-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .uc-detent-scrubber .ds-ch {
+        padding: 3px 9px;
+        border-radius: 20px;
+        background: #0d3a52;
+        color: #bfe9ff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-detent-scrubber .ds-t {
+        font:
+          600 13px ui-monospace,
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-detent-scrubber .ds-wrap {
+        position: relative;
+        display: block;
+      }
+      .uc-detent-scrubber .ds input {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        accent-color: var(--sky);
+      }
+      .uc-detent-scrubber .ds-ticks {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 50%;
+        height: 0;
+      }
+      .uc-detent-scrubber .ds-ticks i {
+        position: absolute;
+        top: -9px;
+        width: 2px;
+        height: 18px;
+        margin-left: -1px;
+        border-radius: 1px;
+        background: #5d6a9c;
+      }
+      .uc-detent-scrubber .ds-ticks i.hit {
+        background: var(--sky);
+        animation: uc-detent-scrubber-ds-pulse 0.35s
+          cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      @keyframes uc-detent-scrubber-ds-pulse {
+        40% {
+          transform: scaleY(1.6);
+        }
+      }
+      .uc-detent-scrubber .ds-hint {
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-detent-scrubber">
+      <div class="ds">
+        <div class="ds-top">
+          <span class="ds-ch" aria-hidden="true">1 · Intro</span
+          ><span class="ds-t" aria-hidden="true">0:00</span>
+        </div>
+        <div class="ds-wrap">
+          <input
+            type="range"
+            min="0"
+            max="240"
+            value="0"
+            step="1"
+            aria-label="Seek"
+            aria-valuetext="0:00, chapter 1, Intro"
+          /><span class="ds-ticks" aria-hidden="true"></span>
+        </div>
+        <p class="ds-hint">
+          Drag near a mark: it clicks into place. Page Up and Page Down jump
+          between chapters.
+        </p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-detent-scrubber");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $, $$ }) => {
+          const r = $("input"),
+            ch = $(".ds-ch"),
+            tm = $(".ds-t");
+          const CH = [
+            [0, "Intro"],
+            [62, "Hook"],
+            [135, "Demo"],
+            [204, "Outro"],
+          ];
+          const ZONE = 6; // seconds either side of a mark that pull the thumb in
+          $(".ds-ticks").append(
+            ...CH.map(([s]) =>
+              Object.assign(document.createElement("i"), {
+                style: `left:${(s / 240) * 100}%`,
+              }),
+            ),
+          );
+          const ticks = $$(".ds-ticks i");
+          const fmt = (s) =>
+            Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+          let dragging = false,
+            last = -1;
+          const paint = () => {
+            const v = +r.value,
+              i = CH.reduce((k, c, n) => (v >= c[0] ? n : k), 0);
+            ch.textContent = i + 1 + " · " + CH[i][1];
+            tm.textContent = fmt(v);
+            r.setAttribute(
+              "aria-valuetext",
+              `${fmt(v)}, chapter ${i + 1}, ${CH[i][1]}`,
+            );
+          };
+          r.addEventListener("pointerdown", () => (dragging = true));
+          r.addEventListener("pointerup", () => (dragging = false));
+          r.addEventListener("input", () => {
+            const n = CH.findIndex(([s]) => Math.abs(+r.value - s) <= ZONE);
+            if (dragging && n >= 0) {
+              r.value = CH[n][0]; // the detent: snap to the mark
+              if (n !== last) {
+                replay(ticks[n], "hit");
+                navigator.vibrate?.(8);
+              }
+            }
+            last = n;
+            paint();
+          });
+          r.addEventListener("keydown", (e) => {
+            if (e.key !== "PageUp" && e.key !== "PageDown") return;
+            e.preventDefault();
+            const v = +r.value;
+            const next =
+              e.key === "PageDown"
+                ? CH.find(([s]) => s > v)
+                : [...CH].reverse().find(([s]) => s < v);
+            if (next) {
+              r.value = next[0];
+              replay(ticks[CH.indexOf(next)], "hit");
+              paint();
+            }
+          });
+          paint();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
