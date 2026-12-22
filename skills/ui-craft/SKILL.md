@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: A lookup shelf of 149 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
+description: A lookup shelf of 153 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft

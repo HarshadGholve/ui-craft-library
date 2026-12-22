@@ -160,3 +160,47 @@ j:({$,still})=>{
   snd.onclick=()=>{const on=snd.getAttribute('aria-checked')!=='true';snd.setAttribute('aria-checked',on);
     if(on){ac=ac||new AudioContext();ac.resume()}};
 }});
+
+/* Stripe wipe (from the opening edit of the li.on.ai "9 UI tricks" reel). Original code: bars fall in at
+   staggered times, the views swap at full cover, then the bars pull away. Reduced motion: a 150ms crossfade. */
+ui('stripe-wipe', {
+  h: `<div class="sw"><section class="sw-v on"><small>01</small><b>Field notes</b><span>A feeder camera, a year of visits</span></section><section class="sw-v" hidden><small>02</small><b>Night shift</b><span>Infrared, 4K at dawn</span></section><div class="sw-bars" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--i:${i};--l:${[1, .86, .95, .78, 1, .9, .82, 1, .88, .97, .8, .92][i]}"${i === 7 ? ' class="acc"' : ''}></i>`).join('')}</div></div><button type="button" class="rp p" data-demo>Next</button>`,
+  c: `.sw{position:relative;width:250px;height:160px;border-radius:14px;overflow:hidden;background:#11152b}
+.sw-v{position:absolute;inset:0;display:grid;align-content:end;gap:2px;padding:16px;background:radial-gradient(90% 70% at 85% 0%,#2c3560,#11152b)}
+.sw-v[hidden]{display:none}
+.sw-v+.sw-v{background:radial-gradient(90% 70% at 15% 0%,#3b2b4f,#11152b)}
+.sw-v small{color:#a6aecf;font-size:11px}.sw-v b{font-size:22px;letter-spacing:-.02em}.sw-v span{font-size:12px;color:#c5cbe6}
+.sw-bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);pointer-events:none}
+.sw-bars i{display:block;height:calc(var(--l) * 100% + 2px);background:#2a2f3f;transform:scaleY(0);transform-origin:top}
+.sw-bars i:nth-child(odd){background:#3a4052}
+.sw-bars i.acc{background:#c9825a}`,
+  j: ({ $, $$, still }) => {
+    const views = $$('.sw-v'), bars = $$('.sw-bars i');
+    let cur = 0, busy = false;
+    const swap = () => {
+      views[cur].hidden = true; views[cur].classList.remove('on');
+      cur = 1 - cur;
+      views[cur].hidden = false; views[cur].classList.add('on');
+    };
+    $('.rp').addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      if (still || !bars[0].animate) {
+        const out = views[cur];
+        swap();
+        views[cur].animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+        out.hidden = true;
+        busy = false;
+        return;
+      }
+      const ease = 'cubic-bezier(.77,0,.175,1)';
+      const cover = bars.map((b, i) => b.animate([{ transform: 'scaleY(0)', transformOrigin: 'top' }, { transform: 'scaleY(1)', transformOrigin: 'top' }], { duration: 380, delay: i * 25, easing: ease, fill: 'forwards' }));
+      await Promise.all(cover.map((a) => a.finished));
+      swap();
+      const off = bars.map((b, i) => b.animate([{ transform: 'scaleY(1)', transformOrigin: 'bottom' }, { transform: 'scaleY(0)', transformOrigin: 'bottom' }], { duration: 380, delay: i * 25, easing: ease, fill: 'forwards' }));
+      await Promise.all(off.map((a) => a.finished));
+      cover.concat(off).forEach((a) => a.cancel());
+      busy = false;
+    });
+  },
+});
