@@ -11,7 +11,7 @@
   Avoid: Prices, quantities, dates and anything that needs an exact number (use a field or a stepper); several dials in a row.
   Timing: Follows the finger live, settles on the nearest step on release; tick kick 300ms
   Accessibility: role="slider" with aria-valuenow and aria-valuetext ("21 degrees"); arrows move one step, Page Up and Page Down five, Home and End go to the ends. The minus and plus buttons do the same job without a drag. The number is always shown, so colour is never the only sign.
-  Porting: Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback.
+  Porting: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback.
   How to reuse: everything is scoped under the class uc-rotary-dial, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -126,6 +126,9 @@
         }
       }
       .uc-rotary-dial .sf {
+        --sx: calc(sin(var(--light, 315deg)) * -1);
+        --sy: cos(var(--light, 315deg));
+        --from: calc(var(--light, 315deg) + 180deg);
         --up: clamp(0, (y - 0.1791) * 10000, 1);
         --tx: color(
           from var(--s) xyz-d65
@@ -190,18 +193,18 @@
         display: grid;
         place-items: center;
         color: var(--tx);
-        background: linear-gradient(145deg, var(--f1), var(--f2));
+        background: linear-gradient(var(--from), var(--f1), var(--f2));
         box-shadow:
-          5px 5px 11px var(--dk),
-          -4px -4px 10px var(--lt),
-          inset 1px 1px 0 var(--lt);
+          calc(var(--sx) * 7.1px) calc(var(--sy) * 7.1px) 11px var(--dk),
+          calc(var(--sx) * -5.7px) calc(var(--sy) * -5.7px) 10px var(--lt),
+          inset calc(var(--sx) * 1.4px) calc(var(--sy) * 1.4px) 0 var(--lt);
         transition: box-shadow 0.24s ease-out;
       }
       .uc-rotary-dial .rd-n:active {
         box-shadow:
           0 0 1px var(--dk),
           0 0 1px var(--lt),
-          inset 4px 4px 8px var(--dk);
+          inset calc(var(--sx) * 5.7px) calc(var(--sy) * 5.7px) 8px var(--dk);
         transition: box-shadow 0.09s ease-in;
       }
       .uc-rotary-dial .rd-n svg {
@@ -258,8 +261,8 @@
           oklch(from var(--s) calc(l - 0.09) c h) 5deg 10deg
         );
         box-shadow:
-          12px 14px 26px var(--dk),
-          -8px -8px 20px var(--lt);
+          calc(var(--sx) * 18.4px) calc(var(--sy) * 18.4px) 26px var(--dk),
+          calc(var(--sx) * -11.3px) calc(var(--sy) * -11.3px) 20px var(--lt);
       }
       .uc-rotary-dial .rd-sk::after {
         content: "";
@@ -267,7 +270,7 @@
         inset: 0;
         border-radius: 50%;
         background: linear-gradient(
-          145deg,
+          var(--from),
           rgb(255 255 255 / 0.22),
           transparent 45%,
           rgb(0 0 0 / 0.4)
@@ -295,14 +298,14 @@
         place-content: center;
         justify-items: center;
         background: linear-gradient(
-          145deg,
+          var(--from),
           oklch(from var(--s) calc(l + 0.1) c h),
           oklch(from var(--s) calc(l - 0.05) c h)
         );
         box-shadow:
           0 0 0 1px rgb(0 0 0 / 0.35),
-          inset 1.5px 1.5px 1px rgb(255 255 255 / 0.22),
-          inset -2px -2px 5px rgb(0 0 0 / 0.35);
+          inset calc(var(--sx) * 2.1px) calc(var(--sy) * 2.1px) 1px rgb(255 255 255 / 0.22),
+          inset calc(var(--sx) * -2.8px) calc(var(--sy) * -2.8px) 5px rgb(0 0 0 / 0.35);
         pointer-events: none;
       }
       .uc-rotary-dial .rd-v {

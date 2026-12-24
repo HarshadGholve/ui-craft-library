@@ -2,9 +2,12 @@
    SOFT is the shared material: give an element one colour, --s, and it works out its own light side,
    dark side, readable text and a visible edge. The "solve" lines turn a contrast target into a
    luminance (WCAG formula, run backwards) and keep a little of the surface's own tint, less of it near
-   black and white, where a tint would leave the colour gamut and spoil the ratio. */
+   black and white, where a tint would leave the colour gamut and spoil the ratio.
+   One light for the whole page: set --light once on :root (0deg is above, 315deg top left) and every
+   shadow (--sx, --sy) and curved face (--from) turns with it. */
 const SOFT = `
-.sf{--up:clamp(0,(y - .1791)*10000,1);
+.sf{--sx:calc(sin(var(--light,315deg))*-1);--sy:cos(var(--light,315deg));--from:calc(var(--light,315deg) + 180deg);
+--up:clamp(0,(y - .1791)*10000,1);
 --tx:color(from var(--s) xyz-d65 calc((var(--T))*((1 - var(--wT))*.9505 + var(--wT)*x/max(y,.001))) calc(var(--T)) calc((var(--T))*((1 - var(--wT))*1.089 + var(--wT)*z/max(y,.001))));
 --wT:(1.3*(var(--T))*(1 - (var(--T))));--T:clamp(0,var(--up)*((y + .05)/8 - .05) + (1 - var(--up))*((y + .05)*8 - .05),1);
 --wM:(1.3*(var(--M))*(1 - (var(--M))));--M:clamp(0,var(--up)*((y + .05)/4.9 - .05) + (1 - var(--up))*((y + .05)*4.9 - .05),1);
@@ -157,21 +160,24 @@ ui('lamp-lit-panel', {
 /* ---------- the material: a whole theme from one colour ---------- */
 ui('one-surface-theme', {
   h: `<div class="os sf"><div class="os-card"><div class="os-r"><b>Evening scene</b><button type="button" class="os-sw" role="switch" aria-checked="true" aria-label="Evening scene"><i></i></button></div><label class="os-f">Room<input value="Living room" autocomplete="off"></label><button type="button" class="os-b">Save scene</button></div>
-<div class="os-pal" data-demo role="radiogroup" aria-label="Surface colour"></div></div>`,
+<div class="os-ctl" data-demo><div class="os-pal" role="radiogroup" aria-label="Surface colour"></div><button type="button" class="os-sun" aria-label="Move the light"><i></i></button></div></div>`,
   c: SOFT + `
 .os{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:14px;--s:#e4dfd7;--sf-t:.45s cubic-bezier(.3,.7,.3,1);background:var(--s);color:var(--tx);transition:background-color var(--sf-t),color var(--sf-t)}
-.os-card,.os-b,.os-sw i{background:linear-gradient(145deg,var(--f1),var(--f2)) var(--s)}
-.os-card{width:226px;padding:14px 16px 16px;border-radius:22px;display:grid;gap:11px;box-shadow:9px 9px 20px var(--dk),-7px -7px 18px var(--lt),inset 1px 1px 0 var(--lt);transition:box-shadow var(--sf-t)}
+.os-card,.os-b,.os-sw i{background:linear-gradient(var(--from),var(--f1),var(--f2)) var(--s)}
+.os-card{width:226px;padding:14px 16px 16px;border-radius:22px;display:grid;gap:11px;box-shadow:calc(var(--sx)*12.7px) calc(var(--sy)*12.7px) 20px var(--dk),calc(var(--sx)*-9.9px) calc(var(--sy)*-9.9px) 18px var(--lt),inset calc(var(--sx)*1.4px) calc(var(--sy)*1.4px) 0 var(--lt);transition:box-shadow var(--sf-t)}
 .os-r{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .os-f{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mu);transition:color var(--sf-t)}
-.os-f input{width:100%;padding:7px 11px;border:1px solid var(--ed);border-radius:11px;font-size:13px;font-weight:400;color:var(--tx);background:var(--s);box-shadow:inset 3px 3px 7px var(--dk),inset -3px -3px 7px var(--lt);transition:background-color var(--sf-t),box-shadow var(--sf-t),border-color var(--sf-t)}
-.os-b{border:1px solid var(--ed);border-radius:12px;padding:8px;font-size:13px;font-weight:600;color:var(--tx);box-shadow:4px 4px 9px var(--dk),-3px -3px 8px var(--lt);transition:box-shadow .24s ease-out,color var(--sf-t),border-color var(--sf-t)}
-.os-b:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset 3px 3px 7px var(--dk),inset -2px -2px 6px var(--lt);transition:box-shadow .09s ease-in}
-.os-sw{position:relative;width:46px;height:26px;padding:0;border:1px solid var(--ed);border-radius:13px;background:var(--s);box-shadow:inset 3px 3px 6px var(--dk),inset -2px -2px 5px var(--lt);transition:background-color .2s,box-shadow var(--sf-t),border-color var(--sf-t)}
-.os-sw[aria-checked=true]{background:var(--tx);box-shadow:inset 2px 2px 5px rgb(0 0 0 / .4)}
-.os-sw i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;box-shadow:1px 2px 4px rgb(0 0 0 / .45);transition:transform .24s cubic-bezier(.2,.8,.3,1)}
+.os-f input{width:100%;padding:7px 11px;border:1px solid var(--ed);border-radius:11px;font-size:13px;font-weight:400;color:var(--tx);background:var(--s);box-shadow:inset calc(var(--sx)*4.2px) calc(var(--sy)*4.2px) 7px var(--dk),inset calc(var(--sx)*-4.2px) calc(var(--sy)*-4.2px) 7px var(--lt);transition:background-color var(--sf-t),box-shadow var(--sf-t),border-color var(--sf-t)}
+.os-b{border:1px solid var(--ed);border-radius:12px;padding:8px;font-size:13px;font-weight:600;color:var(--tx);box-shadow:calc(var(--sx)*5.7px) calc(var(--sy)*5.7px) 9px var(--dk),calc(var(--sx)*-4.2px) calc(var(--sy)*-4.2px) 8px var(--lt);transition:box-shadow .24s ease-out,color var(--sf-t),border-color var(--sf-t)}
+.os-b:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset calc(var(--sx)*4.2px) calc(var(--sy)*4.2px) 7px var(--dk),inset calc(var(--sx)*-2.8px) calc(var(--sy)*-2.8px) 6px var(--lt);transition:box-shadow .09s ease-in}
+.os-sw{position:relative;width:46px;height:26px;padding:0;border:1px solid var(--ed);border-radius:13px;background:var(--s);box-shadow:inset calc(var(--sx)*4.2px) calc(var(--sy)*4.2px) 6px var(--dk),inset calc(var(--sx)*-2.8px) calc(var(--sy)*-2.8px) 5px var(--lt);transition:background-color .2s,box-shadow var(--sf-t),border-color var(--sf-t)}
+.os-sw[aria-checked=true]{background:var(--tx);box-shadow:inset calc(var(--sx)*2.8px) calc(var(--sy)*2.8px) 5px rgb(0 0 0 / .4)}
+.os-sw i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;box-shadow:calc(var(--sx)*2.2px) calc(var(--sy)*2.2px) 4px rgb(0 0 0 / .45);transition:transform .24s cubic-bezier(.2,.8,.3,1)}
 .os-sw[aria-checked=true] i{transform:translateX(20px)}
 .os :is(button,input):focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+.os-ctl{display:flex;align-items:center;gap:16px}
+.os-sun{position:relative;width:32px;height:32px;padding:0;border:1px dashed var(--ed);border-radius:50%;background:none}
+.os-sun i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffc64d;box-shadow:0 0 0 1px var(--ed),0 0 9px #ffc64d;transform:rotate(var(--light,315deg)) translateY(-15px);transition:transform var(--sf-t)}
 .os-pal{display:flex;gap:9px}
 .os-pal button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--ed);background:var(--c);transition:transform .2s}
 .os-pal button[aria-checked=true]{outline:2px solid var(--tx);outline-offset:2px}
@@ -179,7 +185,9 @@ ui('one-surface-theme', {
   j: ({ $ }) => {
     const root = $('.os'), sw = $('.os-sw'), pal = $('.os-pal');
     sw.onclick = () => sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true');
-    /* demo only: the swatches. The pattern itself is the one line that sets --s. */
+    /* demo only: the sun and the swatches. The pattern itself is two values, --light and --s. */
+    let deg = 315;
+    $('.os-sun').onclick = () => { deg += 45; root.style.setProperty('--light', deg + 'deg'); };
     const all = [['Bone', '#e4dfd7'], ['Sage', '#c3d0bf'], ['Clay', '#e2b8a2'], ['Lagoon', '#1f8f95'], ['Plum', '#5a3a5e'], ['Ink', '#1f242d']].map(([n, c], i) => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', n); b.style.setProperty('--c', c);
       b.onclick = () => { root.style.setProperty('--s', c); all.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; }); };
@@ -196,8 +204,8 @@ ui('rotary-dial', {
 <button type="button" class="rd-n" data-s="1" aria-label="Warmer"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>`,
   c: SOFT + `
 .rd{container-type:inline-size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,16px);--s:#2b2f36;background:var(--s);color:var(--tx)}
-.rd-n{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:linear-gradient(145deg,var(--f1),var(--f2));box-shadow:5px 5px 11px var(--dk),-4px -4px 10px var(--lt),inset 1px 1px 0 var(--lt);transition:box-shadow .24s ease-out}
-.rd-n:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset 4px 4px 8px var(--dk);transition:box-shadow .09s ease-in}
+.rd-n{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:linear-gradient(var(--from),var(--f1),var(--f2));box-shadow:calc(var(--sx)*7.1px) calc(var(--sy)*7.1px) 11px var(--dk),calc(var(--sx)*-5.7px) calc(var(--sy)*-5.7px) 10px var(--lt),inset calc(var(--sx)*1.4px) calc(var(--sy)*1.4px) 0 var(--lt);transition:box-shadow .24s ease-out}
+.rd-n:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset calc(var(--sx)*5.7px) calc(var(--sy)*5.7px) 8px var(--dk);transition:box-shadow .09s ease-in}
 .rd-n svg{width:18px;height:18px}
 .rd-w{--z:184px;position:relative;flex:none;width:var(--z);height:var(--z);border-radius:50%;cursor:grab;touch-action:none}
 .rd-w:active{cursor:grabbing}
@@ -208,10 +216,10 @@ ui('rotary-dial', {
 .rd-tk line.hit{animation:rd-hit .3s ease-out}
 @keyframes rd-hit{40%{stroke-width:7}}
 /* the skirt turns, the lit face stays: shadows must never rotate with the knob */
-.rd-sk{position:absolute;inset:calc(var(--z)*.136);border-radius:50%;background:repeating-conic-gradient(from calc(var(--r,0)*1deg),oklch(from var(--s) calc(l + .1) c h) 0 5deg,oklch(from var(--s) calc(l - .09) c h) 5deg 10deg);box-shadow:12px 14px 26px var(--dk),-8px -8px 20px var(--lt)}
-.rd-sk::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,rgb(255 255 255 / .22),transparent 45%,rgb(0 0 0 / .4))}
+.rd-sk{position:absolute;inset:calc(var(--z)*.136);border-radius:50%;background:repeating-conic-gradient(from calc(var(--r,0)*1deg),oklch(from var(--s) calc(l + .1) c h) 0 5deg,oklch(from var(--s) calc(l - .09) c h) 5deg 10deg);box-shadow:calc(var(--sx)*18.4px) calc(var(--sy)*18.4px) 26px var(--dk),calc(var(--sx)*-11.3px) calc(var(--sy)*-11.3px) 20px var(--lt)}
+.rd-sk::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(var(--from),rgb(255 255 255 / .22),transparent 45%,rgb(0 0 0 / .4))}
 .rd-w::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:calc(var(--z)*-.342) 0 0 -3px;border-radius:50%;background:#ffb45e;box-shadow:0 0 8px #ffb45e;transform-origin:50% calc(var(--z)*.342);transform:rotate(calc(var(--r,0)*1deg))}
-.rd-cap{position:absolute;inset:calc(var(--z)*.196);border-radius:50%;display:grid;place-content:center;justify-items:center;background:linear-gradient(145deg,oklch(from var(--s) calc(l + .1) c h),oklch(from var(--s) calc(l - .05) c h));box-shadow:0 0 0 1px rgb(0 0 0 / .35),inset 1.5px 1.5px 1px rgb(255 255 255 / .22),inset -2px -2px 5px rgb(0 0 0 / .35);pointer-events:none}
+.rd-cap{position:absolute;inset:calc(var(--z)*.196);border-radius:50%;display:grid;place-content:center;justify-items:center;background:linear-gradient(var(--from),oklch(from var(--s) calc(l + .1) c h),oklch(from var(--s) calc(l - .05) c h));box-shadow:0 0 0 1px rgb(0 0 0 / .35),inset calc(var(--sx)*2.1px) calc(var(--sy)*2.1px) 1px rgb(255 255 255 / .22),inset calc(var(--sx)*-2.8px) calc(var(--sy)*-2.8px) 5px rgb(0 0 0 / .35);pointer-events:none}
 .rd-v{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .rd-v::after{content:"\\B0";position:absolute;font-size:.6em}
 .rd-cap small{margin-top:4px;font-size:12px;color:oklch(from var(--tx) calc(l - .05) c h)}
@@ -257,11 +265,11 @@ ui('raised-or-sunken', {
 .cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:#fff}
 .rs{width:100%;height:100%;display:grid;place-items:center;--s:#c9d3c4;--on:#0b5a3c;background:var(--s);color:var(--tx)}
 .rs-g{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(9px,3.4%,14px);width:min(292px,92%);padding-top:22px}
-.rs-k{position:relative;height:104px;padding:20px 0 0;border:1px solid transparent;border-radius:20px;display:grid;justify-items:center;align-content:start;gap:12px;font-size:12px;font-weight:600;color:var(--tx);background:linear-gradient(150deg,var(--f1),var(--f2)) var(--s);
-box-shadow:7px 7px 15px var(--dk),-6px -6px 13px var(--lt),inset 0 0 0 transparent,inset 0 0 0 transparent;transition:box-shadow .24s ease-out,color .2s,border-color .2s}
+.rs-k{position:relative;height:104px;padding:20px 0 0;border:1px solid transparent;border-radius:20px;display:grid;justify-items:center;align-content:start;gap:12px;font-size:12px;font-weight:600;color:var(--tx);background:linear-gradient(var(--from),var(--f1),var(--f2)) var(--s);
+box-shadow:calc(var(--sx)*9.9px) calc(var(--sy)*9.9px) 15px var(--dk),calc(var(--sx)*-8.5px) calc(var(--sy)*-8.5px) 13px var(--lt),inset 0 0 0 transparent,inset 0 0 0 transparent;transition:box-shadow .24s ease-out,color .2s,border-color .2s}
 .rs-k svg{width:24px;height:24px;stroke-width:2}
 /* sunk: the same two shadows, moved inside. Press goes down fast, release comes up slowly. */
-.rs-k[aria-pressed=true],.rs-k:active{box-shadow:0 0 0 transparent,0 0 0 transparent,inset 6px 6px 12px var(--dk),inset -5px -5px 11px var(--lt)}
+.rs-k[aria-pressed=true],.rs-k:active{box-shadow:0 0 0 transparent,0 0 0 transparent,inset calc(var(--sx)*8.5px) calc(var(--sy)*8.5px) 12px var(--dk),inset calc(var(--sx)*-7.1px) calc(var(--sy)*-7.1px) 11px var(--lt)}
 .rs-k:active{transition:box-shadow .09s ease-in}
 /* the second cue: colour, a lit bar and an edge, so state never rests on shadow alone */
 .rs-k::after{content:"";position:absolute;bottom:13px;width:20px;height:4px;border-radius:2px;background:var(--ed);transition:background-color .2s,width .24s cubic-bezier(.2,.8,.3,1)}
@@ -289,18 +297,18 @@ ui('visible-soft-edges', {
 .ve{width:100%;height:100%;display:grid;place-content:center;gap:18px;padding-top:22px;--s:#e3e6ec;--ac:#2346b8;background:var(--s);color:var(--tx)}
 .ve-form{display:grid;gap:14px;width:252px;transition:filter .25s}
 .ve-f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--tx)}
-.ve-f input{width:100%;padding:10px 13px;border-radius:13px;border:1.5px solid var(--ed);font-size:14px;font-weight:400;color:var(--tx);background:var(--s);box-shadow:inset 4px 4px 9px var(--dk),inset -4px -4px 9px var(--lt)}
+.ve-f input{width:100%;padding:10px 13px;border-radius:13px;border:1.5px solid var(--ed);font-size:14px;font-weight:400;color:var(--tx);background:var(--s);box-shadow:inset calc(var(--sx)*5.7px) calc(var(--sy)*5.7px) 9px var(--dk),inset calc(var(--sx)*-5.7px) calc(var(--sy)*-5.7px) 9px var(--lt)}
 .ve-f input::placeholder{color:var(--mu);opacity:1}
 .ve-r{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
-.ve-b{padding:10px;border-radius:13px;font-size:14px;font-weight:600;color:var(--tx);border:1.5px solid var(--ed);background:linear-gradient(150deg,var(--f1),var(--f2)) var(--s);box-shadow:5px 5px 11px var(--dk),-5px -5px 11px var(--lt);transition:box-shadow .24s ease-out}
-.ve-p{color:#fff;border-color:transparent;background:linear-gradient(150deg,#3359d6,var(--ac))}
-.ve-b:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset 4px 4px 8px rgb(20 30 60 / .3);transition:box-shadow .09s ease-in}
+.ve-b{padding:10px;border-radius:13px;font-size:14px;font-weight:600;color:var(--tx);border:1.5px solid var(--ed);background:linear-gradient(var(--from),var(--f1),var(--f2)) var(--s);box-shadow:calc(var(--sx)*7.1px) calc(var(--sy)*7.1px) 11px var(--dk),calc(var(--sx)*-7.1px) calc(var(--sy)*-7.1px) 11px var(--lt);transition:box-shadow .24s ease-out}
+.ve-p{color:#fff;border-color:transparent;background:linear-gradient(var(--from),#3359d6,var(--ac))}
+.ve-b:active{box-shadow:0 0 1px var(--dk),0 0 1px var(--lt),inset calc(var(--sx)*5.7px) calc(var(--sy)*5.7px) 8px rgb(20 30 60 / .3);transition:box-shadow .09s ease-in}
 .ve :is(button,input):focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 /* Before: shadow is the only edge, and the labels are pale too */
 .before .ve-f input,.before .ve-b{border-color:transparent}
 .before .ve-f input::placeholder{color:#b9bfcb}
 .before .ve-f,.before .ve-b{color:#9aa2b1}
-.before .ve-p{background:linear-gradient(150deg,var(--f1),var(--f2)) var(--s)}
+.before .ve-p{background:linear-gradient(var(--from),var(--f1),var(--f2)) var(--s)}
 .ve-blur{justify-self:center;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
 .ve-blur input{width:16px;height:16px;accent-color:#2346b8}
 .ve.dim .ve-form{filter:blur(2.6px) contrast(.8)}

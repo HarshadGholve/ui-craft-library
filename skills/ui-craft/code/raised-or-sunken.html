@@ -11,7 +11,7 @@
   Avoid: Raising things that can't be pressed; showing on or off by shadow alone; mixing it with flat buttons on the same screen.
   Timing: Press 90ms ease-in, release 240ms ease-out; bar and colour 200ms
   Accessibility: Real buttons with aria-pressed. The on state adds colour (5.35:1 on the surface), an outline and a wider bar, because 1.4.11 also covers the marks that show a state. Focus is an outline, never a change of depth.
-  Porting: Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state.
+  Porting: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state.
   How to reuse: everything is scoped under the class uc-raised-or-sunken, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -136,6 +136,9 @@
       }
       .uc-raised-or-sunken .sf,
       .uc-raised-or-sunken.sf {
+        --sx: calc(sin(var(--light, 315deg)) * -1);
+        --sy: cos(var(--light, 315deg));
+        --from: calc(var(--light, 315deg) + 180deg);
         --up: clamp(0, (y - 0.1791) * 10000, 1);
         --tx: color(
           from var(--s) xyz-d65
@@ -237,10 +240,10 @@
         font-size: 12px;
         font-weight: 600;
         color: var(--tx);
-        background: linear-gradient(150deg, var(--f1), var(--f2)) var(--s);
+        background: linear-gradient(var(--from), var(--f1), var(--f2)) var(--s);
         box-shadow:
-          7px 7px 15px var(--dk),
-          -6px -6px 13px var(--lt),
+          calc(var(--sx) * 9.9px) calc(var(--sy) * 9.9px) 15px var(--dk),
+          calc(var(--sx) * -8.5px) calc(var(--sy) * -8.5px) 13px var(--lt),
           inset 0 0 0 transparent,
           inset 0 0 0 transparent;
         transition:
@@ -261,8 +264,8 @@
         box-shadow:
           0 0 0 transparent,
           0 0 0 transparent,
-          inset 6px 6px 12px var(--dk),
-          inset -5px -5px 11px var(--lt);
+          inset calc(var(--sx) * 8.5px) calc(var(--sy) * 8.5px) 12px var(--dk),
+          inset calc(var(--sx) * -7.1px) calc(var(--sy) * -7.1px) 11px var(--lt);
       }
       .uc-raised-or-sunken .rs-k:active,
       .uc-raised-or-sunken.rs-k:active {

@@ -9,7 +9,7 @@ avoid: Shadow as the only border; pale grey labels to match the mood; skipping i
 timing: Not an animation; press 90ms down, 240ms up
 refs: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors https://boia.org/blog/how-soft-user-interface-designs-impact-accessibility
 a11y: Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.
-port: Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box.
+port: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box.
 ---
 
 Code: `skills/ui-craft/code/visible-soft-edges.html` (readable, scoped, runs on its own).

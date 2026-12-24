@@ -11,7 +11,7 @@
   Avoid: Shadow as the only border; pale grey labels to match the mood; skipping it because it looks fine on a good laptop screen.
   Timing: Not an animation; press 90ms down, 240ms up
   Accessibility: Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.
-  Porting: Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box.
+  Porting: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box.
   How to reuse: everything is scoped under the class uc-visible-soft-edges, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -136,6 +136,9 @@
       }
       .uc-visible-soft-edges .sf,
       .uc-visible-soft-edges.sf {
+        --sx: calc(sin(var(--light, 315deg)) * -1);
+        --sy: cos(var(--light, 315deg));
+        --from: calc(var(--light, 315deg) + 180deg);
         --up: clamp(0, (y - 0.1791) * 10000, 1);
         --tx: color(
           from var(--s) xyz-d65
@@ -243,8 +246,8 @@
         color: var(--tx);
         background: var(--s);
         box-shadow:
-          inset 4px 4px 9px var(--dk),
-          inset -4px -4px 9px var(--lt);
+          inset calc(var(--sx) * 5.7px) calc(var(--sy) * 5.7px) 9px var(--dk),
+          inset calc(var(--sx) * -5.7px) calc(var(--sy) * -5.7px) 9px var(--lt);
       }
       .uc-visible-soft-edges .ve-f input::placeholder,
       .uc-visible-soft-edges.ve-f input::placeholder {
@@ -265,24 +268,24 @@
         font-weight: 600;
         color: var(--tx);
         border: 1.5px solid var(--ed);
-        background: linear-gradient(150deg, var(--f1), var(--f2)) var(--s);
+        background: linear-gradient(var(--from), var(--f1), var(--f2)) var(--s);
         box-shadow:
-          5px 5px 11px var(--dk),
-          -5px -5px 11px var(--lt);
+          calc(var(--sx) * 7.1px) calc(var(--sy) * 7.1px) 11px var(--dk),
+          calc(var(--sx) * -7.1px) calc(var(--sy) * -7.1px) 11px var(--lt);
         transition: box-shadow 0.24s ease-out;
       }
       .uc-visible-soft-edges .ve-p,
       .uc-visible-soft-edges.ve-p {
         color: #fff;
         border-color: transparent;
-        background: linear-gradient(150deg, #3359d6, var(--ac));
+        background: linear-gradient(var(--from), #3359d6, var(--ac));
       }
       .uc-visible-soft-edges .ve-b:active,
       .uc-visible-soft-edges.ve-b:active {
         box-shadow:
           0 0 1px var(--dk),
           0 0 1px var(--lt),
-          inset 4px 4px 8px rgb(20 30 60 / 0.3);
+          inset calc(var(--sx) * 5.7px) calc(var(--sy) * 5.7px) 8px rgb(20 30 60 / 0.3);
         transition: box-shadow 0.09s ease-in;
       }
       .uc-visible-soft-edges .ve :is(button, input):focus-visible,
@@ -308,7 +311,7 @@
       }
       .uc-visible-soft-edges .before .ve-p,
       .uc-visible-soft-edges.before .ve-p {
-        background: linear-gradient(150deg, var(--f1), var(--f2)) var(--s);
+        background: linear-gradient(var(--from), var(--f1), var(--f2)) var(--s);
       }
       .uc-visible-soft-edges .ve-blur,
       .uc-visible-soft-edges.ve-blur {

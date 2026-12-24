@@ -134,6 +134,9 @@
         }
       }
       .uc-lamp-lit-panel .sf {
+        --sx: calc(sin(var(--light, 315deg)) * -1);
+        --sy: cos(var(--light, 315deg));
+        --from: calc(var(--light, 315deg) + 180deg);
         --up: clamp(0, (y - 0.1791) * 10000, 1);
         --tx: color(
           from var(--s) xyz-d65

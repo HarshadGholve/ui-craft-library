@@ -9,7 +9,7 @@ avoid: Raising things that can't be pressed; showing on or off by shadow alone; 
 timing: Press 90ms ease-in, release 240ms ease-out; bar and colour 200ms
 refs: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://webflow.com/blog/neumorphism https://www.nngroup.com/articles/flat-design/
 a11y: Real buttons with aria-pressed. The on state adds colour (5.35:1 on the surface), an outline and a wider bar, because 1.4.11 also covers the marks that show a state. Focus is an outline, never a change of depth.
-port: Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state.
+port: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state.
 ---
 
 Code: `skills/ui-craft/code/raised-or-sunken.html` (readable, scoped, runs on its own).

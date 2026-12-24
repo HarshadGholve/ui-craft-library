@@ -561,7 +561,7 @@ window.CARDS=[
 "timing": "Not an animation",
 "refs": "https://engineerfix.com/how-to-fill-an-engraving-with-paint/ https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors",
 "a11y": "The paint carries the contrast (the red is 4.9 to 6:1 on the plate), not the shadow. Keep it as real text. Forced colours drop the shadows and gradients, so set a system colour there.",
-"port": "The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. Light must come from the same side as the rest of the page."
+"port": "The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. The cuts are drawn for light from the top left; if the page's --light is elsewhere, turn the offsets to match."
 },
 {
 "name": "Enquiry on every page",
@@ -1156,13 +1156,13 @@ window.CARDS=[
 "slug": "one-surface-theme",
 "category": "soft-ui",
 "sources": "https://neu.beyondtheinnovation.com/theming https://github.com/BeyondTheInnovation/bti4-neu",
-"idea": "Give the page one colour and let CSS work out the rest: the light and dark shadows, the curved faces, the text and the edge all come from it, so a new theme, dark mode included, is one changed value.",
+"idea": "Give the page one colour and let CSS work out the rest: the light and dark shadows, the curved faces, the text and the edge all come from it, so a new theme, dark mode included, is one changed value. A second value, the light angle, lights the whole page from one side.",
 "use": "Soft UI screens, tenant or brand themes, a settings panel, a music or smart-home app.",
 "avoid": "White or black pages (there is no room left for a lighter or a darker shadow); screens with many colours; older browsers without a fallback (neu lists Chrome 119, Safari 16.4 and Firefox 128 as the floor for the same technique).",
 "timing": "Theme change 450ms colour fade; press 90ms down, 240ms up",
 "refs": "https://developer.chrome.com/en/blog/css-relative-color-syntax/ https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast",
 "a11y": "Text is solved for 8:1, secondary text for 4.9:1 and edges for 3.3:1 against the surface. On middle tones no colour can reach 8:1, so text becomes plain black or white there. Shadows never carry a control alone: the field, the button and the switch have that solved edge.",
-"port": "Copy the .sf block, put it on the element that sets --s, and read --tx, --mu, --ed, --dk, --lt, --f1 and --f2 below it. If the project already has tokens, keep its text and border tokens and take only --dk, --lt and the faces. Add a plain fallback colour before each oklch(from ...) or color(from ...) if older browsers matter. Leave out the swatches (data-demo)."
+"port": "Set --light once on :root (315deg is top left) so every soft part on the page is lit from the same side; --sx, --sy and --from carry it into shadows and faces. Copy the .sf block, put it on the element that sets --s, and read --tx, --mu, --ed, --dk, --lt, --f1 and --f2 below it. If the project already has tokens, keep its text and border tokens and take only --dk, --lt and the faces. Add a plain fallback colour before each oklch(from ...) or color(from ...) if older browsers matter. Leave out the sun and the swatches (data-demo)."
 },
 {
 "name": "Open folder",
@@ -1466,7 +1466,7 @@ window.CARDS=[
 "timing": "Press 90ms ease-in, release 240ms ease-out; bar and colour 200ms",
 "refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://webflow.com/blog/neumorphism https://www.nngroup.com/articles/flat-design/",
 "a11y": "Real buttons with aria-pressed. The on state adds colour (5.35:1 on the surface), an outline and a wider bar, because 1.4.11 also covers the marks that show a state. Focus is an outline, never a change of depth.",
-"port": "Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state."
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state."
 },
 {
 "name": "Range slider with bubble",
@@ -1524,7 +1524,7 @@ window.CARDS=[
 "timing": "Follows the finger live, settles on the nearest step on release; tick kick 300ms",
 "refs": "https://www.nngroup.com/articles/sliders-knobs/ https://www.w3.org/WAI/ARIA/apg/patterns/slider/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements",
 "a11y": "role=\"slider\" with aria-valuenow and aria-valuetext (\"21 degrees\"); arrows move one step, Page Up and Page Down five, Home and End go to the ends. The minus and plus buttons do the same job without a drag. The number is always shown, so colour is never the only sign.",
-"port": "Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback."
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback."
 },
 {
 "name": "Rubber band edge",
@@ -2017,7 +2017,7 @@ window.CARDS=[
 "timing": "Not an animation; press 90ms down, 240ms up",
 "refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors https://boia.org/blog/how-soft-user-interface-designs-impact-accessibility",
 "a11y": "Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.",
-"port": "Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box."
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box."
 },
 {
 "name": "Von Restorff effect",

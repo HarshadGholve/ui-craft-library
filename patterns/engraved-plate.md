@@ -9,7 +9,7 @@ avoid: Body text, labels people need while working, letters in the surface's own
 timing: Not an animation
 refs: https://engineerfix.com/how-to-fill-an-engraving-with-paint/ https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors
 a11y: The paint carries the contrast (the red is 4.9 to 6:1 on the plate), not the shadow. Keep it as real text. Forced colours drop the shadows and gradients, so set a system colour there.
-port: The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. Light must come from the same side as the rest of the page.
+port: The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. The cuts are drawn for light from the top left; if the page's --light is elsewhere, turn the offsets to match.
 ---
 
 Code: `skills/ui-craft/code/engraved-plate.html` (readable, scoped, runs on its own).

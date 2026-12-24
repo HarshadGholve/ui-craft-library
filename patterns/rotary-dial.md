@@ -9,7 +9,7 @@ avoid: Prices, quantities, dates and anything that needs an exact number (use a 
 timing: Follows the finger live, settles on the nearest step on release; tick kick 300ms
 refs: https://www.nngroup.com/articles/sliders-knobs/ https://www.w3.org/WAI/ARIA/apg/patterns/slider/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements
 a11y: role="slider" with aria-valuenow and aria-valuetext ("21 degrees"); arrows move one step, Page Up and Page Down five, Home and End go to the ends. The minus and plus buttons do the same job without a drag. The number is always shown, so colour is never the only sign.
-port: Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback.
+port: Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback.
 ---
 
 Code: `skills/ui-craft/code/rotary-dial.html` (readable, scoped, runs on its own).
