@@ -142,6 +142,19 @@ window.CARDS=[
 "timing": "Not an animation; aim for 44px"
 },
 {
+"name": "Tiny photo preview",
+"slug": "blur-preview",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/",
+"idea": "The photo's own colours show at once as a soft blur, because a preview of about 200 bytes travels inside the post's data; the real photo then fades in on top.",
+"use": "Feeds, galleries, product grids, profile covers and chat photos, above all on phones and slow networks.",
+"avoid": "Icons, logos, charts, documents and screenshots, where a blur says nothing; photos already in the cache; blurs of private photos the person may not see yet.",
+"timing": "Preview with the first paint, no animation; photo fades in over 500ms ease-out",
+"refs": "https://engineering.fb.com/2015/08/06/android/the-technology-behind-preview-photos/ https://github.com/evanw/thumbhash https://www.nngroup.com/articles/skeleton-screens/",
+"a11y": "The blur is decoration: hide it (aria-hidden) and put the alt text on the real image, so it is announced once. The fade is opacity only, so it stays under reduced motion, shortened to 150ms.",
+"port": "Make the preview once, on the server, when the photo is uploaded, and store it as a short string on the photo record. Send it in the same response as the caption. Use a small library such as ThumbHash (MIT) or BlurHash in real work; the 12 x 8 pixel format here is only the simplest thing that shows the idea. Put a real img with width and height on top and fade it in when img.decode() resolves; if img.complete is already true, skip the fade. Drop the grey card, the counters and the timers."
+},
+{
 "name": "Break the axis",
 "slug": "break-the-axis",
 "category": "editorial",
@@ -873,6 +886,19 @@ window.CARDS=[
 "port": "Mark each raised part with data-d (its height in px) and each sunken part with data-in; light() does the rest from two numbers, the lamp's x and y. --s is the surface colour, and lights out changes that and the ring colour. Measure positions on resize, not on every move. Keep it to about 15 parts. For a fixed light, call light() once and drop the lamp. Swap the sample track and meter for real data. Leave out .ll-tip."
 },
 {
+"name": "Open on the last screen",
+"slug": "last-screen-first",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/",
+"idea": "The app opens straight onto the screen people left, from a saved copy, and checks for new data behind it; fresh posts slide in at the top or wait behind a \"1 new post\" button.",
+"use": "Apps people open many times a day: feeds, inboxes, dashboards, job lists, order lists.",
+"avoid": "Balances, stock, prices at checkout and anything where an old number causes harm (show it only with its time, or wait); shared devices; the very first visit, when nothing is saved yet.",
+"timing": "Window grows from the icon in 340ms; new post opens in 420ms; no spinner over the content",
+"refs": "https://instagram-engineering.com/making-instagram-com-faster-part-3-cache-first-6f3f130b9669 https://instagram-engineering.com/improving-performance-with-background-data-prefetching-b191acb39898 https://web.dev/articles/stale-while-revalidate https://web.dev/articles/optimize-cls",
+"a11y": "Say what people are looking at in a role=status line: \"From 8:40, checking…\", then \"Up to date\". New content never takes focus. The new-post button is a real button. Under reduced motion the window and the new post fade in.",
+"port": "Save the list and its time after each good response (IndexedDB on the web, a local database on phones), draw from it first, then fetch. Keep what people do on the saved copy, such as likes, in its own list and apply it again on top of the fresh data. Clear the saved copy on sign-out and put a version on it, so an old shape is thrown away after an update. In React, TanStack Query or SWR give you the show-then-check part. Drop the home screen, the side numbers and the Before switch."
+},
+{
 "name": "Layered shadows",
 "slug": "layered-shadows",
 "category": "polish",
@@ -1117,7 +1143,7 @@ window.CARDS=[
 "name": "Offline queue",
 "slug": "offline-queue",
 "category": "business",
-"sources": "https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/ https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
 "idea": "Entries made without signal appear in the list at once with a Queued chip and a line saying \"2 waiting for signal. They send by themselves.\"; when the connection returns they send one by one, oldest first, with progress in place. Never an error, never lost.",
 "use": "Field and site work on phones: expenses, site visits, job cards, attendance, delivery notes.",
 "avoid": "\"Network error\" with the entry thrown away, a full-screen loader while sending, and grey-only styling for waiting rows (grey reads as disabled).",
@@ -1200,6 +1226,19 @@ window.CARDS=[
 "refs": "https://jakub.kr/components/optical-alignment https://medium.com/tab-design/alignment-of-a-play-icon-6ac66b907290",
 "a11y": "Give the icon-only button an accessible name (aria-label=\"Play\"); the icon itself is aria-hidden.",
 "port": "Shift the asymmetric icon a small amount toward its pointed side (about 8 to 15% of the icon width; the reel uses translateX(15%)). Better still, fix the offset inside the SVG so no extra CSS is needed."
+},
+{
+"name": "Like now, sync later",
+"slug": "optimistic-like",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/",
+"idea": "The heart fills on the tap and the request goes out behind it; without signal the like is kept on the phone and sent later, and if the server refuses, the heart goes back and says why.",
+"use": "Small, safe, reversible actions that nearly always succeed: like, save, follow, mark as read, reorder, tick a task.",
+"avoid": "Payments, bookings, sending to other people, deleting for good, and anything the server often refuses. There, show progress and wait for the real answer.",
+"timing": "Fill within 100ms of the tap; pop 380ms; success note leaves after 1.6s, a failure note stays",
+"refs": "https://highscalability.com/3-secrets-to-lightning-fast-mobile-design-at-instagram/ https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design https://www.react.dev/reference/react/useOptimistic",
+"a11y": "A real button with aria-pressed and a fixed label (\"Like\"); state changes go to one role=status chip in words (\"Saved, sends later\"), never colour alone. Under reduced motion the heart just changes colour.",
+"port": "Keep two values: want, which the screen shows, and known, which the server last confirmed. Send only when they differ and nothing is on its way, then compare again; quick double taps then cost one or two requests. Send the wanted state (\"liked: true\"), not \"toggle\", so a retry is harmless. Store want on the device while offline. React has useOptimistic for the show-and-go-back part. Drop the connection switch, the wire and the pretend server."
 },
 {
 "name": "Origin-aware popover",
@@ -1612,10 +1651,11 @@ window.CARDS=[
 "name": "Skeleton loader",
 "slug": "skeleton",
 "category": "loading",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/",
 "idea": "Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.",
-"use": "Lists and cards with a known layout.",
-"avoid": "Very fast responses.",
+"use": "The first load of a whole screen or list with a known layout, when nothing is there to show yet.",
+"avoid": "Responses under a second, a photo whose text is already there (use Tiny photo preview), people coming back to a screen they have seen (use Open on the last screen), and uploads (use a progress bar).",
+"refs": "https://www.nngroup.com/articles/skeleton-screens/",
 "timing": "1.4s shimmer; handover 300ms crossfade",
 "a11y": "Mark the container aria-busy=\"true\" and hide the shapes from screen readers.",
 "port": "Stack the skeleton and the real content in one grid cell (grid-area: 1/1) at the same size, then crossfade them when data arrives; set aria-busy back to false. The Reload button is demo only."
@@ -1870,7 +1910,7 @@ window.CARDS=[
 "name": "Text before assets",
 "slug": "text-before-assets",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/DhTSRhduoeX/",
 "idea": "Names and prices show at once while images load into space already reserved for them, so nothing jumps.",
 "use": "Product grids, feeds, articles, any list with images.",
 "avoid": "Hiding a card until its image arrives, or images without a set size that push the text down when they load.",
@@ -1969,6 +2009,19 @@ window.CARDS=[
 "avoid": "Real security state is unknown.",
 "timing": "350ms",
 "a11y": "Announce the unlocked state in text; the lock is decoration."
+},
+{
+"name": "Upload while they type",
+"slug": "upload-while-typing",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/",
+"idea": "The upload starts the moment a photo is picked, while the person is still writing the caption, so pressing Share waits only for whatever is left.",
+"use": "Posts, listings, expense claims, site photos, job applications: any form where a file comes first and typing follows.",
+"avoid": "Private or sensitive files people expect to stay on the device until they press the button (say so, or wait), very large files on mobile data without asking, and forms people often abandon.",
+"timing": "Upload starts on selection; progress follows the real upload; result pops in over 320ms",
+"refs": "https://highscalability.com/3-secrets-to-lightning-fast-mobile-design-at-instagram/ https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html https://www.nngroup.com/articles/skeleton-screens/",
+"a11y": "One role=progressbar with a name and a value, and a role=status line that speaks only when something changes (\"Uploading while you write\", \"Photo is ready\"), not every percent. Share is never disabled; without a photo it says what is missing and moves focus there.",
+"port": "On change of the file input, ask the server for an upload id and start sending; the post later refers to that id. Use fetch with an AbortController (or XMLHttpRequest when you need upload progress) so Remove really stops it. Delete the file on Remove, and clean up uploads nobody shared after a day or so. If Share comes first, keep the button in place as \"Sharing…\" and finish then. Drop the comparison bars and the pretend upload."
 },
 {
 "name": "Upload",
