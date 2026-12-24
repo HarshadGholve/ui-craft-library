@@ -376,8 +376,8 @@ window.CARDS=[
 "name": "Day and night toggle",
 "slug": "day-night",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "Sun becomes moon while the sky changes colour.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "Sun becomes moon while the sky changes colour, and a thin outline of the other one waits on the empty side.",
 "use": "A theme switch with personality.",
 "avoid": "Serious, dense tools.",
 "timing": "400ms",
@@ -523,6 +523,19 @@ window.CARDS=[
 "avoid": "Hiding what the flow is for until the last step, or adding easy questions you will never use just to build momentum. People should know from the first screen that you will ask how to reach them.",
 "timing": "Not an animation. In the demo the rows move to their new order in 400ms with an ease-out",
 "a11y": "Say on the first screen what the flow is for and roughly how long it is. Keep the visual order and the reading order the same."
+},
+{
+"name": "Eclipse toggle",
+"slug": "eclipse-toggle",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "A clear glass switch where the sun slides across, goes through a full eclipse in the middle and comes out as the moon, while the whole scene falls from day to night with it.",
+"use": "The one theme or day/night switch on a landing page, portfolio, smart-home or weather screen, where the change of mood is the point.",
+"avoid": "Settings lists, work tools and anything switched many times a day (use Day and night toggle or Toggle); more than one on a page.",
+"timing": "1500ms for a full trip, slow at both ends and again at the eclipse; 350 to 1250ms when reversed part-way; press squash 220ms",
+"refs": "https://www.space.com/37744-eclipse-phenomena.html https://www.nngroup.com/articles/toggle-switch-guidelines/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://aave.com/design/building-glass-for-the-web",
+"a11y": "One real button with role=\"switch\", aria-checked and a visible label that says what \"on\" means (\"Night mode\"). aria-checked and the real theme change at once; the 1.5 seconds are only the picture catching up. Tap, Space and Enter do everything the drag does. Under reduced motion it jumps to the end and only the colours fade.",
+"port": "Everything is drawn from one number, p, from 0 (day) to 1 (night), so the tap, the drag and the way back share one draw(p). Replace the painted dunes with two pictures of the same place in identical framing, set as --day and --night. The glass knob holds a second copy of both pictures, moved against the knob so the view stays put, and bent by the lens filter (see Refractive glass). Travel, lens size and picture size repeat CSS values; change them together. Give the SVG ids unique names if there are two on a page. Leave out .ec-tip."
 },
 {
 "name": "Elevation by lightness",
@@ -845,6 +858,19 @@ window.CARDS=[
 "refs": "https://tobiasahlin.com/blog/layered-smooth-box-shadows/ https://www.joshwcomeau.com/css/designing-shadows/",
 "a11y": "Elevation is decoration: the card still needs a visible edge or contrast so it does not rely on the shadow alone.",
 "port": "box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .06), 0 4px 8px rgb(0 0 0 / .06), 0 16px 32px rgb(0 0 0 / .08). To animate the lift, fade a second shadow on a pseudo-element with opacity rather than transitioning box-shadow."
+},
+{
+"name": "Refractive glass",
+"slug": "lens-glass",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "Glass that bends what is behind it at the rim and stays clear in the middle, instead of blurring everything evenly.",
+"use": "One small floating control over rich, moving content: a player bar, a switch knob, a slider thumb, a dock over a photo.",
+"avoid": "Large panels, long text, many glass pieces at once, plain backgrounds (there is nothing to bend), and business screens.",
+"timing": "Not an animation; the bend follows the scroll or drag live",
+"refs": "https://aave.com/design/building-glass-for-the-web https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://bugs.webkit.org/show_bug.cgi?id=245510 https://www.nngroup.com/articles/liquid-glass/",
+"a11y": "Put a dark (or light) tint under the text and keep only the rim clear, then check 4.5:1 with the brightest content scrolled behind it. The copy inside the glass is aria-hidden and must hold nothing focusable. Under prefers-reduced-transparency use a solid bar.",
+"port": "The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll. Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch."
 },
 {
 "name": "Like burst",

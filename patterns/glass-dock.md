@@ -14,6 +14,7 @@ port: backdrop-filter: blur(16px) saturate(160%) on a faint white fill with a 1p
 
 Code: `skills/ui-craft/code/glass-dock.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/editorial.js`, block `ui('glass-dock', ...)`
+Related: [Refractive glass](lens-glass.md) bends the background at the rim instead of blurring it.
 
 ## Why it works
 
