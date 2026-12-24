@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Visible soft edges</title>
+    <!--
+  Visible soft edges (soft-ui) from ui-craft-library.
+  Idea: Keep the soft shadows for feel, but draw every field and button with a thin edge people can really see, and fill the main button with the accent.
+  Use: Every soft UI that people have to work in: forms, settings, sign-in, small business apps.
+  Avoid: Shadow as the only border; pale grey labels to match the mood; skipping it because it looks fine on a good laptop screen.
+  Timing: Not an animation; press 90ms down, 240ms up
+  Accessibility: Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.
+  Porting: Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box.
+  How to reuse: everything is scoped under the class uc-visible-soft-edges, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://github.com/BeyondTheInnovation/bti4-neu https://axesslab.com/neumorphism/
+  Research: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors https://boia.org/blog/how-soft-user-interface-designs-impact-accessibility
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-visible-soft-edges {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-visible-soft-edges .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-visible-soft-edges {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-visible-soft-edges * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-visible-soft-edges {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-visible-soft-edges button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-visible-soft-edges button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-visible-soft-edges button:focus-visible,
+      .uc-visible-soft-edges [tabindex]:focus-visible,
+      .uc-visible-soft-edges[tabindex]:focus-visible,
+      .uc-visible-soft-edges input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-visible-soft-edges input,
+      .uc-visible-soft-edges textarea,
+      .uc-visible-soft-edges select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-visible-soft-edges svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-visible-soft-edges small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-visible-soft-edges *,
+        .uc-visible-soft-edges *:before,
+        .uc-visible-soft-edges *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-visible-soft-edges .sf,
+      .uc-visible-soft-edges.sf {
+        --up: clamp(0, (y - 0.1791) * 10000, 1);
+        --tx: color(
+          from var(--s) xyz-d65
+            calc((var(--T)) * ((1 - var(--wT)) * 0.9505 + var(--wT) * x/max(y, 0.001)))
+            calc(var(--T))
+            calc((var(--T)) * ((1 - var(--wT)) * 1.089 + var(--wT) * z/max(y, 0.001)))
+        );
+        --wT: (1.3 * (var(--T)) * (1 - (var(--T))));
+        --T: clamp(
+          0,
+          var(--up) * ((y + 0.05)/8 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 8 - 0.05),
+          1
+        );
+        --wM: (1.3 * (var(--M)) * (1 - (var(--M))));
+        --M: clamp(
+          0,
+          var(--up) * ((y + 0.05)/4.9 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 4.9 - 0.05),
+          1
+        );
+        --mu: color(
+          from var(--s) xyz-d65
+            calc((var(--M)) * ((1 - var(--wM)) * 0.9505 + var(--wM) * x/max(y, 0.001)))
+            calc(var(--M))
+            calc((var(--M)) * ((1 - var(--wM)) * 1.089 + var(--wM) * z/max(y, 0.001)))
+        );
+        --wE: (1.3 * (var(--E)) * (1 - (var(--E))));
+        --E: clamp(
+          0,
+          var(--up) * ((y + 0.05)/3.3 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 3.3 - 0.05),
+          1
+        );
+        --ed: color(
+          from var(--s) xyz-d65
+            calc((var(--E)) * ((1 - var(--wE)) * 0.9505 + var(--wE) * x/max(y, 0.001)))
+            calc(var(--E))
+            calc((var(--E)) * ((1 - var(--wE)) * 1.089 + var(--wE) * z/max(y, 0.001)))
+        );
+        --dk: oklch(from var(--s) calc(l * 0.9 - 0.1) calc(c * 1.2) h / 0.75);
+        --lt: oklch(from var(--s) calc(l + 0.085) calc(c * 0.8) h);
+        --f1: oklch(from var(--s) calc(l + 0.035) c h);
+        --f2: oklch(from var(--s) calc(l - 0.035) c h);
+      }
+      .uc-visible-soft-edges .cmp,
+      .uc-visible-soft-edges.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-visible-soft-edges .cmp-b,
+      .uc-visible-soft-edges.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-visible-soft-edges .cmp-b[aria-pressed="true"],
+      .uc-visible-soft-edges.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-visible-soft-edges .ve,
+      .uc-visible-soft-edges.ve {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-content: center;
+        gap: 18px;
+        padding-top: 22px;
+        --s: #e3e6ec;
+        --ac: #2346b8;
+        background: var(--s);
+        color: var(--tx);
+      }
+      .uc-visible-soft-edges .ve-form,
+      .uc-visible-soft-edges.ve-form {
+        display: grid;
+        gap: 14px;
+        width: 252px;
+        transition: filter 0.25s;
+      }
+      .uc-visible-soft-edges .ve-f,
+      .uc-visible-soft-edges.ve-f {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tx);
+      }
+      .uc-visible-soft-edges .ve-f input,
+      .uc-visible-soft-edges.ve-f input {
+        width: 100%;
+        padding: 10px 13px;
+        border-radius: 13px;
+        border: 1.5px solid var(--ed);
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--tx);
+        background: var(--s);
+        box-shadow:
+          inset 4px 4px 9px var(--dk),
+          inset -4px -4px 9px var(--lt);
+      }
+      .uc-visible-soft-edges .ve-f input::placeholder,
+      .uc-visible-soft-edges.ve-f input::placeholder {
+        color: var(--mu);
+        opacity: 1;
+      }
+      .uc-visible-soft-edges .ve-r,
+      .uc-visible-soft-edges.ve-r {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 12px;
+      }
+      .uc-visible-soft-edges .ve-b,
+      .uc-visible-soft-edges.ve-b {
+        padding: 10px;
+        border-radius: 13px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--tx);
+        border: 1.5px solid var(--ed);
+        background: linear-gradient(150deg, var(--f1), var(--f2)) var(--s);
+        box-shadow:
+          5px 5px 11px var(--dk),
+          -5px -5px 11px var(--lt);
+        transition: box-shadow 0.24s ease-out;
+      }
+      .uc-visible-soft-edges .ve-p,
+      .uc-visible-soft-edges.ve-p {
+        color: #fff;
+        border-color: transparent;
+        background: linear-gradient(150deg, #3359d6, var(--ac));
+      }
+      .uc-visible-soft-edges .ve-b:active,
+      .uc-visible-soft-edges.ve-b:active {
+        box-shadow:
+          0 0 1px var(--dk),
+          0 0 1px var(--lt),
+          inset 4px 4px 8px rgb(20 30 60 / 0.3);
+        transition: box-shadow 0.09s ease-in;
+      }
+      .uc-visible-soft-edges .ve :is(button, input):focus-visible,
+      .uc-visible-soft-edges.ve :is(button, input):focus-visible {
+        outline: 3px solid var(--ac);
+        outline-offset: 3px;
+      }
+      .uc-visible-soft-edges .before .ve-f input,
+      .uc-visible-soft-edges.before .ve-f input,
+      .uc-visible-soft-edges .before .ve-b,
+      .uc-visible-soft-edges.before .ve-b {
+        border-color: transparent;
+      }
+      .uc-visible-soft-edges .before .ve-f input::placeholder,
+      .uc-visible-soft-edges.before .ve-f input::placeholder {
+        color: #b9bfcb;
+      }
+      .uc-visible-soft-edges .before .ve-f,
+      .uc-visible-soft-edges.before .ve-f,
+      .uc-visible-soft-edges .before .ve-b,
+      .uc-visible-soft-edges.before .ve-b {
+        color: #9aa2b1;
+      }
+      .uc-visible-soft-edges .before .ve-p,
+      .uc-visible-soft-edges.before .ve-p {
+        background: linear-gradient(150deg, var(--f1), var(--f2)) var(--s);
+      }
+      .uc-visible-soft-edges .ve-blur,
+      .uc-visible-soft-edges.ve-blur {
+        justify-self: center;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--mu);
+      }
+      .uc-visible-soft-edges .ve-blur input,
+      .uc-visible-soft-edges.ve-blur input {
+        width: 16px;
+        height: 16px;
+        accent-color: #2346b8;
+      }
+      .uc-visible-soft-edges .ve.dim .ve-form,
+      .uc-visible-soft-edges.ve.dim .ve-form {
+        filter: blur(2.6px) contrast(0.8);
+      }
+      @media (prefers-contrast: more) {
+        .uc-visible-soft-edges .ve-f input,
+        .uc-visible-soft-edges.ve-f input,
+        .uc-visible-soft-edges .ve-b,
+        .uc-visible-soft-edges.ve-b {
+          border-color: var(--tx);
+        }
+      }
+      @media (forced-colors: active) {
+        .uc-visible-soft-edges .ve-f input,
+        .uc-visible-soft-edges.ve-f input,
+        .uc-visible-soft-edges .ve-b,
+        .uc-visible-soft-edges.ve-b,
+        .uc-visible-soft-edges .ve-p,
+        .uc-visible-soft-edges.ve-p {
+          border: 2px solid ButtonText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-visible-soft-edges">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ve sf">
+        <div class="ve-form">
+          <label class="ve-f"
+            >Work email<input type="email" autocomplete="off" placeholder="name@company.com"
+          /></label>
+          <div class="ve-r">
+            <button type="button" class="ve-b">Cancel</button
+            ><button type="button" class="ve-b ve-p">Send invite</button>
+          </div>
+        </div>
+        <label class="ve-blur" data-demo><input type="checkbox" />See it with blurred sight</label>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-visible-soft-edges");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          /* demo only: Before / After and the blur */
+          const c = $$(".cmp-b");
+          c.forEach(
+            (b, i) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", i === 0);
+                c.forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+          $(".ve-blur input").onchange = (e) => $(".ve").classList.toggle("dim", e.target.checked);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

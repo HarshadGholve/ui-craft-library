@@ -11,7 +11,7 @@ opens that pattern on its own page.
 ## For Claude Code
 
 The `ui-craft` skill is self-contained: `skills/ui-craft/` holds the instructions, a short index,
-catalog files by kind of work (usability and business, components, polish, rules, marketing, colour and dark themes, phone),
+catalog files by kind of work (usability and business, components, polish, soft UI, rules, marketing, colour and dark themes, phone),
 porting notes and one readable code file per pattern. Claude reads the index first and then only the
 file the screen needs. Pick one way to install it.
 
@@ -81,4 +81,5 @@ The demos are original code written from what was visible in each reel (frames, 
 text). They are interpretations, not copies of the creators' components. Audio was not heard.
 Where a reel only named a tip, the demo is our reading of that name. Each card links its source.
 The **business** patterns come from design-system guidance and research instead of a reel; their
-cards link the pages they were written from.
+cards link the pages they were written from. The **soft-ui** patterns were studied on neu
+(neu.beyondtheinnovation.com, MIT licence); no code was copied from it.

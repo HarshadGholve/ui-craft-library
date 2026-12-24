@@ -551,6 +551,19 @@ window.CARDS=[
 "port": "Tokens --s0 #121417, --s1 #1C1F24, --s2 #262A31, --s3 #30353D. Cards use --s1, menus and raised cards --s2, sheets and dialogs --s3. Drop the data-demo shadows-only switch. A faint shadow under a sheet can stay as a second cue."
 },
 {
+"name": "Engraved plate",
+"slug": "engraved-plate",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "Type and lines that look cut into the surface: a groove is a dark wall next to a lit one, and the letters are filled with paint, as on a machine plate, so they can be read.",
+"use": "Edition numbers, product names, serial plates, section dividers on a soft or metal surface.",
+"avoid": "Body text, labels people need while working, letters in the surface's own colour, more than one or two pieces per page.",
+"timing": "Not an animation",
+"refs": "https://engineerfix.com/how-to-fill-an-engraving-with-paint/ https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors",
+"a11y": "The paint carries the contrast (the red is 4.9 to 6:1 on the plate), not the shadow. Keep it as real text. Forced colours drop the shadows and gradients, so set a system colour there.",
+"port": "The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. Light must come from the same side as the rest of the page."
+},
+{
 "name": "Enquiry on every page",
 "slug": "enquiry-on-every-page",
 "category": "editorial",
@@ -847,6 +860,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules."
 },
 {
+"name": "Lamp-lit panel",
+"slug": "lamp-lit-panel",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "A soft panel lit by a lamp you can carry around: every shadow, bevel and metal glint turns to face it, and tapping the lamp puts the lights out so the screen and dial glow on their own.",
+"use": "One showpiece on a landing page or portfolio: audio gear, smart home, lighting, watches, anything sold as a well-made object.",
+"avoid": "Forms, dashboards and work screens; more than one per page; long lists of parts, because every part's shadow is repainted while the lamp moves.",
+"timing": "Shadows follow the lamp live; lights out 700ms; one 2.2s sweep the first time it is seen; key press 80ms down, 220ms up",
+"refs": "https://www.joshwcomeau.com/css/designing-shadows/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+"a11y": "The lamp is a real button with aria-pressed; arrow keys move it, Enter switches it, and one tap on the empty surface brings it there, so nothing needs a drag. The dial is role=\"slider\" with arrows, Page Up, Page Down, Home and End, and a tap on its rim sets the level. The meter is hidden from screen readers. With reduced motion there is no opening sweep and the meter stands still. Forced colours drop every shadow, so the parts get borders.",
+"port": "Mark each raised part with data-d (its height in px) and each sunken part with data-in; light() does the rest from two numbers, the lamp's x and y. --s is the surface colour, and lights out changes that and the ring colour. Measure positions on resize, not on every move. Keep it to about 15 parts. For a fixed light, call light() once and drop the lamp. Swap the sample track and meter for real data. Leave out .ll-tip."
+},
+{
 "name": "Layered shadows",
 "slug": "layered-shadows",
 "category": "polish",
@@ -1124,6 +1150,19 @@ window.CARDS=[
 "refs": "https://design-system.service.gov.uk/patterns/question-pages https://designnotes.blog.gov.uk/2015/07/03/one-thing-per-page/ https://baymard.com/blog/checkout-flow-average-form-fields",
 "a11y": "Each step is a fieldset whose legend is the question, and focus moves to that legend when the step changes, so a screen reader reads the new question. \"Step 2 of 3\" is a polite live region and the bar is a progressbar. Choices are real buttons with aria-pressed, so going back shows the earlier answer. A Back button sits at the top, the browser Back must work in a real multi-page version, and errors name the fix.",
 "port": "Port only the After state: drop the data-demo switch, the long Before form and the Start again button. Keep every answer when people go back. Send the answers in one request at the end, or save them as people go if the flow is long. The project's own tokens and motion limits win over the demo's values."
+},
+{
+"name": "One-surface theme",
+"slug": "one-surface-theme",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming https://github.com/BeyondTheInnovation/bti4-neu",
+"idea": "Give the page one colour and let CSS work out the rest: the light and dark shadows, the curved faces, the text and the edge all come from it, so a new theme, dark mode included, is one changed value.",
+"use": "Soft UI screens, tenant or brand themes, a settings panel, a music or smart-home app.",
+"avoid": "White or black pages (there is no room left for a lighter or a darker shadow); screens with many colours; older browsers without a fallback (neu lists Chrome 119, Safari 16.4 and Firefox 128 as the floor for the same technique).",
+"timing": "Theme change 450ms colour fade; press 90ms down, 240ms up",
+"refs": "https://developer.chrome.com/en/blog/css-relative-color-syntax/ https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast",
+"a11y": "Text is solved for 8:1, secondary text for 4.9:1 and edges for 3.3:1 against the surface. On middle tones no colour can reach 8:1, so text becomes plain black or white there. Shadows never carry a control alone: the field, the button and the switch have that solved edge.",
+"port": "Copy the .sf block, put it on the element that sets --s, and read --tx, --mu, --ed, --dk, --lt, --f1 and --f2 below it. If the project already has tokens, keep its text and border tokens and take only --dk, --lt and the faces. Add a plain fallback colour before each oklch(from ...) or color(from ...) if older browsers matter. Leave out the swatches (data-demo)."
 },
 {
 "name": "Open folder",
@@ -1417,6 +1456,19 @@ window.CARDS=[
 "a11y": "Keep native radio inputs in a fieldset with a legend; arrow keys move between options."
 },
 {
+"name": "Raised or sunken",
+"slug": "raised-or-sunken",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/",
+"idea": "Depth means one thing: raised can be pressed, sunken is on or can be typed in. Hover never changes depth, and a colour and a lit bar repeat the message.",
+"use": "Toggle keys, control centres, toolbars, filter chips and tabs in a soft UI.",
+"avoid": "Raising things that can't be pressed; showing on or off by shadow alone; mixing it with flat buttons on the same screen.",
+"timing": "Press 90ms ease-in, release 240ms ease-out; bar and colour 200ms",
+"refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://webflow.com/blog/neumorphism https://www.nngroup.com/articles/flat-design/",
+"a11y": "Real buttons with aria-pressed. The on state adds colour (5.35:1 on the surface), an outline and a wider bar, because 1.4.11 also covers the marks that show a state. Focus is an outline, never a change of depth.",
+"port": "Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state."
+},
+{
 "name": "Range slider with bubble",
 "slug": "range-slider",
 "category": "controls",
@@ -1460,6 +1512,19 @@ window.CARDS=[
 "avoid": "Text links.",
 "timing": "500ms",
 "a11y": "Decorative; the button still needs a visible focus style for keyboard users."
+},
+{
+"name": "Rotary dial",
+"slug": "rotary-dial",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/inspiration",
+"idea": "A knob you turn by its rim: a ring of ticks lights up from cool to warm as it goes, each whole step gives a small kick, and the number stays upright in the middle.",
+"use": "Values people think of as a turn or a rough level: thermostat, volume, brightness, pan, angle.",
+"avoid": "Prices, quantities, dates and anything that needs an exact number (use a field or a stepper); several dials in a row.",
+"timing": "Follows the finger live, settles on the nearest step on release; tick kick 300ms",
+"refs": "https://www.nngroup.com/articles/sliders-knobs/ https://www.w3.org/WAI/ARIA/apg/patterns/slider/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements",
+"a11y": "role=\"slider\" with aria-valuenow and aria-valuetext (\"21 degrees\"); arrows move one step, Page Up and Page Down five, Home and End go to the ends. The minus and plus buttons do the same job without a drag. The number is always shown, so colour is never the only sign.",
+"port": "Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback."
 },
 {
 "name": "Rubber band edge",
@@ -1587,6 +1652,19 @@ window.CARDS=[
 "refs": "https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme https://developer.apple.com/design/human-interface-guidelines/dark-mode",
 "a11y": "#E6E8EB is 13.46:1 on #1C1F24 and 10.05:1 on #30353D; #A0A6AE is 6.74:1 and 5.03:1. Both pass everywhere on the reel's surfaces. Apple asks for 7:1 for small text in custom colours where you can.",
 "port": "--tx #E6E8EB and --tx2 #A0A6AE as solid colours. Material writes the same idea as white at 87% and 60% opacity; solid tokens are safer because opacity changes contrast on every surface. Drop the data-demo pure-white switch."
+},
+{
+"name": "Solved text colour",
+"slug": "solved-text-colour",
+"category": "theming",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "Let CSS work out the text colour from the background, so almost any brand colour a customer picks gets readable text without a hand-made pair.",
+"use": "White-label and multi-tenant apps, invoice and email headers, tags with user-picked colours, avatars, category labels.",
+"avoid": "Text over photos or gradients; a brand with fixed, tested pairs; browsers without relative colours, unless you set a fallback first.",
+"timing": "Not an animation; the heading flips between white and black at once",
+"refs": "https://developer.mozilla.org/docs/Web/CSS/color_value/contrast-color https://developer.chrome.com/en/blog/css-relative-color-syntax/",
+"a11y": "Aim above the minimum (the demo asks for 5.5:1), because on middle tones no text colour gets far past 4.6:1 and a few land just under 4.5:1. The formula follows WCAG 2 and nothing more: check small or thin text by eye, above all black on a strong middle blue.",
+"port": "Set --bg and --want on the element; --best is black or white, --soft is the solved tint. Where support allows, contrast-color(var(--bg)) does the black or white part in one word. Write a plain colour first as a fallback. If the colour is saved on a server, work out the text colour there once and store both. Leave out the sliders and the reading."
 },
 {
 "name": "Spinner",
@@ -1927,6 +2005,19 @@ window.CARDS=[
 "timing": "Ring offset 150ms",
 "a11y": "Style :focus-visible with at least 3:1 contrast against the background and a 2px or thicker ring; never remove the outline without a replacement.",
 "port": "Port only the After state: drop the data-demo switch, the Tab button and the .demo-ring class (it only fakes keyboard focus for the gallery)."
+},
+{
+"name": "Visible soft edges",
+"slug": "visible-soft-edges",
+"category": "soft-ui",
+"sources": "https://github.com/BeyondTheInnovation/bti4-neu https://axesslab.com/neumorphism/",
+"idea": "Keep the soft shadows for feel, but draw every field and button with a thin edge people can really see, and fill the main button with the accent.",
+"use": "Every soft UI that people have to work in: forms, settings, sign-in, small business apps.",
+"avoid": "Shadow as the only border; pale grey labels to match the mood; skipping it because it looks fine on a good laptop screen.",
+"timing": "Not an animation; press 90ms down, 240ms up",
+"refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors https://boia.org/blog/how-soft-user-interface-designs-impact-accessibility",
+"a11y": "Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.",
+"port": "Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box."
 },
 {
 "name": "Von Restorff effect",

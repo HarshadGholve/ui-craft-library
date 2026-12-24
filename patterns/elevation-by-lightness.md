@@ -35,6 +35,7 @@ Material does the same with a light overlay on each surface, stronger the higher
 
 - Keep each step about the same size, and use few levels (three or four).
 - Put the most important layer (a dialog) on the lightest surface.
+- If raised surfaces still look flat, add a 1px lit line along the edge that faces the light. neu fades such a "glint" in on dark surfaces only.
 
 ## Don't
 
@@ -45,4 +46,5 @@ Material does the same with a light overlay on each surface, stronger the higher
 
 - Reel: ale.uiux, "Dark mode from a light design: 5 rules (don't just invert it)", Dec 1 2026 (labelled AI content), https://www.instagram.com/reel/Dgayat5pgPa/
 - Apple Human Interface Guidelines, Dark Mode: https://developer.apple.com/design/human-interface-guidelines/dark-mode
+- neu, Theming (`--neu-glint`): https://neu.beyondtheinnovation.com/theming
 - Google codelab, Design a dark theme with Material and Figma: https://codelabs.developers.google.com/codelabs/design-material-darktheme/

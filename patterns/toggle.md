@@ -12,3 +12,7 @@ a11y: Use role="switch" with aria-checked, or a native checkbox, with a visible 
 
 Code: `skills/ui-craft/code/toggle.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/controls.js`, block `ui('toggle', ...)`
+
+## Soft UI version
+
+In a soft UI the track is sunken and the knob raised. Fill the track when it is on, so the state does not rest on shadow. See [Raised or sunken](raised-or-sunken.md) and [One-surface theme](one-surface-theme.md).

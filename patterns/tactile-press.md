@@ -14,7 +14,7 @@ port: .btn{transition:transform .12s cubic-bezier(.22,1,.36,1)} .btn:active{tran
 
 Code: `skills/ui-craft/code/tactile-press.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/polish.js`, block `ui('tactile-press', ...)`
-Related: [Ripple tap](ripple-tap.md) and [Exaggerated feedback](exaggerated-feedback.md) are stronger press effects for special cases.
+Related: [Ripple tap](ripple-tap.md) and [Exaggerated feedback](exaggerated-feedback.md) are stronger press effects for special cases. [Raised or sunken](raised-or-sunken.md) is the soft UI version, where the key sinks.
 
 ## Why it works
 
@@ -24,6 +24,7 @@ A real button gives a little under your finger. Scaling to about 96 to 97% on pr
 
 - Keep the scale between .95 and .98.
 - Use :active so it follows the pointer exactly, with a fast return.
+- For a key-like feel, make the two halves uneven: down in about 90ms, back up in about 240ms. Put the slow timing on the button and the fast one on `:active`. neu does this for its soft keys (100ms ease-in, 250ms ease-out).
 
 ## Don't
 
@@ -33,4 +34,5 @@ A real button gives a little under your finger. Scaling to about 96 to 97% on pr
 ## Sources
 
 - Reel: David Feldman (theecommguy), "10 Niche Design Hacks", Nov 2026, https://www.instagram.com/reel/Df3Oi9Atj63/
+- neu, Theming (press and release timing): https://neu.beyondtheinnovation.com/theming
 - Emil Kowalski: 7 practical animation tips (scale buttons on press): https://emilkowal.ski/ui/7-practical-animation-tips

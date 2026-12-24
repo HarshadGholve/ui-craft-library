@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Engraved plate</title>
+    <!--
+  Engraved plate (soft-ui) from ui-craft-library.
+  Idea: Type and lines that look cut into the surface: a groove is a dark wall next to a lit one, and the letters are filled with paint, as on a machine plate, so they can be read.
+  Use: Edition numbers, product names, serial plates, section dividers on a soft or metal surface.
+  Avoid: Body text, labels people need while working, letters in the surface's own colour, more than one or two pieces per page.
+  Timing: Not an animation
+  Accessibility: The paint carries the contrast (the red is 4.9 to 6:1 on the plate), not the shadow. Keep it as real text. Forced colours drop the shadows and gradients, so set a system colour there.
+  Porting: The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. Light must come from the same side as the rest of the page.
+  How to reuse: everything is scoped under the class uc-engraved-plate, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://neu.beyondtheinnovation.com/theming
+  Research: https://engineerfix.com/how-to-fill-an-engraving-with-paint/ https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-engraved-plate {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-engraved-plate .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-engraved-plate {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-engraved-plate * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-engraved-plate {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-engraved-plate button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-engraved-plate button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-engraved-plate button:focus-visible,
+      .uc-engraved-plate [tabindex]:focus-visible,
+      .uc-engraved-plate[tabindex]:focus-visible,
+      .uc-engraved-plate input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-engraved-plate input,
+      .uc-engraved-plate textarea,
+      .uc-engraved-plate select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-engraved-plate svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-engraved-plate small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-engraved-plate *,
+        .uc-engraved-plate *:before,
+        .uc-engraved-plate *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-engraved-plate .sf,
+      .uc-engraved-plate.sf {
+        --up: clamp(0, (y - 0.1791) * 10000, 1);
+        --tx: color(
+          from var(--s) xyz-d65
+            calc((var(--T)) * ((1 - var(--wT)) * 0.9505 + var(--wT) * x/max(y, 0.001)))
+            calc(var(--T))
+            calc((var(--T)) * ((1 - var(--wT)) * 1.089 + var(--wT) * z/max(y, 0.001)))
+        );
+        --wT: (1.3 * (var(--T)) * (1 - (var(--T))));
+        --T: clamp(
+          0,
+          var(--up) * ((y + 0.05)/8 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 8 - 0.05),
+          1
+        );
+        --wM: (1.3 * (var(--M)) * (1 - (var(--M))));
+        --M: clamp(
+          0,
+          var(--up) * ((y + 0.05)/4.9 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 4.9 - 0.05),
+          1
+        );
+        --mu: color(
+          from var(--s) xyz-d65
+            calc((var(--M)) * ((1 - var(--wM)) * 0.9505 + var(--wM) * x/max(y, 0.001)))
+            calc(var(--M))
+            calc((var(--M)) * ((1 - var(--wM)) * 1.089 + var(--wM) * z/max(y, 0.001)))
+        );
+        --wE: (1.3 * (var(--E)) * (1 - (var(--E))));
+        --E: clamp(
+          0,
+          var(--up) * ((y + 0.05)/3.3 - 0.05) + (1 - var(--up)) * ((y + 0.05) * 3.3 - 0.05),
+          1
+        );
+        --ed: color(
+          from var(--s) xyz-d65
+            calc((var(--E)) * ((1 - var(--wE)) * 0.9505 + var(--wE) * x/max(y, 0.001)))
+            calc(var(--E))
+            calc((var(--E)) * ((1 - var(--wE)) * 1.089 + var(--wE) * z/max(y, 0.001)))
+        );
+        --dk: oklch(from var(--s) calc(l * 0.9 - 0.1) calc(c * 1.2) h / 0.75);
+        --lt: oklch(from var(--s) calc(l + 0.085) calc(c * 0.8) h);
+        --f1: oklch(from var(--s) calc(l + 0.035) c h);
+        --f2: oklch(from var(--s) calc(l - 0.035) c h);
+      }
+      .uc-engraved-plate .cmp,
+      .uc-engraved-plate.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-engraved-plate .cmp-b,
+      .uc-engraved-plate.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-engraved-plate .cmp-b[aria-pressed="true"],
+      .uc-engraved-plate.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-engraved-plate .ep,
+      .uc-engraved-plate.ep {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        --s: #c4c6c8;
+        --ink: #7a1f12;
+        background: #8f9295;
+        color: var(--tx);
+      }
+      .uc-engraved-plate .ep-p,
+      .uc-engraved-plate.ep-p {
+        position: relative;
+        width: 276px;
+        padding: 16px 24px 18px;
+        border-radius: 16px;
+        margin-top: 22px;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgb(255 255 255 / 0.07) 0 1px,
+            rgb(0 0 0 / 0.03) 1px 2px
+          ),
+          linear-gradient(
+            125deg,
+            oklch(from var(--s) calc(l + 0.08) c h),
+            var(--s) 45%,
+            oklch(from var(--s) calc(l - 0.06) c h)
+          );
+        box-shadow:
+          10px 12px 26px rgb(20 24 28 / 0.5),
+          -1px -1px 0 rgb(255 255 255 / 0.7),
+          inset 0 0 0 1px rgb(255 255 255 / 0.25);
+      }
+      .uc-engraved-plate .ep-p::before,
+      .uc-engraved-plate.ep-p::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border-radius: 10px;
+        pointer-events: none;
+        box-shadow:
+          inset 1px 1px 1px rgb(20 24 28 / 0.55),
+          inset -1px -1px 0 rgb(255 255 255 / 0.75),
+          1px 1px 0 rgb(255 255 255 / 0.65),
+          -1px -1px 0 rgb(20 24 28 / 0.12);
+      }
+      .uc-engraved-plate .ep-n,
+      .uc-engraved-plate.ep-n {
+        font-size: 64px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: transparent;
+        background: linear-gradient(
+          150deg,
+          oklch(from var(--ink) calc(l - 0.14) c h) 20%,
+          var(--ink) 75%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        filter: drop-shadow(1.2px 1.4px 0 rgb(255 255 255 / 0.85))
+          drop-shadow(-0.6px -0.8px 0.3px rgb(20 24 28 / 0.5));
+      }
+      .uc-engraved-plate .ep-l,
+      .uc-engraved-plate.ep-l {
+        display: block;
+        height: 3px;
+        margin: 11px 0 12px;
+        border-radius: 2px;
+        background: linear-gradient(rgb(20 24 28 / 0.6) 0 50%, rgb(255 255 255 / 0.85) 50%);
+      }
+      .uc-engraved-plate .ep-d,
+      .uc-engraved-plate.ep-d {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 14px;
+        font-size: 13px;
+      }
+      .uc-engraved-plate .ep-d dt,
+      .uc-engraved-plate.ep-d dt {
+        font-size: 12px;
+        color: oklch(from var(--tx) l c h);
+      }
+      .uc-engraved-plate .ep-d dd,
+      .uc-engraved-plate.ep-d dd {
+        font-weight: 700;
+        color: var(--tx);
+        text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+      }
+      .uc-engraved-plate .before .ep-n,
+      .uc-engraved-plate.before .ep-n {
+        background: none;
+        color: #c0c2c4;
+        filter: none;
+        text-shadow:
+          1px 1px 1px rgb(255 255 255 / 0.7),
+          -1px -1px 1px rgb(20 24 28 / 0.22);
+      }
+      .uc-engraved-plate .before .ep-d dt,
+      .uc-engraved-plate.before .ep-d dt,
+      .uc-engraved-plate .before .ep-d dd,
+      .uc-engraved-plate.before .ep-d dd {
+        color: #c0c2c4;
+        text-shadow:
+          1px 1px 1px rgb(255 255 255 / 0.7),
+          -1px -1px 1px rgb(20 24 28 / 0.25);
+      }
+      .uc-engraved-plate .before .ep-l,
+      .uc-engraved-plate.before .ep-l {
+        height: 1px;
+        background: rgb(20 24 28 / 0.14);
+      }
+      @media (forced-colors: active) {
+        .uc-engraved-plate .ep-n,
+        .uc-engraved-plate.ep-n {
+          color: CanvasText;
+          background: none;
+        }
+        .uc-engraved-plate .ep-p,
+        .uc-engraved-plate.ep-p {
+          border: 1px solid CanvasText;
+        }
+        .uc-engraved-plate .ep-l,
+        .uc-engraved-plate.ep-l {
+          border-top: 1px solid CanvasText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-engraved-plate">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ep sf">
+        <div class="ep-p">
+          <p class="ep-n">N&ordm; 24</p>
+          <i class="ep-l" aria-hidden="true"></i>
+          <dl class="ep-d">
+            <div>
+              <dt>Finish</dt>
+              <dd>Bead blasted</dd>
+            </div>
+            <div>
+              <dt>Batch</dt>
+              <dd>0417 / 0600</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-engraved-plate");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $$ }) => {
+          const c = $$(".cmp-b"); /* demo only: Before / After */
+          c.forEach(
+            (b, i) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", i === 0);
+                c.forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

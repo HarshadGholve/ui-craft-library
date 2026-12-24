@@ -13,7 +13,7 @@ port: Port only the After colours: drop the data-demo switch and the contrast ba
 
 Code: `skills/ui-craft/code/contrast-every-state.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('contrast-every-state', ...)`
-Related: [Explain disabled buttons](explain-disabled.md). The palette cards (category palettes) list which pairs in each palette pass. Dark themes: [Dark theme from tokens](dark-theme-tokens.md), [Soft text on dark](soft-dark-text.md), [Desaturate the brand on dark](desaturate-brand-dark.md).
+Related: [Solved text colour](solved-text-colour.md) for backgrounds you don't control. [Visible soft edges](visible-soft-edges.md) for soft UI. [Explain disabled buttons](explain-disabled.md). The palette cards (category palettes) list which pairs in each palette pass. Dark themes: [Dark theme from tokens](dark-theme-tokens.md), [Soft text on dark](soft-dark-text.md), [Desaturate the brand on dark](desaturate-brand-dark.md).
 
 ## In a dark theme
 
