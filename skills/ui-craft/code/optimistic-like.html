@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Like now, sync later</title>
+    <!--
+  Like now, sync later (loading) from ui-craft-library.
+  Idea: The heart fills on the tap and the request goes out behind it; without signal the like is kept on the phone and sent later, and if the server refuses, the heart goes back and says why.
+  Use: Small, safe, reversible actions that nearly always succeed: like, save, follow, mark as read, reorder, tick a task.
+  Avoid: Payments, bookings, sending to other people, deleting for good, and anything the server often refuses. There, show progress and wait for the real answer.
+  Timing: Fill within 100ms of the tap; pop 380ms; success note leaves after 1.6s, a failure note stays
+  Accessibility: A real button with aria-pressed and a fixed label ("Like"); state changes go to one role=status chip in words ("Saved, sends later"), never colour alone. Under reduced motion the heart just changes colour.
+  Porting: Keep two values: want, which the screen shows, and known, which the server last confirmed. Send only when they differ and nothing is on its way, then compare again; quick double taps then cost one or two requests. Send the wanted state ("liked: true"), not "toggle", so a retry is harmless. Store want on the device while offline. React has useOptimistic for the show-and-go-back part. Drop the connection switch, the wire and the pretend server.
+  How to reuse: everything is scoped under the class uc-optimistic-like, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://highscalability.com/3-secrets-to-lightning-fast-mobile-design-at-instagram/ https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design https://www.react.dev/reference/react/useOptimistic
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-optimistic-like {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-optimistic-like .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-optimistic-like {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-optimistic-like * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-optimistic-like {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-optimistic-like button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-optimistic-like button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-optimistic-like button:focus-visible,
+      .uc-optimistic-like [tabindex]:focus-visible,
+      .uc-optimistic-like input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-optimistic-like input,
+      .uc-optimistic-like textarea,
+      .uc-optimistic-like select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-optimistic-like svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-optimistic-like small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-optimistic-like *,
+        .uc-optimistic-like *:before,
+        .uc-optimistic-like *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-optimistic-like {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .uc-optimistic-like .net {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-optimistic-like .nb {
+        border: 0;
+        background: none;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-optimistic-like .nb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-optimistic-like .post {
+        width: min(268px, 88%);
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .uc-optimistic-like .ph {
+        height: 140px;
+      }
+      .uc-optimistic-like .ph svg {
+        width: 100%;
+        height: 100%;
+      }
+      .uc-optimistic-like .act {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 46px;
+        padding: 0 12px 0 4px;
+        font-size: 12.5px;
+      }
+      .uc-optimistic-like .lk {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      .uc-optimistic-like .lk svg {
+        width: 25px;
+        height: 25px;
+        stroke-width: 2;
+      }
+      .uc-optimistic-like .lk path {
+        transition: fill 0.1s;
+      }
+      .uc-optimistic-like .lk[aria-pressed="true"] {
+        color: #ff4d74;
+      }
+      .uc-optimistic-like .lk[aria-pressed="true"] path {
+        fill: currentColor;
+      }
+      .uc-optimistic-like .lk.pop svg {
+        animation: uc-optimistic-like-ol-p 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      @keyframes uc-optimistic-like-ol-p {
+        0% {
+          transform: scale(0.7);
+        }
+        45% {
+          transform: scale(1.22);
+        }
+      }
+      .uc-optimistic-like .lk.no svg {
+        animation: uc-optimistic-like-ol-n 0.36s ease-out;
+      }
+      @keyframes uc-optimistic-like-ol-n {
+        25% {
+          transform: translateX(-4px);
+        }
+        60% {
+          transform: translateX(3px);
+        }
+      }
+      .uc-optimistic-like .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-optimistic-like .chip {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--mute);
+        text-align: right;
+        line-height: 1.25;
+      }
+      .uc-optimistic-like .chip.q {
+        color: var(--warm);
+      }
+      .uc-optimistic-like .chip.ok {
+        color: var(--ok);
+      }
+      .uc-optimistic-like .chip.bad {
+        color: #ff9d9d;
+      }
+      .uc-optimistic-like .wire {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(268px, 88%);
+        color: var(--mute);
+      }
+      .uc-optimistic-like .wire > svg {
+        width: 26px;
+        height: 26px;
+        stroke-width: 1.8;
+        flex: none;
+        transition: color 0.25s;
+      }
+      .uc-optimistic-like .wire.got .srv {
+        color: var(--ok);
+      }
+      .uc-optimistic-like .wire.err .srv {
+        color: #ff7070;
+      }
+      .uc-optimistic-like .line {
+        position: relative;
+        flex: 1;
+        height: 2px;
+        background: repeating-linear-gradient(90deg, var(--line) 0 5px, transparent 5px 10px);
+      }
+      .uc-optimistic-like .pk {
+        position: absolute;
+        top: -11px;
+        left: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #d42a54;
+        color: #fff;
+        opacity: 0;
+      }
+      .uc-optimistic-like .pk svg {
+        width: 13px;
+        height: 13px;
+        fill: currentColor;
+      }
+      .uc-optimistic-like .pk.un {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--mute);
+      }
+      .uc-optimistic-like .pk.un svg {
+        fill: none;
+      }
+      .uc-optimistic-like .wait .pk {
+        opacity: 1;
+      }
+      .uc-optimistic-like .wire.cut .line {
+        background: linear-gradient(90deg, var(--line) 0 38%, transparent 38% 62%, var(--line) 62%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-optimistic-like">
+      <div class="net" role="group" aria-label="Connection" data-demo>
+        <button type="button" class="nb" data-n="on" aria-pressed="true">Online</button
+        ><button type="button" class="nb" data-n="off" aria-pressed="false">No signal</button
+        ><button type="button" class="nb" data-n="bad" aria-pressed="false">Server says no</button>
+      </div>
+      <article class="post">
+        <div class="ph">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="ols" x2="0" y2="1">
+                <stop offset="0" stop-color="#1d6fc4" />
+                <stop offset="0.34" stop-color="#6db4ea" />
+                <stop offset="0.6" stop-color="#d5eefb" />
+              </linearGradient>
+              <linearGradient id="olm" x2="0" y2="1">
+                <stop offset="0" stop-color="#8fa3bd" />
+                <stop offset="1" stop-color="#5f7ea0" />
+              </linearGradient>
+              <linearGradient id="olf" x2="0" y2="1">
+                <stop offset="0" stop-color="#2f6a4c" />
+                <stop offset="1" stop-color="#174333" />
+              </linearGradient>
+              <linearGradient id="olw" x2="0" y2="1">
+                <stop offset="0" stop-color="#bfe6f2" stop-opacity="0.15" />
+                <stop offset="1" stop-color="#0c5670" stop-opacity="0.92" />
+              </linearGradient>
+              <linearGradient id="old" x2="0" y2="1">
+                <stop offset="0" stop-color="#34507a" stop-opacity="0.62" />
+                <stop offset="0.55" stop-color="#34507a" stop-opacity="0.42" />
+                <stop offset="1" stop-color="#34507a" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="olg">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="0.25" stop-color="#ffffff" stop-opacity="0.45" />
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+              </radialGradient>
+              <filter id="olr" x="0" y="0" width="1" height="1">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency=".012 .16"
+                  numOctaves="2"
+                  seed="4"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  scale="15"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+              <filter id="olb" x="-.2" y="-1" width="1.4" height="3">
+                <feGaussianBlur stdDeviation="16 7" />
+              </filter>
+            </defs>
+            <g id="olall">
+              <g id="ola" stroke="none">
+                <path fill="url(#ols)" d="M0 0h600v236H0z" />
+                <circle cx="296" cy="150" r="170" fill="url(#olg)" />
+                <path
+                  fill="url(#olm)"
+                  d="M-10 150l10 5 10-5 7-10 9-8 11-12 8-3 8-13 7-8 13 7 8 13 9 4 9-1 7 5 14 16 7-14 9-7 11-14 9-23 8-1 8-5 8-7 10-17 10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 9-12 9-2 10-12 9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14 10 16 8 10 8 4 8 1 11-11 7-15 9-11 11-4 11-15 11-21 10-16 8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 6-1 10 0 11-14 9-5 10 4 9-2 7-9 10-7V236H-10z"
+                />
+                <path
+                  fill="url(#old)"
+                  d="M60 96l13 7 8 13 9 4 9-1 7 5 14 16 4 26-60 0 9-12-2-11-7-12 2-12-8-11zM190 52l10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 4 26-59 0 8-17-18-17-3-17 9-17-19-17zM330 74l12 15 7 2 8-3 9 14 10 16 8 10 8 4 4 26-44 0-7-14-12-14 8-14-6-14 5-14zM470 40l8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 4 26-55 0 1-17-17-18 10-17-2-17-7-18z"
+                />
+                <path
+                  fill="#ffffff"
+                  opacity=".85"
+                  d="M37 120l8-3 8-13 7-8 13 7 8 13 9 4 9-1-8 10-7-15-8 16-8-19-8 22-8-14-7 19zM156 82l8-1 8-5 8-7 10-17 10 8 11 16-8 12-8-14-8 17-7-19-8 18-8-16zM290 102l9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14-8 18-7-20-8 20-7-25-8 19-8-15-7 20-8-18-7 20zM460 56l10-16 8 9 7-2 8 5-8 17-9-18-8 19z"
+                />
+                <ellipse
+                  cx="300"
+                  cy="222"
+                  rx="330"
+                  ry="17"
+                  fill="#ffffff"
+                  opacity=".6"
+                  filter="url(#olb)"
+                />
+                <path
+                  fill="url(#olf)"
+                  d="M-10 122l4-23 4 22-1 7 5-23 3 22 0 9 1-12 2 11 0 5 2-12 2 11-1 4 4-22 4 21-1 5 4-20 3 19-1 7 4-20 3 19-1 6 3-15 2 14 0 3 3-19 3 18 0 4 3-19 3 18-1 3 4-18 3 17-1 4 2-13 2 12 0 4 3-17 2 16 0 4 2-16 3 15-1 3 4-20 3 19 0 4 4-24 4 23-1 4 4-23 4 22-1 1 4-18 2 17 0 2 3-17 2 16 0 2 2-15 3 14-1 2 2-11 2 10-1 3 2-11 2 10 0 2 3-17 2 16 0 5 2-15 3 14-1 4 3-16 2 15 0 4 4-22 4 21-1 5 3-18 3 17-1 3 3-18 3 17 0 3 2-14 2 13 0 2 2-11 1 10 0 1 3-15 2 14 0 2 2-13 2 12-1 2 3-18 3 17 0 3 4-24 4 23-1 4 4-20 3 19-1 2 2-13 2 12 0 2 4-22 4 21-1 4 4-21 3 20-1 0 4-20 4 19-1 3 4-23 4 22-1 2 4-21 3 20-1 3 4-21 4 20-1 0 3-15 2 14-1 2 5-24 4 23-1 3 4-23 4 22-1 3 2-13 2 12 0 1 4-21 3 20-1 2 4-21 3 20 0 0 3-17 2 16 0 0 3-18 3 17-1 1 3-17 3 16-1 1 4-23 4 22-1 2 4-17 2 16 0 3 4-21 3 20-1 3 3-15 3 14-1 2 4-22 4 21-1 2 4-23 4 22-1 2 3-17 3 16-1 2 3-18 3 17 0 2 4-23 4 22-1 1 4-20 3 19-1 1 3-17 3 16-1 0 3-14 2 13-1-1 3-15 2 14 0-1 3-20 4 19-1-1 2-13 2 12 0 1 4-23 4 22-1-1 2-14 3 13-1 0 4-23 4 22-1-4 3-15 2 14 0-2 4-23 4 22-1-3 4-20 3 19-1-1 3-18 3 17-1-1 4-18 2 17 0-1 3-19 3 18 0-2 3-19 3 18-1-2 3-15 2 14 0 0 2-13 2 12 0 0 3-17 3 16-1 0 4-23 4 22-1-4 4-19 3 18-1-3 2-12 2 11-1-2 4-21 4 20-1-3 4-21 3 20-1-3 5-23 3 22 0-4 2-14 2 13-1-2 4-21 4 20-1-3 2-12 1 11 0 0 4-20 3 19-1-2 3-14 2 13-1 0 3-14 2 13-1 0 4-23 4 22-1-2 2-12 2 11 0-1 3-17 3 16-1-2 4-22 4 21-1 0 2-14 3 13-1 1 3-14 2 13-1 1 4-23 4 22-1 0 3-16 3 15-1 0 4-20 3 19-1-1 2-12 2 11-1-1 3-16 3 15-1-2 2-13 2 12 0-2 4-19 3 18-1-1 2-12 2 11-1 0 5-24 4 23-1-2 2-11 1 10 0 0 4-21 3 20-1-2 2-11 2 10-1-1 3-14 2 13 0-1 3-22 4 21-1-1 2-13 2 12 0 0 2-13 2 12 0 0 3-20 4 19-1 0 3-16 2 15 0 0 2-11 1 10V238H-10z"
+                />
+                <ellipse
+                  cx="290"
+                  cy="234"
+                  rx="200"
+                  ry="7"
+                  fill="#ffffff"
+                  opacity=".6"
+                  filter="url(#olb)"
+                />
+              </g>
+              <use href="#ola" transform="matrix(1 0 0-1 0 470)" filter="url(#olr)" />
+              <path stroke="none" fill="url(#olw)" d="M0 236h600v164H0z" />
+              <g stroke="#ffffff" stroke-width="1.6" opacity=".55">
+                <path d="M262 246h70M276 256h44M248 268h58M300 279h50M262 292h34M286 308h46" />
+              </g>
+              <g stroke="none">
+                <path fill="#7a5210" opacity=".45" d="M338 322q34 13 74 0l-8 9q-28 9-58 0z" />
+                <path fill="#ffb02e" d="M334 310q42 9 82 0-7 13-20 13h-42q-13 0-20-13z" />
+                <path fill="#fff" opacity=".5" d="M334 310q42 9 82 0l-2 3q-38 8-78 0z" />
+              </g>
+              <g stroke="none" fill="#0b2a22">
+                <path
+                  d="M-14 300l22-63-9 0 19-68-7 0 18-80 17 80-6 0 19 68-10 0 22 63-23 26 17-49-7 0 14-52-5 0 14-61 13 61-5 0 15 52-8 0 17 49-20 25 9-26-3 0 7-27-2 0 7-33 7 33-3 0 8 27-4 0 9 26-9 14 5-15-2 0 4-16-1 0 4-19 4 19-1 0 4 16-2 0 5 15-6 8 4-11-1 0 3-13-1 0 3-15 3 15-1 0 4 13-2 0 4 11-3 7 2-6-1 0 2-8-1 0 2-8 2 8-1 0 2 8-1 0 3 6L225 400H-14z"
+                />
+                <path
+                  d="M476 370l2-6-1 0 2-7-1 0 2-7 2 7-1 0 2 7-1 0 2 6-4-5 3-9-1 0 3-9-1 0 2-10 2 10 0 0 2 9-1 0 3 9-7-6 4-13-2 0 4-13-1 0 3-16 4 16-1 0 3 13-2 0 5 13-9-11 7-20-3 0 6-20-2 0 6-25 5 25-2 0 6 20-3 0 7 20-18-15 11-32-5 0 10-33-3 0 8-40 9 40-3 0 9 33-4 0 11 32-14-33 22-61-10 0 19-66-6 0 17-77 16 77-6 0 18 66-8 0 21 61V400H416z"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="act">
+          <button type="button" class="lk" aria-pressed="false" aria-label="Like">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20.5 4.3 13a5 5 0 0 1 7.1-7l.6.6.6-.6a5 5 0 0 1 7.1 7Z" />
+            </svg></button
+          ><span class="n"><b>248</b> likes</span><span class="chip" role="status"></span>
+        </div>
+      </article>
+      <div class="wire" data-demo aria-hidden="true">
+        <svg class="dev" viewBox="0 0 24 24">
+          <rect x="7" y="3" width="10" height="18" rx="2.5" />
+          <path d="M11 18h2" /></svg
+        ><span class="line"
+          ><i class="pk"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.5 4.3 13a5 5 0 0 1 7.1-7l.6.6.6-.6a5 5 0 0 1 7.1 7Z"
+              /></svg></i></span
+        ><svg class="srv" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="7" rx="2" />
+          <rect x="4" y="13" width="16" height="7" rx="2" />
+          <path d="M8 7.5h.01M8 16.5h.01" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-optimistic-like");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $, $$, still }) => {
+          const BASE = 248,
+            lk = $(".lk"),
+            chip = $(".chip"),
+            wire = $(".wire"),
+            pk = $(".pk");
+          let want = false,
+            known = false,
+            sending = false,
+            net = "on",
+            run = 0,
+            ct;
+          const say = (t, c = "") => {
+            clearTimeout(ct);
+            chip.textContent = t;
+            chip.className = "chip " + c;
+            if (c === "ok") ct = setTimeout(() => say(""), 1600);
+          };
+          const draw = () => {
+            lk.setAttribute("aria-pressed", want);
+            $(".n b").textContent = BASE + (want ? 1 : 0);
+            wire.classList.toggle("cut", net === "off");
+            wire.classList.toggle("wait", net === "off" && want !== known);
+            pk.classList.toggle("un", !want);
+          };
+          /* Demo only: the server. Answers after 1.1 s; "bad" refuses. */
+          const send = (v) =>
+            new Promise((ok, no) => {
+              pk.classList.toggle("un", !v);
+              const w = $(".line").clientWidth - 24;
+              pk.animate(
+                [
+                  { left: "0px", opacity: 1 },
+                  { left: (still ? 0 : w) + "px", opacity: 1, offset: 0.96 },
+                  { left: (still ? 0 : w) + "px", opacity: 0 },
+                ],
+                { duration: 1100, easing: "cubic-bezier(.4,0,.3,1)" },
+              );
+              const mode = net;
+              setTimeout(() => (mode === "bad" ? no() : ok()), 1100);
+            });
+          const mark = (c) => {
+            wire.classList.add(c);
+            setTimeout(() => wire.classList.remove(c), 900);
+          };
+          /* Sends the latest choice only. Five quick taps cost one or two requests, not five. */
+          const sync = async () => {
+            if (sending || want === known) return;
+            if (net === "off") {
+              say("Saved, sends later", "q");
+              return;
+            }
+            sending = true;
+            const v = want;
+            try {
+              await send(v);
+              known = v;
+              mark("got");
+              if (want === known) say(v ? "Liked" : "Removed", "ok");
+            } catch {
+              mark("err");
+              if (want === v) {
+                want = known;
+                draw();
+                lk.classList.remove("pop");
+                replay(lk, "no");
+                say("Not saved. Tap to retry.", "bad");
+              }
+            }
+            sending = false;
+            draw();
+            sync();
+          };
+          lk.onclick = () => {
+            want = !want;
+            draw();
+            say("");
+            lk.classList.remove("no");
+            if (want) replay(lk, "pop");
+            sync();
+          };
+          $$(".nb").forEach(
+            (b) =>
+              (b.onclick = () => {
+                net = b.dataset.n;
+                $$(".nb").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+                sync();
+              }),
+          );
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

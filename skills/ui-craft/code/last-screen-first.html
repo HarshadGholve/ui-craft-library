@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Open on the last screen</title>
+    <!--
+  Open on the last screen (loading) from ui-craft-library.
+  Idea: The app opens straight onto the screen people left, from a saved copy, and checks for new data behind it; fresh posts slide in at the top or wait behind a "1 new post" button.
+  Use: Apps people open many times a day: feeds, inboxes, dashboards, job lists, order lists.
+  Avoid: Balances, stock, prices at checkout and anything where an old number causes harm (show it only with its time, or wait); shared devices; the very first visit, when nothing is saved yet.
+  Timing: Window grows from the icon in 340ms; new post opens in 420ms; no spinner over the content
+  Accessibility: Say what people are looking at in a role=status line: "From 8:40, checking…", then "Up to date". New content never takes focus. The new-post button is a real button. Under reduced motion the window and the new post fade in.
+  Porting: Save the list and its time after each good response (IndexedDB on the web, a local database on phones), draw from it first, then fetch. Keep what people do on the saved copy, such as likes, in its own list and apply it again on top of the fresh data. Clear the saved copy on sign-out and put a version on it, so an old shape is thrown away after an update. In React, TanStack Query or SWR give you the show-then-check part. Drop the home screen, the side numbers and the Before switch.
+  How to reuse: everything is scoped under the class uc-last-screen-first, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhTSRhduoeX/
+  Research: https://instagram-engineering.com/making-instagram-com-faster-part-3-cache-first-6f3f130b9669 https://instagram-engineering.com/improving-performance-with-background-data-prefetching-b191acb39898 https://web.dev/articles/stale-while-revalidate https://web.dev/articles/optimize-cls
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-last-screen-first {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-last-screen-first .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-last-screen-first {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-last-screen-first * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-last-screen-first {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-last-screen-first button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-last-screen-first button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-last-screen-first button:focus-visible,
+      .uc-last-screen-first [tabindex]:focus-visible,
+      .uc-last-screen-first[tabindex]:focus-visible,
+      .uc-last-screen-first input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-last-screen-first input,
+      .uc-last-screen-first textarea,
+      .uc-last-screen-first select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-last-screen-first svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-last-screen-first small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-last-screen-first *,
+        .uc-last-screen-first *:before,
+        .uc-last-screen-first *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-last-screen-first .cmp,
+      .uc-last-screen-first.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-last-screen-first .cmp-b,
+      .uc-last-screen-first.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-last-screen-first .cmp-b[aria-pressed="true"],
+      .uc-last-screen-first.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-last-screen-first .sr,
+      .uc-last-screen-first.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-last-screen-first .src,
+      .uc-last-screen-first.src {
+        position: absolute;
+        width: 0;
+        height: 0;
+      }
+      .uc-last-screen-first {
+        gap: 18px;
+      }
+      .uc-last-screen-first .phone,
+      .uc-last-screen-first.phone {
+        position: relative;
+        flex: none;
+        width: 158px;
+        height: 308px;
+        border-radius: 30px;
+        border: 5px solid #05070f;
+        background: #05070f;
+        box-shadow:
+          0 0 0 1px #46508a,
+          0 24px 50px #0009;
+        overflow: hidden;
+      }
+      .uc-last-screen-first .home,
+      .uc-last-screen-first.home {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 52px;
+        border-radius: 25px;
+        background:
+          radial-gradient(90% 60% at 80% 0, #ff6b9d88, transparent),
+          radial-gradient(100% 70% at 0 100%, #6656ec, transparent), #141a38;
+      }
+      .uc-last-screen-first .clock,
+      .uc-last-screen-first.clock {
+        font-size: 42px;
+        font-weight: 300;
+        letter-spacing: -0.03em;
+      }
+      .uc-last-screen-first .app,
+      .uc-last-screen-first.app {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 4px;
+        border: 0;
+        background: none;
+        transition: transform 0.15s;
+      }
+      .uc-last-screen-first .app:active,
+      .uc-last-screen-first.app:active {
+        transform: scale(0.92);
+      }
+      .uc-last-screen-first .ico,
+      .uc-last-screen-first.ico {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(160deg, #ffc58a, #d9477b 60%, #5a49d6);
+        box-shadow: 0 8px 20px #0007;
+      }
+      .uc-last-screen-first .ico svg,
+      .uc-last-screen-first.ico svg {
+        width: 34px;
+        color: #fff;
+      }
+      .uc-last-screen-first .an,
+      .uc-last-screen-first.an {
+        font-size: 11px;
+      }
+      .uc-last-screen-first .win,
+      .uc-last-screen-first.win {
+        position: absolute;
+        inset: 0;
+        border-radius: 25px;
+        background: #0e1330;
+        overflow: hidden;
+        transform-origin: 50% 64%;
+      }
+      .uc-last-screen-first .win[hidden],
+      .uc-last-screen-first.win[hidden],
+      .uc-last-screen-first .pill[hidden],
+      .uc-last-screen-first.pill[hidden],
+      .uc-last-screen-first .bar[hidden],
+      .uc-last-screen-first.bar[hidden],
+      .uc-last-screen-first .cl[hidden],
+      .uc-last-screen-first.cl[hidden] {
+        display: none;
+      }
+      .uc-last-screen-first .win.open,
+      .uc-last-screen-first.win.open {
+        animation: uc-last-screen-first-ls-o 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-last-screen-first-ls-o {
+        from {
+          transform: scale(0.3);
+          opacity: 0;
+          border-radius: 60px;
+        }
+      }
+      .uc-last-screen-first .splash,
+      .uc-last-screen-first.splash {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        background: #0e1330;
+      }
+      .uc-last-screen-first .splashing .splash,
+      .uc-last-screen-first.splashing .splash {
+        display: grid;
+      }
+      .uc-last-screen-first .spin,
+      .uc-last-screen-first.spin {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid var(--line);
+        border-top-color: var(--ink);
+        animation: uc-last-screen-first-ls-r 0.8s linear infinite;
+      }
+      @keyframes uc-last-screen-first-ls-r {
+        to {
+          rotate: 360deg;
+        }
+      }
+      .uc-last-screen-first .feed,
+      .uc-last-screen-first.feed {
+        height: 100%;
+        overflow: auto;
+        scrollbar-width: none;
+        overflow-anchor: none;
+        padding-bottom: 22px;
+      }
+      .uc-last-screen-first .top,
+      .uc-last-screen-first.top {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: grid;
+        padding: 12px 10px 7px;
+        background: #0e1330;
+      }
+      .uc-last-screen-first .top b,
+      .uc-last-screen-first.top b {
+        font-size: 15px;
+        line-height: 1.2;
+      }
+      .uc-last-screen-first .st,
+      .uc-last-screen-first.st {
+        font-size: 10px;
+        line-height: 1.4;
+        min-height: 14px;
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .uc-last-screen-first .st.ok,
+      .uc-last-screen-first.st.ok {
+        color: var(--ok);
+      }
+      .uc-last-screen-first .list,
+      .uc-last-screen-first.list {
+        list-style: none;
+      }
+      .uc-last-screen-first .it,
+      .uc-last-screen-first.it {
+        display: grid;
+        grid-template-rows: 1fr;
+      }
+      .uc-last-screen-first .it > div,
+      .uc-last-screen-first.it > div {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .uc-last-screen-first .it.new,
+      .uc-last-screen-first.it.new {
+        animation: uc-last-screen-first-ls-n 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-last-screen-first-ls-n {
+        from {
+          grid-template-rows: 0fr;
+          opacity: 0;
+        }
+      }
+      .uc-last-screen-first .pic,
+      .uc-last-screen-first.pic {
+        display: block;
+        width: 100%;
+        height: 92px;
+        background: #232b52;
+      }
+      .uc-last-screen-first .v1,
+      .uc-last-screen-first.v1 {
+        filter: grayscale(0.6) brightness(1.15);
+        transform: scaleX(-1);
+      }
+      .uc-last-screen-first .v2,
+      .uc-last-screen-first.v2 {
+        filter: hue-rotate(-28deg) saturate(1.5);
+      }
+      .uc-last-screen-first .v3,
+      .uc-last-screen-first.v3 {
+        filter: brightness(0.5) hue-rotate(14deg) saturate(1.3);
+      }
+      .uc-last-screen-first .meta,
+      .uc-last-screen-first.meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px 12px;
+        font-size: 10.5px;
+      }
+      .uc-last-screen-first .meta span,
+      .uc-last-screen-first.meta span {
+        flex: 1;
+      }
+      .uc-last-screen-first .lk,
+      .uc-last-screen-first.lk {
+        width: 32px;
+        height: 32px;
+        margin: -6px -8px -6px 0;
+        padding: 8px;
+        border: 0;
+        background: none;
+      }
+      .uc-last-screen-first .lk svg,
+      .uc-last-screen-first.lk svg {
+        width: 16px;
+        height: 16px;
+        stroke-width: 2;
+      }
+      .uc-last-screen-first .lk[aria-pressed="true"],
+      .uc-last-screen-first.lk[aria-pressed="true"] {
+        color: var(--b);
+      }
+      .uc-last-screen-first .lk[aria-pressed="true"] svg,
+      .uc-last-screen-first.lk[aria-pressed="true"] svg {
+        fill: currentColor;
+      }
+      .uc-last-screen-first .pill,
+      .uc-last-screen-first.pill {
+        position: absolute;
+        z-index: 3;
+        top: 52px;
+        left: 50%;
+        translate: -50% 0;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px #0008;
+        animation: uc-last-screen-first-ls-p 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-last-screen-first-ls-p {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+      }
+      .uc-last-screen-first .bar,
+      .uc-last-screen-first.bar {
+        position: absolute;
+        z-index: 4;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(transparent, #0e1330 60%);
+      }
+      .uc-last-screen-first .bar::after,
+      .uc-last-screen-first.bar::after {
+        content: "";
+        position: absolute;
+        left: 32%;
+        right: 32%;
+        bottom: 6px;
+        height: 4px;
+        border-radius: 2px;
+        background: #fff;
+      }
+      .uc-last-screen-first .side,
+      .uc-last-screen-first.side {
+        width: 112px;
+      }
+      .uc-last-screen-first .big,
+      .uc-last-screen-first.big {
+        font-size: 40px;
+        font-weight: 750;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        color: var(--ok);
+      }
+      .uc-last-screen-first .slow .big,
+      .uc-last-screen-first.slow .big {
+        color: var(--warm);
+      }
+      .uc-last-screen-first .lbl,
+      .uc-last-screen-first.lbl {
+        margin: 6px 0 12px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--mute);
+      }
+      .uc-last-screen-first .cl,
+      .uc-last-screen-first.cl {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-last-screen-first-ls-o {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-last-screen-first-ls-r {
+          from {
+            rotate: 360deg;
+            opacity: 0;
+          }
+          to {
+            rotate: 360deg;
+          }
+        }
+        @keyframes uc-last-screen-first-ls-n {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-last-screen-first-ls-p {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-last-screen-first .win.open,
+        .uc-last-screen-first.win.open,
+        .uc-last-screen-first .spin,
+        .uc-last-screen-first.spin,
+        .uc-last-screen-first .it.new,
+        .uc-last-screen-first.it.new,
+        .uc-last-screen-first .pill,
+        .uc-last-screen-first.pill {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-last-screen-first">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="phone">
+        <div class="home">
+          <p class="clock">8:52</p>
+          <button type="button" class="app" aria-label="Open Lakeside">
+            <span class="ico"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17l6-9 4 6 2-3 6 6" /></svg></span
+            ><span class="an">Lakeside</span>
+          </button>
+        </div>
+        <section class="win" aria-label="Lakeside" hidden>
+          <div class="splash">
+            <span class="ico"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17l6-9 4 6 2-3 6 6" /></svg></span
+            ><i class="spin"></i><span class="sr">Loading</span>
+          </div>
+          <div class="feed" tabindex="0" role="region" aria-label="Feed">
+            <div class="top"><b>Feed</b><span class="st" role="status"></span></div>
+            <ul class="list"></ul>
+          </div>
+          <button type="button" class="pill" hidden>1 new post</button>
+        </section>
+        <button type="button" class="bar" data-demo aria-label="Close the app" hidden></button>
+      </div>
+      <div class="side" data-demo>
+        <p class="big">&nbsp;</p>
+        <p class="lbl">Tap the app to open it.</p>
+        <button type="button" class="cl" hidden>Close the app</button>
+      </div>
+      <svg class="src" aria-hidden="true">
+        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="lss" x2="0" y2="1">
+              <stop offset="0" stop-color="#3d4f86" />
+              <stop offset="0.34" stop-color="#c98aa0" />
+              <stop offset="0.6" stop-color="#ffd9a8" />
+            </linearGradient>
+            <linearGradient id="lsm" x2="0" y2="1">
+              <stop offset="0" stop-color="#a9899f" />
+              <stop offset="1" stop-color="#6f7ea0" />
+            </linearGradient>
+            <linearGradient id="lsf" x2="0" y2="1">
+              <stop offset="0" stop-color="#3c5a63" />
+              <stop offset="1" stop-color="#1f3a45" />
+            </linearGradient>
+            <linearGradient id="lsw" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffd9b0" stop-opacity="0.15" />
+              <stop offset="1" stop-color="#16384a" stop-opacity="0.92" />
+            </linearGradient>
+            <linearGradient id="lsd" x2="0" y2="1">
+              <stop offset="0" stop-color="#4d4a78" stop-opacity="0.62" />
+              <stop offset="0.55" stop-color="#4d4a78" stop-opacity="0.42" />
+              <stop offset="1" stop-color="#4d4a78" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="lsg">
+              <stop offset="0" stop-color="#fff0cf" stop-opacity="0.95" />
+              <stop offset="0.25" stop-color="#fff0cf" stop-opacity="0.45" />
+              <stop offset="1" stop-color="#fff0cf" stop-opacity="0" />
+            </radialGradient>
+            <filter id="lsr" x="0" y="0" width="1" height="1">
+              <feTurbulence type="fractalNoise" baseFrequency=".012 .16" numOctaves="2" seed="4" />
+              <feDisplacementMap
+                in="SourceGraphic"
+                scale="15"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+            <filter id="lsb" x="-.2" y="-1" width="1.4" height="3">
+              <feGaussianBlur stdDeviation="16 7" />
+            </filter>
+          </defs>
+          <g id="lsall">
+            <g id="lsa" stroke="none">
+              <path fill="url(#lss)" d="M0 0h600v236H0z" />
+              <circle cx="296" cy="150" r="170" fill="url(#lsg)" />
+              <path
+                fill="url(#lsm)"
+                d="M-10 150l10 5 10-5 7-10 9-8 11-12 8-3 8-13 7-8 13 7 8 13 9 4 9-1 7 5 14 16 7-14 9-7 11-14 9-23 8-1 8-5 8-7 10-17 10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 9-12 9-2 10-12 9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14 10 16 8 10 8 4 8 1 11-11 7-15 9-11 11-4 11-15 11-21 10-16 8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 6-1 10 0 11-14 9-5 10 4 9-2 7-9 10-7V236H-10z"
+              />
+              <path
+                fill="url(#lsd)"
+                d="M60 96l13 7 8 13 9 4 9-1 7 5 14 16 4 26-60 0 9-12-2-11-7-12 2-12-8-11zM190 52l10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 4 26-59 0 8-17-18-17-3-17 9-17-19-17zM330 74l12 15 7 2 8-3 9 14 10 16 8 10 8 4 4 26-44 0-7-14-12-14 8-14-6-14 5-14zM470 40l8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 4 26-55 0 1-17-17-18 10-17-2-17-7-18z"
+              />
+              <path
+                fill="#ffe3cf"
+                opacity=".85"
+                d="M37 120l8-3 8-13 7-8 13 7 8 13 9 4 9-1-8 10-7-15-8 16-8-19-8 22-8-14-7 19zM156 82l8-1 8-5 8-7 10-17 10 8 11 16-8 12-8-14-8 17-7-19-8 18-8-16zM290 102l9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14-8 18-7-20-8 20-7-25-8 19-8-15-7 20-8-18-7 20zM460 56l10-16 8 9 7-2 8 5-8 17-9-18-8 19z"
+              />
+              <ellipse
+                cx="300"
+                cy="222"
+                rx="330"
+                ry="17"
+                fill="#ffe9d8"
+                opacity=".6"
+                filter="url(#lsb)"
+              />
+              <path
+                fill="url(#lsf)"
+                d="M-10 122l4-23 4 22-1 7 5-23 3 22 0 9 1-12 2 11 0 5 2-12 2 11-1 4 4-22 4 21-1 5 4-20 3 19-1 7 4-20 3 19-1 6 3-15 2 14 0 3 3-19 3 18 0 4 3-19 3 18-1 3 4-18 3 17-1 4 2-13 2 12 0 4 3-17 2 16 0 4 2-16 3 15-1 3 4-20 3 19 0 4 4-24 4 23-1 4 4-23 4 22-1 1 4-18 2 17 0 2 3-17 2 16 0 2 2-15 3 14-1 2 2-11 2 10-1 3 2-11 2 10 0 2 3-17 2 16 0 5 2-15 3 14-1 4 3-16 2 15 0 4 4-22 4 21-1 5 3-18 3 17-1 3 3-18 3 17 0 3 2-14 2 13 0 2 2-11 1 10 0 1 3-15 2 14 0 2 2-13 2 12-1 2 3-18 3 17 0 3 4-24 4 23-1 4 4-20 3 19-1 2 2-13 2 12 0 2 4-22 4 21-1 4 4-21 3 20-1 0 4-20 4 19-1 3 4-23 4 22-1 2 4-21 3 20-1 3 4-21 4 20-1 0 3-15 2 14-1 2 5-24 4 23-1 3 4-23 4 22-1 3 2-13 2 12 0 1 4-21 3 20-1 2 4-21 3 20 0 0 3-17 2 16 0 0 3-18 3 17-1 1 3-17 3 16-1 1 4-23 4 22-1 2 4-17 2 16 0 3 4-21 3 20-1 3 3-15 3 14-1 2 4-22 4 21-1 2 4-23 4 22-1 2 3-17 3 16-1 2 3-18 3 17 0 2 4-23 4 22-1 1 4-20 3 19-1 1 3-17 3 16-1 0 3-14 2 13-1-1 3-15 2 14 0-1 3-20 4 19-1-1 2-13 2 12 0 1 4-23 4 22-1-1 2-14 3 13-1 0 4-23 4 22-1-4 3-15 2 14 0-2 4-23 4 22-1-3 4-20 3 19-1-1 3-18 3 17-1-1 4-18 2 17 0-1 3-19 3 18 0-2 3-19 3 18-1-2 3-15 2 14 0 0 2-13 2 12 0 0 3-17 3 16-1 0 4-23 4 22-1-4 4-19 3 18-1-3 2-12 2 11-1-2 4-21 4 20-1-3 4-21 3 20-1-3 5-23 3 22 0-4 2-14 2 13-1-2 4-21 4 20-1-3 2-12 1 11 0 0 4-20 3 19-1-2 3-14 2 13-1 0 3-14 2 13-1 0 4-23 4 22-1-2 2-12 2 11 0-1 3-17 3 16-1-2 4-22 4 21-1 0 2-14 3 13-1 1 3-14 2 13-1 1 4-23 4 22-1 0 3-16 3 15-1 0 4-20 3 19-1-1 2-12 2 11-1-1 3-16 3 15-1-2 2-13 2 12 0-2 4-19 3 18-1-1 2-12 2 11-1 0 5-24 4 23-1-2 2-11 1 10 0 0 4-21 3 20-1-2 2-11 2 10-1-1 3-14 2 13 0-1 3-22 4 21-1-1 2-13 2 12 0 0 2-13 2 12 0 0 3-20 4 19-1 0 3-16 2 15 0 0 2-11 1 10V238H-10z"
+              />
+              <ellipse
+                cx="290"
+                cy="234"
+                rx="200"
+                ry="7"
+                fill="#ffe9d8"
+                opacity=".6"
+                filter="url(#lsb)"
+              />
+            </g>
+            <use href="#lsa" transform="matrix(1 0 0-1 0 470)" filter="url(#lsr)" />
+            <path stroke="none" fill="url(#lsw)" d="M0 236h600v164H0z" />
+            <g stroke="#fff0cf" stroke-width="1.6" opacity=".55">
+              <path d="M262 246h70M276 256h44M248 268h58M300 279h50M262 292h34M286 308h46" />
+            </g>
+            <g stroke="none">
+              <path fill="#7a2a2a" opacity=".45" d="M338 322q34 13 74 0l-8 9q-28 9-58 0z" />
+              <path fill="#e2513f" d="M334 310q42 9 82 0-7 13-20 13h-42q-13 0-20-13z" />
+              <path fill="#fff" opacity=".5" d="M334 310q42 9 82 0l-2 3q-38 8-78 0z" />
+            </g>
+            <g stroke="none" fill="#0f2029">
+              <path
+                d="M-14 300l22-63-9 0 19-68-7 0 18-80 17 80-6 0 19 68-10 0 22 63-23 26 17-49-7 0 14-52-5 0 14-61 13 61-5 0 15 52-8 0 17 49-20 25 9-26-3 0 7-27-2 0 7-33 7 33-3 0 8 27-4 0 9 26-9 14 5-15-2 0 4-16-1 0 4-19 4 19-1 0 4 16-2 0 5 15-6 8 4-11-1 0 3-13-1 0 3-15 3 15-1 0 4 13-2 0 4 11-3 7 2-6-1 0 2-8-1 0 2-8 2 8-1 0 2 8-1 0 3 6L225 400H-14z"
+              />
+              <path
+                d="M476 370l2-6-1 0 2-7-1 0 2-7 2 7-1 0 2 7-1 0 2 6-4-5 3-9-1 0 3-9-1 0 2-10 2 10 0 0 2 9-1 0 3 9-7-6 4-13-2 0 4-13-1 0 3-16 4 16-1 0 3 13-2 0 5 13-9-11 7-20-3 0 6-20-2 0 6-25 5 25-2 0 6 20-3 0 7 20-18-15 11-32-5 0 10-33-3 0 8-40 9 40-3 0 9 33-4 0 11 32-14-33 22-61-10 0 19-66-6 0 17-77 16 77-6 0 18 66-8 0 21 61V400H416z"
+              />
+            </g>
+          </g>
+        </svg></svg
+      ><template class="t-heart"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5 4.3 13a5 5 0 0 1 7.1-7l.6.6.6-.6a5 5 0 0 1 7.1 7Z" /></svg
+      ></template>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-last-screen-first");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$, still }) => {
+          const names = ["First light", "North shore", "After the rain", "Last swim"],
+            win = $(".win"),
+            feed = $(".feed"),
+            list = $(".list"),
+            st = $(".st"),
+            pill = $(".pill");
+          const NS = "http://www.w3.org/2000/svg",
+            likes = new Set();
+          let saved = [1, 0],
+            savedAt = "8:40",
+            next = 2,
+            t = [],
+            fresh = null,
+            first = true;
+          const say = (x, ok) => {
+            st.textContent = x;
+            st.classList.toggle("ok", !!ok);
+          };
+          const row = (n, isNew) => {
+            const li = document.createElement("li"),
+              box = document.createElement("div"),
+              pic = document.createElementNS(NS, "svg"),
+              use = document.createElementNS(NS, "use"),
+              meta = document.createElement("p"),
+              name = document.createElement("span"),
+              lk = document.createElement("button");
+            li.className = "it" + (isNew ? " new" : "");
+            pic.setAttribute("class", "pic v" + (n % 4));
+            pic.setAttribute(
+              "viewBox",
+              ["0 60 600 280", "260 20 330 220", "20 10 330 220", "0 60 600 280"][n % 4],
+            );
+            pic.setAttribute("preserveAspectRatio", "xMidYMid slice");
+            pic.setAttribute("role", "img");
+            pic.setAttribute("aria-label", names[n % 4] + ", a mountain lake");
+            use.setAttribute("href", "#lsall");
+            pic.append(use);
+            meta.className = "meta";
+            name.textContent = names[n % 4];
+            lk.type = "button";
+            lk.className = "lk";
+            lk.setAttribute("aria-label", "Like " + names[n % 4]);
+            lk.setAttribute("aria-pressed", likes.has(n));
+            lk.append($(".t-heart").content.cloneNode(true));
+            lk.onclick = () => {
+              likes.has(n) ? likes.delete(n) : likes.add(n);
+              lk.setAttribute("aria-pressed", likes.has(n));
+            }; /* kept apart from the posts, so fresh data can't wipe it */
+            meta.append(name, lk);
+            box.append(pic, meta);
+            li.append(box);
+            return li;
+          };
+          const show = (n) => {
+            saved = [n, ...saved].slice(0, 4);
+            list.prepend(row(n, true));
+            while (list.children.length > 4) list.lastChild.remove();
+            fresh = null;
+            pill.hidden = true;
+            savedAt = "8:52";
+            say("Up to date", true);
+          };
+          /* New data has arrived. At the top it slides in; further down it waits behind a button, so nothing jumps. */
+          const arrive = () => {
+            fresh = next++;
+            if (feed.scrollTop < 6) show(fresh);
+            else {
+              pill.hidden = false;
+              say("New post ready");
+            }
+          };
+          pill.onclick = () => {
+            feed.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+            show(fresh);
+            feed.focus({ preventScroll: true });
+          };
+          const tell = (sec, slow) => {
+            $(".side").classList.toggle("slow", slow);
+            $(".big").textContent = (sec < 0.1 ? "<0.1" : sec.toFixed(1)) + " s";
+            $(".lbl").textContent = slow
+              ? "of logo and spinner before the feed."
+              : "to a feed you can use. Try a like while it checks.";
+          };
+          const open = () => {
+            const t0 = performance.now(),
+              before = s.classList.contains("before");
+            if (first) {
+              list.replaceChildren(...saved.map((n) => row(n)));
+              first = false;
+            }
+            win.hidden = false;
+            $(".home").inert = true;
+            $(".bar").hidden = $(".cl").hidden = false;
+            replay(win, "open");
+            if (before) {
+              win.classList.add("splashing");
+              $(".lbl").textContent = "Waiting for the logo to go away…";
+              feed.scrollTop = 0;
+              t.push(
+                setTimeout(() => {
+                  win.classList.remove("splashing");
+                  saved = [next++, ...saved].slice(0, 4);
+                  list.replaceChildren(...saved.map((n) => row(n)));
+                  say("Up to date", true);
+                  tell((performance.now() - t0) / 1000, true);
+                }, 2400),
+              );
+              return;
+            }
+            say("From " + savedAt + ", checking…");
+            feed.focus({ preventScroll: true });
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => tell((performance.now() - t0) / 1000, false)),
+            );
+            t.push(setTimeout(arrive, 2400));
+          }; /* demo only: stands in for the request */
+          const close = () => {
+            t.forEach(clearTimeout);
+            t = [];
+            fresh = null;
+            pill.hidden = true;
+            win.hidden = true;
+            win.classList.remove("splashing");
+            $(".home").inert = false;
+            $(".bar").hidden = $(".cl").hidden = true;
+            $(".big").textContent = "\u00a0";
+            $(".lbl").textContent = "Tap the app to open it.";
+            $(".app").focus({ preventScroll: true });
+          };
+          $(".app").onclick = open;
+          $(".bar").onclick = $(".cl").onclick = close;
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                win.hidden || close();
+                b.focus();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -11,9 +11,16 @@ opens that pattern on its own page.
 ## For Claude Code
 
 The `ui-craft` skill is self-contained: `skills/ui-craft/` holds the instructions, a short index,
-catalog files by kind of work (usability and business, components, polish, soft UI, rules, marketing, colour and dark themes, phone),
+catalog files by kind of work (usability and business, production, components, polish, soft UI, rules, marketing, colour and dark themes, phone),
 porting notes and one readable code file per pattern. Claude reads the index first and then only the
-file the screen needs. Pick one way to install it.
+file the screen needs.
+
+The `production-ready` skill comes with it: a read-only audit for "can I launch this?". It checks
+access rules, keys, backups, limits, payments, slow queries, time limits and logs, asks for proof of
+each, and says what a small app does not need yet. Ask "is this app production ready?". Its 32 checks
+are in [checklist.md](skills/production-ready/checklist.md).
+
+Pick one way to install both.
 
 **Option 1: plugin (recommended, works on macOS, Linux and Windows).** In Claude Code:
 ```
@@ -28,11 +35,12 @@ After new patterns are added, run `/plugin marketplace update ui-craft-library`,
 git clone https://github.com/HarshadGholve/ui-craft-library ~/ui-craft-library
 mkdir -p ~/.claude/skills
 ln -s ~/ui-craft-library/skills/ui-craft ~/.claude/skills/ui-craft
+ln -s ~/ui-craft-library/skills/production-ready ~/.claude/skills/production-ready
 ```
 `git pull` in `~/ui-craft-library` keeps it current. On Windows, copy the
-`skills/ui-craft` folder to `%USERPROFILE%\.claude\skills\ui-craft` instead of linking it.
+`skills/ui-craft` and `skills/production-ready` folders into `%USERPROFILE%\.claude\skills\` instead of linking them.
 
-**Option 3: one project only.** Copy `skills/ui-craft` into that project's `.claude/skills/`
+**Option 3: one project only.** Copy `skills/ui-craft` (and `skills/production-ready` if you want it) into that project's `.claude/skills/`
 and commit it, so everyone working on the project gets it.
 
 Then ask for any screen ("build a premium login page", "add a KPI card to the dashboard").
@@ -81,5 +89,7 @@ The demos are original code written from what was visible in each reel (frames, 
 text). They are interpretations, not copies of the creators' components. Audio was not heard.
 Where a reel only named a tip, the demo is our reading of that name. Each card links its source.
 The **business** patterns come from design-system guidance and research instead of a reel; their
-cards link the pages they were written from. The **soft-ui** patterns were studied on neu
+cards link the pages they were written from. The **production** patterns and the `production-ready`
+checklist start from a reel of one-line prompts; each point was checked against the source it links,
+and says where the reel's version is wrong or too early. The **soft-ui** patterns were studied on neu
 (neu.beyondtheinnovation.com, MIT licence); no code was copied from it.

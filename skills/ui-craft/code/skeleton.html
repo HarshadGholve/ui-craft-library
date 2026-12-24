@@ -7,8 +7,8 @@
     <!--
   Skeleton loader (loading) from ui-craft-library.
   Idea: Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.
-  Use: Lists and cards with a known layout.
-  Avoid: Very fast responses.
+  Use: The first load of a whole screen or list with a known layout, when nothing is there to show yet.
+  Avoid: Responses under a second, a photo whose text is already there (use Tiny photo preview), people coming back to a screen they have seen (use Open on the last screen), and uploads (use a progress bar).
   Timing: 1.4s shimmer; handover 300ms crossfade
   Accessibility: Mark the container aria-busy="true" and hide the shapes from screen readers.
   Porting: Stack the skeleton and the real content in one grid cell (grid-area: 1/1) at the same size, then crossfade them when data arrives; set aria-busy back to false. The Reload button is demo only.
@@ -19,7 +19,8 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://www.nngroup.com/articles/skeleton-screens/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -126,8 +127,7 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill,
-            stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
@@ -145,13 +145,8 @@
         display: block;
         height: 10px;
         border-radius: 6px;
-        background: linear-gradient(
-            100deg,
-            var(--card) 30%,
-            #2f3766 50%,
-            var(--card) 70%
-          )
-          0/300% 100%;
+        background: linear-gradient(100deg, var(--card) 30%, #2f3766 50%, var(--card) 70%) 0/300%
+          100%;
         animation: uc-skeleton-s 1.4s linear infinite;
       }
       .uc-skeleton .sk-hero {
@@ -244,8 +239,7 @@
           <div class="sk-row">
             <b class="sk-av sk-pic">AK</b
             ><span class="sk-lines"
-              ><strong>Asha Kulkarni</strong
-              ><small>Posted a new design</small></span
+              ><strong>Asha Kulkarni</strong><small>Posted a new design</small></span
             >
           </div>
         </div>

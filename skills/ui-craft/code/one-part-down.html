@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One part down, the rest works</title>
+    <!--
+  One part down, the rest works (production) from ui-craft-library.
+  Idea: When one service stops answering, only its tile changes: it keeps its last good number, says how old it is and when it tries again, and everything else carries on.
+  Use: Dashboards and home screens built from several services: bank feeds, maps, weather, messages, reports.
+  Avoid: Numbers that are dangerous when old (stock before a sale, a balance before a payment): there, show no number and say so.
+  Timing: Border and colour change in 200ms; three failed calls, then a pause of 4s that doubles up to 16s
+  Accessibility: The state is words plus a dashed border, never colour alone. One polite announcement when a part goes down and one when it is back; the countdown is not announced.
+  Porting: Give every tile its own loading, error and old-data state (an error boundary per tile in React). Store the last good answer with its time. Put the pause between tries in the code that calls the service, shared by everyone, not in each browser. Drop the plugs and the breaker line.
+  How to reuse: everything is scoped under the class uc-one-part-down, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-one-part-down {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-one-part-down .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-one-part-down {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-one-part-down * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-one-part-down {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-one-part-down button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-one-part-down button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-one-part-down button:focus-visible,
+      .uc-one-part-down [tabindex]:focus-visible,
+      .uc-one-part-down[tabindex]:focus-visible,
+      .uc-one-part-down input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-one-part-down input,
+      .uc-one-part-down textarea,
+      .uc-one-part-down select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-one-part-down svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-one-part-down small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-one-part-down *,
+        .uc-one-part-down *:before,
+        .uc-one-part-down *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-one-part-down .cmp,
+      .uc-one-part-down.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-part-down .cmp-b,
+      .uc-one-part-down.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-part-down .cmp-b[aria-pressed="true"],
+      .uc-one-part-down.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-one-part-down .sr,
+      .uc-one-part-down.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-one-part-down [hidden],
+      .uc-one-part-down[hidden] {
+        display: none !important;
+      }
+      .uc-one-part-down .seg,
+      .uc-one-part-down.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-part-down .sb,
+      .uc-one-part-down.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-one-part-down .sb[aria-pressed="true"],
+      .uc-one-part-down.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-one-part-down .w,
+      .uc-one-part-down.w {
+        position: relative;
+        width: min(290px, 92%);
+        display: grid;
+        gap: 9px;
+        margin-top: 22px;
+      }
+      .uc-one-part-down .gd,
+      .uc-one-part-down.gd {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .uc-one-part-down .t,
+      .uc-one-part-down.t {
+        position: relative;
+        height: 112px;
+        display: grid;
+        align-content: start;
+        gap: 3px;
+        padding: 12px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        transition: border-color 0.2s;
+      }
+      .uc-one-part-down .t .nm,
+      .uc-one-part-down.t .nm {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-one-part-down .t .vl,
+      .uc-one-part-down.t .vl {
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-one-part-down .t .nt,
+      .uc-one-part-down.t .nt {
+        font-size: 11px;
+        line-height: 1.35;
+        color: var(--mute);
+      }
+      .uc-one-part-down .t.down,
+      .uc-one-part-down.t.down {
+        border: 1px dashed var(--warm);
+      }
+      .uc-one-part-down .t.down .vl,
+      .uc-one-part-down.t.down .vl {
+        color: var(--mute);
+      }
+      .uc-one-part-down .t.down .nt,
+      .uc-one-part-down.t.down .nt {
+        color: var(--warm);
+      }
+      .uc-one-part-down .pl,
+      .uc-one-part-down.pl {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--ok);
+      }
+      .uc-one-part-down .pl svg,
+      .uc-one-part-down.pl svg {
+        width: 19px;
+        stroke-width: 2;
+      }
+      .uc-one-part-down .pl .a,
+      .uc-one-part-down.pl .a,
+      .uc-one-part-down .pl .b,
+      .uc-one-part-down.pl .b {
+        transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+      }
+      .uc-one-part-down .pl[aria-pressed="true"],
+      .uc-one-part-down.pl[aria-pressed="true"] {
+        color: var(--warm);
+      }
+      .uc-one-part-down .pl[aria-pressed="true"] .a,
+      .uc-one-part-down.pl[aria-pressed="true"] .a {
+        transform: translate(-2.5px, 2.5px);
+      }
+      .uc-one-part-down .pl[aria-pressed="true"] .b,
+      .uc-one-part-down.pl[aria-pressed="true"] .b {
+        transform: translate(2.5px, -2.5px);
+      }
+      .uc-one-part-down .wreck,
+      .uc-one-part-down.wreck {
+        position: absolute;
+        inset: 0 0 34px;
+        display: grid;
+        place-content: center;
+        gap: 6px;
+        border-radius: 16px;
+        background: #1a1030;
+        border: 1px solid #ff7070;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      .uc-one-part-down .wreck .h,
+      .uc-one-part-down.wreck .h {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ff9d9d;
+      }
+      .uc-one-part-down .brk,
+      .uc-one-part-down.brk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 25px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-one-part-down .brk i,
+      .uc-one-part-down.brk i {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      .uc-one-part-down .brk.open i,
+      .uc-one-part-down.brk.open i {
+        background: #ff7070;
+      }
+      .uc-one-part-down .brk.half i,
+      .uc-one-part-down.brk.half i {
+        background: var(--warm);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-one-part-down">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <div class="gd"></div>
+        <div class="wreck" hidden>
+          <p class="h">Something went wrong</p>
+          <p>Please try again later.</p>
+        </div>
+        <p class="brk" data-demo><i></i><span></span></p>
+        <p class="sr" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-one-part-down");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const T = [
+              ["Sales today", "₹84,200"],
+              ["Orders", "37"],
+              ["Bank feed", "12 new"],
+              ["Messages", "5"],
+            ],
+            TRIES = 3,
+            WAIT = 4,
+            brk = $(".brk");
+          let timer = 0;
+          const before = () => s.classList.contains("before"),
+            mk = (t, c, x) => {
+              const e = document.createElement(t);
+              e.className = c;
+              if (x) e.textContent = x;
+              return e;
+            };
+          const tiles = T.map(([name, value]) => {
+            const el = mk("section", "t"),
+              nt = mk("p", "nt", "Up to date"),
+              pl = mk("button", "pl");
+            el.setAttribute("aria-label", name);
+            pl.type = "button";
+            pl.dataset.demo = "";
+            pl.setAttribute("aria-pressed", "false");
+            pl.setAttribute("aria-label", "Unplug " + name);
+            pl.innerHTML =
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path d="M4 20l3.5-3.5M6 11l7 7-1.6 1.6a4.5 4.5 0 0 1-6.4 0l-.6-.6a4.5 4.5 0 0 1 0-6.4Z"/></g><g class="b"><path d="M20 4l-3.5 3.5M18 13l-7-7 1.6-1.6a4.5 4.5 0 0 1 6.4 0l.6.6a4.5 4.5 0 0 1 0 6.4Z"/></g></svg>';
+            el.append(mk("p", "nm", name), mk("p", "vl", value), nt, pl);
+            $(".gd").append(el);
+            const t = {
+              name,
+              el,
+              nt,
+              pl,
+              out: false,
+              state: "closed",
+              fails: 0,
+              left: 0,
+              wait: WAIT,
+            };
+            pl.onclick = () => {
+              t.out = !t.out;
+              pl.setAttribute("aria-pressed", t.out);
+              if (before()) {
+                $(".wreck").hidden = !tiles.some((x) => x.out);
+                return;
+              }
+              step();
+            };
+            return t;
+          });
+          const line = (c, x) => {
+            brk.className = "brk " + c;
+            brk.querySelector("span").textContent = x;
+          };
+          /* The breaker, one per service: closed (calls go through), open (no calls for a while), half-open (one test call). */
+          const step = () => {
+            clearTimeout(timer);
+            let note = null;
+            tiles.forEach((t) => {
+              if (t.state === "closed" && t.out) {
+                t.fails++;
+                note = ["half", `${t.name}: failed call ${t.fails} of ${TRIES}`];
+                if (t.fails >= TRIES) {
+                  t.state = "open";
+                  t.left = t.wait;
+                  t.el.classList.add("down");
+                  $(".sr[role=status]").textContent =
+                    t.name + " is not answering. Showing the last numbers.";
+                }
+              } else if (t.state === "open") {
+                if (--t.left <= 0) {
+                  t.state = "half";
+                  note = ["half", `${t.name}: half-open, one test call`];
+                }
+              } else if (t.state === "half") {
+                if (t.out) {
+                  t.state = "open";
+                  t.wait = Math.min(16, t.wait * 2);
+                  t.left = t.wait;
+                } else {
+                  t.state = "closed";
+                  t.fails = 0;
+                  t.wait = WAIT;
+                  t.el.classList.remove("down");
+                  $(".sr[role=status]").textContent = t.name + " is back.";
+                  note = ["", t.name + ": closed again, calls go through"];
+                }
+              } else t.fails = 0;
+              if (t.state === "open")
+                note = note || ["open", `${t.name}: open, no calls for ${t.left} s`];
+              t.nt.textContent =
+                t.state === "closed"
+                  ? "Up to date"
+                  : t.state === "half"
+                    ? "From 10:42. Trying now."
+                    : `From 10:42. Next try in ${t.left} s.`;
+            });
+            line(...(note || ["", "All closed: every call goes through"]));
+            if (tiles.some((t) => t.state !== "closed" || t.out))
+              timer = setTimeout(
+                step,
+                tiles.some((t) => t.state === "closed" && t.out) ? 450 : 1000,
+              );
+          };
+          const reset = () => {
+            clearTimeout(timer);
+            tiles.forEach((t) => {
+              Object.assign(t, { out: false, state: "closed", fails: 0, left: 0, wait: WAIT });
+              t.pl.setAttribute("aria-pressed", "false");
+              t.el.classList.remove("down");
+              t.nt.textContent = "Up to date";
+            });
+            $(".wreck").hidden = true;
+            line(
+              "",
+              before() ? "Pull a plug on any tile." : "Pull a plug on any tile, then put it back.",
+            );
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
