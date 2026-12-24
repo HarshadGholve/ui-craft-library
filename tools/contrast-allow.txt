@@ -7,3 +7,6 @@ figure-ground .fg-dp  # same as above
 aesthetic-usability .au-rl  # the plain old-style page on white (#0000ee on #fff is 9.4:1); the checker can't see that ancestor
 alpha-borders .ab-card small  # the card is 70% white over a light or photo backdrop, not over --card; 7.5:1 on the default backdrop
 peak-end .pe-pm  # sits on the white Before screen .pe-plain (7.6:1); the checker can't see that ancestor
+day-night .dn-m  # sits on the day sky of its own button (#8fd3ff, 6.5:1); the checker can't see that ancestor
+eclipse-toggle .ec-l,.ec-tip  # sits on the painted day scene, not over --card; at least 10:1 measured in Chrome over the picture
+eclipse-toggle .ec.on .ec-l,.ec.on .ec-tip  # same labels over the painted night scene; at least 10:1 measured in Chrome

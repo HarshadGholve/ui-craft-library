@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: A lookup shelf of 161 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
+description: A lookup shelf of 170 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft
@@ -23,6 +23,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
 - `catalog/usability.md`: everyday UX rules (labels, errors, empty states, focus, undo) and business software (filters, bulk actions, autosave, printing, offline, long translations). Start here for forms, lists and office apps.
 - `catalog/components.md`: controls, feedback, loading, lists and overlays.
 - `catalog/polish.md`: small visual details for any screen (tabular numbers, concentric radius, origin-aware popovers and so on).
+- `catalog/soft-ui.md`: soft raised and sunken surfaces (neumorphism): one-colour material, visible edges, dial, lamp-lit panel. Only when the project or the user asks for that look.
 - `catalog/rules.md`: motion principles and UX laws (Fitts, Hick, peak-end and so on). Guidance, not components.
 - `catalog/marketing.md`: signature moments and editorial art direction for landing pages, heroes and portfolios.
 - `catalog/colour.md`: ready-made palettes, each with the colour pairs that pass contrast and darker text-safe steps (only for a project with no colours of its own), and how to build a dark theme from a light one with tokens.
@@ -41,6 +42,7 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
    - **Usability**, **business** and **polish** entries have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
    - **Palettes** are starting colours, never a replacement for the project's tokens. Use only the pairs the entry lists as safe for text, and the darker steps where it gives them.
    - **Theming** entries are rules for dark mode (role tokens, no pure black, lighter surfaces for depth, softer text, a calmer brand colour). Apply them to the project's own tokens; their switches and sliders are `data-demo`.
+   - **Soft UI** entries belong together: start with **One-surface theme** for the material and always add **Visible soft edges**. **Lamp-lit panel** counts as the screen's one signature moment. Fields, tables and long forms stay flat inside a raised panel.
    - **Editorial** entries are art direction for marketing pages. Start with **AI design tells** as a checklist. Don't use them in office or business software unless asked.
 4. Read the `code/<slug>.html` file for each chosen pattern and port it (see "Porting").
 5. Check keyboard use, visible focus, contrast (4.5:1 for text, 3:1 for icons, input borders and focus rings), touch targets and `prefers-reduced-motion` before calling it done.

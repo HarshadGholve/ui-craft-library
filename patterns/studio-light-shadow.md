@@ -14,6 +14,7 @@ port: Two shapes under the object: a small, dark, barely blurred ellipse (contac
 
 Code: `skills/ui-craft/code/studio-light-shadow.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/editorial.js`, block `ui('studio-light-shadow', ...)`
+Related: [Lamp-lit panel](lamp-lit-panel.md) turns the same rule into something people can play with.
 
 ## Why it works
 

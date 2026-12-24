@@ -130,3 +130,66 @@ j:({s,$,$$})=>{const b=$('.tp-btn');let n=0;b.onclick=()=>{n++;$('.tp-out').text
 /* keyboard presses do not trigger :active in every browser, so mirror it with a class */
 b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')b.classList.add('down')};b.onkeyup=b.onblur=()=>b.classList.remove('down');
 $$('.cmp-b').forEach(x=>x.onclick=()=>{s.classList.toggle('before',x.textContent==='Before');$$('.cmp-b').forEach(y=>y.setAttribute('aria-pressed',y===x))})}});
+
+/* From uimunna, "Day / Night Toggle" (Dec 2026): the material its switch is made of. Original code. */
+
+ui('lens-glass', {
+  h: `<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Frosted</button><button type="button" class="cmp-b" aria-pressed="true">Lens</button></div>
+<div class="lg"><div class="lg-scroll" tabindex="0" role="region" aria-label="Playlists"><div class="lg-page"></div></div>
+<div class="lg-bar"><span class="lg-ref" aria-hidden="true"></span><span class="lg-tint" aria-hidden="true"></span><button type="button" class="lg-play" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lg-a" d="M8 5.500v13l11-6.500z"/><path class="lg-b" d="M8 5.500v13M16 5.500v13"/></svg></button><span class="lg-t">Slow tide<small>Evening set</small></span></div>
+<svg class="lg-defs" width="0" height="0" aria-hidden="true"><filter id="lg-lens" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage class="lg-map" x="0" y="0" width="264" height="92" preserveAspectRatio="none" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="b"/><feDisplacementMap in="b" in2="m" scale="54" xChannelSelector="R" yChannelSelector="G"/></filter></svg></div>`,
+  c: `.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:#fff}
+.lg{position:relative;width:260px;height:196px;border-radius:18px;overflow:hidden;background:#0c0f1c}
+.lg-scroll{height:100%;overflow-y:auto;scrollbar-width:none}
+.lg-scroll:focus-visible{outline:2px solid var(--sky);outline-offset:-3px;border-radius:18px}
+.lg-page{padding:10px 10px 80px;display:grid;gap:8px;width:260px}
+.lg-row{height:58px;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.03em;color:#fff;background:repeating-linear-gradient(115deg,rgb(255 255 255 / .13) 0 10px,transparent 10px 22px),linear-gradient(100deg,var(--c1),var(--c2))}
+.lg-bar{position:absolute;left:18px;bottom:12px;width:224px;height:52px;border-radius:26px;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;box-shadow:0 10px 24px -8px rgb(0 0 0 / .7)}
+/* the lens: a second copy of what is behind the bar, bent by the filter */
+.lg-ref{position:absolute;left:-20px;top:-20px;width:264px;height:92px;filter:url(#lg-lens);background:#0c0f1c;overflow:hidden}
+.lg-ref .lg-page{position:absolute;left:2px;top:-112px;will-change:transform}
+/* a quiet dark tint keeps the text readable; it stops short of the rim so the bend shows */
+.lg-tint{position:absolute;inset:6px 8px;z-index:1;border-radius:20px;background:rgb(10 12 24 / .74);filter:blur(4px)}
+.lg-bar::before{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 10px rgb(255 255 255 / .2),inset 5px 6px 10px -6px rgb(255 255 255 / .8),inset -6px -7px 10px -6px rgb(255 255 255 / .55)}
+.lg-bar::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1.2px;background:linear-gradient(135deg,rgb(255 255 255 / .95),rgb(255 255 255 / .18) 34%,rgb(255 255 255 / .14) 64%,rgb(255 255 255 / .8));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.before .lg-ref{filter:blur(11px) saturate(1.4)}
+.before .lg-bar::before{box-shadow:none}
+.before .lg-tint{inset:0;border-radius:26px;background:rgb(10 12 24 / .5);filter:none}
+.lg-play{position:relative;z-index:2;flex:none;width:36px;height:36px;padding:8px;border:0;border-radius:50%;background:rgb(10 12 24 / .5);color:#fff}
+.lg-play svg{width:20px;height:20px}.lg-a{fill:currentColor;stroke:none}.lg-b{opacity:0;stroke-width:3.4}
+.lg-play[aria-pressed=true] .lg-a{opacity:0}.lg-play[aria-pressed=true] .lg-b{opacity:1}
+.lg-t{position:relative;z-index:2;display:grid;font-size:13px;font-weight:650;line-height:1.25;color:#fff}
+.lg-t small{font-size:11px;font-weight:500;color:#e4e8fb}
+.lg-defs{position:absolute}
+@media (prefers-reduced-transparency:reduce){.lg-ref,.lg-tint{display:none}.lg-bar{background:#171d3a}}`,
+  j: ({ s, $, $$ }) => {
+    const page = $('.lg-page'), ref = $('.lg-ref'), scroll = $('.lg-scroll');
+    [['Night drive', '#5b2be0', '#c02f7a'], ['Monsoon', '#0b6f8a', '#1f4fd0'], ['Ember', '#b3361b', '#8a1f5a'], ['Moss', '#1c6b45', '#0f5a78'], ['Afterglow', '#a1377f', '#4a38c9'], ['Tidal', '#17507e', '#0b7a6d']].forEach(([t, a, b]) => {
+      const r = document.createElement('div'); r.className = 'lg-row'; r.textContent = t; r.style.cssText = `--c1:${a};--c2:${b}`; page.append(r);
+    });
+    /* copy what the glass covers, hidden from screen readers, and keep it in step with the scroll */
+    const twin = page.cloneNode(true); ref.append(twin);
+    const sync = () => (twin.style.transform = `translateY(${-scroll.scrollTop}px)`);
+    scroll.addEventListener('scroll', sync, { passive: true });
+
+    /* the bend map: red moves pixels sideways, green up and down, 128 leaves them alone.
+       Flat in the middle; towards the rim it pulls the picture inwards, as a thick glass edge does. */
+    const lensMap = (w, h, pad, bezel) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext && c.getContext('2d'); if (!g) return '';
+      const im = g.createImageData(w, h), r = (h - pad * 2) / 2, x0 = pad + r, x1 = w - pad - r;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const nx = x + 0.5 - Math.min(x1, Math.max(x0, x + 0.5)), ny = y + 0.5 - h / 2, d = Math.hypot(nx, ny) || 1, inn = r - d, i = (y * w + x) * 4;
+        const k = inn < 0 || inn > bezel ? 0 : (1 - inn / bezel) ** 2;
+        im.data[i] = 128 - (nx / d) * k * 127; im.data[i + 1] = 128 - (ny / d) * k * 127; im.data[i + 2] = 128; im.data[i + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); return c.toDataURL();
+    };
+    $('.lg-map').setAttribute('href', lensMap(264, 92, 20, 20)); // bar 224 x 52 plus 20 around it (CSS)
+
+    const play = $('.lg-play');
+    play.onclick = () => { const on = play.getAttribute('aria-pressed') !== 'true'; play.setAttribute('aria-pressed', on); };
+    scroll.scrollTop = 24; sync();
+    $$('.cmp-b').forEach((b) => (b.onclick = () => { s.classList.toggle('before', b.textContent === 'Frosted'); $$('.cmp-b').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+  },
+});

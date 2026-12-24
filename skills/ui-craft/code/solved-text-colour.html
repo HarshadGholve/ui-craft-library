@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Solved text colour</title>
+    <!--
+  Solved text colour (theming) from ui-craft-library.
+  Idea: Let CSS work out the text colour from the background, so almost any brand colour a customer picks gets readable text without a hand-made pair.
+  Use: White-label and multi-tenant apps, invoice and email headers, tags with user-picked colours, avatars, category labels.
+  Avoid: Text over photos or gradients; a brand with fixed, tested pairs; browsers without relative colours, unless you set a fallback first.
+  Timing: Not an animation; the heading flips between white and black at once
+  Accessibility: Aim above the minimum (the demo asks for 5.5:1), because on middle tones no text colour gets far past 4.6:1 and a few land just under 4.5:1. The formula follows WCAG 2 and nothing more: check small or thin text by eye, above all black on a strong middle blue.
+  Porting: Set --bg and --want on the element; --best is black or white, --soft is the solved tint. Where support allows, contrast-color(var(--bg)) does the black or white part in one word. Write a plain colour first as a fallback. If the colour is saved on a server, work out the text colour there once and store both. Leave out the sliders and the reading.
+  How to reuse: everything is scoped under the class uc-solved-text-colour, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://neu.beyondtheinnovation.com/theming
+  Research: https://developer.mozilla.org/docs/Web/CSS/color_value/contrast-color https://developer.chrome.com/en/blog/css-relative-color-syntax/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-solved-text-colour {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-solved-text-colour .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-solved-text-colour {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-solved-text-colour * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-solved-text-colour {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-solved-text-colour button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-solved-text-colour button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-solved-text-colour button:focus-visible,
+      .uc-solved-text-colour [tabindex]:focus-visible,
+      .uc-solved-text-colour[tabindex]:focus-visible,
+      .uc-solved-text-colour input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-solved-text-colour input,
+      .uc-solved-text-colour textarea,
+      .uc-solved-text-colour select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-solved-text-colour svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-solved-text-colour small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-solved-text-colour *,
+        .uc-solved-text-colour *:before,
+        .uc-solved-text-colour *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-solved-text-colour .cmp,
+      .uc-solved-text-colour.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-solved-text-colour .cmp-b,
+      .uc-solved-text-colour.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-solved-text-colour .cmp-b[aria-pressed="true"],
+      .uc-solved-text-colour.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: #fff;
+      }
+      .uc-solved-text-colour .st,
+      .uc-solved-text-colour.st {
+        display: grid;
+        gap: 14px;
+        width: min(290px, 90%);
+        padding-top: 32px;
+      }
+      .uc-solved-text-colour .st-card,
+      .uc-solved-text-colour.st-card {
+        --bg: oklch(0.48 0.14 265);
+        --want: 5.5;
+        position: relative;
+        padding: 15px 18px 14px;
+        border-radius: 18px;
+        background: var(--bg);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+        --dark: clamp(0, (y - 0.1791) * 10000, 1);
+        --Y: clamp(
+          0,
+          var(--dark) * ((y + 0.05) / var(--want) - 0.05) + (1 - var(--dark)) *
+            ((y + 0.05) * var(--want) - 0.05),
+          1
+        );
+        --best: color(
+          from var(--bg) xyz-d65 calc((1 - (var(--dark))) * 0.9505) calc(1 - (var(--dark)))
+            calc((1 - (var(--dark))) * 1.089)
+        );
+        --tint: (1.3 * (var(--Y)) * (1 - (var(--Y))));
+        --soft: color(
+          from var(--bg) xyz-d65
+            calc((var(--Y)) * ((1 - var(--tint)) * 0.9505 + var(--tint) * x/max(y, 0.001)))
+            calc(var(--Y))
+            calc((var(--Y)) * ((1 - var(--tint)) * 1.089 + var(--tint) * z/max(y, 0.001)))
+        );
+      }
+      .uc-solved-text-colour .st-n,
+      .uc-solved-text-colour.st-n {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--best);
+      }
+      .uc-solved-text-colour .st-p,
+      .uc-solved-text-colour.st-p {
+        margin-top: 3px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--soft);
+      }
+      .uc-solved-text-colour .st-r,
+      .uc-solved-text-colour.st-r {
+        display: inline-block;
+        margin-top: 9px;
+        padding: 2px 9px;
+        border-radius: 99px;
+        border: 1px solid var(--soft);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--soft);
+      }
+      .uc-solved-text-colour .before .st-n,
+      .uc-solved-text-colour.before .st-n,
+      .uc-solved-text-colour .before .st-p,
+      .uc-solved-text-colour.before .st-p,
+      .uc-solved-text-colour .before .st-r,
+      .uc-solved-text-colour.before .st-r {
+        color: #fff;
+        border-color: #fff;
+      }
+      .uc-solved-text-colour .st-c,
+      .uc-solved-text-colour.st-c {
+        display: grid;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+      .uc-solved-text-colour .st-c label,
+      .uc-solved-text-colour.st-c label {
+        display: grid;
+        grid-template-columns: 62px 1fr;
+        align-items: center;
+        gap: 10px;
+      }
+      .uc-solved-text-colour .st-c input,
+      .uc-solved-text-colour.st-c input {
+        width: 100%;
+        height: 20px;
+        accent-color: #a89fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-solved-text-colour">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="st">
+        <div class="st-card">
+          <p class="st-n">Northwind Traders</p>
+          <p class="st-p">Your order leaves today.</p>
+          <span class="st-r" aria-live="off"></span>
+        </div>
+        <div class="st-c" data-demo>
+          <label>Colour<input type="range" class="st-h" min="0" max="360" value="265" /></label
+          ><label>Lightness<input type="range" class="st-l" min="12" max="96" value="48" /></label>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-solved-text-colour");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const card = $(".st-card"),
+            h = $(".st-h"),
+            l = $(".st-l"),
+            out = $(".st-r");
+          /* demo only: the sliders, and a live reading of the real pixels */
+          const cv = document.createElement("canvas");
+          cv.width = cv.height = 1;
+          const g = cv.getContext && cv.getContext("2d", { willReadFrequently: true });
+          const lum = (c) => {
+            g.fillStyle = "#000";
+            g.fillStyle = c;
+            g.fillRect(0, 0, 1, 1);
+            return [...g.getImageData(0, 0, 1, 1).data]
+              .slice(0, 3)
+              .map((v) => {
+                v /= 255;
+                return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+              })
+              .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+          };
+          const read = () => {
+            if (!g) return;
+            const a = lum(getComputedStyle(card).backgroundColor),
+              b = lum(getComputedStyle($(".st-p")).color),
+              r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            out.textContent = `Contrast ${r.toFixed(1)}:1, ${r >= 4.5 ? "passes" : "fails"}`;
+          };
+          const set = () => {
+            const L = l.value / 100;
+            card.style.setProperty(
+              "--bg",
+              `oklch(${L} ${(0.15 * Math.min(1, (1 - L) / 0.3, L / 0.35)).toFixed(3)} ${h.value})`,
+            );
+            read();
+          };
+          h.oninput = l.oninput = set;
+          set();
+          const c = $$(".cmp-b");
+          c.forEach(
+            (b, i) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", i === 0);
+                c.forEach((x) => x.setAttribute("aria-pressed", x === b));
+                read();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

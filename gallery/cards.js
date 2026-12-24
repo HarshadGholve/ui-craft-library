@@ -376,8 +376,8 @@ window.CARDS=[
 "name": "Day and night toggle",
 "slug": "day-night",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/",
-"idea": "Sun becomes moon while the sky changes colour.",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "Sun becomes moon while the sky changes colour, and a thin outline of the other one waits on the empty side.",
 "use": "A theme switch with personality.",
 "avoid": "Serious, dense tools.",
 "timing": "400ms",
@@ -525,6 +525,19 @@ window.CARDS=[
 "a11y": "Say on the first screen what the flow is for and roughly how long it is. Keep the visual order and the reading order the same."
 },
 {
+"name": "Eclipse toggle",
+"slug": "eclipse-toggle",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "A clear glass switch where the sun slides across, goes through a full eclipse in the middle and comes out as the moon, while the whole scene falls from day to night with it.",
+"use": "The one theme or day/night switch on a landing page, portfolio, smart-home or weather screen, where the change of mood is the point.",
+"avoid": "Settings lists, work tools and anything switched many times a day (use Day and night toggle or Toggle); more than one on a page.",
+"timing": "1500ms for a full trip, slow at both ends and again at the eclipse; 350 to 1250ms when reversed part-way; press squash 220ms",
+"refs": "https://www.space.com/37744-eclipse-phenomena.html https://www.nngroup.com/articles/toggle-switch-guidelines/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://aave.com/design/building-glass-for-the-web",
+"a11y": "One real button with role=\"switch\", aria-checked and a visible label that says what \"on\" means (\"Night mode\"). aria-checked and the real theme change at once; the 1.5 seconds are only the picture catching up. Tap, Space and Enter do everything the drag does. Under reduced motion it jumps to the end and only the colours fade.",
+"port": "Everything is drawn from one number, p, from 0 (day) to 1 (night), so the tap, the drag and the way back share one draw(p). Replace the painted dunes with two pictures of the same place in identical framing, set as --day and --night. The glass knob holds a second copy of both pictures, moved against the knob so the view stays put, and bent by the lens filter (see Refractive glass). Travel, lens size and picture size repeat CSS values; change them together. Give the SVG ids unique names if there are two on a page. Leave out .ec-tip."
+},
+{
 "name": "Elevation by lightness",
 "slug": "elevation-by-lightness",
 "category": "theming",
@@ -536,6 +549,19 @@ window.CARDS=[
 "refs": "https://developer.apple.com/design/human-interface-guidelines/dark-mode https://codelabs.developers.google.com/codelabs/design-material-darktheme/",
 "a11y": "Neighbouring surfaces are only 1.1 to 1.2:1 apart, which is fine for decoration, but a control's edge must still reach 3:1, so give inputs and buttons a border or fill that does. Check text on the lightest surface too: #A0A6AE on #30353D is 5.03:1.",
 "port": "Tokens --s0 #121417, --s1 #1C1F24, --s2 #262A31, --s3 #30353D. Cards use --s1, menus and raised cards --s2, sheets and dialogs --s3. Drop the data-demo shadows-only switch. A faint shadow under a sheet can stay as a second cue."
+},
+{
+"name": "Engraved plate",
+"slug": "engraved-plate",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "Type and lines that look cut into the surface: a groove is a dark wall next to a lit one, and the letters are filled with paint, as on a machine plate, so they can be read.",
+"use": "Edition numbers, product names, serial plates, section dividers on a soft or metal surface.",
+"avoid": "Body text, labels people need while working, letters in the surface's own colour, more than one or two pieces per page.",
+"timing": "Not an animation",
+"refs": "https://engineerfix.com/how-to-fill-an-engraving-with-paint/ https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors",
+"a11y": "The paint carries the contrast (the red is 4.9 to 6:1 on the plate), not the shadow. Keep it as real text. Forced colours drop the shadows and gradients, so set a system colour there.",
+"port": "The groove is one element 3px high with a two-stop gradient; use it in place of a 1px border. The letters are a gradient clipped to the text plus two drop-shadow filters, light on the far side and dark on the near side; keep the offsets close to 1px at any size. The cuts are drawn for light from the top left; if the page's --light is elsewhere, turn the offsets to match."
 },
 {
 "name": "Enquiry on every page",
@@ -834,6 +860,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules."
 },
 {
+"name": "Lamp-lit panel",
+"slug": "lamp-lit-panel",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "A soft panel lit by a lamp you can carry around: every shadow, bevel and metal glint turns to face it, and tapping the lamp puts the lights out so the screen and dial glow on their own.",
+"use": "One showpiece on a landing page or portfolio: audio gear, smart home, lighting, watches, anything sold as a well-made object.",
+"avoid": "Forms, dashboards and work screens; more than one per page; long lists of parts, because every part's shadow is repainted while the lamp moves.",
+"timing": "Shadows follow the lamp live; lights out 700ms; one 2.2s sweep the first time it is seen; key press 80ms down, 220ms up",
+"refs": "https://www.joshwcomeau.com/css/designing-shadows/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+"a11y": "The lamp is a real button with aria-pressed; arrow keys move it, Enter switches it, and one tap on the empty surface brings it there, so nothing needs a drag. The dial is role=\"slider\" with arrows, Page Up, Page Down, Home and End, and a tap on its rim sets the level. The meter is hidden from screen readers. With reduced motion there is no opening sweep and the meter stands still. Forced colours drop every shadow, so the parts get borders.",
+"port": "Mark each raised part with data-d (its height in px) and each sunken part with data-in; light() does the rest from two numbers, the lamp's x and y. --s is the surface colour, and lights out changes that and the ring colour. Measure positions on resize, not on every move. Keep it to about 15 parts. For a fixed light, call light() once and drop the lamp. Swap the sample track and meter for real data. Leave out .ll-tip."
+},
+{
 "name": "Layered shadows",
 "slug": "layered-shadows",
 "category": "polish",
@@ -845,6 +884,19 @@ window.CARDS=[
 "refs": "https://tobiasahlin.com/blog/layered-smooth-box-shadows/ https://www.joshwcomeau.com/css/designing-shadows/",
 "a11y": "Elevation is decoration: the card still needs a visible edge or contrast so it does not rely on the shadow alone.",
 "port": "box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .06), 0 4px 8px rgb(0 0 0 / .06), 0 16px 32px rgb(0 0 0 / .08). To animate the lift, fade a second shadow on a pseudo-element with opacity rather than transitioning box-shadow."
+},
+{
+"name": "Refractive glass",
+"slug": "lens-glass",
+"category": "polish",
+"sources": "https://www.instagram.com/reel/DhSgG0INYA_/",
+"idea": "Glass that bends what is behind it at the rim and stays clear in the middle, instead of blurring everything evenly.",
+"use": "One small floating control over rich, moving content: a player bar, a switch knob, a slider thumb, a dock over a photo.",
+"avoid": "Large panels, long text, many glass pieces at once, plain backgrounds (there is nothing to bend), and business screens.",
+"timing": "Not an animation; the bend follows the scroll or drag live",
+"refs": "https://aave.com/design/building-glass-for-the-web https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://bugs.webkit.org/show_bug.cgi?id=245510 https://www.nngroup.com/articles/liquid-glass/",
+"a11y": "Put a dark (or light) tint under the text and keep only the rim clear, then check 4.5:1 with the brightest content scrolled behind it. The copy inside the glass is aria-hidden and must hold nothing focusable. Under prefers-reduced-transparency use a solid bar.",
+"port": "The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll. Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch."
 },
 {
 "name": "Like burst",
@@ -1098,6 +1150,19 @@ window.CARDS=[
 "refs": "https://design-system.service.gov.uk/patterns/question-pages https://designnotes.blog.gov.uk/2015/07/03/one-thing-per-page/ https://baymard.com/blog/checkout-flow-average-form-fields",
 "a11y": "Each step is a fieldset whose legend is the question, and focus moves to that legend when the step changes, so a screen reader reads the new question. \"Step 2 of 3\" is a polite live region and the bar is a progressbar. Choices are real buttons with aria-pressed, so going back shows the earlier answer. A Back button sits at the top, the browser Back must work in a real multi-page version, and errors name the fix.",
 "port": "Port only the After state: drop the data-demo switch, the long Before form and the Start again button. Keep every answer when people go back. Send the answers in one request at the end, or save them as people go if the flow is long. The project's own tokens and motion limits win over the demo's values."
+},
+{
+"name": "One-surface theme",
+"slug": "one-surface-theme",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/theming https://github.com/BeyondTheInnovation/bti4-neu",
+"idea": "Give the page one colour and let CSS work out the rest: the light and dark shadows, the curved faces, the text and the edge all come from it, so a new theme, dark mode included, is one changed value. A second value, the light angle, lights the whole page from one side.",
+"use": "Soft UI screens, tenant or brand themes, a settings panel, a music or smart-home app.",
+"avoid": "White or black pages (there is no room left for a lighter or a darker shadow); screens with many colours; older browsers without a fallback (neu lists Chrome 119, Safari 16.4 and Firefox 128 as the floor for the same technique).",
+"timing": "Theme change 450ms colour fade; press 90ms down, 240ms up",
+"refs": "https://developer.chrome.com/en/blog/css-relative-color-syntax/ https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast",
+"a11y": "Text is solved for 8:1, secondary text for 4.9:1 and edges for 3.3:1 against the surface. On middle tones no colour can reach 8:1, so text becomes plain black or white there. Shadows never carry a control alone: the field, the button and the switch have that solved edge.",
+"port": "Set --light once on :root (315deg is top left) so every soft part on the page is lit from the same side; --sx, --sy and --from carry it into shadows and faces. Copy the .sf block, put it on the element that sets --s, and read --tx, --mu, --ed, --dk, --lt, --f1 and --f2 below it. If the project already has tokens, keep its text and border tokens and take only --dk, --lt and the faces. Add a plain fallback colour before each oklch(from ...) or color(from ...) if older browsers matter. Leave out the sun and the swatches (data-demo)."
 },
 {
 "name": "Open folder",
@@ -1391,6 +1456,19 @@ window.CARDS=[
 "a11y": "Keep native radio inputs in a fieldset with a legend; arrow keys move between options."
 },
 {
+"name": "Raised or sunken",
+"slug": "raised-or-sunken",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/",
+"idea": "Depth means one thing: raised can be pressed, sunken is on or can be typed in. Hover never changes depth, and a colour and a lit bar repeat the message.",
+"use": "Toggle keys, control centres, toolbars, filter chips and tabs in a soft UI.",
+"avoid": "Raising things that can't be pressed; showing on or off by shadow alone; mixing it with flat buttons on the same screen.",
+"timing": "Press 90ms ease-in, release 240ms ease-out; bar and colour 200ms",
+"refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://webflow.com/blog/neumorphism https://www.nngroup.com/articles/flat-design/",
+"a11y": "Real buttons with aria-pressed. The on state adds colour (5.35:1 on the surface), an outline and a wider bar, because 1.4.11 also covers the marks that show a state. Focus is an outline, never a change of depth.",
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Write the raised and the sunken shadow as lists of the same length and order (outer, outer, inset, inset, with empty ones as 0 0 0 transparent) so CSS can move between them. Put the slow timing on the button and the fast one on :active. Port only the After state."
+},
+{
 "name": "Range slider with bubble",
 "slug": "range-slider",
 "category": "controls",
@@ -1434,6 +1512,19 @@ window.CARDS=[
 "avoid": "Text links.",
 "timing": "500ms",
 "a11y": "Decorative; the button still needs a visible focus style for keyboard users."
+},
+{
+"name": "Rotary dial",
+"slug": "rotary-dial",
+"category": "soft-ui",
+"sources": "https://neu.beyondtheinnovation.com/inspiration",
+"idea": "A knob you turn by its rim: a ring of ticks lights up from cool to warm as it goes, each whole step gives a small kick, and the number stays upright in the middle.",
+"use": "Values people think of as a turn or a rough level: thermostat, volume, brightness, pan, angle.",
+"avoid": "Prices, quantities, dates and anything that needs an exact number (use a field or a stepper); several dials in a row.",
+"timing": "Follows the finger live, settles on the nearest step on release; tick kick 300ms",
+"refs": "https://www.nngroup.com/articles/sliders-knobs/ https://www.w3.org/WAI/ARIA/apg/patterns/slider/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements",
+"a11y": "role=\"slider\" with aria-valuenow and aria-valuetext (\"21 degrees\"); arrows move one step, Page Up and Page Down five, Home and End go to the ends. The minus and plus buttons do the same job without a drag. The number is always shown, so colour is never the only sign.",
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Everything is drawn from one value in set(v). MIN, MAX and SWEEP (270 degrees) set the range; the ticks are built from the same numbers. Size it with --z. Dragging adds the change in angle, so grabbing never makes the value jump. The skirt and the mark turn; the lit face and the shadow must not. navigator.vibrate has limited support, so the kick carries the feedback."
 },
 {
 "name": "Rubber band edge",
@@ -1561,6 +1652,19 @@ window.CARDS=[
 "refs": "https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme https://developer.apple.com/design/human-interface-guidelines/dark-mode",
 "a11y": "#E6E8EB is 13.46:1 on #1C1F24 and 10.05:1 on #30353D; #A0A6AE is 6.74:1 and 5.03:1. Both pass everywhere on the reel's surfaces. Apple asks for 7:1 for small text in custom colours where you can.",
 "port": "--tx #E6E8EB and --tx2 #A0A6AE as solid colours. Material writes the same idea as white at 87% and 60% opacity; solid tokens are safer because opacity changes contrast on every surface. Drop the data-demo pure-white switch."
+},
+{
+"name": "Solved text colour",
+"slug": "solved-text-colour",
+"category": "theming",
+"sources": "https://neu.beyondtheinnovation.com/theming",
+"idea": "Let CSS work out the text colour from the background, so almost any brand colour a customer picks gets readable text without a hand-made pair.",
+"use": "White-label and multi-tenant apps, invoice and email headers, tags with user-picked colours, avatars, category labels.",
+"avoid": "Text over photos or gradients; a brand with fixed, tested pairs; browsers without relative colours, unless you set a fallback first.",
+"timing": "Not an animation; the heading flips between white and black at once",
+"refs": "https://developer.mozilla.org/docs/Web/CSS/color_value/contrast-color https://developer.chrome.com/en/blog/css-relative-color-syntax/",
+"a11y": "Aim above the minimum (the demo asks for 5.5:1), because on middle tones no text colour gets far past 4.6:1 and a few land just under 4.5:1. The formula follows WCAG 2 and nothing more: check small or thin text by eye, above all black on a strong middle blue.",
+"port": "Set --bg and --want on the element; --best is black or white, --soft is the solved tint. Where support allows, contrast-color(var(--bg)) does the black or white part in one word. Write a plain colour first as a fallback. If the colour is saved on a server, work out the text colour there once and store both. Leave out the sliders and the reading."
 },
 {
 "name": "Spinner",
@@ -1901,6 +2005,19 @@ window.CARDS=[
 "timing": "Ring offset 150ms",
 "a11y": "Style :focus-visible with at least 3:1 contrast against the background and a 2px or thicker ring; never remove the outline without a replacement.",
 "port": "Port only the After state: drop the data-demo switch, the Tab button and the .demo-ring class (it only fakes keyboard focus for the gallery)."
+},
+{
+"name": "Visible soft edges",
+"slug": "visible-soft-edges",
+"category": "soft-ui",
+"sources": "https://github.com/BeyondTheInnovation/bti4-neu https://axesslab.com/neumorphism/",
+"idea": "Keep the soft shadows for feel, but draw every field and button with a thin edge people can really see, and fill the main button with the accent.",
+"use": "Every soft UI that people have to work in: forms, settings, sign-in, small business apps.",
+"avoid": "Shadow as the only border; pale grey labels to match the mood; skipping it because it looks fine on a good laptop screen.",
+"timing": "Not an animation; press 90ms down, 240ms up",
+"refs": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors https://boia.org/blog/how-soft-user-interface-designs-impact-accessibility",
+"a11y": "Field edges and focus rings 3:1 or more, text and placeholder 4.5:1 or more. W3C does not ask for a border on a button whose label already shows it is there, but an empty field has little else, so the field edge is the one that must not be skipped. Forced colours remove every box-shadow, so real borders have to take over. Raise the edge further under prefers-contrast: more.",
+"port": "Shadows follow --light, one angle set on :root for the whole page (see One-surface theme). Use a real border, not a ring made of box-shadow, so it survives forced colours. With no tokens, take --ed from One-surface theme; otherwise use the project's input-border token and check it on the soft surface. Port only the After state and leave out the blur box."
 },
 {
 "name": "Von Restorff effect",

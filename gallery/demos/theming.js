@@ -106,3 +106,38 @@ ui('desaturate-brand-dark', {
       out.textContent=`${hex(c)}: link on card ${link.toFixed(1)}:1 ${link>=4.5?'(passes)':'(fails 4.5:1)'}, button label ${Math.max(onW,onDark).toFixed(1)}:1`+(r.value>=70?'. Vivid enough to vibrate on dark.':'')};
     r.oninput=set;set()},
 });
+
+/* From neu's "text colour is solved against the surface" (neu.beyondtheinnovation.com); own formula and demo. */
+ui('solved-text-colour', {
+  h: `<div class="cmp" role="group" aria-label="Compare" data-demo><button type="button" class="cmp-b" aria-pressed="false">Before</button><button type="button" class="cmp-b" aria-pressed="true">After</button></div>
+<div class="st"><div class="st-card"><p class="st-n">Northwind Traders</p><p class="st-p">Your order leaves today.</p><span class="st-r" aria-live="off"></span></div>
+<div class="st-c" data-demo><label>Colour<input type="range" class="st-h" min="0" max="360" value="265"></label><label>Lightness<input type="range" class="st-l" min="12" max="96" value="48"></label></div></div>`,
+  c: `.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.cmp-b{border:0;background:none;padding:3px 10px;border-radius:999px;font-size:11px;color:var(--mute)}.cmp-b[aria-pressed=true]{background:var(--a);color:#fff}
+.st{display:grid;gap:14px;width:min(290px,90%);padding-top:32px}
+/* --bg is the only input. Heading: black or white, whichever reads better. Body: solved to --want:1. */
+.st-card{--bg:oklch(.48 .14 265);--want:5.5;position:relative;padding:15px 18px 14px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16);
+--dark:clamp(0,(y - .1791)*10000,1);
+--Y:clamp(0,var(--dark)*((y + .05)/var(--want) - .05) + (1 - var(--dark))*((y + .05)*var(--want) - .05),1);
+--best:color(from var(--bg) xyz-d65 calc((1 - (var(--dark)))*.9505) calc(1 - (var(--dark))) calc((1 - (var(--dark)))*1.089));
+--tint:(1.3*(var(--Y))*(1 - (var(--Y))));
+--soft:color(from var(--bg) xyz-d65 calc((var(--Y))*((1 - var(--tint))*.9505 + var(--tint)*x/max(y,.001))) calc(var(--Y)) calc((var(--Y))*((1 - var(--tint))*1.089 + var(--tint)*z/max(y,.001))))}
+.st-n{font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--best)}
+.st-p{margin-top:3px;font-size:14px;line-height:1.4;color:var(--soft)}
+.st-r{display:inline-block;margin-top:9px;padding:2px 9px;border-radius:99px;border:1px solid var(--soft);font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.before .st-n,.before .st-p,.before .st-r{color:#fff;border-color:#fff}
+.st-c{display:grid;gap:7px;font-size:12px;color:var(--ink)}
+.st-c label{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px}
+.st-c input{width:100%;height:20px;accent-color:#a89fff}`,
+  j: ({ s, $, $$ }) => {
+    const card = $('.st-card'), h = $('.st-h'), l = $('.st-l'), out = $('.st-r');
+    /* demo only: the sliders, and a live reading of the real pixels */
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+    const g = cv.getContext && cv.getContext('2d', { willReadFrequently: true });
+    const lum = (c) => { g.fillStyle = '#000'; g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0); };
+    const read = () => { if (!g) return; const a = lum(getComputedStyle(card).backgroundColor), b = lum(getComputedStyle($('.st-p')).color), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); out.textContent = `Contrast ${r.toFixed(1)}:1, ${r >= 4.5 ? 'passes' : 'fails'}`; };
+    const set = () => { const L = l.value / 100; card.style.setProperty('--bg', `oklch(${L} ${(0.15 * Math.min(1, (1 - L) / 0.3, L / 0.35)).toFixed(3)} ${h.value})`); read(); };
+    h.oninput = l.oninput = set; set();
+    const c = $$('.cmp-b');
+    c.forEach((b, i) => (b.onclick = () => { s.classList.toggle('before', i === 0); c.forEach((x) => x.setAttribute('aria-pressed', x === b)); read(); }));
+  },
+});

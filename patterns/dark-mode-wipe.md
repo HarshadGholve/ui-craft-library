@@ -13,4 +13,4 @@ port: The two .o and .n layers only stand in for a page. In an app, call documen
 
 Code: `skills/ui-craft/code/dark-mode-wipe.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/signature.js`, block `ui('dark-mode-wipe', ...)`
-Related: [Dark theme from tokens](dark-theme-tokens.md) for the colours the switch turns on.
+Related: [Eclipse toggle](eclipse-toggle.md) for a switch worth starting the wipe from. [Dark theme from tokens](dark-theme-tokens.md) for the colours the switch turns on.
