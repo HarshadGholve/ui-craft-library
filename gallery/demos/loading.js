@@ -149,3 +149,21 @@ sharing=performance.now();if(!job)upload();if(job.ready){finish();return}go.text
 const reset=()=>{clear();$('.ta').value='';st.textContent='Add a photo to start.';done.hidden=true;card.hidden=false};
 $('.new').onclick=()=>{reset();pick.focus()};
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});
+
+/* The late block gets its place on the first paint, so the button under it never moves. */
+ui('reserve-space',{h:`${LD_CMP}<div class="w"><div class="ph"><p class="h">Checkout</p><div class="row"><span>2 items</span><b>₹1,180</b></div><div class="slot"><p class="dflt">Free delivery over ₹499</p><button type="button" class="offer" hidden><b>10% off</b> with a new card</button></div><button type="button" class="buy">Pay ₹1,180</button><p class="res" role="status"></p></div><div class="ctl" data-demo><button type="button" class="again">Load the page</button><p class="sc"><b>0.00</b><span>layout shift</span></p></div></div>`,
+c:`${LD_CSS}[hidden]{display:none!important}.w{width:min(264px,88%);display:grid;gap:12px;margin-top:22px}.ph{height:232px;display:flex;flex-direction:column;gap:10px;padding:15px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}.h{font-size:16px;font-weight:700}.row{display:flex;justify-content:space-between;font-size:13px}
+.slot{flex:none;min-height:62px;display:grid;border-radius:13px;background:#0e1330}.slot>*{grid-area:1/1}.dflt{align-self:center;padding:0 13px;font-size:12.5px;color:var(--mute)}.offer{height:62px;padding:0 13px;border:0;border-radius:13px;background:#ffd166;color:#2b1d00;text-align:left;font-size:13px}.offer.go{animation:rs-in .3s ease-out}@keyframes rs-in{from{opacity:0}}.offer:not([hidden])+*,.slot:has(.offer:not([hidden])) .dflt{visibility:hidden}
+.buy{flex:none;height:48px;border:0;border-radius:13px;background:var(--a);color:var(--on-a);font-size:14.5px;font-weight:650}.res{min-height:17px;font-size:12px;color:var(--mute);text-align:center}.res.bad{color:#ff9d9d}.res.ok{color:var(--ok)}
+.before .slot{min-height:0;background:none}.before .dflt{display:none}.before .offer.go{animation:none}
+.ctl{display:flex;align-items:center;justify-content:space-between}.again{font-size:12.5px}.sc{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--mute)}.sc b{font-size:20px;color:var(--ok);font-variant-numeric:tabular-nums}.sc.bad b{color:#ff9d9d}`,
+j:({s,$,$$})=>{const offer=$('.offer'),buy=$('.buy'),ph=$('.ph'),res=$('.res'),sc=$('.sc');let tm;
+const say=(t,c='')=>{res.textContent=t;res.className='res '+c};
+/* Layout shift score = share of the screen that was disturbed x how far it moved. Browsers report it as CLS; 0.1 or less is good. */
+const score=(top,now)=>{const H=ph.clientHeight,d=Math.abs(now-top);return d?Math.min(1,(buy.offsetHeight+d)/H)*(buy.offsetWidth/ph.clientWidth)*(d/H):0};
+const load=()=>{clearTimeout(tm);offer.hidden=true;offer.classList.remove('go');sc.classList.remove('bad');$('.sc b').textContent='0.00';say('Go for Pay straight away.');
+/* Demo only: the offer arrives late, just as the thumb comes down. */
+tm=setTimeout(()=>{const top=buy.offsetTop;offer.hidden=false;offer.classList.add('go');const v=score(top,buy.offsetTop);$('.sc b').textContent=v.toFixed(2);sc.classList.toggle('bad',v>.1);say(v?'Pay jumped. You hit the offer.':'The offer came. Pay stayed put.',v?'bad':'ok')},1100)};
+$('.again').onclick=load;buy.onclick=()=>say('Paid ₹1,180.','ok');offer.onclick=()=>say(s.classList.contains('before')?'You opened the offer. You wanted Pay.':'Offer opened.',s.classList.contains('before')?'bad':'');
+const reset=()=>{clearTimeout(tm);offer.hidden=true;offer.classList.remove('go');sc.classList.remove('bad');$('.sc b').textContent='0.00';say('')};
+$$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});

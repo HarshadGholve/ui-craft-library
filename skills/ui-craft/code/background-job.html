@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Leave it running</title>
+    <!--
+  Leave it running (production) from ui-craft-library.
+  Idea: A long job moves into a small tray with its own progress, and the person gets the screen back at once.
+  Use: Exports, reports, imports, video or photo processing, bulk messages: anything over about ten seconds.
+  Avoid: Work that ends in a second or two (keep it on the button), and work people must watch because they have to react.
+  Timing: Tray rises 20px over 300ms; the ring follows real progress; the result stays until it is opened
+  Accessibility: Start and finish are announced in role=status, not every percent. Cancel and Open have full names ("Cancel the March report"). The start button stays focusable with aria-disabled and says where the job went.
+  Porting: Answer the request at once with 202 and an address for the job; a queue does the work; the tray asks that address for status, or gets a push. Keep the tray in the app shell, so it survives moving between pages, and read running jobs back after a reload. Drop the clock.
+  How to reuse: everything is scoped under the class uc-background-job, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply https://www.nngroup.com/articles/progress-indicators/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-background-job {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-background-job .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-background-job {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-background-job * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-background-job {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-background-job button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-background-job button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-background-job button:focus-visible,
+      .uc-background-job [tabindex]:focus-visible,
+      .uc-background-job[tabindex]:focus-visible,
+      .uc-background-job input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-background-job input,
+      .uc-background-job textarea,
+      .uc-background-job select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-background-job svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-background-job small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-background-job *,
+        .uc-background-job *:before,
+        .uc-background-job *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-background-job .cmp,
+      .uc-background-job.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-background-job .cmp-b,
+      .uc-background-job.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-background-job .cmp-b[aria-pressed="true"],
+      .uc-background-job.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-background-job .sr,
+      .uc-background-job.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-background-job [hidden],
+      .uc-background-job[hidden] {
+        display: none !important;
+      }
+      .uc-background-job .seg,
+      .uc-background-job.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-background-job .sb,
+      .uc-background-job.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-background-job .sb[aria-pressed="true"],
+      .uc-background-job.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-background-job .app,
+      .uc-background-job.app {
+        position: relative;
+        width: min(280px, 90%);
+        height: 262px;
+        margin-top: 22px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .uc-background-job .nv,
+      .uc-background-job.nv {
+        display: flex;
+        gap: 4px;
+        padding: 8px 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .uc-background-job .tb,
+      .uc-background-job.tb {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        padding: 9px 12px;
+        font-size: 13px;
+        color: var(--mute);
+        box-shadow: inset 0 -2px 0 transparent;
+      }
+      .uc-background-job .tb[aria-current],
+      .uc-background-job.tb[aria-current] {
+        color: var(--ink);
+        font-weight: 650;
+        box-shadow: inset 0 -2px 0 var(--a-ink);
+      }
+      .uc-background-job .pg,
+      .uc-background-job.pg {
+        display: grid;
+        gap: 9px;
+        justify-items: start;
+        padding: 16px;
+        font-size: 13px;
+      }
+      .uc-background-job .h,
+      .uc-background-job.h {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .uc-background-job .d,
+      .uc-background-job.d,
+      .uc-background-job .nt,
+      .uc-background-job.nt {
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      .uc-background-job .nt,
+      .uc-background-job.nt {
+        min-height: 16px;
+      }
+      .uc-background-job .mk,
+      .uc-background-job.mk {
+        min-height: 44px;
+        font-weight: 600;
+      }
+      .uc-background-job .mk[aria-disabled="true"],
+      .uc-background-job.mk[aria-disabled="true"] {
+        background: var(--line);
+        color: var(--ink);
+      }
+      .uc-background-job .pg label,
+      .uc-background-job.pg label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 28px;
+        cursor: pointer;
+      }
+      .uc-background-job .pg input,
+      .uc-background-job.pg input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--a-ink);
+      }
+      .uc-background-job .pg label:has(:checked),
+      .uc-background-job.pg label:has(:checked) {
+        color: var(--mute);
+        text-decoration: line-through;
+      }
+      .uc-background-job .tray,
+      .uc-background-job.tray {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 52px;
+        padding: 0 8px 0 12px;
+        border-radius: 15px;
+        background: #0e1330;
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 26px #0008;
+        animation: uc-background-job-bj-in 0.3s cubic-bezier(0.2, 1.1, 0.4, 1);
+      }
+      @keyframes uc-background-job-bj-in {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+      .uc-background-job .rg,
+      .uc-background-job.rg {
+        width: 28px;
+        flex: none;
+        stroke-width: 3;
+      }
+      .uc-background-job .rg circle,
+      .uc-background-job.rg circle {
+        stroke: var(--line);
+      }
+      .uc-background-job .rg .f,
+      .uc-background-job.rg .f {
+        stroke: var(--a-ink);
+        stroke-dasharray: 100;
+        stroke-dashoffset: var(--o, 100);
+        transform: rotate(-90deg);
+        transform-origin: center;
+      }
+      .uc-background-job .rg .ck,
+      .uc-background-job.rg .ck {
+        stroke: var(--ok);
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .uc-background-job .ready .rg .f,
+      .uc-background-job.ready .rg .f {
+        stroke: var(--ok);
+      }
+      .uc-background-job .ready .rg .ck,
+      .uc-background-job.ready .rg .ck {
+        opacity: 1;
+      }
+      .uc-background-job .jl,
+      .uc-background-job.jl {
+        flex: 1;
+        font-size: 12.5px;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-background-job .ac,
+      .uc-background-job.ac {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 0;
+        background: none;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--a-ink);
+      }
+      .uc-background-job .block,
+      .uc-background-job.block {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        padding: 24px;
+        background: #0a0d1fec;
+        text-align: center;
+        font-size: 13px;
+      }
+      .uc-background-job .sp,
+      .uc-background-job.sp {
+        width: 34px;
+        stroke-width: 3;
+      }
+      .uc-background-job .sp circle,
+      .uc-background-job.sp circle {
+        stroke: var(--line);
+      }
+      .uc-background-job .sp path,
+      .uc-background-job.sp path {
+        stroke: var(--ink);
+        transform-origin: center;
+        animation: uc-background-job-bj-r 0.9s linear infinite;
+      }
+      @keyframes uc-background-job-bj-r {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-background-job-bj-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-background-job-bj-r {
+          from {
+            transform: rotate(1turn);
+            opacity: 0;
+          }
+          to {
+            transform: rotate(1turn);
+          }
+        }
+        .uc-background-job .tray,
+        .uc-background-job.tray,
+        .uc-background-job .sp path,
+        .uc-background-job.sp path {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-background-job">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="app">
+        <nav class="nv" aria-label="Sections">
+          <button type="button" class="tb" data-p="reports" aria-current="page">Reports</button
+          ><button type="button" class="tb" data-p="calls">Calls</button>
+        </nav>
+        <div class="pg" data-p="reports">
+          <p class="h">March report</p>
+          <p class="d">12,400 rows. Takes a while.</p>
+          <button type="button" class="p mk">Make the report</button>
+          <p class="nt"></p>
+        </div>
+        <div class="pg" data-p="calls" hidden>
+          <p class="h">Calls to make</p>
+          <label><input type="checkbox" /> Meera, about the quote</label
+          ><label><input type="checkbox" /> Anil, about delivery</label
+          ><label><input type="checkbox" /> Lakeside School</label>
+        </div>
+        <div class="tray" hidden>
+          <svg class="rg" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11" />
+            <circle class="f" cx="14" cy="14" r="11" pathLength="100" />
+            <path class="ck" d="M9 14.5l3.4 3.4L19 11" />
+          </svg>
+          <p class="jl"></p>
+          <button type="button" class="ac"></button>
+        </div>
+        <div class="block" hidden>
+          <svg class="sp" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11" />
+            <path d="M14 3a11 11 0 0 1 11 11" />
+          </svg>
+          <p>Please wait. Do not close this page.</p>
+        </div>
+        <p class="sr" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-background-job");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const FULL = 6500,
+            mk = $(".mk"),
+            tray = $(".tray"),
+            jl = $(".jl"),
+            ac = $(".ac"),
+            nt = $(".nt");
+          let job = null,
+            ready = false,
+            raf = 0;
+          const before = () => s.classList.contains("before"),
+            say = (t) => ($(".sr[role=status]").textContent = t);
+          const go = (p) => {
+            $$(".pg").forEach((x) => (x.hidden = x.dataset.p !== p));
+            $$(".tb").forEach((x) =>
+              x.dataset.p === p
+                ? x.setAttribute("aria-current", "page")
+                : x.removeAttribute("aria-current"),
+            );
+          };
+          $$(".tb").forEach((b) => (b.onclick = () => go(b.dataset.p)));
+          /* Demo only: progress comes from a clock. Yours comes from the job's own status address, or a push from the server. */
+          const start = () => {
+            const mine = (job = {}),
+              t0 = performance.now();
+            ready = false;
+            const tick = () => {
+              if (job !== mine) return;
+              const p = Math.min(1, (performance.now() - t0) / FULL);
+              tray.style.setProperty("--o", 100 - p * 100);
+              jl.textContent = "March report, " + Math.round(p * 100) + "%";
+              if (p < 1) {
+                raf = requestAnimationFrame(tick);
+                return;
+              }
+              finish();
+            };
+            tick();
+          };
+          const idle = () => {
+            mk.removeAttribute("aria-disabled");
+            mk.textContent = "Make the report";
+          };
+          const finish = () => {
+            job = null;
+            ready = true;
+            $(".block").hidden = true;
+            idle();
+            if (before()) {
+              nt.textContent = "Report ready.";
+              return;
+            }
+            tray.classList.add("ready");
+            jl.textContent = "March report is ready";
+            ac.textContent = "Open";
+            ac.setAttribute("aria-label", "Open the March report");
+            nt.textContent = "";
+            say("March report is ready");
+          };
+          mk.onclick = () => {
+            if (job) {
+              nt.textContent = "Already on it. See the tray below.";
+              return;
+            }
+            nt.textContent = "";
+            if (before()) {
+              $(".block").hidden = false;
+              start();
+              return;
+            }
+            tray.hidden = false;
+            tray.classList.remove("ready");
+            ac.textContent = "Cancel";
+            ac.setAttribute("aria-label", "Cancel the March report");
+            mk.setAttribute("aria-disabled", "true");
+            mk.textContent = "Started";
+            nt.textContent = "You can leave this page.";
+            say("Report started. You can leave this page.");
+            start();
+          };
+          ac.onclick = () => {
+            if (ready) {
+              tray.hidden = true;
+              go("reports");
+              nt.textContent = "Opened. 12,400 rows, all there.";
+            } else {
+              job = null;
+              cancelAnimationFrame(raf);
+              tray.hidden = true;
+              idle();
+              nt.textContent = "Cancelled.";
+              say("Report cancelled");
+            }
+            mk.focus({ preventScroll: true });
+          };
+          const reset = () => {
+            job = null;
+            ready = false;
+            cancelAnimationFrame(raf);
+            tray.hidden = true;
+            $(".block").hidden = true;
+            idle();
+            nt.textContent = "";
+            say("");
+            go("reports");
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

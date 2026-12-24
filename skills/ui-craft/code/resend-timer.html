@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resend code timer</title>
+    <!--
+  Resend code timer (production) from ui-craft-library.
+  Idea: The Send again button counts down the time until it works, the wait gets longer each time, and the last step offers another way in.
+  Use: One-time codes by text or e-mail, password reset mails, invitations: anything that costs money or can be abused when repeated.
+  Avoid: A limit only in the browser (a reload would clear it), and a limit nobody is told about until they hit it.
+  Timing: 8s, 16s, 32s in the demo; use 30s and up in real life; the ring follows the clock
+  Accessibility: The countdown is the button text and is not announced every second; one role=status message says when a new code can be sent. The button stays focusable with aria-disabled. The field has a label, a number keyboard and autocomplete="one-time-code".
+  Porting: The server decides: it answers 429 with Retry-After, and the button counts down to that moment. Store the end time, not the seconds left, so a phone that slept shows the right number. Count per account or phone number and also per IP address. Drop the demo waits.
+  How to reuse: everything is scoped under the class uc-resend-timer, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429 https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-resend-timer {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-resend-timer .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-resend-timer {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-resend-timer * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-resend-timer {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-resend-timer button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-resend-timer button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-resend-timer button:focus-visible,
+      .uc-resend-timer [tabindex]:focus-visible,
+      .uc-resend-timer[tabindex]:focus-visible,
+      .uc-resend-timer input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-resend-timer input,
+      .uc-resend-timer textarea,
+      .uc-resend-timer select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-resend-timer svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-resend-timer small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-resend-timer *,
+        .uc-resend-timer *:before,
+        .uc-resend-timer *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-resend-timer .cmp,
+      .uc-resend-timer.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-resend-timer .cmp-b,
+      .uc-resend-timer.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-resend-timer .cmp-b[aria-pressed="true"],
+      .uc-resend-timer.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-resend-timer .sr,
+      .uc-resend-timer.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-resend-timer [hidden],
+      .uc-resend-timer[hidden] {
+        display: none !important;
+      }
+      .uc-resend-timer .seg,
+      .uc-resend-timer.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-resend-timer .sb,
+      .uc-resend-timer.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-resend-timer .sb[aria-pressed="true"],
+      .uc-resend-timer.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-resend-timer .cd,
+      .uc-resend-timer.cd {
+        width: min(270px, 90%);
+        display: grid;
+        justify-items: center;
+        gap: 9px;
+        margin-top: 20px;
+        padding: 20px 18px 16px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-resend-timer .h,
+      .uc-resend-timer.h {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .uc-resend-timer .d,
+      .uc-resend-timer.d {
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      .uc-resend-timer .c,
+      .uc-resend-timer.c {
+        width: 196px;
+        height: 52px;
+        margin: 5px 0 3px;
+        border: 1px solid var(--mute);
+        border-radius: 14px;
+        background: #0e1330;
+        text-align: center;
+        font:
+          600 24px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        letter-spacing: 0.28em;
+        text-indent: 0.28em;
+      }
+      .uc-resend-timer .c::placeholder,
+      .uc-resend-timer.c::placeholder {
+        color: var(--mute);
+      }
+      .uc-resend-timer .c.ok,
+      .uc-resend-timer.c.ok {
+        border-color: var(--ok);
+      }
+      .uc-resend-timer .rs,
+      .uc-resend-timer.rs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 196px;
+        min-height: 44px;
+        font-size: 13.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--a-ink);
+        background: none;
+      }
+      .uc-resend-timer .rs[aria-disabled="true"],
+      .uc-resend-timer.rs[aria-disabled="true"] {
+        color: var(--mute);
+        cursor: default;
+      }
+      .uc-resend-timer .rg,
+      .uc-resend-timer.rg {
+        width: 18px;
+        stroke-width: 3;
+        display: none;
+      }
+      .uc-resend-timer .rg circle,
+      .uc-resend-timer.rg circle {
+        stroke: var(--line);
+      }
+      .uc-resend-timer .rg .f,
+      .uc-resend-timer.rg .f {
+        stroke: var(--a-ink);
+        stroke-dasharray: 100;
+        stroke-dashoffset: var(--o, 0);
+        transform: rotate(-90deg);
+        transform-origin: center;
+      }
+      .uc-resend-timer .on .rg,
+      .uc-resend-timer.on .rg {
+        display: block;
+      }
+      .uc-resend-timer .n,
+      .uc-resend-timer.n {
+        min-height: 34px;
+        max-width: 220px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--mute);
+        text-align: center;
+      }
+      .uc-resend-timer .n.bad,
+      .uc-resend-timer.n.bad {
+        color: #ff9d9d;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-resend-timer">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="cd" novalidate>
+        <p class="h">Enter the code</p>
+        <p class="d">Texted to the number ending 21</p>
+        <label class="sr" for="rt-c">6-digit code</label
+        ><input
+          id="rt-c"
+          class="c"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="······"
+        /><button type="button" class="rs">
+          <svg class="rg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle class="f" cx="12" cy="12" r="9" pathLength="100" /></svg
+          ><span class="l"></span>
+        </button>
+        <p class="n" role="status"></p>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-resend-timer");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const WAITS = [8, 16, 32],
+            rs = $(".rs"),
+            l = $(".l"),
+            n = $(".n"),
+            c = $(".c");
+          let sent = 1,
+            until = 0,
+            len = 0,
+            tm = 0;
+          const before = () => s.classList.contains("before"),
+            say = (t, bad) => {
+              n.textContent = t;
+              n.classList.toggle("bad", !!bad);
+            };
+          /* Count down to a moment in time, not by subtracting one: a phone that slept still shows the right number.
+   Real code takes the wait from the server's answer (429 with Retry-After). */
+          const tick = () => {
+            const left = Math.ceil((until - Date.now()) / 1000);
+            if (left <= 0) {
+              clearInterval(tm);
+              rs.classList.remove("on");
+              rs.removeAttribute("aria-disabled");
+              l.textContent = "Send a new code";
+              say("No text yet? You can ask again now.");
+              return;
+            }
+            l.textContent = `Send again in 0:${String(left).padStart(2, "0")}`;
+            rs.style.setProperty("--o", 100 - ((until - Date.now()) / len) * 100);
+          };
+          const wait = () => {
+            len = WAITS[sent - 1] * 1000;
+            until = Date.now() + len;
+            rs.classList.add("on");
+            rs.setAttribute("aria-disabled", "true");
+            clearInterval(tm);
+            tm = setInterval(tick, 250);
+            tick();
+          };
+          rs.onclick = () => {
+            if (before()) {
+              sent++;
+              say(`${sent} texts sent. Only the last code works.`, sent > 2);
+              return;
+            }
+            if (rs.getAttribute("aria-disabled") === "true") {
+              if (sent <= WAITS.length) say("It is on its way. Texts can take a few seconds.");
+              return;
+            }
+            sent++;
+            c.value = "";
+            c.classList.remove("ok");
+            say("New code sent. The old one no longer works.");
+            if (sent > WAITS.length) {
+              rs.setAttribute("aria-disabled", "true");
+              l.textContent = "No more codes for now";
+              say("That was the last one. Try again in 10 minutes, or call us.");
+              return;
+            }
+            wait();
+          };
+          c.oninput = () => {
+            c.value = c.value.replace(/\D/g, "");
+            const ok = c.value.length === 6;
+            c.classList.toggle("ok", ok);
+            if (ok) {
+              clearInterval(tm);
+              say("Thanks, checking it.");
+            }
+          };
+          $(".cd").onsubmit = (e) => e.preventDefault();
+          const reset = () => {
+            clearInterval(tm);
+            sent = 1;
+            c.value = "";
+            c.classList.remove("ok");
+            rs.classList.remove("on");
+            rs.removeAttribute("aria-disabled");
+            if (before()) {
+              l.textContent = "Resend code";
+              say("Tap it a few times.");
+            } else {
+              say("");
+              wait();
+            }
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

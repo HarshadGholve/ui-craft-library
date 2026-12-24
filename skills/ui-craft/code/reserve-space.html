@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Save its seat</title>
+    <!--
+  Save its seat (loading) from ui-craft-library.
+  Idea: A block that arrives late gets its space on the first paint, with something useful in it, so the button below never moves under the thumb.
+  Use: Offers, banners, ads, maps, embeds, consent notes, prices that load after the page.
+  Avoid: Reserving a large empty hole for something that rarely comes: put it lower on the page or lay it over the content instead.
+  Timing: Late content fades in over 300ms; nothing else moves, ever
+  Accessibility: A button that jumps is hardest on people who move or read slowly, so this is an accessibility fix too. Do not move focus when the late block arrives. Announce it only if it matters.
+  Porting: min-height on the slot (or aspect-ratio, or width and height on images) and a sensible default inside it. If nothing arrives, keep the default: taking the space away shifts the page just as much. Drop the score and the Load button.
+  How to reuse: everything is scoped under the class uc-reserve-space, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://web.dev/articles/optimize-cls https://web.dev/articles/browser-level-image-lazy-loading
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-reserve-space {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-reserve-space .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-reserve-space {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-reserve-space * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-reserve-space {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-reserve-space button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-reserve-space button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-reserve-space button:focus-visible,
+      .uc-reserve-space [tabindex]:focus-visible,
+      .uc-reserve-space[tabindex]:focus-visible,
+      .uc-reserve-space input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-reserve-space input,
+      .uc-reserve-space textarea,
+      .uc-reserve-space select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-reserve-space svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-reserve-space small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-reserve-space *,
+        .uc-reserve-space *:before,
+        .uc-reserve-space *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-reserve-space .cmp,
+      .uc-reserve-space.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-reserve-space .cmp-b,
+      .uc-reserve-space.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-reserve-space .cmp-b[aria-pressed="true"],
+      .uc-reserve-space.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-reserve-space [hidden],
+      .uc-reserve-space[hidden] {
+        display: none !important;
+      }
+      .uc-reserve-space .w,
+      .uc-reserve-space.w {
+        width: min(264px, 88%);
+        display: grid;
+        gap: 12px;
+        margin-top: 22px;
+      }
+      .uc-reserve-space .ph,
+      .uc-reserve-space.ph {
+        height: 232px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .uc-reserve-space .h,
+      .uc-reserve-space.h {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .uc-reserve-space .row,
+      .uc-reserve-space.row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+      }
+      .uc-reserve-space .slot,
+      .uc-reserve-space.slot {
+        flex: none;
+        min-height: 62px;
+        display: grid;
+        border-radius: 13px;
+        background: #0e1330;
+      }
+      .uc-reserve-space .slot > *,
+      .uc-reserve-space.slot > * {
+        grid-area: 1/1;
+      }
+      .uc-reserve-space .dflt,
+      .uc-reserve-space.dflt {
+        align-self: center;
+        padding: 0 13px;
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      .uc-reserve-space .offer,
+      .uc-reserve-space.offer {
+        height: 62px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 13px;
+        background: #ffd166;
+        color: #2b1d00;
+        text-align: left;
+        font-size: 13px;
+      }
+      .uc-reserve-space .offer.go,
+      .uc-reserve-space.offer.go {
+        animation: uc-reserve-space-rs-in 0.3s ease-out;
+      }
+      @keyframes uc-reserve-space-rs-in {
+        from {
+          opacity: 0;
+        }
+      }
+      .uc-reserve-space .offer:not([hidden]) + *,
+      .uc-reserve-space.offer:not([hidden]) + *,
+      .uc-reserve-space .slot:has(.offer:not([hidden])) .dflt,
+      .uc-reserve-space.slot:has(.offer:not([hidden])) .dflt {
+        visibility: hidden;
+      }
+      .uc-reserve-space .buy,
+      .uc-reserve-space.buy {
+        flex: none;
+        height: 48px;
+        border: 0;
+        border-radius: 13px;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 14.5px;
+        font-weight: 650;
+      }
+      .uc-reserve-space .res,
+      .uc-reserve-space.res {
+        min-height: 17px;
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+      }
+      .uc-reserve-space .res.bad,
+      .uc-reserve-space.res.bad {
+        color: #ff9d9d;
+      }
+      .uc-reserve-space .res.ok,
+      .uc-reserve-space.res.ok {
+        color: var(--ok);
+      }
+      .uc-reserve-space .before .slot,
+      .uc-reserve-space.before .slot {
+        min-height: 0;
+        background: none;
+      }
+      .uc-reserve-space .before .dflt,
+      .uc-reserve-space.before .dflt {
+        display: none;
+      }
+      .uc-reserve-space .before .offer.go,
+      .uc-reserve-space.before .offer.go {
+        animation: none;
+      }
+      .uc-reserve-space .ctl,
+      .uc-reserve-space.ctl {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .uc-reserve-space .again,
+      .uc-reserve-space.again {
+        font-size: 12.5px;
+      }
+      .uc-reserve-space .sc,
+      .uc-reserve-space.sc {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-reserve-space .sc b,
+      .uc-reserve-space.sc b {
+        font-size: 20px;
+        color: var(--ok);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-reserve-space .sc.bad b,
+      .uc-reserve-space.sc.bad b {
+        color: #ff9d9d;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-reserve-space-rs-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-reserve-space .offer.go,
+        .uc-reserve-space.offer.go {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-reserve-space">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <div class="ph">
+          <p class="h">Checkout</p>
+          <div class="row"><span>2 items</span><b>₹1,180</b></div>
+          <div class="slot">
+            <p class="dflt">Free delivery over ₹499</p>
+            <button type="button" class="offer" hidden><b>10% off</b> with a new card</button>
+          </div>
+          <button type="button" class="buy">Pay ₹1,180</button>
+          <p class="res" role="status"></p>
+        </div>
+        <div class="ctl" data-demo>
+          <button type="button" class="again">Load the page</button>
+          <p class="sc"><b>0.00</b><span>layout shift</span></p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-reserve-space");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const offer = $(".offer"),
+            buy = $(".buy"),
+            ph = $(".ph"),
+            res = $(".res"),
+            sc = $(".sc");
+          let tm;
+          const say = (t, c = "") => {
+            res.textContent = t;
+            res.className = "res " + c;
+          };
+          /* Layout shift score = share of the screen that was disturbed x how far it moved. Browsers report it as CLS; 0.1 or less is good. */
+          const score = (top, now) => {
+            const H = ph.clientHeight,
+              d = Math.abs(now - top);
+            return d
+              ? Math.min(1, (buy.offsetHeight + d) / H) *
+                  (buy.offsetWidth / ph.clientWidth) *
+                  (d / H)
+              : 0;
+          };
+          const load = () => {
+            clearTimeout(tm);
+            offer.hidden = true;
+            offer.classList.remove("go");
+            sc.classList.remove("bad");
+            $(".sc b").textContent = "0.00";
+            say("Go for Pay straight away.");
+            /* Demo only: the offer arrives late, just as the thumb comes down. */
+            tm = setTimeout(() => {
+              const top = buy.offsetTop;
+              offer.hidden = false;
+              offer.classList.add("go");
+              const v = score(top, buy.offsetTop);
+              $(".sc b").textContent = v.toFixed(2);
+              sc.classList.toggle("bad", v > 0.1);
+              say(
+                v ? "Pay jumped. You hit the offer." : "The offer came. Pay stayed put.",
+                v ? "bad" : "ok",
+              );
+            }, 1100);
+          };
+          $(".again").onclick = load;
+          buy.onclick = () => say("Paid ₹1,180.", "ok");
+          offer.onclick = () =>
+            say(
+              s.classList.contains("before")
+                ? "You opened the offer. You wanted Pay."
+                : "Offer opened.",
+              s.classList.contains("before") ? "bad" : "",
+            );
+          const reset = () => {
+            clearTimeout(tm);
+            offer.hidden = true;
+            offer.classList.remove("go");
+            sc.classList.remove("bad");
+            $(".sc b").textContent = "0.00";
+            say("");
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

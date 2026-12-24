@@ -34,4 +34,4 @@ Gallery demo: `gallery/demos/business.js`, block `ui('offline-queue', ...)`. Add
 - web.dev, Offline UX design guidelines: https://web.dev/articles/offline-ux-design-guidelines
 - W3C, Understanding SC 1.4.1 Use of Color: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
 
-Related: [Like now, sync later](optimistic-like.md) for one-tap actions, [Open on the last screen](last-screen-first.md) for reading without signal, [Autosave status](autosave-status.md), [Upload](upload.md), [Checkmark draw](checkmark-draw.md).
+Related: [Like now, sync later](optimistic-like.md) for one-tap actions, [Open on the last screen](last-screen-first.md) for reading without signal, [Autosave status](autosave-status.md), [Upload](upload.md), [Checkmark draw](checkmark-draw.md). [Time limit, then a way on](timeout-retry.md) when there is signal but no answer.

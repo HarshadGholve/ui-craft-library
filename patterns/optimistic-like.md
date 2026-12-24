@@ -2,7 +2,7 @@
 name: Like now, sync later
 slug: optimistic-like
 category: loading
-sources: https://www.instagram.com/reel/DhTSRhduoeX/
+sources: https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/
 idea: The heart fills on the tap and the request goes out behind it; without signal the like is kept on the phone and sent later, and if the server refuses, the heart goes back and says why.
 use: Small, safe, reversible actions that nearly always succeed: like, save, follow, mark as read, reorder, tick a task.
 avoid: Payments, bookings, sending to other people, deleting for good, and anything the server often refuses. There, show progress and wait for the real answer.
@@ -14,7 +14,7 @@ port: Keep two values: want, which the screen shows, and known, which the server
 
 Code: `skills/ui-craft/code/optimistic-like.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/loading.js`, block `ui('optimistic-like', ...)`. Tap the heart, then tap it on No signal and go back Online. Server says no shows the way back.
-Related: [Doherty threshold](doherty-threshold.md) for why speed matters here, [Offline queue](offline-queue.md) for forms and longer entries, [Like burst](like-burst.md) and [Liquid fill like](liquid-like.md) for the look of the heart, [Undo, don't confirm](undo-not-confirm.md).
+Related: [Doherty threshold](doherty-threshold.md) for why speed matters here, [Offline queue](offline-queue.md) for forms and longer entries, [Like burst](like-burst.md) and [Liquid fill like](liquid-like.md) for the look of the heart, [Undo, don't confirm](undo-not-confirm.md). [Pay once](pay-once.md) is the opposite case: money waits for the real answer.
 
 ## Why it works
 

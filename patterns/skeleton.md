@@ -2,7 +2,7 @@
 name: Skeleton loader
 slug: skeleton
 category: loading
-sources: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/
+sources: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/
 idea: Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.
 use: The first load of a whole screen or list with a known layout, when nothing is there to show yet.
 avoid: Responses under a second, a photo whose text is already there (use Tiny photo preview), people coming back to a screen they have seen (use Open on the last screen), and uploads (use a progress bar).
@@ -20,7 +20,12 @@ Related: [Text before assets](text-before-assets.md) when the text is ready befo
 
 The "Make app fast" reel says to stop using skeletons. It is right about photos and return visits, where you have something better to show. NN/g still finds skeletons useful for full-page loads under about 10 seconds, and advises no indicator at all under one second.
 
+## Reserve the real size
+
+A skeleton only helps if the content lands exactly on it. Give each shape the height of the thing it stands for, or the page jumps at the handover. [Save its seat](reserve-space.md) shows what that jump costs.
+
 ## Sources
 
 - Reel: gadirlabs (Ahmed Gadir), "Make app fast", Dec 2026, https://www.instagram.com/reel/DhTSRhduoeX/
+- Reel: samajhgaya.tech, "32 prompts to make your vibe-coded app production ready", Dec 2026, https://www.instagram.com/reel/DhVvJr-RRra/ (skeletons so nobody looks at a blank screen)
 - NN/g, Skeleton screens 101: https://www.nngroup.com/articles/skeleton-screens/

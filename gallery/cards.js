@@ -95,6 +95,19 @@ window.CARDS=[
 "a11y": "Give each face alt text or a name; the fan-out also opens on keyboard focus, not only hover."
 },
 {
+"name": "Leave it running",
+"slug": "background-job",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "A long job moves into a small tray with its own progress, and the person gets the screen back at once.",
+"use": "Exports, reports, imports, video or photo processing, bulk messages: anything over about ten seconds.",
+"avoid": "Work that ends in a second or two (keep it on the button), and work people must watch because they have to react.",
+"timing": "Tray rises 20px over 300ms; the ring follows real progress; the result stays until it is opened",
+"refs": "https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply https://www.nngroup.com/articles/progress-indicators/",
+"a11y": "Start and finish are announced in role=status, not every percent. Cancel and Open have full names (\"Cancel the March report\"). The start button stays focusable with aria-disabled and says where the job went.",
+"port": "Answer the request at once with 202 and an address for the job; a queue does the work; the tray asks that address for status, or gets a push. Keep the tray in the app shell, so it survives moving between pages, and read running jobs back after a reload. Drop the clock."
+},
+{
 "name": "Balanced headlines",
 "slug": "balanced-headlines",
 "category": "polish",
@@ -689,6 +702,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules. Keep the applied filters in the URL query (for example ?status=unpaid&client=sharma) so reload, Back and a shared link keep them. Filters of the same type are OR, different types are AND. The project's own design tokens and motion limits win over the demo's values."
 },
 {
+"name": "Fit the space, not the screen",
+"slug": "fit-the-container",
+"category": "usability",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "A card looks at the width of the box it sits in, not the width of the screen, so the same card works in a sidebar, a grid and a full row.",
+"use": "Cards, widgets, forms and toolbars that appear in more than one place.",
+"avoid": "The page skeleton itself (columns, navigation): that depends on the screen, so media queries are right there.",
+"timing": "Instant; layouts switch without animation",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries",
+"a11y": "Reading order and tab order stay the same in every layout, because only the grid changes. If a layout hides text, that text must not be needed. Check at 200% zoom: a zoomed page is a narrow page.",
+"port": "Wrap the component in an element with container-type: inline-size and write its steps with @container (width >= …). The element you style must be inside the container, not the container itself. Start with the narrowest layout as the default. Drop the slider and the dashed frame."
+},
+{
 "name": "Fitts's law",
 "slug": "fitts-law",
 "category": "principles",
@@ -974,6 +1000,19 @@ window.CARDS=[
 "port": "An SVG with the heart as a clipPath and a wide wavy path inside it. Move the wave group up with translateY to fill, and slide the wave path sideways by exactly whole wavelengths so the loop is seamless. Give each clipPath a unique id when there are several hearts on a page."
 },
 {
+"name": "Load more, with a count",
+"slug": "load-more",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "The list loads in parts, says how many there are (\"Showing 8 of 28\") and lets the person ask for more, so the end and the footer stay reachable.",
+"use": "Orders, invoices, search results, logs: lists people look for something in.",
+"avoid": "Feeds people only browse (endless scrolling suits those), and records people jump around in by number (give them page numbers).",
+"timing": "New rows rise 8px over 280ms, 35ms apart, at most six steps; the bar grows over 300ms",
+"refs": "https://www.nngroup.com/articles/infinite-scrolling-tips/ https://use-the-index-luke.com/no-offset",
+"a11y": "Focus moves to the first new row, so keyboard and screen reader users carry on where they were; the count is role=status. The button is aria-busy while it loads. A scrolling box needs tabindex=0, a role and a name.",
+"port": "Ask the server for \"the next 8 after this row\" (keyset paging), not \"skip 800\". Put the position in the address or in saved state, so Back returns to the same place. Drop the hint line and the timers."
+},
+{
 "name": "Long and Devanagari text",
 "slug": "long-localized-text",
 "category": "business",
@@ -1165,6 +1204,19 @@ window.CARDS=[
 "port": "Keep only the .hm-obj float and its shadow (or any single slow loop). Everything else is static. Under prefers-reduced-motion, remove the animation."
 },
 {
+"name": "One part down, the rest works",
+"slug": "one-part-down",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "When one service stops answering, only its tile changes: it keeps its last good number, says how old it is and when it tries again, and everything else carries on.",
+"use": "Dashboards and home screens built from several services: bank feeds, maps, weather, messages, reports.",
+"avoid": "Numbers that are dangerous when old (stock before a sale, a balance before a payment): there, show no number and say so.",
+"timing": "Border and colour change in 200ms; three failed calls, then a pause of 4s that doubles up to 16s",
+"refs": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+"a11y": "The state is words plus a dashed border, never colour alone. One polite announcement when a part goes down and one when it is back; the countdown is not announced.",
+"port": "Give every tile its own loading, error and old-data state (an error boundary per tile in React). Store the last good answer with its time. Put the pause between tries in the code that calls the service, shared by everyone, not in each browser. Drop the plugs and the breaker line."
+},
+{
 "name": "One question at a time",
 "slug": "one-question-form",
 "category": "usability",
@@ -1231,7 +1283,7 @@ window.CARDS=[
 "name": "Like now, sync later",
 "slug": "optimistic-like",
 "category": "loading",
-"sources": "https://www.instagram.com/reel/DhTSRhduoeX/",
+"sources": "https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/",
 "idea": "The heart fills on the tap and the request goes out behind it; without signal the like is kept on the phone and sent later, and if the server refuses, the heart goes back and says why.",
 "use": "Small, safe, reversible actions that nearly always succeed: like, save, follow, mark as read, reorder, tick a task.",
 "avoid": "Payments, bookings, sending to other people, deleting for good, and anything the server often refuses. There, show progress and wait for the real answer.",
@@ -1252,6 +1304,19 @@ window.CARDS=[
 "refs": "https://emilkowal.ski/ui/7-practical-animation-tips https://developer.mozilla.org/docs/Web/CSS/transform-origin",
 "a11y": "Use a real button with aria-expanded and aria-controls; close on Escape and return focus to the button. With reduced motion, fade only.",
 "port": ".menu{transform-origin:top left} when it opens below and to the right of the trigger; switch the origin when the menu flips. Component libraries expose it: Radix --radix-dropdown-menu-content-transform-origin, Base UI --transform-origin. The Before and After switch is demo only."
+},
+{
+"name": "Pages that know the way back",
+"slug": "page-push",
+"category": "lists",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "Going deeper slides the new page in from the right, going back slides it out the same way, and switching between tabs only fades, because tabs are not deeper.",
+"use": "Phone apps and narrow layouts with a list and a detail page.",
+"avoid": "Every link on a website, jumps between unrelated pages, and office screens people open hundreds of times a day (use the short fade, or nothing).",
+"timing": "Slide 300ms cubic-bezier(.2,.8,.2,1), the page below follows by a quarter; tabs fade in 150ms",
+"refs": "https://developer.chrome.com/docs/web-platform/view-transitions/same-document https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition",
+"a11y": "Focus goes to the heading of the new page, and on the way back to the row it came from. Pages that are not showing are inert. Under reduced motion both directions become a short fade.",
+"port": "With real routes use document.startViewTransition(() => update()): pass types [\"forwards\"] or [\"backwards\"], style each direction with :active-view-transition-type(), and just update the page where the browser has no support. Name an element with view-transition-name only once per page. Take the direction from the history, so the browser Back button slides the right way too. Never delay the data for the animation."
 },
 {
 "name": "Earthy minimal",
@@ -1357,6 +1422,19 @@ window.CARDS=[
 "a11y": "Tie the list and the strength text to the input with aria-describedby, give each rule a hidden done / not yet text, and put the submit result in a polite live region. The meter's bars are aria-hidden; its words (Strength: good) carry the meaning, not the colour. Offer a Show password button with aria-pressed.",
 "port": "Port only the After state: drop the data-demo switch and the generic Before message. Keep the rules in sync with the server's real policy, check the whole password against a large breached list on the server, and replace the demo's toy score with a real estimator such as zxcvbn.",
 "refs": "https://pages.nist.gov/800-63-4/sp800-63b.html https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/ur https://dropbox.tech/security/zxcvbn-realistic-password-strength-estimation"
+},
+{
+"name": "Pay once",
+"slug": "pay-once",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "The order carries one key from the moment it opens, so a second tap, a lost reply or an automatic retry can never take the money twice.",
+"use": "Payments, orders, bookings, transfers, sending a message: any button that must happen exactly once.",
+"avoid": "Relying on the disabled button alone: it does not help when the reply is lost and the request is sent again.",
+"timing": "Button answers within 100ms; the state colour changes over 200ms",
+"refs": "https://docs.stripe.com/api/idempotent_requests https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+"a11y": "The button keeps its focus and place: aria-disabled while it works, never removed. One role=status line says each step in words (\"No reply. Asking again with the same key.\"). Success is a word and a receipt number, not only green.",
+"port": "Make the key when the order is created (crypto.randomUUID()), store it with the order and send it as an Idempotency-Key header. On the server save the key with its result under a unique constraint in the same transaction as the charge; for a repeat, return the saved result. Drop the bank panel, the key label and the Lose the first reply box."
 },
 {
 "name": "Peak-end rule",
@@ -1531,6 +1609,32 @@ window.CARDS=[
 "port": "Only the .tx rule is the pattern: max-width about 60 to 65ch and line-height 1.5 to 1.7. The page thumbnail, the scale transform and the character meter are demo only."
 },
 {
+"name": "Resend code timer",
+"slug": "resend-timer",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "The Send again button counts down the time until it works, the wait gets longer each time, and the last step offers another way in.",
+"use": "One-time codes by text or e-mail, password reset mails, invitations: anything that costs money or can be abused when repeated.",
+"avoid": "A limit only in the browser (a reload would clear it), and a limit nobody is told about until they hit it.",
+"timing": "8s, 16s, 32s in the demo; use 30s and up in real life; the ring follows the clock",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429 https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+"a11y": "The countdown is the button text and is not announced every second; one role=status message says when a new code can be sent. The button stays focusable with aria-disabled. The field has a label, a number keyboard and autocomplete=\"one-time-code\".",
+"port": "The server decides: it answers 429 with Retry-After, and the button counts down to that moment. Store the end time, not the seconds left, so a phone that slept shows the right number. Count per account or phone number and also per IP address. Drop the demo waits."
+},
+{
+"name": "Save its seat",
+"slug": "reserve-space",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "A block that arrives late gets its space on the first paint, with something useful in it, so the button below never moves under the thumb.",
+"use": "Offers, banners, ads, maps, embeds, consent notes, prices that load after the page.",
+"avoid": "Reserving a large empty hole for something that rarely comes: put it lower on the page or lay it over the content instead.",
+"timing": "Late content fades in over 300ms; nothing else moves, ever",
+"refs": "https://web.dev/articles/optimize-cls https://web.dev/articles/browser-level-image-lazy-loading",
+"a11y": "A button that jumps is hardest on people who move or read slowly, so this is an accessibility fix too. Do not move focus when the late block arrives. Announce it only if it matters.",
+"port": "min-height on the slot (or aspect-ratio, or width and height on images) and a sensible default inside it. If nothing arrives, keep the default: taking the space away shifts the page just as much. Drop the score and the Load button."
+},
+{
 "name": "Reveal with masks",
 "slug": "reveal-with-masks",
 "category": "signature",
@@ -1551,6 +1655,19 @@ window.CARDS=[
 "avoid": "Text links.",
 "timing": "500ms",
 "a11y": "Decorative; the button still needs a visible focus style for keyboard users."
+},
+{
+"name": "Only the buttons you can use",
+"slug": "role-aware-ui",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "What a role can never do is not shown; what it could do under other conditions is shown with the reason and the next step; and the server checks every request again.",
+"use": "Any app with roles: owner, manager, accountant, staff, client.",
+"avoid": "Hiding a main action people expect to find (say why it is not available), and treating a hidden button as security.",
+"timing": "Instant; no motion when the role is known at load",
+"refs": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html https://www.smashingmagazine.com/2024/05/hidden-vs-disabled-ux/",
+"a11y": "The unavailable button uses aria-disabled and aria-describedby pointing at the reason, so it can be reached and explained. A role with no actions gets a sentence, not an empty space.",
+"port": "Keep one list of who may do what and read it in both places: the server refuses, the screen only follows. Send the allowed actions with the record (\"can\": [\"edit\"]), so the screen never guesses. Read the role before the first paint, so buttons do not appear and vanish. Drop the View as switch and the server line."
 },
 {
 "name": "Rotary dial",
@@ -1588,6 +1705,19 @@ window.CARDS=[
 "refs": "https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/ https://developer.chrome.com/docs/css-ui/scroll-driven-animations https://www.nngroup.com/articles/parallax-usability/ https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions",
 "a11y": "The card is real text in the DOM from the start (only its opacity and position change), so screen readers and people who scroll fast still get it. Under reduced motion, show it in place and leave the image unscaled.",
 "port": "Work out one progress value p for the section, (viewport height minus its top) divided by (viewport height plus its height), from a passive, rAF-throttled scroll handler that runs only while an IntersectionObserver says the section is near. Map p to --z (image scale, transform-origin on the subject) and --c (card opacity and slide). animation-timeline view() does the same in CSS where supported. Drop the hint (data-demo)."
+},
+{
+"name": "Search as you type",
+"slug": "search-as-you-type",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "The search waits for a short pause in the typing before it asks the server, and a late answer to an older search can never replace a newer one.",
+"use": "Search boxes, address and customer pickers, filters that call an API.",
+"avoid": "Lists already on the device (filter those at once, with no wait), and long delays: past about 300ms the box starts to feel slow.",
+"timing": "Ask 250ms after the last letter, from 2 letters on; old results dim in 150ms while new ones load",
+"refs": "https://react.dev/learn/you-might-not-need-an-effect https://www.algolia.com/doc/ui-libraries/autocomplete/guides/debouncing-sources",
+"a11y": "A real search field with a label inside role=search; Enter searches at once. The result count is a role=status line (\"4 cities for nag\"), so screen readers hear the outcome and not every keystroke.",
+"port": "Two separate guards, keep both: a timer that restarts on each letter, and an AbortController that cancels the request before it (or an \"ignore\" flag in a React effect clean-up). Keep the old results on screen, dimmed, instead of clearing them. Drop the counters, the Type it for me button and the pretend server."
 },
 {
 "name": "Expanding search",
@@ -1651,7 +1781,7 @@ window.CARDS=[
 "name": "Skeleton loader",
 "slug": "skeleton",
 "category": "loading",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/",
 "idea": "Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.",
 "use": "The first load of a whole screen or list with a known layout, when nothing is there to show yet.",
 "avoid": "Responses under a second, a photo whose text is already there (use Tiny photo preview), people coming back to a screen they have seen (use Open on the last screen), and uploads (use a progress bar).",
@@ -1895,11 +2025,24 @@ window.CARDS=[
 "port": ".btn{transition:transform .12s cubic-bezier(.22,1,.36,1)} .btn:active{transform:scale(.96)}. The tap counter is demo only."
 },
 {
+"name": "Show the slow 5%",
+"slug": "tail-latency",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "Instead of one average, show the spread of waiting times with a line at p95 and a sentence in people: \"5 in 100 people wait longer than this.\"",
+"use": "Status pages, admin dashboards, delivery times, support reply times: any number where the worst cases matter.",
+"avoid": "Fewer than about 100 measurements, where p95 rests on a handful of cases (show the cases themselves), and customer-facing pages.",
+"timing": "The line and the colours follow the slider directly, with no animation",
+"refs": "https://sre.google/sre-book/monitoring-distributed-systems/",
+"a11y": "The chart is one image with a full sentence as its name (average, chosen percentile, how many are slower). The slider is a native range input whose value text reads \"p95: 3.2 s\". The slow side is marked by a dashed line as well as colour.",
+"port": "Compute percentiles from counts per time range, on the server; never average several p95 values, add up the counts instead. Real dashboards need p50, p95 and p99 as fixed marks; the slider is for exploring. The numbers here are sample data."
+},
+{
 "name": "Empty state that teaches",
 "slug": "teaching-empty-state",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/",
-"idea": "No results says what was searched, suggests a shorter search and offers links to browse.",
+"sources": "https://www.instagram.com/reel/DgWIRkYtR2T/ https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "No results says what was searched, suggests a shorter search and offers links to browse. A list that is empty because it is new says what will live there and offers the first step.",
 "use": "Search, filters, empty inboxes, first-run screens.",
 "avoid": "Cute illustrations with no next step.",
 "timing": "Empty state rises in 300ms",
@@ -1910,7 +2053,7 @@ window.CARDS=[
 "name": "Text before assets",
 "slug": "text-before-assets",
 "category": "usability",
-"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/DhTSRhduoeX/",
+"sources": "https://www.instagram.com/reel/DgnaAdmC_qd/ https://www.instagram.com/reel/DhTSRhduoeX/ https://www.instagram.com/reel/DhVvJr-RRra/",
 "idea": "Names and prices show at once while images load into space already reserved for them, so nothing jumps.",
 "use": "Product grids, feeds, articles, any list with images.",
 "avoid": "Hiding a card until its image arrives, or images without a set size that push the text down when they load.",
@@ -1928,6 +2071,19 @@ window.CARDS=[
 "avoid": "Body text or form labels.",
 "timing": "900ms",
 "a11y": "Put the real headline in aria-label or a hidden span so screen readers never hear the scramble; skip it under reduced motion."
+},
+{
+"name": "Time limit, then a way on",
+"slug": "timeout-retry",
+"category": "production",
+"sources": "https://www.instagram.com/reel/DhVvJr-RRra/",
+"idea": "Every wait has an end: the screen says it is slow after a moment, stops at a set limit, says nothing was lost and offers Try again.",
+"use": "Any screen that waits for a server, above all on phones and weak networks.",
+"avoid": "Automatic retries of actions that change something (payments, orders) unless they carry a key, see Pay once; and limits so short that a normal slow day trips them.",
+"timing": "\"Still working\" at 1.5s; stop at 4s in the demo; views fade up 5px over 220ms",
+"refs": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter https://www.nngroup.com/articles/progress-indicators/",
+"a11y": "Each stage is announced once in a role=status line, and focus moves to Try again when the limit is reached or to the list when it arrives. The spinner is decoration. Under reduced motion it stands still and the words carry the state.",
+"port": "fetch(url, { signal: AbortSignal.timeout(ms) }) and handle TimeoutError apart from other errors. Pick the limit from your own numbers: a little above the slowest normal answer. If you also retry by itself, do it once or twice, wait longer each time and add some randomness. Drop the server switch and the time line."
 },
 {
 "name": "Toast stack",

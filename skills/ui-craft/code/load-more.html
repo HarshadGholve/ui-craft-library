@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Load more, with a count</title>
+    <!--
+  Load more, with a count (production) from ui-craft-library.
+  Idea: The list loads in parts, says how many there are ("Showing 8 of 28") and lets the person ask for more, so the end and the footer stay reachable.
+  Use: Orders, invoices, search results, logs: lists people look for something in.
+  Avoid: Feeds people only browse (endless scrolling suits those), and records people jump around in by number (give them page numbers).
+  Timing: New rows rise 8px over 280ms, 35ms apart, at most six steps; the bar grows over 300ms
+  Accessibility: Focus moves to the first new row, so keyboard and screen reader users carry on where they were; the count is role=status. The button is aria-busy while it loads. A scrolling box needs tabindex=0, a role and a name.
+  Porting: Ask the server for "the next 8 after this row" (keyset paging), not "skip 800". Put the position in the address or in saved state, so Back returns to the same place. Drop the hint line and the timers.
+  How to reuse: everything is scoped under the class uc-load-more, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://www.nngroup.com/articles/infinite-scrolling-tips/ https://use-the-index-luke.com/no-offset
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-load-more {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-load-more .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-load-more {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-load-more * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-load-more {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-load-more button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-load-more button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-load-more button:focus-visible,
+      .uc-load-more [tabindex]:focus-visible,
+      .uc-load-more[tabindex]:focus-visible,
+      .uc-load-more input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-load-more input,
+      .uc-load-more textarea,
+      .uc-load-more select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-load-more svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-load-more small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-load-more *,
+        .uc-load-more *:before,
+        .uc-load-more *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-load-more .cmp,
+      .uc-load-more.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-load-more .cmp-b,
+      .uc-load-more.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-load-more .cmp-b[aria-pressed="true"],
+      .uc-load-more.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-load-more .sr,
+      .uc-load-more.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-load-more [hidden],
+      .uc-load-more[hidden] {
+        display: none !important;
+      }
+      .uc-load-more .seg,
+      .uc-load-more.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-load-more .sb,
+      .uc-load-more.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-load-more .sb[aria-pressed="true"],
+      .uc-load-more.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-load-more .w,
+      .uc-load-more.w {
+        width: min(280px, 90%);
+        display: grid;
+        gap: 8px;
+      }
+      .uc-load-more .ttl,
+      .uc-load-more.ttl {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .uc-load-more .sc,
+      .uc-load-more.sc {
+        height: 236px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+      }
+      .uc-load-more .sc:focus-visible,
+      .uc-load-more.sc:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-load-more .ls,
+      .uc-load-more.ls {
+        list-style: none;
+      }
+      .uc-load-more .ls li,
+      .uc-load-more.ls li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 14px;
+        height: 38px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-load-more .ls li:focus,
+      .uc-load-more.ls li:focus {
+        outline: 0;
+        box-shadow: inset 3px 0 0 var(--a-ink);
+      }
+      .uc-load-more .ls .new,
+      .uc-load-more.ls .new {
+        animation: uc-load-more-lm-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      }
+      @keyframes uc-load-more-lm-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .uc-load-more .mr,
+      .uc-load-more.mr {
+        display: grid;
+        justify-items: center;
+        gap: 9px;
+        padding: 16px 14px 14px;
+      }
+      .uc-load-more .ct,
+      .uc-load-more.ct {
+        font-size: 12px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-load-more .tr,
+      .uc-load-more.tr {
+        width: 120px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .uc-load-more .tr i,
+      .uc-load-more.tr i {
+        display: block;
+        height: 100%;
+        background: var(--a-ink);
+        transform-origin: left;
+        transform: scaleX(var(--p, 0));
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-load-more .go,
+      .uc-load-more.go {
+        min-height: 44px;
+        padding: 0 20px;
+        background: #0e1330;
+        border-color: var(--mute);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .uc-load-more .ld,
+      .uc-load-more.ld {
+        padding: 12px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-load-more .ft,
+      .uc-load-more.ft {
+        padding: 14px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 12px;
+        color: var(--a-ink);
+      }
+      .uc-load-more .hint,
+      .uc-load-more.hint {
+        min-height: 16px;
+        font-size: 11.5px;
+        color: var(--mute);
+        text-align: center;
+      }
+      .uc-load-more .before .hint,
+      .uc-load-more.before .hint {
+        color: var(--warm);
+      }
+      .uc-load-more .before .mr,
+      .uc-load-more.before .mr {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-load-more-lm-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-load-more .ls .new,
+        .uc-load-more.ls .new {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-load-more">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <p class="ttl">Orders</p>
+        <div class="sc" tabindex="0" role="region" aria-label="Orders">
+          <ul class="ls"></ul>
+          <div class="mr">
+            <p class="ct" role="status"></p>
+            <span class="tr" aria-hidden="true"><i></i></span
+            ><button type="button" class="go"></button>
+          </div>
+          <p class="ld" hidden>Loading more…</p>
+          <footer class="ft">Returns · Help · Contact</footer>
+        </div>
+        <p class="hint" data-demo></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-load-more");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const TOTAL = 28,
+            STEP = 8,
+            sc = $(".sc"),
+            ls = $(".ls"),
+            go = $(".go");
+          let shown = 0,
+            busy = false,
+            run = 0;
+          const before = () => s.classList.contains("before");
+          const add = (n, fresh) => {
+            let first = null;
+            for (let i = 0; i < n; i++) {
+              const k = shown++,
+                li = document.createElement("li"),
+                a = document.createElement("span"),
+                b = document.createElement("span");
+              a.textContent = "Order " + (1248 - k);
+              b.textContent = "₹" + (480 + ((k * 737) % 4200)).toLocaleString("en-IN");
+              li.append(a, b);
+              li.tabIndex = -1;
+              if (fresh) {
+                li.className = "new";
+                li.style.animationDelay = Math.min(i, 5) * 35 + "ms";
+              }
+              ls.append(li);
+              first = first || li;
+            }
+            return first;
+          };
+          const draw = () => {
+            const left = TOTAL - shown;
+            $(".ct").textContent =
+              left > 0 ? `Showing ${shown} of ${TOTAL}` : `That is all ${TOTAL} orders`;
+            $(".tr").style.setProperty("--p", shown / TOTAL);
+            go.hidden = left <= 0;
+            go.textContent = `Show ${Math.min(STEP, left)} more`;
+            go.removeAttribute("aria-busy");
+          };
+          /* Demo only: every setTimeout below stands for the request. */
+          go.onclick = () => {
+            if (busy) return;
+            busy = true;
+            const mine = run;
+            go.textContent = "Loading…";
+            go.setAttribute("aria-busy", "true");
+            setTimeout(() => {
+              if (mine !== run) return;
+              busy = false;
+              const first = add(Math.min(STEP, TOTAL - shown), true);
+              draw();
+              first.focus({ preventScroll: true });
+            }, 450);
+          };
+          sc.onscroll = () => {
+            if (
+              !before() ||
+              busy ||
+              shown > 160 ||
+              sc.scrollTop + sc.clientHeight < sc.scrollHeight - 60
+            )
+              return;
+            busy = true;
+            const mine = run;
+            $(".ld").hidden = false;
+            setTimeout(() => {
+              if (mine !== run) return;
+              busy = false;
+              $(".ld").hidden = true;
+              add(STEP, true);
+            }, 300);
+          };
+          const reset = () => {
+            run++;
+            busy = false;
+            shown = 0;
+            ls.replaceChildren();
+            $(".ld").hidden = true;
+            add(STEP);
+            sc.scrollTop = 0;
+            draw();
+            $(".hint").textContent = before()
+              ? "Try to reach Returns at the bottom."
+              : "Scroll down. Returns stays reachable.";
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
