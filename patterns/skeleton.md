@@ -2,10 +2,11 @@
 name: Skeleton loader
 slug: skeleton
 category: loading
-sources: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
+sources: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/DhTSRhduoeX/
 idea: Grey shapes shimmer where content will appear, then hand over: the real content fades in exactly where the shapes were, with nothing jumping.
-use: Lists and cards with a known layout.
-avoid: Very fast responses.
+use: The first load of a whole screen or list with a known layout, when nothing is there to show yet.
+avoid: Responses under a second, a photo whose text is already there (use Tiny photo preview), people coming back to a screen they have seen (use Open on the last screen), and uploads (use a progress bar).
+refs: https://www.nngroup.com/articles/skeleton-screens/
 timing: 1.4s shimmer; handover 300ms crossfade
 a11y: Mark the container aria-busy="true" and hide the shapes from screen readers.
 port: Stack the skeleton and the real content in one grid cell (grid-area: 1/1) at the same size, then crossfade them when data arrives; set aria-busy back to false. The Reload button is demo only.
@@ -13,4 +14,13 @@ port: Stack the skeleton and the real content in one grid cell (grid-area: 1/1) 
 
 Code: `skills/ui-craft/code/skeleton.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/loading.js`, block `ui('skeleton', ...)`
-Related: [Text before assets](text-before-assets.md) when the text is ready before the images.
+Related: [Text before assets](text-before-assets.md) when the text is ready before the images, [Tiny photo preview](blur-preview.md) for the photos themselves, [Open on the last screen](last-screen-first.md) for return visits.
+
+## When to skip it
+
+The "Make app fast" reel says to stop using skeletons. It is right about photos and return visits, where you have something better to show. NN/g still finds skeletons useful for full-page loads under about 10 seconds, and advises no indicator at all under one second.
+
+## Sources
+
+- Reel: gadirlabs (Ahmed Gadir), "Make app fast", Dec 2026, https://www.instagram.com/reel/DhTSRhduoeX/
+- NN/g, Skeleton screens 101: https://www.nngroup.com/articles/skeleton-screens/

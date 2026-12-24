@@ -2,7 +2,7 @@
 name: Offline queue
 slug: offline-queue
 category: business
-sources: https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+sources: https://www.instagram.com/reel/DhTSRhduoeX/ https://web.dev/articles/offline-ux-design-guidelines https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
 idea: Entries made without signal appear in the list at once with a Queued chip and a line saying "2 waiting for signal. They send by themselves."; when the connection returns they send one by one, oldest first, with progress in place. Never an error, never lost.
 use: Field and site work on phones: expenses, site visits, job cards, attendance, delivery notes.
 avoid: "Network error" with the entry thrown away, a full-screen loader while sending, and grey-only styling for waiting rows (grey reads as disabled).
@@ -34,4 +34,4 @@ Gallery demo: `gallery/demos/business.js`, block `ui('offline-queue', ...)`. Add
 - web.dev, Offline UX design guidelines: https://web.dev/articles/offline-ux-design-guidelines
 - W3C, Understanding SC 1.4.1 Use of Color: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
 
-Related: [Autosave status](autosave-status.md), [Upload](upload.md), [Checkmark draw](checkmark-draw.md).
+Related: [Like now, sync later](optimistic-like.md) for one-tap actions, [Open on the last screen](last-screen-first.md) for reading without signal, [Autosave status](autosave-status.md), [Upload](upload.md), [Checkmark draw](checkmark-draw.md).
