@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Upload while they type</title>
+    <!--
+  Upload while they type (loading) from ui-craft-library.
+  Idea: The upload starts the moment a photo is picked, while the person is still writing the caption, so pressing Share waits only for whatever is left.
+  Use: Posts, listings, expense claims, site photos, job applications: any form where a file comes first and typing follows.
+  Avoid: Private or sensitive files people expect to stay on the device until they press the button (say so, or wait), very large files on mobile data without asking, and forms people often abandon.
+  Timing: Upload starts on selection; progress follows the real upload; result pops in over 320ms
+  Accessibility: One role=progressbar with a name and a value, and a role=status line that speaks only when something changes ("Uploading while you write", "Photo is ready"), not every percent. Share is never disabled; without a photo it says what is missing and moves focus there.
+  Porting: On change of the file input, ask the server for an upload id and start sending; the post later refers to that id. Use fetch with an AbortController (or XMLHttpRequest when you need upload progress) so Remove really stops it. Delete the file on Remove, and clean up uploads nobody shared after a day or so. If Share comes first, keep the button in place as "Sharing…" and finish then. Drop the comparison bars and the pretend upload.
+  How to reuse: everything is scoped under the class uc-upload-while-typing, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhTSRhduoeX/
+  Research: https://highscalability.com/3-secrets-to-lightning-fast-mobile-design-at-instagram/ https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html https://www.nngroup.com/articles/skeleton-screens/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-upload-while-typing {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-upload-while-typing .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-upload-while-typing {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-upload-while-typing * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-upload-while-typing {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-upload-while-typing button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-upload-while-typing button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-upload-while-typing button:focus-visible,
+      .uc-upload-while-typing [tabindex]:focus-visible,
+      .uc-upload-while-typing[tabindex]:focus-visible,
+      .uc-upload-while-typing input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-upload-while-typing input,
+      .uc-upload-while-typing textarea,
+      .uc-upload-while-typing select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-upload-while-typing svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-upload-while-typing small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-upload-while-typing *,
+        .uc-upload-while-typing *:before,
+        .uc-upload-while-typing *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-upload-while-typing .cmp,
+      .uc-upload-while-typing.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-upload-while-typing .cmp-b,
+      .uc-upload-while-typing.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-upload-while-typing .cmp-b[aria-pressed="true"],
+      .uc-upload-while-typing.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-upload-while-typing .sr,
+      .uc-upload-while-typing.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-upload-while-typing .card,
+      .uc-upload-while-typing.card {
+        width: min(272px, 90%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+        padding: 14px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 20px 44px #0007;
+      }
+      .uc-upload-while-typing .ttl,
+      .uc-upload-while-typing.ttl {
+        font-size: 14px;
+        font-weight: 650;
+        text-align: center;
+      }
+      .uc-upload-while-typing .r,
+      .uc-upload-while-typing.r {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 12px;
+      }
+      .uc-upload-while-typing .pick,
+      .uc-upload-while-typing.pick,
+      .uc-upload-while-typing .thumb,
+      .uc-upload-while-typing.thumb {
+        width: 92px;
+        height: 92px;
+        border-radius: 14px;
+      }
+      .uc-upload-while-typing .pick,
+      .uc-upload-while-typing.pick {
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 4px;
+        padding: 0;
+        border: 1.5px dashed var(--mute);
+        background: none;
+        font-size: 11.5px;
+      }
+      .uc-upload-while-typing .pick svg,
+      .uc-upload-while-typing.pick svg {
+        width: 20px;
+      }
+      .uc-upload-while-typing .pick[hidden],
+      .uc-upload-while-typing.pick[hidden],
+      .uc-upload-while-typing .thumb[hidden],
+      .uc-upload-while-typing.thumb[hidden],
+      .uc-upload-while-typing .done[hidden],
+      .uc-upload-while-typing.done[hidden],
+      .uc-upload-while-typing .card[hidden],
+      .uc-upload-while-typing.card[hidden] {
+        display: none;
+      }
+      .uc-upload-while-typing .thumb,
+      .uc-upload-while-typing.thumb {
+        position: relative;
+        overflow: hidden;
+      }
+      .uc-upload-while-typing .thumb > svg:first-child,
+      .uc-upload-while-typing.thumb > svg:first-child {
+        width: 100%;
+        height: 100%;
+      }
+      .uc-upload-while-typing .thumb::after,
+      .uc-upload-while-typing.thumb::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #0a0d1f8c;
+        transition: opacity 0.3s;
+      }
+      .uc-upload-while-typing .ring,
+      .uc-upload-while-typing.ring {
+        position: absolute;
+        z-index: 1;
+        inset: 21px;
+        width: 50px;
+        height: 50px;
+        stroke-width: 3.5;
+        transform: rotate(-90deg);
+        transition: opacity 0.3s;
+      }
+      .uc-upload-while-typing .ring circle,
+      .uc-upload-while-typing.ring circle {
+        stroke: #ffffff52;
+      }
+      .uc-upload-while-typing .ring .v,
+      .uc-upload-while-typing.ring .v {
+        stroke: #fff;
+        stroke-dasharray: 100;
+        stroke-dashoffset: var(--o, 100);
+      }
+      .uc-upload-while-typing .pc,
+      .uc-upload-while-typing.pc {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        transition: opacity 0.3s;
+      }
+      .uc-upload-while-typing .full .ring,
+      .uc-upload-while-typing.full .ring,
+      .uc-upload-while-typing .full .pc,
+      .uc-upload-while-typing.full .pc,
+      .uc-upload-while-typing .full::after,
+      .uc-upload-while-typing.full::after {
+        opacity: 0;
+      }
+      .uc-upload-while-typing .rm,
+      .uc-upload-while-typing.rm {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        right: 0;
+        width: 28px;
+        height: 28px;
+        padding: 7px;
+        border: 0;
+        border-radius: 0 0 0 12px;
+        background: #0a0d1fd9;
+        color: #fff;
+      }
+      .uc-upload-while-typing .rm svg,
+      .uc-upload-while-typing.rm svg {
+        width: 14px;
+      }
+      .uc-upload-while-typing .ta,
+      .uc-upload-while-typing.ta {
+        display: block;
+        width: 100%;
+        height: 92px;
+        padding: 8px 10px;
+        resize: none;
+        border: 1px solid var(--mute);
+        border-radius: 12px;
+        background: #0e1330;
+        font-size: 12.5px;
+        line-height: 1.45;
+      }
+      .uc-upload-while-typing .ta::placeholder,
+      .uc-upload-while-typing.ta::placeholder {
+        color: var(--mute);
+      }
+      .uc-upload-while-typing .ta:focus-visible,
+      .uc-upload-while-typing.ta:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 1px;
+      }
+      .uc-upload-while-typing .up,
+      .uc-upload-while-typing.up {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .uc-upload-while-typing .up i,
+      .uc-upload-while-typing.up i {
+        display: block;
+        height: 100%;
+        background: var(--b);
+        transform-origin: left;
+        transform: scaleX(var(--p, 0));
+        transition: background 0.3s;
+      }
+      .uc-upload-while-typing .up.ok i,
+      .uc-upload-while-typing.up.ok i {
+        background: var(--ok);
+      }
+      .uc-upload-while-typing .st,
+      .uc-upload-while-typing.st {
+        min-height: 15px;
+        font-size: 11.5px;
+        color: var(--mute);
+        line-height: 15px;
+      }
+      .uc-upload-while-typing .go,
+      .uc-upload-while-typing.go {
+        padding: 11px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--a);
+        color: var(--on-a);
+        font-weight: 650;
+      }
+      .uc-upload-while-typing .go[aria-busy="true"],
+      .uc-upload-while-typing.go[aria-busy="true"] {
+        background: var(--line);
+        color: var(--ink);
+      }
+      .uc-upload-while-typing .done,
+      .uc-upload-while-typing.done {
+        width: min(272px, 90%);
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        margin-top: 26px;
+        animation: uc-upload-while-typing-ut-d 0.32s cubic-bezier(0.2, 1.3, 0.4, 1);
+      }
+      @keyframes uc-upload-while-typing-ut-d {
+        from {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+      }
+      .uc-upload-while-typing .tick,
+      .uc-upload-while-typing.tick {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--ok);
+        color: #06281b;
+      }
+      .uc-upload-while-typing .tick svg,
+      .uc-upload-while-typing.tick svg {
+        width: 28px;
+        stroke-width: 3;
+      }
+      .uc-upload-while-typing .dt,
+      .uc-upload-while-typing.dt {
+        font-size: 18px;
+        font-weight: 700;
+        outline: 0;
+      }
+      .uc-upload-while-typing .res,
+      .uc-upload-while-typing.res {
+        width: 100%;
+        display: grid;
+        gap: 10px;
+        margin: 4px 0 6px;
+      }
+      .uc-upload-while-typing .res div,
+      .uc-upload-while-typing.res div {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 5px 8px;
+        font-size: 12px;
+      }
+      .uc-upload-while-typing .res dt,
+      .uc-upload-while-typing.res dt {
+        color: var(--mute);
+      }
+      .uc-upload-while-typing .res dd,
+      .uc-upload-while-typing.res dd {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-upload-while-typing .res i,
+      .uc-upload-while-typing.res i {
+        grid-column: 1/-1;
+        height: 8px;
+        border-radius: 4px;
+        min-width: 3px;
+        background: var(--mute);
+        transform-origin: left;
+        animation: uc-upload-while-typing-ut-b 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
+      }
+      .uc-upload-while-typing .res .you i,
+      .uc-upload-while-typing.res .you i {
+        background: var(--ok);
+      }
+      .uc-upload-while-typing .res .you.slow i,
+      .uc-upload-while-typing.res .you.slow i {
+        background: var(--warm);
+      }
+      @keyframes uc-upload-while-typing-ut-b {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-upload-while-typing-ut-d {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-upload-while-typing-ut-b {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-upload-while-typing .done,
+        .uc-upload-while-typing.done,
+        .uc-upload-while-typing .res i,
+        .uc-upload-while-typing.res i {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-upload-while-typing">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="card" novalidate>
+        <p class="ttl">New post</p>
+        <div class="r">
+          <button type="button" class="pick">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add photo
+          </button>
+          <div class="thumb" hidden>
+            <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="uts" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3d4f86" />
+                  <stop offset="0.34" stop-color="#c98aa0" />
+                  <stop offset="0.6" stop-color="#ffd9a8" />
+                </linearGradient>
+                <linearGradient id="utm" x2="0" y2="1">
+                  <stop offset="0" stop-color="#a9899f" />
+                  <stop offset="1" stop-color="#6f7ea0" />
+                </linearGradient>
+                <linearGradient id="utf" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3c5a63" />
+                  <stop offset="1" stop-color="#1f3a45" />
+                </linearGradient>
+                <linearGradient id="utw" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffd9b0" stop-opacity="0.15" />
+                  <stop offset="1" stop-color="#16384a" stop-opacity="0.92" />
+                </linearGradient>
+                <linearGradient id="utd" x2="0" y2="1">
+                  <stop offset="0" stop-color="#4d4a78" stop-opacity="0.62" />
+                  <stop offset="0.55" stop-color="#4d4a78" stop-opacity="0.42" />
+                  <stop offset="1" stop-color="#4d4a78" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="utg">
+                  <stop offset="0" stop-color="#fff0cf" stop-opacity="0.95" />
+                  <stop offset="0.25" stop-color="#fff0cf" stop-opacity="0.45" />
+                  <stop offset="1" stop-color="#fff0cf" stop-opacity="0" />
+                </radialGradient>
+                <filter id="utr" x="0" y="0" width="1" height="1">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency=".012 .16"
+                    numOctaves="2"
+                    seed="4"
+                  />
+                  <feDisplacementMap
+                    in="SourceGraphic"
+                    scale="15"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                  />
+                </filter>
+                <filter id="utb" x="-.2" y="-1" width="1.4" height="3">
+                  <feGaussianBlur stdDeviation="16 7" />
+                </filter>
+              </defs>
+              <g id="utall">
+                <g id="uta" stroke="none">
+                  <path fill="url(#uts)" d="M0 0h600v236H0z" />
+                  <circle cx="296" cy="150" r="170" fill="url(#utg)" />
+                  <path
+                    fill="url(#utm)"
+                    d="M-10 150l10 5 10-5 7-10 9-8 11-12 8-3 8-13 7-8 13 7 8 13 9 4 9-1 7 5 14 16 7-14 9-7 11-14 9-23 8-1 8-5 8-7 10-17 10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 9-12 9-2 10-12 9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14 10 16 8 10 8 4 8 1 11-11 7-15 9-11 11-4 11-15 11-21 10-16 8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 6-1 10 0 11-14 9-5 10 4 9-2 7-9 10-7V236H-10z"
+                  />
+                  <path
+                    fill="url(#utd)"
+                    d="M60 96l13 7 8 13 9 4 9-1 7 5 14 16 4 26-60 0 9-12-2-11-7-12 2-12-8-11zM190 52l10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 4 26-59 0 8-17-18-17-3-17 9-17-19-17zM330 74l12 15 7 2 8-3 9 14 10 16 8 10 8 4 4 26-44 0-7-14-12-14 8-14-6-14 5-14zM470 40l8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 4 26-55 0 1-17-17-18 10-17-2-17-7-18z"
+                  />
+                  <path
+                    fill="#ffe3cf"
+                    opacity=".85"
+                    d="M37 120l8-3 8-13 7-8 13 7 8 13 9 4 9-1-8 10-7-15-8 16-8-19-8 22-8-14-7 19zM156 82l8-1 8-5 8-7 10-17 10 8 11 16-8 12-8-14-8 17-7-19-8 18-8-16zM290 102l9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14-8 18-7-20-8 20-7-25-8 19-8-15-7 20-8-18-7 20zM460 56l10-16 8 9 7-2 8 5-8 17-9-18-8 19z"
+                  />
+                  <ellipse
+                    cx="300"
+                    cy="222"
+                    rx="330"
+                    ry="17"
+                    fill="#ffe9d8"
+                    opacity=".6"
+                    filter="url(#utb)"
+                  />
+                  <path
+                    fill="url(#utf)"
+                    d="M-10 122l4-23 4 22-1 7 5-23 3 22 0 9 1-12 2 11 0 5 2-12 2 11-1 4 4-22 4 21-1 5 4-20 3 19-1 7 4-20 3 19-1 6 3-15 2 14 0 3 3-19 3 18 0 4 3-19 3 18-1 3 4-18 3 17-1 4 2-13 2 12 0 4 3-17 2 16 0 4 2-16 3 15-1 3 4-20 3 19 0 4 4-24 4 23-1 4 4-23 4 22-1 1 4-18 2 17 0 2 3-17 2 16 0 2 2-15 3 14-1 2 2-11 2 10-1 3 2-11 2 10 0 2 3-17 2 16 0 5 2-15 3 14-1 4 3-16 2 15 0 4 4-22 4 21-1 5 3-18 3 17-1 3 3-18 3 17 0 3 2-14 2 13 0 2 2-11 1 10 0 1 3-15 2 14 0 2 2-13 2 12-1 2 3-18 3 17 0 3 4-24 4 23-1 4 4-20 3 19-1 2 2-13 2 12 0 2 4-22 4 21-1 4 4-21 3 20-1 0 4-20 4 19-1 3 4-23 4 22-1 2 4-21 3 20-1 3 4-21 4 20-1 0 3-15 2 14-1 2 5-24 4 23-1 3 4-23 4 22-1 3 2-13 2 12 0 1 4-21 3 20-1 2 4-21 3 20 0 0 3-17 2 16 0 0 3-18 3 17-1 1 3-17 3 16-1 1 4-23 4 22-1 2 4-17 2 16 0 3 4-21 3 20-1 3 3-15 3 14-1 2 4-22 4 21-1 2 4-23 4 22-1 2 3-17 3 16-1 2 3-18 3 17 0 2 4-23 4 22-1 1 4-20 3 19-1 1 3-17 3 16-1 0 3-14 2 13-1-1 3-15 2 14 0-1 3-20 4 19-1-1 2-13 2 12 0 1 4-23 4 22-1-1 2-14 3 13-1 0 4-23 4 22-1-4 3-15 2 14 0-2 4-23 4 22-1-3 4-20 3 19-1-1 3-18 3 17-1-1 4-18 2 17 0-1 3-19 3 18 0-2 3-19 3 18-1-2 3-15 2 14 0 0 2-13 2 12 0 0 3-17 3 16-1 0 4-23 4 22-1-4 4-19 3 18-1-3 2-12 2 11-1-2 4-21 4 20-1-3 4-21 3 20-1-3 5-23 3 22 0-4 2-14 2 13-1-2 4-21 4 20-1-3 2-12 1 11 0 0 4-20 3 19-1-2 3-14 2 13-1 0 3-14 2 13-1 0 4-23 4 22-1-2 2-12 2 11 0-1 3-17 3 16-1-2 4-22 4 21-1 0 2-14 3 13-1 1 3-14 2 13-1 1 4-23 4 22-1 0 3-16 3 15-1 0 4-20 3 19-1-1 2-12 2 11-1-1 3-16 3 15-1-2 2-13 2 12 0-2 4-19 3 18-1-1 2-12 2 11-1 0 5-24 4 23-1-2 2-11 1 10 0 0 4-21 3 20-1-2 2-11 2 10-1-1 3-14 2 13 0-1 3-22 4 21-1-1 2-13 2 12 0 0 2-13 2 12 0 0 3-20 4 19-1 0 3-16 2 15 0 0 2-11 1 10V238H-10z"
+                  />
+                  <ellipse
+                    cx="290"
+                    cy="234"
+                    rx="200"
+                    ry="7"
+                    fill="#ffe9d8"
+                    opacity=".6"
+                    filter="url(#utb)"
+                  />
+                </g>
+                <use href="#uta" transform="matrix(1 0 0-1 0 470)" filter="url(#utr)" />
+                <path stroke="none" fill="url(#utw)" d="M0 236h600v164H0z" />
+                <g stroke="#fff0cf" stroke-width="1.6" opacity=".55">
+                  <path d="M262 246h70M276 256h44M248 268h58M300 279h50M262 292h34M286 308h46" />
+                </g>
+                <g stroke="none">
+                  <path fill="#7a2a2a" opacity=".45" d="M338 322q34 13 74 0l-8 9q-28 9-58 0z" />
+                  <path fill="#e2513f" d="M334 310q42 9 82 0-7 13-20 13h-42q-13 0-20-13z" />
+                  <path fill="#fff" opacity=".5" d="M334 310q42 9 82 0l-2 3q-38 8-78 0z" />
+                </g>
+                <g stroke="none" fill="#0f2029">
+                  <path
+                    d="M-14 300l22-63-9 0 19-68-7 0 18-80 17 80-6 0 19 68-10 0 22 63-23 26 17-49-7 0 14-52-5 0 14-61 13 61-5 0 15 52-8 0 17 49-20 25 9-26-3 0 7-27-2 0 7-33 7 33-3 0 8 27-4 0 9 26-9 14 5-15-2 0 4-16-1 0 4-19 4 19-1 0 4 16-2 0 5 15-6 8 4-11-1 0 3-13-1 0 3-15 3 15-1 0 4 13-2 0 4 11-3 7 2-6-1 0 2-8-1 0 2-8 2 8-1 0 2 8-1 0 3 6L225 400H-14z"
+                  />
+                  <path
+                    d="M476 370l2-6-1 0 2-7-1 0 2-7 2 7-1 0 2 7-1 0 2 6-4-5 3-9-1 0 3-9-1 0 2-10 2 10 0 0 2 9-1 0 3 9-7-6 4-13-2 0 4-13-1 0 3-16 4 16-1 0 3 13-2 0 5 13-9-11 7-20-3 0 6-20-2 0 6-25 5 25-2 0 6 20-3 0 7 20-18-15 11-32-5 0 10-33-3 0 8-40 9 40-3 0 9 33-4 0 11 32-14-33 22-61-10 0 19-66-6 0 17-77 16 77-6 0 18 66-8 0 21 61V400H416z"
+                  />
+                </g>
+              </g></svg
+            ><svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="17" />
+              <circle class="v" cx="22" cy="22" r="17" pathLength="100" /></svg
+            ><span class="pc" aria-hidden="true"></span
+            ><button type="button" class="rm" aria-label="Remove photo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            </button>
+          </div>
+          <label class="tx"
+            ><span class="sr">Caption</span
+            ><textarea class="ta" rows="4" placeholder="Write a caption…"></textarea>
+          </label>
+        </div>
+        <div
+          class="up"
+          role="progressbar"
+          aria-label="Photo upload"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <i></i>
+        </div>
+        <p class="st" role="status">Add a photo to start.</p>
+        <button class="go">Share</button>
+      </form>
+      <section class="done" hidden>
+        <span class="tick"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg
+        ></span>
+        <p class="dt" tabindex="-1">Post shared</p>
+        <dl class="res" data-demo>
+          <div class="you">
+            <dt>Wait after Share</dt>
+            <dd></dd>
+            <i></i>
+          </div>
+          <div class="all">
+            <dt>The whole upload</dt>
+            <dd></dd>
+            <i></i>
+          </div>
+        </dl>
+        <button type="button" class="new" data-demo>New post</button>
+      </section>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-upload-while-typing");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const FULL = 4600,
+            card = $(".card"),
+            done = $(".done"),
+            thumb = $(".thumb"),
+            pick = $(".pick"),
+            up = $(".up"),
+            st = $(".st"),
+            go = $(".go");
+          let job = null,
+            photo = false,
+            sharing = null,
+            raf;
+          const before = () => s.classList.contains("before");
+          const paint = (p) => {
+            const n = Math.round(p * 100);
+            thumb.style.setProperty("--o", 100 - p * 100);
+            up.style.setProperty("--p", p);
+            up.setAttribute("aria-valuenow", n);
+            $(".pc").textContent = n + "%";
+            thumb.classList.toggle("full", p >= 1);
+            up.classList.toggle("ok", p >= 1);
+          };
+          /* Demo only: a pretend upload of 4.6 s. Yours is the real request, with its own abort(). */
+          const upload = () => {
+            const t0 = performance.now();
+            job = { ready: false };
+            const mine = job;
+            const tick = () => {
+              if (job !== mine) return;
+              const p = Math.min(1, (performance.now() - t0) / FULL);
+              paint(p);
+              if (p < 1) {
+                raf = requestAnimationFrame(tick);
+                return;
+              }
+              mine.ready = true;
+              if (sharing !== null) finish();
+              else st.textContent = "Photo is ready. Share when you like.";
+            };
+            tick();
+          };
+          const stop = () => {
+            job = null;
+            cancelAnimationFrame(raf);
+            paint(0);
+          };
+          const finish = () => {
+            const w = performance.now() - sharing,
+              you = $(".you");
+            sharing = null;
+            card.hidden = true;
+            done.hidden = false;
+            you.classList.toggle("slow", w > FULL * 0.6);
+            you.querySelector("dd").textContent = (w / 1000).toFixed(1) + " s";
+            you.querySelector("i").style.width = Math.min(100, (w / FULL) * 100) + "%";
+            $(".all dd").textContent = (FULL / 1000).toFixed(1) + " s";
+            $(".dt").focus({ preventScroll: true });
+          };
+          const clear = () => {
+            stop();
+            photo = false;
+            sharing = null;
+            thumb.hidden = true;
+            pick.hidden = false;
+            go.textContent = "Share";
+            go.removeAttribute("aria-busy");
+          };
+          pick.onclick = () => {
+            photo = true;
+            pick.hidden = true;
+            thumb.hidden = false;
+            paint(0);
+            if (before()) st.textContent = "Photo added.";
+            else {
+              st.textContent = "Uploading while you write.";
+              upload();
+            }
+            $(".ta").focus({ preventScroll: true });
+          };
+          $(".rm").onclick = () => {
+            clear();
+            st.textContent = "Photo removed, upload stopped.";
+            pick.focus();
+          };
+          card.onsubmit = (e) => {
+            e.preventDefault();
+            if (sharing !== null) return;
+            if (!photo) {
+              st.textContent = "Add a photo first.";
+              pick.focus();
+              return;
+            }
+            sharing = performance.now();
+            if (!job) upload();
+            if (job.ready) {
+              finish();
+              return;
+            }
+            go.textContent = "Sharing…";
+            go.setAttribute("aria-busy", "true");
+            st.textContent = "Finishing the photo…";
+          };
+          const reset = () => {
+            clear();
+            $(".ta").value = "";
+            st.textContent = "Add a photo to start.";
+            done.hidden = true;
+            card.hidden = false;
+          };
+          $(".new").onclick = () => {
+            reset();
+            pick.focus();
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

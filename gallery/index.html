@@ -52,8 +52,9 @@ a{color:#38bdf8}
 const order=['signature','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','soft-ui','palettes','theming','editorial'];
 const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
 let cat='all';
-const items=CARDS.slice().sort((a,b)=>(b.slug==='lamp-lit-panel')-(a.slug==='lamp-lit-panel')||order.indexOf(a.category)-order.indexOf(b.category)||(b.slug==='eclipse-toggle')-(a.slug==='eclipse-toggle')||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')||(b.slug==='pull-cord-lamp')-(a.slug==='pull-cord-lamp')).map(c=>{
-  const el=document.createElement('article');if(['liquid-auth-swap','pull-cord-lamp','eclipse-toggle','lamp-lit-panel'].includes(c.slug))el.className=['eclipse-toggle','lamp-lit-panel'].includes(c.slug)?'wide tall':'wide';
+const FAST=['upload-while-typing','optimistic-like','last-screen-first','blur-preview']; /* tall demos, first in loading */
+const items=CARDS.slice().sort((a,b)=>(b.slug==='lamp-lit-panel')-(a.slug==='lamp-lit-panel')||order.indexOf(a.category)-order.indexOf(b.category)||FAST.indexOf(b.slug)-FAST.indexOf(a.slug)||(b.slug==='eclipse-toggle')-(a.slug==='eclipse-toggle')||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')||(b.slug==='pull-cord-lamp')-(a.slug==='pull-cord-lamp')).map(c=>{
+  const el=document.createElement('article');if(['liquid-auth-swap','pull-cord-lamp','eclipse-toggle','lamp-lit-panel','blur-preview'].includes(c.slug))el.className=['eclipse-toggle','lamp-lit-panel','blur-preview'].includes(c.slug)?'wide tall':'wide';else if(FAST.includes(c.slug))el.className='tall';
   el.innerHTML=`<div class="stage"></div><div class="info"><h2></h2><p class="i"></p><p><b>Use:</b> <span class="u"></span></p><p><b>Avoid:</b> <span class="v"></span></p><p><b>Timing:</b> <span class="t"></span></p><p class="y"><b>A11y:</b> <span></span></p><p class="o"><b>Origin:</b> <span></span></p><p class="l"></p></div>`;
   const set=(s,v)=>el.querySelector(s).textContent=v;
   set('h2',c.name);set('.i',c.idea);set('.u',c.use);set('.v',c.avoid);set('.t',c.timing);

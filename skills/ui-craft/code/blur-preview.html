@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tiny photo preview</title>
+    <!--
+  Tiny photo preview (loading) from ui-craft-library.
+  Idea: The photo's own colours show at once as a soft blur, because a preview of about 200 bytes travels inside the post's data; the real photo then fades in on top.
+  Use: Feeds, galleries, product grids, profile covers and chat photos, above all on phones and slow networks.
+  Avoid: Icons, logos, charts, documents and screenshots, where a blur says nothing; photos already in the cache; blurs of private photos the person may not see yet.
+  Timing: Preview with the first paint, no animation; photo fades in over 500ms ease-out
+  Accessibility: The blur is decoration: hide it (aria-hidden) and put the alt text on the real image, so it is announced once. The fade is opacity only, so it stays under reduced motion, shortened to 150ms.
+  Porting: Make the preview once, on the server, when the photo is uploaded, and store it as a short string on the photo record. Send it in the same response as the caption. Use a small library such as ThumbHash (MIT) or BlurHash in real work; the 12 x 8 pixel format here is only the simplest thing that shows the idea. Put a real img with width and height on top and fade it in when img.decode() resolves; if img.complete is already true, skip the fade. Drop the grey card, the counters and the timers.
+  How to reuse: everything is scoped under the class uc-blur-preview, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhTSRhduoeX/
+  Research: https://engineering.fb.com/2015/08/06/android/the-technology-behind-preview-photos/ https://github.com/evanw/thumbhash https://www.nngroup.com/articles/skeleton-screens/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-blur-preview {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-blur-preview .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-blur-preview {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-blur-preview * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-blur-preview {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-blur-preview button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-blur-preview button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-blur-preview button:focus-visible,
+      .uc-blur-preview [tabindex]:focus-visible,
+      .uc-blur-preview input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-blur-preview input,
+      .uc-blur-preview textarea,
+      .uc-blur-preview select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-blur-preview svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-blur-preview small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-blur-preview *,
+        .uc-blur-preview *:before,
+        .uc-blur-preview *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-blur-preview {
+        container-type: inline-size;
+        gap: 64px;
+        padding: 0 14px 14px;
+      }
+      .uc-blur-preview .hero {
+        display: none;
+        width: 230px;
+        line-height: 0.86;
+      }
+      .uc-blur-preview .hero b {
+        display: block;
+        font-size: 112px;
+        letter-spacing: -0.07em;
+        font-weight: 800;
+      }
+      .uc-blur-preview .hero i {
+        display: block;
+        margin: -2px 0 16px 62px;
+        font:
+          italic 58px Georgia,
+          serif;
+        color: var(--b);
+      }
+      .uc-blur-preview .hero small {
+        display: block;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .uc-blur-preview .duo {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        width: min(520px, 100%);
+      }
+      .uc-blur-preview .post {
+        min-width: 0;
+        padding: 10px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-blur-preview .tag {
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mute);
+      }
+      .uc-blur-preview .soft .tag {
+        color: var(--b);
+      }
+      .uc-blur-preview .hd {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .uc-blur-preview .hd strong,
+      .uc-blur-preview .hd small {
+        display: block;
+        font-size: 11.5px;
+        line-height: 1.3;
+      }
+      .uc-blur-preview .hd small {
+        font-size: 10px;
+      }
+      .uc-blur-preview .av {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #ffd0a6;
+        color: #4a2230;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .uc-blur-preview .ph {
+        position: relative;
+        aspect-ratio: 3/2;
+        margin: 8px -10px;
+        overflow: hidden;
+        background: #232b52;
+      }
+      .uc-blur-preview .tiny {
+        position: absolute;
+        inset: -7%;
+        width: 114%;
+        height: 114%;
+        filter: blur(7px);
+      }
+      .uc-blur-preview .full {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+      }
+      .uc-blur-preview .full svg {
+        width: 100%;
+        height: 100%;
+      }
+      .uc-blur-preview .in .full {
+        opacity: 1;
+      }
+      .uc-blur-preview .shim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg, transparent 30%, #3b4678 50%, transparent 70%) 0/300%
+          100%;
+        animation: uc-blur-preview-bp-s 1.4s linear infinite;
+      }
+      .uc-blur-preview .in .shim {
+        animation: none;
+        opacity: 0;
+      }
+      @keyframes uc-blur-preview-bp-s {
+        from {
+          background-position: 100% 0;
+        }
+        to {
+          background-position: 0 0;
+        }
+      }
+      .uc-blur-preview .cap {
+        font-size: 11.5px;
+      }
+      .uc-blur-preview .when {
+        margin-top: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mute);
+      }
+      .uc-blur-preview .soft .when {
+        color: var(--ok);
+      }
+      .uc-blur-preview .wait .hd,
+      .uc-blur-preview .wait .cap {
+        visibility: hidden;
+      }
+      .uc-blur-preview .wait .tiny {
+        opacity: 0;
+      }
+      .uc-blur-preview .net {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--line);
+      }
+      .uc-blur-preview .net i {
+        display: block;
+        height: 100%;
+        background: var(--b);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      @container (min-width:820px) {
+        .uc-blur-preview .hero {
+          display: block;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-blur-preview-bp-s {
+          from {
+            background-position: 0 0;
+            opacity: 0;
+          }
+          to {
+            background-position: 0 0;
+          }
+        }
+        .uc-blur-preview .shim {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-blur-preview">
+      <div class="hero" data-demo>
+        <b>192</b><i>bytes</i><small>is this whole preview. It arrives with the post's text.</small>
+      </div>
+      <div class="duo">
+        <article class="post grey" data-demo>
+          <p class="tag">Grey box</p>
+          <header class="hd">
+            <span class="av">M</span
+            ><span><strong>Meera J</strong><small>Lakeside, 6:12 AM</small></span>
+          </header>
+          <div class="ph">
+            <i class="shim"></i>
+            <div class="full">
+              <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bgs" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3d4f86" />
+                    <stop offset="0.34" stop-color="#c98aa0" />
+                    <stop offset="0.6" stop-color="#ffd9a8" />
+                  </linearGradient>
+                  <linearGradient id="bgm" x2="0" y2="1">
+                    <stop offset="0" stop-color="#a9899f" />
+                    <stop offset="1" stop-color="#6f7ea0" />
+                  </linearGradient>
+                  <linearGradient id="bgf" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3c5a63" />
+                    <stop offset="1" stop-color="#1f3a45" />
+                  </linearGradient>
+                  <linearGradient id="bgw" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffd9b0" stop-opacity="0.15" />
+                    <stop offset="1" stop-color="#16384a" stop-opacity="0.92" />
+                  </linearGradient>
+                  <linearGradient id="bgd" x2="0" y2="1">
+                    <stop offset="0" stop-color="#4d4a78" stop-opacity="0.62" />
+                    <stop offset="0.55" stop-color="#4d4a78" stop-opacity="0.42" />
+                    <stop offset="1" stop-color="#4d4a78" stop-opacity="0" />
+                  </linearGradient>
+                  <radialGradient id="bgg">
+                    <stop offset="0" stop-color="#fff0cf" stop-opacity="0.95" />
+                    <stop offset="0.25" stop-color="#fff0cf" stop-opacity="0.45" />
+                    <stop offset="1" stop-color="#fff0cf" stop-opacity="0" />
+                  </radialGradient>
+                  <filter id="bgr" x="0" y="0" width="1" height="1">
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency=".012 .16"
+                      numOctaves="2"
+                      seed="4"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      scale="15"
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                    />
+                  </filter>
+                  <filter id="bgb" x="-.2" y="-1" width="1.4" height="3">
+                    <feGaussianBlur stdDeviation="16 7" />
+                  </filter>
+                </defs>
+                <g id="bgall">
+                  <g id="bga" stroke="none">
+                    <path fill="url(#bgs)" d="M0 0h600v236H0z" />
+                    <circle cx="296" cy="150" r="170" fill="url(#bgg)" />
+                    <path
+                      fill="url(#bgm)"
+                      d="M-10 150l10 5 10-5 7-10 9-8 11-12 8-3 8-13 7-8 13 7 8 13 9 4 9-1 7 5 14 16 7-14 9-7 11-14 9-23 8-1 8-5 8-7 10-17 10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 9-12 9-2 10-12 9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14 10 16 8 10 8 4 8 1 11-11 7-15 9-11 11-4 11-15 11-21 10-16 8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 6-1 10 0 11-14 9-5 10 4 9-2 7-9 10-7V236H-10z"
+                    />
+                    <path
+                      fill="url(#bgd)"
+                      d="M60 96l13 7 8 13 9 4 9-1 7 5 14 16 4 26-60 0 9-12-2-11-7-12 2-12-8-11zM190 52l10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 4 26-59 0 8-17-18-17-3-17 9-17-19-17zM330 74l12 15 7 2 8-3 9 14 10 16 8 10 8 4 4 26-44 0-7-14-12-14 8-14-6-14 5-14zM470 40l8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 4 26-55 0 1-17-17-18 10-17-2-17-7-18z"
+                    />
+                    <path
+                      fill="#ffe3cf"
+                      opacity=".85"
+                      d="M37 120l8-3 8-13 7-8 13 7 8 13 9 4 9-1-8 10-7-15-8 16-8-19-8 22-8-14-7 19zM156 82l8-1 8-5 8-7 10-17 10 8 11 16-8 12-8-14-8 17-7-19-8 18-8-16zM290 102l9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14-8 18-7-20-8 20-7-25-8 19-8-15-7 20-8-18-7 20zM460 56l10-16 8 9 7-2 8 5-8 17-9-18-8 19z"
+                    />
+                    <ellipse
+                      cx="300"
+                      cy="222"
+                      rx="330"
+                      ry="17"
+                      fill="#ffe9d8"
+                      opacity=".6"
+                      filter="url(#bgb)"
+                    />
+                    <path
+                      fill="url(#bgf)"
+                      d="M-10 122l4-23 4 22-1 7 5-23 3 22 0 9 1-12 2 11 0 5 2-12 2 11-1 4 4-22 4 21-1 5 4-20 3 19-1 7 4-20 3 19-1 6 3-15 2 14 0 3 3-19 3 18 0 4 3-19 3 18-1 3 4-18 3 17-1 4 2-13 2 12 0 4 3-17 2 16 0 4 2-16 3 15-1 3 4-20 3 19 0 4 4-24 4 23-1 4 4-23 4 22-1 1 4-18 2 17 0 2 3-17 2 16 0 2 2-15 3 14-1 2 2-11 2 10-1 3 2-11 2 10 0 2 3-17 2 16 0 5 2-15 3 14-1 4 3-16 2 15 0 4 4-22 4 21-1 5 3-18 3 17-1 3 3-18 3 17 0 3 2-14 2 13 0 2 2-11 1 10 0 1 3-15 2 14 0 2 2-13 2 12-1 2 3-18 3 17 0 3 4-24 4 23-1 4 4-20 3 19-1 2 2-13 2 12 0 2 4-22 4 21-1 4 4-21 3 20-1 0 4-20 4 19-1 3 4-23 4 22-1 2 4-21 3 20-1 3 4-21 4 20-1 0 3-15 2 14-1 2 5-24 4 23-1 3 4-23 4 22-1 3 2-13 2 12 0 1 4-21 3 20-1 2 4-21 3 20 0 0 3-17 2 16 0 0 3-18 3 17-1 1 3-17 3 16-1 1 4-23 4 22-1 2 4-17 2 16 0 3 4-21 3 20-1 3 3-15 3 14-1 2 4-22 4 21-1 2 4-23 4 22-1 2 3-17 3 16-1 2 3-18 3 17 0 2 4-23 4 22-1 1 4-20 3 19-1 1 3-17 3 16-1 0 3-14 2 13-1-1 3-15 2 14 0-1 3-20 4 19-1-1 2-13 2 12 0 1 4-23 4 22-1-1 2-14 3 13-1 0 4-23 4 22-1-4 3-15 2 14 0-2 4-23 4 22-1-3 4-20 3 19-1-1 3-18 3 17-1-1 4-18 2 17 0-1 3-19 3 18 0-2 3-19 3 18-1-2 3-15 2 14 0 0 2-13 2 12 0 0 3-17 3 16-1 0 4-23 4 22-1-4 4-19 3 18-1-3 2-12 2 11-1-2 4-21 4 20-1-3 4-21 3 20-1-3 5-23 3 22 0-4 2-14 2 13-1-2 4-21 4 20-1-3 2-12 1 11 0 0 4-20 3 19-1-2 3-14 2 13-1 0 3-14 2 13-1 0 4-23 4 22-1-2 2-12 2 11 0-1 3-17 3 16-1-2 4-22 4 21-1 0 2-14 3 13-1 1 3-14 2 13-1 1 4-23 4 22-1 0 3-16 3 15-1 0 4-20 3 19-1-1 2-12 2 11-1-1 3-16 3 15-1-2 2-13 2 12 0-2 4-19 3 18-1-1 2-12 2 11-1 0 5-24 4 23-1-2 2-11 1 10 0 0 4-21 3 20-1-2 2-11 2 10-1-1 3-14 2 13 0-1 3-22 4 21-1-1 2-13 2 12 0 0 2-13 2 12 0 0 3-20 4 19-1 0 3-16 2 15 0 0 2-11 1 10V238H-10z"
+                    />
+                    <ellipse
+                      cx="290"
+                      cy="234"
+                      rx="200"
+                      ry="7"
+                      fill="#ffe9d8"
+                      opacity=".6"
+                      filter="url(#bgb)"
+                    />
+                  </g>
+                  <use href="#bga" transform="matrix(1 0 0-1 0 470)" filter="url(#bgr)" />
+                  <path stroke="none" fill="url(#bgw)" d="M0 236h600v164H0z" />
+                  <g stroke="#fff0cf" stroke-width="1.6" opacity=".55">
+                    <path d="M262 246h70M276 256h44M248 268h58M300 279h50M262 292h34M286 308h46" />
+                  </g>
+                  <g stroke="none">
+                    <path fill="#7a2a2a" opacity=".45" d="M338 322q34 13 74 0l-8 9q-28 9-58 0z" />
+                    <path fill="#e2513f" d="M334 310q42 9 82 0-7 13-20 13h-42q-13 0-20-13z" />
+                    <path fill="#fff" opacity=".5" d="M334 310q42 9 82 0l-2 3q-38 8-78 0z" />
+                  </g>
+                  <g stroke="none" fill="#0f2029">
+                    <path
+                      d="M-14 300l22-63-9 0 19-68-7 0 18-80 17 80-6 0 19 68-10 0 22 63-23 26 17-49-7 0 14-52-5 0 14-61 13 61-5 0 15 52-8 0 17 49-20 25 9-26-3 0 7-27-2 0 7-33 7 33-3 0 8 27-4 0 9 26-9 14 5-15-2 0 4-16-1 0 4-19 4 19-1 0 4 16-2 0 5 15-6 8 4-11-1 0 3-13-1 0 3-15 3 15-1 0 4 13-2 0 4 11-3 7 2-6-1 0 2-8-1 0 2-8 2 8-1 0 2 8-1 0 3 6L225 400H-14z"
+                    />
+                    <path
+                      d="M476 370l2-6-1 0 2-7-1 0 2-7 2 7-1 0 2 7-1 0 2 6-4-5 3-9-1 0 3-9-1 0 2-10 2 10 0 0 2 9-1 0 3 9-7-6 4-13-2 0 4-13-1 0 3-16 4 16-1 0 3 13-2 0 5 13-9-11 7-20-3 0 6-20-2 0 6-25 5 25-2 0 6 20-3 0 7 20-18-15 11-32-5 0 10-33-3 0 8-40 9 40-3 0 9 33-4 0 11 32-14-33 22-61-10 0 19-66-6 0 17-77 16 77-6 0 18 66-8 0 21 61V400H416z"
+                    />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <p class="cap">First light on the lake.</p>
+          <p class="when">&nbsp;</p>
+        </article>
+        <article class="post soft">
+          <p class="tag" data-demo>Tiny preview</p>
+          <header class="hd">
+            <span class="av">M</span
+            ><span><strong>Meera J</strong><small>Lakeside, 6:12 AM</small></span>
+          </header>
+          <div class="ph">
+            <canvas class="tiny" width="12" height="8" aria-hidden="true"></canvas>
+            <div
+              class="full"
+              role="img"
+              aria-label="A red canoe on a still mountain lake at sunrise"
+            >
+              <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bps" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3d4f86" />
+                    <stop offset="0.34" stop-color="#c98aa0" />
+                    <stop offset="0.6" stop-color="#ffd9a8" />
+                  </linearGradient>
+                  <linearGradient id="bpm" x2="0" y2="1">
+                    <stop offset="0" stop-color="#a9899f" />
+                    <stop offset="1" stop-color="#6f7ea0" />
+                  </linearGradient>
+                  <linearGradient id="bpf" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3c5a63" />
+                    <stop offset="1" stop-color="#1f3a45" />
+                  </linearGradient>
+                  <linearGradient id="bpw" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffd9b0" stop-opacity="0.15" />
+                    <stop offset="1" stop-color="#16384a" stop-opacity="0.92" />
+                  </linearGradient>
+                  <linearGradient id="bpd" x2="0" y2="1">
+                    <stop offset="0" stop-color="#4d4a78" stop-opacity="0.62" />
+                    <stop offset="0.55" stop-color="#4d4a78" stop-opacity="0.42" />
+                    <stop offset="1" stop-color="#4d4a78" stop-opacity="0" />
+                  </linearGradient>
+                  <radialGradient id="bpg">
+                    <stop offset="0" stop-color="#fff0cf" stop-opacity="0.95" />
+                    <stop offset="0.25" stop-color="#fff0cf" stop-opacity="0.45" />
+                    <stop offset="1" stop-color="#fff0cf" stop-opacity="0" />
+                  </radialGradient>
+                  <filter id="bpr" x="0" y="0" width="1" height="1">
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency=".012 .16"
+                      numOctaves="2"
+                      seed="4"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      scale="15"
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                    />
+                  </filter>
+                  <filter id="bpb" x="-.2" y="-1" width="1.4" height="3">
+                    <feGaussianBlur stdDeviation="16 7" />
+                  </filter>
+                </defs>
+                <g id="bpall">
+                  <g id="bpa" stroke="none">
+                    <path fill="url(#bps)" d="M0 0h600v236H0z" />
+                    <circle cx="296" cy="150" r="170" fill="url(#bpg)" />
+                    <path
+                      fill="url(#bpm)"
+                      d="M-10 150l10 5 10-5 7-10 9-8 11-12 8-3 8-13 7-8 13 7 8 13 9 4 9-1 7 5 14 16 7-14 9-7 11-14 9-23 8-1 8-5 8-7 10-17 10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 9-12 9-2 10-12 9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14 10 16 8 10 8 4 8 1 11-11 7-15 9-11 11-4 11-15 11-21 10-16 8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 6-1 10 0 11-14 9-5 10 4 9-2 7-9 10-7V236H-10z"
+                    />
+                    <path
+                      fill="url(#bpd)"
+                      d="M60 96l13 7 8 13 9 4 9-1 7 5 14 16 4 26-60 0 9-12-2-11-7-12 2-12-8-11zM190 52l10 8 11 16 7 11 10 20 6 9 10 4 8 2 10 6 4 26-59 0 8-17-18-17-3-17 9-17-19-17zM330 74l12 15 7 2 8-3 9 14 10 16 8 10 8 4 4 26-44 0-7-14-12-14 8-14-6-14 5-14zM470 40l8 9 7-2 8 5 10 15 10 10 11 16 8 16 8 9 4 26-55 0 1-17-17-18 10-17-2-17-7-18z"
+                    />
+                    <path
+                      fill="#ffe3cf"
+                      opacity=".85"
+                      d="M37 120l8-3 8-13 7-8 13 7 8 13 9 4 9-1-8 10-7-15-8 16-8-19-8 22-8-14-7 19zM156 82l8-1 8-5 8-7 10-17 10 8 11 16-8 12-8-14-8 17-7-19-8 18-8-16zM290 102l9-2 7 0 10-6 6-9 8-11 12 15 7 2 8-3 9 14-8 18-7-20-8 20-7-25-8 19-8-15-7 20-8-18-7 20zM460 56l10-16 8 9 7-2 8 5-8 17-9-18-8 19z"
+                    />
+                    <ellipse
+                      cx="300"
+                      cy="222"
+                      rx="330"
+                      ry="17"
+                      fill="#ffe9d8"
+                      opacity=".6"
+                      filter="url(#bpb)"
+                    />
+                    <path
+                      fill="url(#bpf)"
+                      d="M-10 122l4-23 4 22-1 7 5-23 3 22 0 9 1-12 2 11 0 5 2-12 2 11-1 4 4-22 4 21-1 5 4-20 3 19-1 7 4-20 3 19-1 6 3-15 2 14 0 3 3-19 3 18 0 4 3-19 3 18-1 3 4-18 3 17-1 4 2-13 2 12 0 4 3-17 2 16 0 4 2-16 3 15-1 3 4-20 3 19 0 4 4-24 4 23-1 4 4-23 4 22-1 1 4-18 2 17 0 2 3-17 2 16 0 2 2-15 3 14-1 2 2-11 2 10-1 3 2-11 2 10 0 2 3-17 2 16 0 5 2-15 3 14-1 4 3-16 2 15 0 4 4-22 4 21-1 5 3-18 3 17-1 3 3-18 3 17 0 3 2-14 2 13 0 2 2-11 1 10 0 1 3-15 2 14 0 2 2-13 2 12-1 2 3-18 3 17 0 3 4-24 4 23-1 4 4-20 3 19-1 2 2-13 2 12 0 2 4-22 4 21-1 4 4-21 3 20-1 0 4-20 4 19-1 3 4-23 4 22-1 2 4-21 3 20-1 3 4-21 4 20-1 0 3-15 2 14-1 2 5-24 4 23-1 3 4-23 4 22-1 3 2-13 2 12 0 1 4-21 3 20-1 2 4-21 3 20 0 0 3-17 2 16 0 0 3-18 3 17-1 1 3-17 3 16-1 1 4-23 4 22-1 2 4-17 2 16 0 3 4-21 3 20-1 3 3-15 3 14-1 2 4-22 4 21-1 2 4-23 4 22-1 2 3-17 3 16-1 2 3-18 3 17 0 2 4-23 4 22-1 1 4-20 3 19-1 1 3-17 3 16-1 0 3-14 2 13-1-1 3-15 2 14 0-1 3-20 4 19-1-1 2-13 2 12 0 1 4-23 4 22-1-1 2-14 3 13-1 0 4-23 4 22-1-4 3-15 2 14 0-2 4-23 4 22-1-3 4-20 3 19-1-1 3-18 3 17-1-1 4-18 2 17 0-1 3-19 3 18 0-2 3-19 3 18-1-2 3-15 2 14 0 0 2-13 2 12 0 0 3-17 3 16-1 0 4-23 4 22-1-4 4-19 3 18-1-3 2-12 2 11-1-2 4-21 4 20-1-3 4-21 3 20-1-3 5-23 3 22 0-4 2-14 2 13-1-2 4-21 4 20-1-3 2-12 1 11 0 0 4-20 3 19-1-2 3-14 2 13-1 0 3-14 2 13-1 0 4-23 4 22-1-2 2-12 2 11 0-1 3-17 3 16-1-2 4-22 4 21-1 0 2-14 3 13-1 1 3-14 2 13-1 1 4-23 4 22-1 0 3-16 3 15-1 0 4-20 3 19-1-1 2-12 2 11-1-1 3-16 3 15-1-2 2-13 2 12 0-2 4-19 3 18-1-1 2-12 2 11-1 0 5-24 4 23-1-2 2-11 1 10 0 0 4-21 3 20-1-2 2-11 2 10-1-1 3-14 2 13 0-1 3-22 4 21-1-1 2-13 2 12 0 0 2-13 2 12 0 0 3-20 4 19-1 0 3-16 2 15 0 0 2-11 1 10V238H-10z"
+                    />
+                    <ellipse
+                      cx="290"
+                      cy="234"
+                      rx="200"
+                      ry="7"
+                      fill="#ffe9d8"
+                      opacity=".6"
+                      filter="url(#bpb)"
+                    />
+                  </g>
+                  <use href="#bpa" transform="matrix(1 0 0-1 0 470)" filter="url(#bpr)" />
+                  <path stroke="none" fill="url(#bpw)" d="M0 236h600v164H0z" />
+                  <g stroke="#fff0cf" stroke-width="1.6" opacity=".55">
+                    <path d="M262 246h70M276 256h44M248 268h58M300 279h50M262 292h34M286 308h46" />
+                  </g>
+                  <g stroke="none">
+                    <path fill="#7a2a2a" opacity=".45" d="M338 322q34 13 74 0l-8 9q-28 9-58 0z" />
+                    <path fill="#e2513f" d="M334 310q42 9 82 0-7 13-20 13h-42q-13 0-20-13z" />
+                    <path fill="#fff" opacity=".5" d="M334 310q42 9 82 0l-2 3q-38 8-78 0z" />
+                  </g>
+                  <g stroke="none" fill="#0f2029">
+                    <path
+                      d="M-14 300l22-63-9 0 19-68-7 0 18-80 17 80-6 0 19 68-10 0 22 63-23 26 17-49-7 0 14-52-5 0 14-61 13 61-5 0 15 52-8 0 17 49-20 25 9-26-3 0 7-27-2 0 7-33 7 33-3 0 8 27-4 0 9 26-9 14 5-15-2 0 4-16-1 0 4-19 4 19-1 0 4 16-2 0 5 15-6 8 4-11-1 0 3-13-1 0 3-15 3 15-1 0 4 13-2 0 4 11-3 7 2-6-1 0 2-8-1 0 2-8 2 8-1 0 2 8-1 0 3 6L225 400H-14z"
+                    />
+                    <path
+                      d="M476 370l2-6-1 0 2-7-1 0 2-7 2 7-1 0 2 7-1 0 2 6-4-5 3-9-1 0 3-9-1 0 2-10 2 10 0 0 2 9-1 0 3 9-7-6 4-13-2 0 4-13-1 0 3-16 4 16-1 0 3 13-2 0 5 13-9-11 7-20-3 0 6-20-2 0 6-25 5 25-2 0 6 20-3 0 7 20-18-15 11-32-5 0 10-33-3 0 8-40 9 40-3 0 9 33-4 0 11 32-14-33 22-61-10 0 19-66-6 0 17-77 16 77-6 0 18 66-8 0 21 61V400H416z"
+                    />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <p class="cap">First light on the lake.</p>
+          <p class="when" data-demo>&nbsp;</p>
+        </article>
+      </div>
+      <button type="button" class="rp again" data-demo>Load again</button>
+      <p class="net" data-demo aria-hidden="true"><i></i></p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-blur-preview");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          /* 192 bytes = 12 x 8 pixels in RGB565. In a real app this string is a field of the post, next to the caption. */
+          const PREVIEW =
+            "axFrEWsRazFzcnuye7JzcmsRazJrEWsRvDO8U7xTtLS81M1V1XbM9bx0nDOj87xTe46s1LTUjBOME6zUnHSktJx0g/N7sVrtGYdCrGuRhBOENIxUjFSEM2uxOqwqShmHESUhp0rsY26EUZzTrVSEMFstQqsqKRElEQURJWNNhBGUcpzTpPSMcnOvW0wx6BEFEQURBUqLhBGD8IQRhBCTr4wQa44RBREFEQURBRElQmtS7FstUw1TDUrMKagRBREF";
+          const paint = (cv, str) => {
+            const b = atob(str),
+              w = cv.width,
+              h = cv.height,
+              g = cv.getContext("2d"),
+              im = g.createImageData(w, h);
+            for (let i = 0; i < w * h; i++) {
+              const v = (b.charCodeAt(2 * i) << 8) | b.charCodeAt(2 * i + 1);
+              im.data.set(
+                [((v >> 11) * 255) / 31, (((v >> 5) & 63) * 255) / 63, ((v & 31) * 255) / 31, 255],
+                i * 4,
+              );
+            }
+            g.putImageData(im, 0, 0);
+          };
+          paint($(".tiny"), PREVIEW);
+          /* Demo only from here: a pretend slow line. The text lands at 0.2 s, the photo at 3 s, for both cards. */
+          const TEXT = 200,
+            PHOTO = 3000,
+            posts = $$(".post");
+          let t = [],
+            bar;
+          const load = () => {
+            t.forEach(clearTimeout);
+            t = [];
+            bar && bar.cancel();
+            posts.forEach((p) => {
+              p.classList.remove("in");
+              p.classList.add("wait");
+            });
+            $$(".when").forEach((w) => (w.textContent = "\u00a0"));
+            bar = $(".net i").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+              duration: PHOTO,
+              fill: "forwards",
+            });
+            t.push(
+              setTimeout(() => {
+                posts.forEach((p) => p.classList.remove("wait"));
+                $(".soft .when").textContent = "A picture after " + TEXT / 1000 + " s";
+              }, TEXT),
+              setTimeout(() => {
+                posts.forEach((p) => p.classList.add("in"));
+                $(".grey .when").textContent = "A picture after " + PHOTO / 1000 + " s";
+              }, PHOTO),
+            );
+          };
+          $(".again").onclick = load;
+          load();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

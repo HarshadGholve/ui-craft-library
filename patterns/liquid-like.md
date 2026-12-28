@@ -14,7 +14,7 @@ port: An SVG with the heart as a clipPath and a wide wavy path inside it. Move t
 
 Code: `skills/ui-craft/code/liquid-like.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('liquid-like', ...)`
-Related: [Like burst](like-burst.md) is the quick, particle version; pick one per product.
+Related: [Like burst](like-burst.md) is the quick, particle version; pick one per product. [Like now, sync later](optimistic-like.md) covers the request behind it.
 
 ## Why it works
 

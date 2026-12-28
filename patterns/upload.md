@@ -12,3 +12,4 @@ a11y: Use a real file input behind the button and role="progressbar" for the upl
 
 Code: `skills/ui-craft/code/upload.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('upload', ...)`
+Related: [Upload while they type](upload-while-typing.md) when more fields follow the file, so the wait hides behind the typing.
