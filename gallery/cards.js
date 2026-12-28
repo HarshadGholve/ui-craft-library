@@ -484,6 +484,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch. Work out equal rows from the data (a row differs when its values are not all the same), not by hand."
 },
 {
+"name": "Digit portrait",
+"slug": "digit-portrait",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhdEl22slA_/",
+"idea": "A picture made of nothing but small digits. They stream in and form it, and when the camera dives in, each digit gives way to finer ones, so the picture holds up close.",
+"use": "One hero moment where numbers are the story: a data or AI portfolio, a product launch, an event page, a poster.",
+"avoid": "Business screens, small thumbnails, pages that already have a signature effect, a face used without that person's permission, and any picture people must read accurately (use the real photo).",
+"timing": "2.7s for the digits to arrive, 3.2s to dive in, 1.7s to come back, 0.75s to scatter",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices https://threejs.org/docs/pages/InstancedMesh.html https://webglfundamentals.org/webgl/lessons/webgl-qna-working-around-gl_pointsize-limitations-webgl.html https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+"a11y": "The canvas has role=\"img\" and a label that says what the picture shows; the digits themselves mean nothing and are never announced. Everything a tap on the picture does, a real button does too. Under reduced motion the finished picture is there at once, the dive becomes a 150ms fade to the close view, and nothing scatters or follows the cursor. Text over the digits sits on solid black.",
+"port": "Plain WebGL, no library. Swap the painted eye for your own picture by setting pic to { canvas, focus, deep, levels, colour, cover, edge, lo, hi }; \"Use my photo\" shows how for a file, which never leaves the device. cellPx sets how fine the digits are and is the main speed control; a device that keeps dropping frames gets bigger ones by itself. Keep the frame loop that stops when nothing changes, the context-lost handlers and the plain-picture fallback. In a Three.js project the same shaders work in a ShaderMaterial on Points. Call the cleanup of your framework on unmount (cancel the frame, disconnect both observers). Leave out .dp-tip."
+},
+{
 "name": "Doc preview",
 "slug": "doc-preview",
 "category": "lists",
