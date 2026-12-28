@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Time limit, then a way on</title>
+    <!--
+  Time limit, then a way on (production) from ui-craft-library.
+  Idea: Every wait has an end: the screen says it is slow after a moment, stops at a set limit, says nothing was lost and offers Try again.
+  Use: Any screen that waits for a server, above all on phones and weak networks.
+  Avoid: Automatic retries of actions that change something (payments, orders) unless they carry a key, see Pay once; and limits so short that a normal slow day trips them.
+  Timing: "Still working" at 1.5s; stop at 4s in the demo; views fade up 5px over 220ms
+  Accessibility: Each stage is announced once in a role=status line, and focus moves to Try again when the limit is reached or to the list when it arrives. The spinner is decoration. Under reduced motion it stands still and the words carry the state.
+  Porting: fetch(url, { signal: AbortSignal.timeout(ms) }) and handle TimeoutError apart from other errors. Pick the limit from your own numbers: a little above the slowest normal answer. If you also retry by itself, do it once or twice, wait longer each time and add some randomness. Drop the server switch and the time line.
+  How to reuse: everything is scoped under the class uc-timeout-retry, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter https://www.nngroup.com/articles/progress-indicators/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-timeout-retry {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-timeout-retry .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-timeout-retry {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-timeout-retry * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-timeout-retry {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-timeout-retry button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-timeout-retry button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-timeout-retry button:focus-visible,
+      .uc-timeout-retry [tabindex]:focus-visible,
+      .uc-timeout-retry[tabindex]:focus-visible,
+      .uc-timeout-retry input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-timeout-retry input,
+      .uc-timeout-retry textarea,
+      .uc-timeout-retry select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-timeout-retry svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-timeout-retry small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-timeout-retry *,
+        .uc-timeout-retry *:before,
+        .uc-timeout-retry *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-timeout-retry .cmp,
+      .uc-timeout-retry.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-timeout-retry .cmp-b,
+      .uc-timeout-retry.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-timeout-retry .cmp-b[aria-pressed="true"],
+      .uc-timeout-retry.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-timeout-retry .sr,
+      .uc-timeout-retry.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-timeout-retry [hidden],
+      .uc-timeout-retry[hidden] {
+        display: none !important;
+      }
+      .uc-timeout-retry .seg,
+      .uc-timeout-retry.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-timeout-retry .sb,
+      .uc-timeout-retry.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-timeout-retry .sb[aria-pressed="true"],
+      .uc-timeout-retry.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-timeout-retry .w,
+      .uc-timeout-retry.w {
+        width: min(280px, 90%);
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .uc-timeout-retry .cd,
+      .uc-timeout-retry.cd {
+        width: 100%;
+        height: 164px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: grid;
+        overflow: hidden;
+      }
+      .uc-timeout-retry .v,
+      .uc-timeout-retry.v {
+        grid-area: 1/1;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 8px;
+        padding: 14px;
+        text-align: center;
+        animation: uc-timeout-retry-to-in 0.22s ease-out;
+      }
+      @keyframes uc-timeout-retry-to-in {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+      }
+      .uc-timeout-retry .h,
+      .uc-timeout-retry.h {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .uc-timeout-retry .m,
+      .uc-timeout-retry.m,
+      .uc-timeout-retry .why,
+      .uc-timeout-retry.why {
+        max-width: 220px;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--mute);
+      }
+      .uc-timeout-retry .m,
+      .uc-timeout-retry.m {
+        min-height: 35px;
+      }
+      .uc-timeout-retry .cd .p,
+      .uc-timeout-retry.cd .p {
+        min-height: 44px;
+        padding: 0 20px;
+        font-weight: 600;
+      }
+      .uc-timeout-retry .sp,
+      .uc-timeout-retry.sp {
+        width: 36px;
+      }
+      .uc-timeout-retry .sp circle,
+      .uc-timeout-retry.sp circle {
+        stroke: var(--line);
+      }
+      .uc-timeout-retry .sp path,
+      .uc-timeout-retry.sp path {
+        stroke: var(--a-ink);
+        transform-origin: 18px 18px;
+        animation: uc-timeout-retry-to-r 0.9s linear infinite;
+      }
+      @keyframes uc-timeout-retry-to-r {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .uc-timeout-retry .clk,
+      .uc-timeout-retry.clk {
+        width: 32px;
+        color: var(--warm);
+      }
+      .uc-timeout-retry .ok,
+      .uc-timeout-retry.ok {
+        list-style: none;
+        align-content: stretch;
+        justify-items: stretch;
+        gap: 0;
+        padding: 6px 16px;
+        text-align: left;
+        outline: 0;
+      }
+      .uc-timeout-retry .ok li,
+      .uc-timeout-retry.ok li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 13.5px;
+      }
+      .uc-timeout-retry .ok li + li,
+      .uc-timeout-retry.ok li + li {
+        border-top: 1px solid var(--line);
+      }
+      .uc-timeout-retry .ok b,
+      .uc-timeout-retry.ok b {
+        width: 44px;
+        color: var(--a-ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-timeout-retry .tl,
+      .uc-timeout-retry.tl {
+        position: relative;
+        width: 100%;
+        height: 46px;
+        font-size: 10.5px;
+        line-height: 1.25;
+        color: var(--mute);
+      }
+      .uc-timeout-retry .bar,
+      .uc-timeout-retry.bar {
+        display: block;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .uc-timeout-retry .bar i,
+      .uc-timeout-retry.bar i {
+        display: block;
+        height: 100%;
+        background: var(--a-ink);
+        transform-origin: left;
+        transform: scaleX(var(--t, 0));
+      }
+      .uc-timeout-retry .tl em,
+      .uc-timeout-retry.tl em {
+        position: absolute;
+        top: -3px;
+        padding: 14px 0 0 5px;
+        border-left: 1.5px solid var(--mute);
+        font-style: normal;
+      }
+      .uc-timeout-retry .now,
+      .uc-timeout-retry.now {
+        position: absolute;
+        right: 0;
+        top: 12px;
+        font-size: 12px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-timeout-retry .late .bar i,
+      .uc-timeout-retry.late .bar i {
+        background: #ff7070;
+      }
+      .uc-timeout-retry .before .tl em,
+      .uc-timeout-retry.before .tl em {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-timeout-retry-to-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-timeout-retry-to-r {
+          from {
+            transform: rotate(1turn);
+            opacity: 0;
+          }
+          to {
+            transform: rotate(1turn);
+          }
+        }
+        .uc-timeout-retry .v,
+        .uc-timeout-retry.v,
+        .uc-timeout-retry .sp path,
+        .uc-timeout-retry.sp path {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-timeout-retry">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <div class="seg" role="group" aria-label="Server" data-demo>
+          <button type="button" class="sb" data-v="fast" aria-pressed="false">Fast</button
+          ><button type="button" class="sb" data-v="slow" aria-pressed="false">Slow</button
+          ><button type="button" class="sb" data-v="stuck" aria-pressed="true">Stuck</button>
+        </div>
+        <section class="cd" aria-label="Today's visits">
+          <div class="v idle">
+            <p class="h">Today's visits</p>
+            <button type="button" class="p open">Open the list</button>
+          </div>
+          <div class="v wait" hidden>
+            <svg class="sp" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" />
+              <path d="M18 4a14 14 0 0 1 14 14" />
+            </svg>
+            <p class="m"></p>
+          </div>
+          <div class="v fail" hidden>
+            <svg class="clk" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="19" r="12.5" />
+              <path d="M18 12v7l4.5 3M14.5 3h7" />
+            </svg>
+            <p class="h">That took too long</p>
+            <p class="why"></p>
+            <button type="button" class="p re">Try again</button>
+          </div>
+          <ul class="v ok" hidden tabindex="-1" aria-label="Today's visits">
+            <li><b>9:30</b>Meera Joshi</li>
+            <li><b>11:00</b>Lakeside School</li>
+            <li><b>3:15</b>Anil Rao</li>
+          </ul>
+        </section>
+        <p class="sr" role="status"></p>
+        <div class="tl" data-demo aria-hidden="true">
+          <span class="bar"><i></i></span><em style="left: 31.25%">1.5 s<br />say so</em
+          ><em class="end" style="left: 83.33%">4 s<br />stop</em><b class="now"></b>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-timeout-retry");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const NOTE = 1500,
+            LIMIT = 4000,
+            AXIS = 4800,
+            ANSWER = { fast: 500, slow: 2600, stuck: Infinity };
+          let mode = "stuck",
+            tries = 0,
+            raf = 0,
+            timers = [],
+            run = 0;
+          const before = () => s.classList.contains("before"),
+            tl = $(".tl"),
+            say = (t) => ($(".sr[role=status]").textContent = t);
+          const view = (n) => $$(".v").forEach((v) => (v.hidden = !v.classList.contains(n)));
+          const stop = () => {
+            run++;
+            timers.forEach(clearTimeout);
+            timers = [];
+            cancelAnimationFrame(raf);
+          };
+          const after = (ms, f) => {
+            if (ms < Infinity) timers.push(setTimeout(f, ms));
+          };
+          /* In real code the limit is fetch(url, { signal: AbortSignal.timeout(4000) }). */
+          const load = () => {
+            stop();
+            const mine = run,
+              t0 = performance.now();
+            view("wait");
+            $(".m").textContent = "Getting your visits…";
+            say("Getting your visits");
+            tl.classList.remove("late");
+            const tick = () => {
+              if (mine !== run) return;
+              const t = performance.now() - t0;
+              tl.style.setProperty("--t", Math.min(1, t / AXIS));
+              $(".now").textContent = (t / 1000).toFixed(1) + " s";
+              tl.classList.toggle("late", t > LIMIT);
+              if (t < 30000) raf = requestAnimationFrame(tick);
+            };
+            tick();
+            after(ANSWER[mode], () => {
+              const had = s.contains($(".wait"));
+              stop();
+              tries = 0;
+              view("ok");
+              say("3 visits today");
+              had && $(".ok").focus({ preventScroll: true });
+            });
+            if (before()) return;
+            after(NOTE, () => {
+              $(".m").textContent = "Still working. This is slower than usual.";
+              say("Still working");
+            });
+            after(LIMIT, () => {
+              stop();
+              tries++;
+              tl.style.setProperty("--t", LIMIT / AXIS);
+              $(".now").textContent = "4.0 s";
+              $(".why").textContent =
+                tries < 2
+                  ? "Nothing was lost. It often works the second time."
+                  : "Still no answer. Wait a few minutes, or call the office.";
+              view("fail");
+              say("That took too long. " + $(".why").textContent);
+              $(".re").focus({ preventScroll: true });
+            });
+          };
+          $(".open").onclick = load;
+          $(".re").onclick = load;
+          const reset = () => {
+            stop();
+            tries = 0;
+            view("idle");
+            say("");
+            tl.style.setProperty("--t", 0);
+            tl.classList.remove("late");
+            $(".now").textContent = "";
+          };
+          $$(".sb").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const waiting = !$(".fail").hidden;
+                mode = b.dataset.v;
+                $$(".sb").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                if (!waiting) reset();
+              }),
+          );
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -13,3 +13,4 @@ port: Animate the form width (or flex-basis) so neighbours in the same flex row 
 
 Code: `skills/ui-craft/code/search-expand.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/controls.js`, block `ui('search-expand', ...)`
+Related: [Search as you type](search-as-you-type.md) for the results.

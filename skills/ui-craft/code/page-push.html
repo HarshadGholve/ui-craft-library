@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pages that know the way back</title>
+    <!--
+  Pages that know the way back (lists) from ui-craft-library.
+  Idea: Going deeper slides the new page in from the right, going back slides it out the same way, and switching between tabs only fades, because tabs are not deeper.
+  Use: Phone apps and narrow layouts with a list and a detail page.
+  Avoid: Every link on a website, jumps between unrelated pages, and office screens people open hundreds of times a day (use the short fade, or nothing).
+  Timing: Slide 300ms cubic-bezier(.2,.8,.2,1), the page below follows by a quarter; tabs fade in 150ms
+  Accessibility: Focus goes to the heading of the new page, and on the way back to the row it came from. Pages that are not showing are inert. Under reduced motion both directions become a short fade.
+  Porting: With real routes use document.startViewTransition(() => update()): pass types ["forwards"] or ["backwards"], style each direction with :active-view-transition-type(), and just update the page where the browser has no support. Name an element with view-transition-name only once per page. Take the direction from the history, so the browser Back button slides the right way too. Never delay the data for the animation.
+  How to reuse: everything is scoped under the class uc-page-push, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://developer.chrome.com/docs/web-platform/view-transitions/same-document https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-page-push {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-page-push .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-page-push {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-page-push * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-page-push {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-page-push button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-page-push button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-page-push button:focus-visible,
+      .uc-page-push [tabindex]:focus-visible,
+      .uc-page-push[tabindex]:focus-visible,
+      .uc-page-push input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-page-push input,
+      .uc-page-push textarea,
+      .uc-page-push select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-page-push svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-page-push small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-page-push *,
+        .uc-page-push *:before,
+        .uc-page-push *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-page-push .cmp,
+      .uc-page-push.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-page-push .cmp-b,
+      .uc-page-push.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-page-push .cmp-b[aria-pressed="true"],
+      .uc-page-push.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-page-push .ph,
+      .uc-page-push.ph {
+        position: relative;
+        width: min(236px, 84%);
+        height: 290px;
+        margin-top: 22px;
+        border-radius: 26px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 0 0 5px #0e1330,
+          0 18px 40px #0008;
+        overflow: hidden;
+      }
+      .uc-page-push .pg,
+      .uc-page-push.pg {
+        position: absolute;
+        inset: 0 0 50px;
+        padding: 16px;
+        background: var(--card);
+        visibility: hidden;
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s 0.3s;
+      }
+      .uc-page-push .pg.on,
+      .uc-page-push.pg.on {
+        visibility: visible;
+        transition-delay: 0s;
+      }
+      .uc-page-push .de,
+      .uc-page-push.de {
+        transform: translateX(100%);
+        box-shadow: -14px 0 30px #0007;
+      }
+      .uc-page-push .de.on,
+      .uc-page-push.de.on {
+        transform: none;
+      }
+      .uc-page-push .li.under,
+      .uc-page-push.li.under {
+        transform: translateX(-26%);
+        opacity: 0.45;
+      }
+      .uc-page-push .sv,
+      .uc-page-push.sv {
+        z-index: 2;
+        opacity: 0;
+      }
+      .uc-page-push .sv.on,
+      .uc-page-push.sv.on {
+        opacity: 1;
+      }
+      .uc-page-push .tabs .pg,
+      .uc-page-push.tabs .pg {
+        transition:
+          opacity 0.15s ease-out,
+          visibility 0s 0.15s;
+      }
+      .uc-page-push .tabs .pg.on,
+      .uc-page-push.tabs .pg.on {
+        transition-delay: 0s;
+      }
+      .uc-page-push .before .pg,
+      .uc-page-push.before .pg {
+        transition: none;
+      }
+      .uc-page-push .h,
+      .uc-page-push.h {
+        font-size: 18px;
+        font-weight: 750;
+        outline: 0;
+      }
+      .uc-page-push ul {
+        list-style: none;
+        display: grid;
+        margin-top: 8px;
+      }
+      .uc-page-push .go,
+      .uc-page-push.go {
+        width: 100%;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        background: none;
+        text-align: left;
+        font-size: 14px;
+      }
+      .uc-page-push .go small,
+      .uc-page-push.go small {
+        font-size: 12px;
+      }
+      .uc-page-push .bk,
+      .uc-page-push.bk {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        min-height: 40px;
+        margin: -8px 0 4px -10px;
+        padding: 0 12px 0 4px;
+        border: 0;
+        background: none;
+        color: var(--a-ink);
+        font-size: 13.5px;
+      }
+      .uc-page-push .bk svg,
+      .uc-page-push.bk svg {
+        width: 18px;
+      }
+      .uc-page-push .dt,
+      .uc-page-push.dt {
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--mute);
+      }
+      .uc-page-push .rt,
+      .uc-page-push.rt {
+        width: 100%;
+        margin-top: 18px;
+        color: var(--a-ink);
+      }
+      .uc-page-push .rt circle,
+      .uc-page-push.rt circle {
+        fill: var(--card);
+      }
+      .uc-page-push .tb,
+      .uc-page-push.tb {
+        position: absolute;
+        inset: auto 0 0;
+        height: 50px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 1px solid var(--line);
+        background: #0e1330;
+      }
+      .uc-page-push .t,
+      .uc-page-push.t {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      .uc-page-push .t[aria-current],
+      .uc-page-push.t[aria-current] {
+        color: var(--ink);
+        font-weight: 650;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-page-push .de,
+        .uc-page-push.de,
+        .uc-page-push .de.on,
+        .uc-page-push.de.on,
+        .uc-page-push .li.under,
+        .uc-page-push.li.under {
+          transform: none;
+        }
+        .uc-page-push .de,
+        .uc-page-push.de {
+          opacity: 0;
+        }
+        .uc-page-push .de.on,
+        .uc-page-push.de.on {
+          opacity: 1;
+        }
+        .uc-page-push .li.under,
+        .uc-page-push.li.under {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-page-push">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="ph">
+        <section class="pg li" aria-label="Trips">
+          <p class="h" tabindex="-1">Trips</p>
+          <ul></ul>
+        </section>
+        <section class="pg de" aria-label="Trip" inert>
+          <button type="button" class="bk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Trips
+          </button>
+          <p class="h" tabindex="-1"></p>
+          <p class="dt"></p>
+          <svg class="rt" viewBox="0 0 220 70" aria-hidden="true">
+            <path d="M14 54C60 6 96 66 134 34S190 12 206 18" />
+            <circle cx="14" cy="54" r="5" />
+            <circle cx="206" cy="18" r="5" />
+          </svg>
+        </section>
+        <section class="pg sv" aria-label="Saved" inert>
+          <p class="h" tabindex="-1">Saved</p>
+          <p class="dt">Nothing saved yet. Tap the heart on any trip to keep it here.</p>
+        </section>
+        <nav class="tb" aria-label="Main">
+          <button type="button" class="t" data-t="li" aria-current="page">Trips</button
+          ><button type="button" class="t" data-t="sv">Saved</button>
+        </nav>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-page-push");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const TRIPS = [
+            ["Hampi", "3 days", "Boulders, ruins and a river you cross by coracle."],
+            ["Gokarna", "2 days", "Five beaches, one walk along the cliffs."],
+            ["Spiti", "8 days", "High, dry and slow. Pack for four seasons."],
+            ["Majuli", "4 days", "A river island. Rent a cycle."],
+          ];
+          const ph = $(".ph"),
+            li = $(".li"),
+            de = $(".de"),
+            sv = $(".sv");
+          let from = null,
+            deep = false,
+            tab = "li";
+          /* One place decides what shows. "tabs" swaps the slide for a short fade: tabs sit side by side, they are not deeper. */
+          const render = (byTab) => {
+            const cur = tab === "sv" ? sv : deep ? de : li;
+            ph.classList.toggle("tabs", byTab);
+            [li, de, sv].forEach((p) => {
+              p.classList.toggle("on", p === cur);
+              p.inert = p !== cur;
+            });
+            li.classList.toggle("under", deep);
+            $$(".t").forEach((x) =>
+              x.dataset.t === tab
+                ? x.setAttribute("aria-current", "page")
+                : x.removeAttribute("aria-current"),
+            );
+          };
+          const open = (b, [name, days, text]) => {
+            from = b;
+            deep = true;
+            $(".de .h").textContent = name;
+            $(".de .dt").textContent = days + ". " + text;
+            render(false);
+            $(".de .h").focus({ preventScroll: true });
+          };
+          const back = (byTab) => {
+            deep = false;
+            render(byTab);
+            from && from.focus({ preventScroll: true });
+          };
+          $("ul").append(
+            ...TRIPS.map((t) => {
+              const row = document.createElement("li"),
+                b = document.createElement("button"),
+                a = document.createElement("span"),
+                d = document.createElement("small");
+              b.type = "button";
+              b.className = "go";
+              a.textContent = t[0];
+              d.textContent = t[1];
+              b.append(a, d);
+              b.onclick = () => open(b, t);
+              row.append(b);
+              return row;
+            }),
+          );
+          $(".bk").onclick = () => back(false);
+          /* Pressing the tab you are on goes back to its top level. */
+          $$(".t").forEach(
+            (b) =>
+              (b.onclick = () => {
+                if (b.dataset.t === tab) {
+                  if (tab === "li" && deep) back(false);
+                  return;
+                }
+                tab = b.dataset.t;
+                render(true);
+              }),
+          );
+          render(true);
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

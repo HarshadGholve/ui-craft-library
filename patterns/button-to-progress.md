@@ -14,7 +14,7 @@ port: One button with a fill span (transform: scaleX(var(--p))) and a label span
 
 Code: `skills/ui-craft/code/button-to-progress.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('button-to-progress', ...)`
-Related: [Send to Sent](send-button.md) when there is no progress to show, [Progress bar](progress-bar.md), [Doherty threshold](doherty-threshold.md).
+Related: [Send to Sent](send-button.md) when there is no progress to show, [Progress bar](progress-bar.md), [Doherty threshold](doherty-threshold.md). [Leave it running](background-job.md) when the work takes longer than a few seconds.
 
 ## Why it works
 

@@ -12,3 +12,4 @@ a11y: Give the chart a text alternative (role="img" with a summary, or a data ta
 
 Code: `skills/ui-craft/code/bar-chart.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/signature.js`, block `ui('bar-chart', ...)`
+Related: [Show the slow 5%](tail-latency.md) for a histogram that explains response times.

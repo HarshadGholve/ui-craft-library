@@ -13,4 +13,4 @@ port: Port only the After rules: drop the data-demo switch, the width slider and
 
 Code: `skills/ui-craft/code/mobile-tables.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('mobile-tables', ...)`
-Related: [Readable line length](readable-line-length.md).
+Related: [Readable line length](readable-line-length.md). [Fit the space, not the screen](fit-the-container.md) for cards that live in narrow and wide places.

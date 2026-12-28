@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pay once</title>
+    <!--
+  Pay once (production) from ui-craft-library.
+  Idea: The order carries one key from the moment it opens, so a second tap, a lost reply or an automatic retry can never take the money twice.
+  Use: Payments, orders, bookings, transfers, sending a message: any button that must happen exactly once.
+  Avoid: Relying on the disabled button alone: it does not help when the reply is lost and the request is sent again.
+  Timing: Button answers within 100ms; the state colour changes over 200ms
+  Accessibility: The button keeps its focus and place: aria-disabled while it works, never removed. One role=status line says each step in words ("No reply. Asking again with the same key."). Success is a word and a receipt number, not only green.
+  Porting: Make the key when the order is created (crypto.randomUUID()), store it with the order and send it as an Idempotency-Key header. On the server save the key with its result under a unique constraint in the same transaction as the charge; for a repeat, return the saved result. Drop the bank panel, the key label and the Lose the first reply box.
+  How to reuse: everything is scoped under the class uc-pay-once, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://docs.stripe.com/api/idempotent_requests https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-pay-once {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-pay-once .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-pay-once {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-pay-once * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-pay-once {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-pay-once button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-pay-once button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-pay-once button:focus-visible,
+      .uc-pay-once [tabindex]:focus-visible,
+      .uc-pay-once[tabindex]:focus-visible,
+      .uc-pay-once input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-pay-once input,
+      .uc-pay-once textarea,
+      .uc-pay-once select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-pay-once svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-pay-once small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-pay-once *,
+        .uc-pay-once *:before,
+        .uc-pay-once *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-pay-once .cmp,
+      .uc-pay-once.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-pay-once .cmp-b,
+      .uc-pay-once.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-pay-once .cmp-b[aria-pressed="true"],
+      .uc-pay-once.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-pay-once .sr,
+      .uc-pay-once.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-pay-once [hidden],
+      .uc-pay-once[hidden] {
+        display: none !important;
+      }
+      .uc-pay-once .seg,
+      .uc-pay-once.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-pay-once .sb,
+      .uc-pay-once.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-pay-once .sb[aria-pressed="true"],
+      .uc-pay-once.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-pay-once .w,
+      .uc-pay-once.w {
+        width: min(280px, 90%);
+        display: grid;
+        gap: 7px;
+        margin-top: 30px;
+      }
+      .uc-pay-once .slip,
+      .uc-pay-once.slip {
+        display: grid;
+        gap: 7px;
+        padding: 13px 14px 9px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-pay-once .top,
+      .uc-pay-once.top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-pay-once .key,
+      .uc-pay-once.key {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--warm);
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11.5px;
+      }
+      .uc-pay-once .key svg,
+      .uc-pay-once.key svg {
+        width: 15px;
+        stroke-width: 2;
+      }
+      .uc-pay-once .before .key,
+      .uc-pay-once.before .key {
+        visibility: hidden;
+      }
+      .uc-pay-once .amt,
+      .uc-pay-once.amt {
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .uc-pay-once .pay,
+      .uc-pay-once.pay {
+        position: relative;
+        min-height: 46px;
+        border: 0;
+        border-radius: 13px;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 14.5px;
+        font-weight: 650;
+        transition: background-color 0.2s;
+      }
+      .uc-pay-once .pay:active,
+      .uc-pay-once.pay:active {
+        transform: scale(0.985);
+      }
+      .uc-pay-once .pay[aria-disabled="true"],
+      .uc-pay-once.pay[aria-disabled="true"] {
+        background: var(--line);
+        color: var(--ink);
+      }
+      .uc-pay-once .pay.done,
+      .uc-pay-once.pay.done {
+        background: var(--ok);
+        color: #06281b;
+      }
+      .uc-pay-once .st,
+      .uc-pay-once.st {
+        min-height: 17px;
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+      }
+      .uc-pay-once .st.bad,
+      .uc-pay-once.st.bad {
+        color: #ff9d9d;
+      }
+      .uc-pay-once .bank,
+      .uc-pay-once.bank {
+        height: 104px;
+        padding: 8px 12px;
+        border-radius: 14px;
+        border: 1px dashed var(--line);
+        overflow: hidden;
+      }
+      .uc-pay-once .bank header,
+      .uc-pay-once.bank header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-pay-once .tot,
+      .uc-pay-once.tot {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-pay-once .over .tot,
+      .uc-pay-once.over .tot {
+        color: #ff9d9d;
+      }
+      .uc-pay-once .lg,
+      .uc-pay-once.lg {
+        list-style: none;
+        display: grid;
+        margin-top: 5px;
+      }
+      .uc-pay-once .lg li,
+      .uc-pay-once.lg li {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+        font-size: 12px;
+        animation: uc-pay-once-po-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-pay-once-po-in {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+      }
+      .uc-pay-once .lg .rep,
+      .uc-pay-once.lg .rep {
+        color: var(--ok);
+      }
+      .uc-pay-once .lg .chg,
+      .uc-pay-once.lg .chg {
+        color: var(--ink);
+      }
+      .uc-pay-once .lose,
+      .uc-pay-once.lose {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        justify-self: center;
+        font-size: 12px;
+        color: var(--mute);
+        cursor: pointer;
+      }
+      .uc-pay-once .lose input,
+      .uc-pay-once.lose input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--a-ink);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-pay-once-po-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-pay-once .lg li,
+        .uc-pay-once.lg li {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-pay-once">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <section class="slip">
+          <div class="top">
+            <span>Order 1042</span
+            ><span class="key"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="8" cy="12" r="4" />
+                <path d="M12 12h9M17 12v4" /></svg
+              ><b></b
+            ></span>
+          </div>
+          <p class="amt">₹500</p>
+          <button type="button" class="pay"><span></span></button>
+          <p class="st" role="status"></p>
+        </section>
+        <section class="bank" data-demo>
+          <header><span>At the bank</span><b class="tot">₹0 taken</b></header>
+          <ol class="lg"></ol>
+        </section>
+        <label class="lose" data-demo><input type="checkbox" checked /> Lose the first reply</label>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-pay-once");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const AMOUNT = 500,
+            pay = $(".pay"),
+            label = $(".pay span"),
+            st = $(".st"),
+            lg = $(".lg");
+          let key,
+            busy,
+            done,
+            sent,
+            run = 0,
+            seen,
+            taken;
+          const before = () => s.classList.contains("before");
+          const say = (t, bad) => {
+            st.textContent = t;
+            st.classList.toggle("bad", !!bad);
+          };
+          /* Demo only: the bank. It remembers each key with its receipt, and answers a repeat with the same receipt. */
+          const row = (a, b, c) => {
+            const li = document.createElement("li"),
+              x = document.createElement("span"),
+              y = document.createElement("span");
+            li.className = c;
+            x.textContent = a;
+            y.textContent = b;
+            li.append(x, y);
+            lg.prepend(li);
+            while (lg.children.length > 4) lg.lastChild.remove();
+          };
+          const bank = (k) => {
+            if (k && seen.has(k)) {
+              row("Same key, seen before", "₹0", "rep");
+              return seen.get(k);
+            }
+            taken += AMOUNT;
+            const receipt = "R" + (300 + taken / AMOUNT);
+            k && seen.set(k, receipt);
+            row(k ? "New key " + k : "No key", "−₹500", "chg");
+            $(".tot").textContent = "₹" + taken.toLocaleString("en-IN") + " taken";
+            $(".bank").classList.toggle("over", taken > AMOUNT);
+            return receipt;
+          };
+          const send = () => {
+            const mine = run,
+              n = ++sent;
+            setTimeout(() => {
+              if (mine !== run) return;
+              const receipt = bank(key);
+              if ($(".lose input").checked && n === 1) {
+                setTimeout(() => {
+                  if (mine !== run) return;
+                  say("No reply. Asking again with the same key.");
+                  send();
+                }, 1100);
+                return;
+              }
+              setTimeout(() => {
+                if (mine !== run) return;
+                busy = false;
+                done = true;
+                pay.classList.add("done");
+                pay.removeAttribute("aria-disabled");
+                label.textContent = "New order";
+                say("Paid once. Receipt " + receipt + ".");
+              }, 500);
+            }, 600);
+          };
+          const careless = () => {
+            const mine = run;
+            setTimeout(() => {
+              if (mine !== run) return;
+              bank(null);
+              say(
+                $(".lose input").checked
+                  ? "Something went wrong. Please try again."
+                  : "Payment received.",
+                $(".lose input").checked,
+              );
+            }, 500);
+          };
+          pay.onclick = () => {
+            if (done) {
+              reset();
+              return;
+            }
+            if (before()) {
+              say("");
+              careless();
+              return;
+            }
+            if (busy) {
+              say("Already paying. One tap is enough.");
+              return;
+            }
+            busy = true;
+            pay.setAttribute("aria-disabled", "true");
+            label.textContent = "Paying…";
+            say("Sending to your bank.");
+            send();
+          };
+          /* The key belongs to the order, not to the tap: make it when the order opens. Real code: crypto.randomUUID(). */
+          const reset = () => {
+            run++;
+            key = Array.from(
+              { length: 4 },
+              () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[(Math.random() * 31) | 0],
+            ).join("");
+            busy = done = false;
+            sent = taken = 0;
+            seen = new Map();
+            lg.replaceChildren();
+            $(".key b").textContent = key;
+            $(".tot").textContent = "₹0 taken";
+            $(".bank").classList.remove("over");
+            pay.classList.remove("done");
+            pay.removeAttribute("aria-disabled");
+            label.textContent = "Pay ₹500";
+            say(before() ? "Tap it a few times." : "Tap it as often as you like.");
+          };
+          $(".lose input").onchange = reset;
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

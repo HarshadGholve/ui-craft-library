@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Only the buttons you can use</title>
+    <!--
+  Only the buttons you can use (production) from ui-craft-library.
+  Idea: What a role can never do is not shown; what it could do under other conditions is shown with the reason and the next step; and the server checks every request again.
+  Use: Any app with roles: owner, manager, accountant, staff, client.
+  Avoid: Hiding a main action people expect to find (say why it is not available), and treating a hidden button as security.
+  Timing: Instant; no motion when the role is known at load
+  Accessibility: The unavailable button uses aria-disabled and aria-describedby pointing at the reason, so it can be reached and explained. A role with no actions gets a sentence, not an empty space.
+  Porting: Keep one list of who may do what and read it in both places: the server refuses, the screen only follows. Send the allowed actions with the record ("can": ["edit"]), so the screen never guesses. Read the role before the first paint, so buttons do not appear and vanish. Drop the View as switch and the server line.
+  How to reuse: everything is scoped under the class uc-role-aware-ui, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html https://www.smashingmagazine.com/2024/05/hidden-vs-disabled-ux/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-role-aware-ui {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-role-aware-ui .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-role-aware-ui {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-role-aware-ui * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-role-aware-ui {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-role-aware-ui button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-role-aware-ui button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-role-aware-ui button:focus-visible,
+      .uc-role-aware-ui [tabindex]:focus-visible,
+      .uc-role-aware-ui[tabindex]:focus-visible,
+      .uc-role-aware-ui input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-role-aware-ui input,
+      .uc-role-aware-ui textarea,
+      .uc-role-aware-ui select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-role-aware-ui svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-role-aware-ui small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-role-aware-ui *,
+        .uc-role-aware-ui *:before,
+        .uc-role-aware-ui *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-role-aware-ui .cmp,
+      .uc-role-aware-ui.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-role-aware-ui .cmp-b,
+      .uc-role-aware-ui.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .cmp-b[aria-pressed="true"],
+      .uc-role-aware-ui.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-role-aware-ui .sr,
+      .uc-role-aware-ui.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-role-aware-ui [hidden],
+      .uc-role-aware-ui[hidden] {
+        display: none !important;
+      }
+      .uc-role-aware-ui .seg,
+      .uc-role-aware-ui.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-role-aware-ui .sb,
+      .uc-role-aware-ui.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .sb[aria-pressed="true"],
+      .uc-role-aware-ui.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-role-aware-ui .w,
+      .uc-role-aware-ui.w {
+        width: min(286px, 92%);
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        margin-top: 32px;
+      }
+      .uc-role-aware-ui .cd,
+      .uc-role-aware-ui.cd {
+        width: 100%;
+        min-height: 176px;
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        padding: 15px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-role-aware-ui .hd,
+      .uc-role-aware-ui.hd {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .uc-role-aware-ui .nm,
+      .uc-role-aware-ui.nm {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .uc-role-aware-ui .sb2,
+      .uc-role-aware-ui.sb2 {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .amt,
+      .uc-role-aware-ui.amt {
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-role-aware-ui .acts,
+      .uc-role-aware-ui.acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .uc-role-aware-ui .acts:empty,
+      .uc-role-aware-ui.acts:empty {
+        display: none;
+      }
+      .uc-role-aware-ui .acts button,
+      .uc-role-aware-ui.acts button {
+        min-height: 42px;
+        padding: 0 14px;
+        background: #0e1330;
+        border-color: var(--mute);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .uc-role-aware-ui .acts .p,
+      .uc-role-aware-ui.acts .p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-role-aware-ui .acts [aria-disabled="true"],
+      .uc-role-aware-ui.acts [aria-disabled="true"] {
+        background: none;
+        border: 1px dashed var(--mute);
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .acts .del,
+      .uc-role-aware-ui.acts .del {
+        border-color: #ff7070;
+        color: #ff9d9d;
+      }
+      .uc-role-aware-ui .nx,
+      .uc-role-aware-ui.nx {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .uc-role-aware-ui .nx button,
+      .uc-role-aware-ui.nx button {
+        flex: none;
+        min-height: 42px;
+        padding: 0 14px;
+        border: 0;
+        background: var(--a);
+        color: var(--on-a);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .uc-role-aware-ui .why,
+      .uc-role-aware-ui.why {
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .st,
+      .uc-role-aware-ui.st {
+        min-height: 17px;
+        font-size: 12.5px;
+        color: var(--ok);
+      }
+      .uc-role-aware-ui .st.bad,
+      .uc-role-aware-ui.st.bad {
+        color: #ff9d9d;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+      }
+      .uc-role-aware-ui .srv,
+      .uc-role-aware-ui.srv {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        min-height: 52px;
+      }
+      .uc-role-aware-ui .raw,
+      .uc-role-aware-ui.raw {
+        padding: 6px 12px;
+        border-style: dashed;
+        font-size: 11.5px;
+        color: var(--mute);
+        background: none;
+      }
+      .uc-role-aware-ui .srv code,
+      .uc-role-aware-ui.srv code {
+        min-height: 15px;
+        font:
+          11.5px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--mute);
+      }
+      .uc-role-aware-ui .srv.no code,
+      .uc-role-aware-ui.srv.no code {
+        color: #ff9d9d;
+      }
+      .uc-role-aware-ui .srv.yes code,
+      .uc-role-aware-ui.srv.yes code {
+        color: var(--ok);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-role-aware-ui">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <div class="seg" role="group" aria-label="View as" data-demo>
+          <button type="button" class="sb" data-v="manager" aria-pressed="false">Manager</button
+          ><button type="button" class="sb" data-v="buyer" aria-pressed="true">Buyer</button
+          ><button type="button" class="sb" data-v="viewer" aria-pressed="false">Viewer</button>
+        </div>
+        <section class="cd" aria-label="Purchase order 2051">
+          <div class="hd">
+            <div>
+              <p class="nm">Purchase order 2051</p>
+              <p class="sb2">Asha Traders</p>
+            </div>
+            <p class="amt">₹62,400</p>
+          </div>
+          <div class="acts"></div>
+          <div class="nx"><p class="why" id="ra-why"></p></div>
+          <p class="st" role="status"></p>
+        </section>
+        <div class="srv" data-demo>
+          <button type="button" class="raw">Skip the screen, call approve</button><code></code>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-role-aware-ui");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          let role = "buyer";
+          const LIMIT = 50000,
+            AMOUNT = 62400,
+            st = $(".st"),
+            before = () => s.classList.contains("before");
+          /* One rule book, used by the screen and by the server. On the screen it is a courtesy; on the server it is the lock. */
+          const can = (who, what) =>
+            ({
+              manager: { approve: "yes", edit: "yes", remove: "yes" },
+              buyer: { approve: AMOUNT > LIMIT ? "later" : "yes", edit: "yes", remove: "never" },
+              viewer: { approve: "never", edit: "never", remove: "never" },
+            })[who][what];
+          const LABEL = { approve: "Approve", edit: "Edit", remove: "Delete" },
+            DONE = {
+              approve: "Approved.",
+              edit: "Opened for editing.",
+              remove: "Deleted. Undo is open for 10 seconds.",
+            };
+          const say = (t, bad) => {
+            st.textContent = t;
+            st.classList.toggle("bad", !!bad);
+          };
+          const btn = (t, c, f) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = t;
+            b.className = c;
+            b.onclick = f;
+            return b;
+          };
+          const draw = () => {
+            const box = $(".acts"),
+              why = $(".why");
+            box.replaceChildren();
+            $(".nx").replaceChildren(why);
+            why.textContent = "";
+            say("");
+            $(".srv").className = "srv";
+            $(".srv code").textContent = "";
+            if (before()) {
+              Object.keys(LABEL).forEach((k) =>
+                box.append(
+                  btn(LABEL[k], k === "approve" ? "p" : k === "remove" ? "del" : "", () =>
+                    can(role, k) === "yes" ? say(DONE[k]) : say("Error 403: Forbidden", true),
+                  ),
+                ),
+              );
+              return;
+            }
+            Object.keys(LABEL).forEach((k) => {
+              const r = can(role, k);
+              if (r === "never") return;
+              const b = btn(LABEL[k], k === "approve" ? "p" : k === "remove" ? "del" : "", () =>
+                r === "yes" ? say(DONE[k]) : say("Over your ₹50,000 limit. Ask a manager."),
+              );
+              if (r === "later") {
+                b.setAttribute("aria-disabled", "true");
+                b.setAttribute("aria-describedby", "ra-why");
+              }
+              box.append(b);
+              if (r === "later") {
+                why.textContent = "Orders over ₹50,000 need a manager.";
+                $(".nx").append(
+                  btn("Ask a manager", "", () => say("Sent to Priya. You will hear back here.")),
+                );
+              }
+            });
+            if (!box.children.length)
+              why.textContent = "You can view this order. Priya manages changes.";
+          };
+          $(".raw").onclick = () => {
+            const ok = can(role, "approve") === "yes";
+            $(".srv").className = "srv " + (ok ? "yes" : "no");
+            $(".srv code").textContent =
+              (ok ? "200 OK, " : "403 Forbidden, ") +
+              role +
+              (ok ? " may approve" : " may not approve");
+          };
+          $$(".sb").forEach(
+            (b) =>
+              (b.onclick = () => {
+                role = b.dataset.v;
+                $$(".sb").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+              }),
+          );
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                draw();
+              }),
+          );
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

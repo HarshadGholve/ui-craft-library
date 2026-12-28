@@ -13,4 +13,5 @@ port: Port only the After state: drop the data-demo switch and the before branch
 
 Code: `skills/ui-craft/code/explain-disabled.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('explain-disabled', ...)`
+Related: [Only the buttons you can use](role-aware-ui.md) for roles and limits, [Resend code timer](resend-timer.md) when the reason is time.
 

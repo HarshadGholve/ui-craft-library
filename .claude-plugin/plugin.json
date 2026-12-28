@@ -1,6 +1,6 @@
 {
   "name": "ui-craft",
-  "version": "2.10.0",
-  "description": "Curated UI and animation patterns from design reels, with readable, scoped code for every pattern.",
+  "version": "2.11.0",
+  "description": "Curated UI and animation patterns from design reels, with readable, scoped code for every pattern, plus a production-readiness audit for apps built fast.",
   "author": { "name": "Harshad Gholve" }
 }

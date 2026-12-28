@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Show the slow 5%</title>
+    <!--
+  Show the slow 5% (production) from ui-craft-library.
+  Idea: Instead of one average, show the spread of waiting times with a line at p95 and a sentence in people: "5 in 100 people wait longer than this."
+  Use: Status pages, admin dashboards, delivery times, support reply times: any number where the worst cases matter.
+  Avoid: Fewer than about 100 measurements, where p95 rests on a handful of cases (show the cases themselves), and customer-facing pages.
+  Timing: The line and the colours follow the slider directly, with no animation
+  Accessibility: The chart is one image with a full sentence as its name (average, chosen percentile, how many are slower). The slider is a native range input whose value text reads "p95: 3.2 s". The slow side is marked by a dashed line as well as colour.
+  Porting: Compute percentiles from counts per time range, on the server; never average several p95 values, add up the counts instead. Real dashboards need p50, p95 and p99 as fixed marks; the slider is for exploring. The numbers here are sample data.
+  How to reuse: everything is scoped under the class uc-tail-latency, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://sre.google/sre-book/monitoring-distributed-systems/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-tail-latency {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-tail-latency .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-tail-latency {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-tail-latency * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-tail-latency {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-tail-latency button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-tail-latency button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-tail-latency button:focus-visible,
+      .uc-tail-latency [tabindex]:focus-visible,
+      .uc-tail-latency[tabindex]:focus-visible,
+      .uc-tail-latency input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-tail-latency input,
+      .uc-tail-latency textarea,
+      .uc-tail-latency select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-tail-latency svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-tail-latency small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-tail-latency *,
+        .uc-tail-latency *:before,
+        .uc-tail-latency *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-tail-latency .cmp,
+      .uc-tail-latency.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-tail-latency .cmp-b,
+      .uc-tail-latency.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-tail-latency .cmp-b[aria-pressed="true"],
+      .uc-tail-latency.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-tail-latency .sr,
+      .uc-tail-latency.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-tail-latency [hidden],
+      .uc-tail-latency[hidden] {
+        display: none !important;
+      }
+      .uc-tail-latency .seg,
+      .uc-tail-latency.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-tail-latency .sb,
+      .uc-tail-latency.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-tail-latency .sb[aria-pressed="true"],
+      .uc-tail-latency.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-tail-latency .w,
+      .uc-tail-latency.w {
+        width: min(290px, 92%);
+        margin-top: 20px;
+      }
+      .uc-tail-latency .good,
+      .uc-tail-latency.good {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        padding: 34px 20px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-tail-latency .lb,
+      .uc-tail-latency.lb {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .uc-tail-latency .big,
+      .uc-tail-latency.big {
+        font-size: 34px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-tail-latency .okl,
+      .uc-tail-latency.okl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--ok);
+      }
+      .uc-tail-latency .okl svg,
+      .uc-tail-latency.okl svg {
+        width: 17px;
+      }
+      .uc-tail-latency .ch,
+      .uc-tail-latency.ch {
+        display: grid;
+        gap: 7px;
+      }
+      .uc-tail-latency .hd,
+      .uc-tail-latency.hd {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 12px;
+      }
+      .uc-tail-latency .tx,
+      .uc-tail-latency.tx {
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: var(--mute);
+      }
+      .uc-tail-latency .tx b,
+      .uc-tail-latency.tx b {
+        color: var(--ink);
+      }
+      .uc-tail-latency .pl,
+      .uc-tail-latency.pl {
+        position: relative;
+        height: 122px;
+        margin-top: 6px;
+        border-bottom: 1px solid var(--mute);
+      }
+      .uc-tail-latency .bs,
+      .uc-tail-latency.bs {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .uc-tail-latency .bs i,
+      .uc-tail-latency.bs i {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+      }
+      .uc-tail-latency .bs i::before,
+      .uc-tail-latency.bs i::before {
+        content: "";
+        width: 100%;
+        height: var(--h);
+        border-radius: 3px 3px 0 0;
+        background: #6f79ad;
+        transition: background-color 0.15s;
+      }
+      .uc-tail-latency .bs .slow::before,
+      .uc-tail-latency.bs .slow::before {
+        background: var(--warm);
+      }
+      .uc-tail-latency .bs i:hover::before,
+      .uc-tail-latency.bs i:hover::before {
+        background: var(--ink);
+      }
+      .uc-tail-latency .ln,
+      .uc-tail-latency.ln {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--x);
+        width: 0;
+        border-left: 2px dashed var(--warm);
+      }
+      .uc-tail-latency .am,
+      .uc-tail-latency.am {
+        position: absolute;
+        bottom: 0;
+        left: var(--x);
+        height: 100%;
+        padding: 0 0 0 5px;
+        border-left: 2px solid var(--sky);
+        font-size: 11px;
+        line-height: 1.1;
+        color: var(--sky);
+        white-space: nowrap;
+      }
+      .uc-tail-latency .ax,
+      .uc-tail-latency.ax {
+        display: flex;
+        justify-content: space-between;
+        margin-top: -3px;
+        font-size: 10.5px;
+        color: var(--mute);
+        width: calc(100% * 20 / 22 + 14px);
+      }
+      .uc-tail-latency .rl,
+      .uc-tail-latency.rl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-tail-latency .pn,
+      .uc-tail-latency.pn {
+        width: 30px;
+      }
+      .uc-tail-latency .r,
+      .uc-tail-latency.r {
+        flex: 1;
+        height: 30px;
+        accent-color: var(--warm);
+        cursor: pointer;
+      }
+      .uc-tail-latency .tip,
+      .uc-tail-latency.tip {
+        min-height: 15px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-tail-latency">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <div class="good" hidden>
+          <p class="lb">Average response</p>
+          <p class="big av"></p>
+          <p class="okl">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg>All
+            good
+          </p>
+        </div>
+        <div class="ch">
+          <div class="hd">
+            <p class="big"><span class="v"></span></p>
+            <p class="tx"></p>
+          </div>
+          <div class="pl">
+            <div class="bs"></div>
+            <i class="ln"></i><span class="am"></span>
+          </div>
+          <div class="ax" aria-hidden="true">
+            <span>0 s</span><span>1</span><span>2</span><span>3</span><span>4 s</span>
+          </div>
+          <label class="rl"
+            ><span class="pn"></span
+            ><input type="range" class="r" min="50" max="99" value="95" aria-label="Percentile"
+          /></label>
+          <p class="tip"></p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-tail-latency");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const BIN = 0.2,
+            N = [6, 34, 52, 40, 24, 13, 7, 4, 3, 1, 1, 1, 0, 1, 1, 2, 1, 2, 3, 1, 2, 1],
+            ALL = N.reduce((a, b) => a + b),
+            MAX = Math.max(...N),
+            SPAN = N.length * BIN,
+            r = $(".r");
+          const mean = N.reduce((a, n, i) => a + n * (i + 0.5) * BIN, 0) / ALL,
+            TIP = "Sample data: 200 requests. Point at a bar for its count.";
+          /* The value that p percent of requests stay under, read from the counts like a monitoring tool does. */
+          const at = (p) => {
+            const want = (ALL * p) / 100;
+            let seen = 0;
+            for (let i = 0; i < N.length; i++) {
+              if (N[i] && seen + N[i] >= want) return (i + (want - seen) / N[i]) * BIN;
+              seen += N[i];
+            }
+            return SPAN;
+          };
+          const bars = N.map((n, i) => {
+            const b = document.createElement("i");
+            b.style.setProperty("--h", n ? Math.max(2.5, (n / MAX) * 100) + "%" : "0");
+            const t = `${(i * BIN).toFixed(1)} to ${((i + 1) * BIN).toFixed(1)} s: ${n} request${n === 1 ? "" : "s"}`;
+            b.onpointerenter = () => ($(".tip").textContent = t);
+            b.onpointerleave = () => ($(".tip").textContent = TIP);
+            return b;
+          });
+          $(".bs").append(...bars);
+          $(".am").style.setProperty("--x", (mean / SPAN) * 100 + "%");
+          $(".am").textContent = "average " + mean.toFixed(1) + " s";
+          $(".av").textContent = mean.toFixed(1) + " s";
+          $(".tip").textContent = TIP;
+          $(".pl").setAttribute("role", "img");
+          const draw = () => {
+            const p = +r.value,
+              v = at(p),
+              k = Math.round((ALL * (100 - p)) / 100),
+              t = v.toFixed(1) + " s";
+            $(".v").textContent = t;
+            $(".pn").textContent = "p" + p;
+            $(".ln").style.setProperty("--x", (v / SPAN) * 100 + "%");
+            const b = document.createElement("b");
+            b.textContent = 100 - p + " in 100";
+            $(".tx").replaceChildren(b, " people wait longer than this.");
+            bars.forEach((el, i) => el.classList.toggle("slow", (i + 0.5) * BIN > v));
+            r.setAttribute("aria-valuetext", `p${p}: ${t}`);
+            $(".pl").setAttribute(
+              "aria-label",
+              `Histogram of 200 sample response times. Average ${mean.toFixed(1)} seconds. ${p} percent answered within ${t}; ${k} requests took longer, up to ${SPAN.toFixed(1)} seconds.`,
+            );
+          };
+          r.oninput = draw;
+          draw();
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const old = b.textContent === "Before";
+                s.classList.toggle("before", old);
+                $(".good").hidden = !old;
+                $(".ch").hidden = old;
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

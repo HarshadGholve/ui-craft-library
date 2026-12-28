@@ -13,4 +13,5 @@ port: Port only the After state. For full page loads keep history.scrollRestorat
 
 Code: `skills/ui-craft/code/preserve-scroll.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('preserve-scroll', ...)`
+Related: [Pages that know the way back](page-push.md) for the way in and back.
 

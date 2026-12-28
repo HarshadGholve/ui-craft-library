@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Search as you type</title>
+    <!--
+  Search as you type (production) from ui-craft-library.
+  Idea: The search waits for a short pause in the typing before it asks the server, and a late answer to an older search can never replace a newer one.
+  Use: Search boxes, address and customer pickers, filters that call an API.
+  Avoid: Lists already on the device (filter those at once, with no wait), and long delays: past about 300ms the box starts to feel slow.
+  Timing: Ask 250ms after the last letter, from 2 letters on; old results dim in 150ms while new ones load
+  Accessibility: A real search field with a label inside role=search; Enter searches at once. The result count is a role=status line ("4 cities for nag"), so screen readers hear the outcome and not every keystroke.
+  Porting: Two separate guards, keep both: a timer that restarts on each letter, and an AbortController that cancels the request before it (or an "ignore" flag in a React effect clean-up). Keep the old results on screen, dimmed, instead of clearing them. Drop the counters, the Type it for me button and the pretend server.
+  How to reuse: everything is scoped under the class uc-search-as-you-type, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhVvJr-RRra/
+  Research: https://react.dev/learn/you-might-not-need-an-effect https://www.algolia.com/doc/ui-libraries/autocomplete/guides/debouncing-sources
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-search-as-you-type {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-search-as-you-type .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-search-as-you-type {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-search-as-you-type * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-search-as-you-type {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-search-as-you-type button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-search-as-you-type button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-search-as-you-type button:focus-visible,
+      .uc-search-as-you-type [tabindex]:focus-visible,
+      .uc-search-as-you-type[tabindex]:focus-visible,
+      .uc-search-as-you-type input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-search-as-you-type input,
+      .uc-search-as-you-type textarea,
+      .uc-search-as-you-type select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-search-as-you-type svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-search-as-you-type small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-search-as-you-type *,
+        .uc-search-as-you-type *:before,
+        .uc-search-as-you-type *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-search-as-you-type .cmp,
+      .uc-search-as-you-type.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-search-as-you-type .cmp-b,
+      .uc-search-as-you-type.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .cmp-b[aria-pressed="true"],
+      .uc-search-as-you-type.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-search-as-you-type .sr,
+      .uc-search-as-you-type.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-search-as-you-type [hidden],
+      .uc-search-as-you-type[hidden] {
+        display: none !important;
+      }
+      .uc-search-as-you-type .seg,
+      .uc-search-as-you-type.seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-search-as-you-type .sb,
+      .uc-search-as-you-type.sb {
+        border: 0;
+        background: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .sb[aria-pressed="true"],
+      .uc-search-as-you-type.sb[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0e1330;
+        font-weight: 600;
+      }
+      .uc-search-as-you-type .w,
+      .uc-search-as-you-type.w {
+        width: min(280px, 90%);
+        display: grid;
+        gap: 8px;
+        margin-top: 22px;
+      }
+      .uc-search-as-you-type .bx,
+      .uc-search-as-you-type.bx {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .uc-search-as-you-type .bx svg,
+      .uc-search-as-you-type.bx svg {
+        position: absolute;
+        left: 14px;
+        width: 18px;
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .q,
+      .uc-search-as-you-type.q {
+        width: 100%;
+        height: 46px;
+        padding: 0 40px;
+        border: 1px solid var(--mute);
+        border-radius: 14px;
+        background: #0e1330;
+        font-size: 15px;
+        appearance: none;
+      }
+      .uc-search-as-you-type .q::placeholder,
+      .uc-search-as-you-type.q::placeholder {
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .q::-webkit-search-cancel-button,
+      .uc-search-as-you-type.q::-webkit-search-cancel-button {
+        appearance: none;
+      }
+      .uc-search-as-you-type .dot,
+      .uc-search-as-you-type.dot {
+        position: absolute;
+        right: 16px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--sky);
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .uc-search-as-you-type .busy .dot,
+      .uc-search-as-you-type.busy .dot {
+        opacity: 1;
+        animation: uc-search-as-you-type-sy-b 0.9s ease-in-out infinite;
+      }
+      @keyframes uc-search-as-you-type-sy-b {
+        50% {
+          transform: scale(0.5);
+        }
+      }
+      .uc-search-as-you-type .for,
+      .uc-search-as-you-type.for {
+        min-height: 18px;
+        padding-left: 2px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .for.bad,
+      .uc-search-as-you-type.for.bad {
+        color: #ff9d9d;
+        font-weight: 600;
+      }
+      .uc-search-as-you-type .rs,
+      .uc-search-as-you-type.rs {
+        height: 132px;
+        list-style: none;
+        display: grid;
+        align-content: start;
+        transition: opacity 0.15s;
+      }
+      .uc-search-as-you-type .busy .rs,
+      .uc-search-as-you-type.busy .rs {
+        opacity: 0.55;
+      }
+      .uc-search-as-you-type .rs li,
+      .uc-search-as-you-type.rs li {
+        height: 33px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13.5px;
+      }
+      .uc-search-as-you-type .rs small,
+      .uc-search-as-you-type.rs small {
+        font-size: 11.5px;
+      }
+      .uc-search-as-you-type .rs mark,
+      .uc-search-as-you-type.rs mark {
+        background: none;
+        color: var(--a-ink);
+        font-weight: 700;
+      }
+      .uc-search-as-you-type .cost,
+      .uc-search-as-you-type.cost {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 14px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-search-as-you-type .cost b,
+      .uc-search-as-you-type.cost b {
+        font-size: 17px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-search-as-you-type .cost .rq b,
+      .uc-search-as-you-type.cost .rq b {
+        color: var(--ok);
+      }
+      .uc-search-as-you-type .before .cost .rq b,
+      .uc-search-as-you-type.before .cost .rq b {
+        color: var(--warm);
+      }
+      .uc-search-as-you-type .typ,
+      .uc-search-as-you-type.typ {
+        justify-self: start;
+        padding: 7px 12px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-search-as-you-type">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="w">
+        <form class="bx" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" /></svg
+          ><label class="sr" for="sy-q">Search cities</label
+          ><input
+            id="sy-q"
+            class="q"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search cities"
+          /><i class="dot" aria-hidden="true"></i>
+        </form>
+        <p class="for" role="status">Try “nagpur”.</p>
+        <ul class="rs"></ul>
+        <div class="cost" data-demo>
+          <button type="button" class="typ">Type it for me</button>
+          <p><b class="k">0</b> letters</p>
+          <p class="rq"><b class="n">0</b> requests</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-search-as-you-type");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const CITIES = [
+            ["Nagpur", "Maharashtra"],
+            ["Nashik", "Maharashtra"],
+            ["Nainital", "Uttarakhand"],
+            ["Noida", "Uttar Pradesh"],
+            ["Nanded", "Maharashtra"],
+            ["Pune", "Maharashtra"],
+            ["Patna", "Bihar"],
+            ["Panaji", "Goa"],
+            ["Puri", "Odisha"],
+            ["Mumbai", "Maharashtra"],
+            ["Mysuru", "Karnataka"],
+            ["Madurai", "Tamil Nadu"],
+            ["Jaipur", "Rajasthan"],
+            ["Jodhpur", "Rajasthan"],
+            ["Kochi", "Kerala"],
+            ["Kolkata", "West Bengal"],
+            ["Surat", "Gujarat"],
+            ["Shimla", "Himachal Pradesh"],
+            ["Bhopal", "Madhya Pradesh"],
+            ["Bengaluru", "Karnataka"],
+            ["Delhi", "Delhi"],
+            ["Dehradun", "Uttarakhand"],
+            ["Chennai", "Tamil Nadu"],
+            ["Hyderabad", "Telangana"],
+            ["Indore", "Madhya Pradesh"],
+            ["Lucknow", "Uttar Pradesh"],
+          ];
+          const WAIT = 250,
+            MIN = 2,
+            q = $(".q"),
+            line = $(".for"),
+            box = $(".w");
+          let timer,
+            ctl = null,
+            keys = 0,
+            sent = 0,
+            auto = 0;
+          const before = () => s.classList.contains("before");
+          /* Demo only: the server. Short searches match more, so they take longer. That is how answers arrive out of order. */
+          const server = (text, signal) =>
+            new Promise((ok, no) => {
+              const id = setTimeout(
+                () =>
+                  ok(
+                    CITIES.filter((c) => c[0].toLowerCase().startsWith(text.toLowerCase())).slice(
+                      0,
+                      4,
+                    ),
+                  ),
+                Math.max(260, 1700 - text.length * 260),
+              );
+              signal &&
+                signal.addEventListener("abort", () => {
+                  clearTimeout(id);
+                  no(new DOMException("Aborted", "AbortError"));
+                });
+            });
+          const count = () => {
+            $(".k").textContent = keys;
+            $(".n").textContent = sent;
+          };
+          const show = (text, list) => {
+            box.classList.remove("busy");
+            $(".rs").replaceChildren(
+              ...list.map(([name, state]) => {
+                const li = document.createElement("li"),
+                  a = document.createElement("span"),
+                  m = document.createElement("mark"),
+                  b = document.createElement("small");
+                m.textContent = name.slice(0, text.length);
+                a.append(m, name.slice(text.length));
+                b.textContent = state;
+                li.append(a, b);
+                return li;
+              }),
+            );
+            const stale = text !== q.value.trim();
+            line.classList.toggle("bad", stale);
+            line.textContent = stale
+              ? `Wrong list: these are the results for “${text}”.`
+              : list.length
+                ? `${list.length} ${list.length === 1 ? "city" : "cities"} for “${text}”`
+                : `No city starts with “${text}”.`;
+          };
+          const ask = async (text) => {
+            sent++;
+            count();
+            ctl = new AbortController();
+            try {
+              show(text, await server(text, before() ? null : ctl.signal));
+            } catch (e) {
+              if (e.name !== "AbortError") throw e;
+            }
+          };
+          const stop = () => {
+            clearTimeout(timer);
+            ctl && ctl.abort();
+          };
+          const changed = () => {
+            keys++;
+            count();
+            const text = q.value.trim();
+            if (before()) {
+              text && ask(text);
+              return;
+            }
+            stop();
+            if (text.length < MIN) {
+              box.classList.remove("busy");
+              $(".rs").replaceChildren();
+              line.classList.remove("bad");
+              line.textContent = text ? "One more letter." : "Try “nagpur”.";
+              return;
+            }
+            box.classList.add("busy");
+            timer = setTimeout(() => ask(text), WAIT);
+          };
+          q.oninput = () => {
+            clearInterval(auto);
+            changed();
+          };
+          $(".bx").onsubmit = (e) => {
+            e.preventDefault();
+            const text = q.value.trim();
+            if (!text) return;
+            stop();
+            box.classList.add("busy");
+            ask(text);
+          };
+          const reset = () => {
+            clearInterval(auto);
+            stop();
+            ctl = null;
+            keys = sent = 0;
+            count();
+            q.value = "";
+            box.classList.remove("busy");
+            $(".rs").replaceChildren();
+            line.classList.remove("bad");
+            line.textContent = "Try “nagpur”.";
+          };
+          $(".typ").onclick = () => {
+            reset();
+            const word = "nagpur";
+            let i = 0;
+            auto = setInterval(() => {
+              q.value = word.slice(0, ++i);
+              changed();
+              if (i === word.length) clearInterval(auto);
+            }, 120);
+          };
+          $$(".cmp-b").forEach(
+            (b) =>
+              (b.onclick = () => {
+                s.classList.toggle("before", b.textContent === "Before");
+                $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                reset();
+              }),
+          );
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

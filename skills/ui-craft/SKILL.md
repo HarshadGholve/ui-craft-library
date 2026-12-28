@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: A lookup shelf of 174 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
+description: A lookup shelf of 186 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft
@@ -15,12 +15,13 @@ A shelf of patterns to look things up in, not a rulebook. Take the idea and the 
 
 If a pattern and the project disagree, the project wins, and you say in one line what you changed ("used our 220 ms sheet token instead of the pattern's 320 ms"). Never edit a project's DESIGN.md to fit a pattern.
 
-Skip this skill for back-end work, or when the user wants plain, unstyled markup.
+Skip this skill for back-end work, or when the user wants plain, unstyled markup. For "is this app ready to launch?" (keys, access rules, backups, queries, time limits), use the `production-ready` skill from the same library if it is installed; it points back here for the part people see.
 
 ## Where things are (in this skill's own folder)
 
 - `catalog/index.md`: every pattern by name and slug, grouped, with which file holds its full entry. **Read this first, and only this.**
 - `catalog/usability.md`: everyday UX rules (labels, errors, empty states, focus, undo) and business software (filters, bulk actions, autosave, printing, offline, long translations). Start here for forms, lists and office apps.
+- `catalog/production.md`: what the screen does when the server is slow, busy, down or says no: search as you type, loading more, time limits, paying once, long jobs, one part down, roles, resend limits. Read it for any app that talks to a real server.
 - `catalog/components.md`: controls, feedback, loading, lists and overlays.
 - `catalog/polish.md`: small visual details for any screen (tabular numbers, concentric radius, origin-aware popovers and so on).
 - `catalog/soft-ui.md`: soft raised and sunken surfaces (neumorphism): one-colour material, visible edges, dial, lamp-lit panel. Only when the project or the user asks for that look.
@@ -34,12 +35,13 @@ Skip this skill for back-end work, or when the user wants plain, unstyled markup
 ## Workflow
 
 1. Read the project's design rules first if it has them (`DESIGN.md`, a tokens file, `CLAUDE.md`).
-2. Read `catalog/index.md`. Then read only the catalog file (or files) that the screen needs: a business app usually needs `usability.md` and perhaps `components.md` or `polish.md`, rarely `marketing.md`.
+2. Read `catalog/index.md`. Then read only the catalog file (or files) that the screen needs: a business app usually needs `usability.md` and perhaps `components.md` or `polish.md`, rarely `marketing.md`. If the screen loads, saves, pays or searches, add `production.md`.
 3. Pick what fits and say in one line which patterns you chose and what you adapted to the project's rules.
    - Respect each **Avoid**.
    - **Signature** patterns can carry a screen: at most one per screen, and only where the project allows that kind of motion. When the user asks for something calm, keep it small or skip it.
    - **Rules** entries (motion and principles) are things to apply, not components. Their demos show Before and After side by side: take only the After.
-   - **Usability**, **business** and **polish** entries have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Usability**, **business**, **polish** and **production** entries have a Before / After switch marked `data-demo`: port only the After state and leave out the `.before` rules.
+   - **Production** entries show the screen's half of a promise that the server has to keep. Their servers and clocks are pretend (marked "Demo only"). Build the server's half from the Port note, or tell the user it is missing: a pay button without a key on the server, or a hidden button without a check there, protects nothing.
    - **Palettes** are starting colours, never a replacement for the project's tokens. Use only the pairs the entry lists as safe for text, and the darker steps where it gives them.
    - **Theming** entries are rules for dark mode (role tokens, no pure black, lighter surfaces for depth, softer text, a calmer brand colour). Apply them to the project's own tokens; their switches and sliders are `data-demo`.
    - **Soft UI** entries belong together: start with **One-surface theme** for the material and always add **Visible soft edges**. **Lamp-lit panel** counts as the screen's one signature moment. Fields, tables and long forms stay flat inside a raised panel.
