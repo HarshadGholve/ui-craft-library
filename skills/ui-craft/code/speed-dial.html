@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Speed dial</title>
+    <!--
+  Speed dial (controls) from ui-craft-library.
+  Idea: One plus button opens into a few labelled actions, one after another, and turns into the button that closes them.
+  Use: A phone screen with one main job, adding something, in two to six kinds: a note, a photo, a voice memo, a place.
+  Avoid: A single action (let the button do it), unrelated actions or navigation, more than six items (use a sheet), and desktop screens with room for a normal menu.
+  Timing: Each action 320ms with a small overshoot, 45ms apart; closing 160ms, 20ms apart, last one first
+  Accessibility: A button with aria-expanded that shows a list of ordinary buttons. Its name changes from Add to Close. Every action has a visible word, not only an icon. Hidden actions cannot be focused, Escape closes and returns focus, and Tab goes from the plus to the first action. Under reduced motion the actions appear without flying.
+  Porting: Each item holds its place in two custom properties, --x and --y, and its order in --i. For a button in the bottom right corner, use a quarter circle or a straight column so nothing leaves the screen, and mirror --x for right-to-left languages. Keep 48px targets and room for the safe area. visibility is part of the transition, so a closed action is really gone.
+  How to reuse: everything is scoped under the class uc-speed-dial, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhga_iNRW4_/
+  Research: https://developer.android.com/develop/ui/compose/components/fab-menu https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-speed-dial {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-speed-dial {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-speed-dial * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-speed-dial {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-speed-dial button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-speed-dial button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-speed-dial button:focus-visible,
+      .uc-speed-dial [tabindex]:focus-visible,
+      .uc-speed-dial input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-speed-dial input,
+      .uc-speed-dial textarea,
+      .uc-speed-dial select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-speed-dial svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-speed-dial small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-speed-dial *,
+        .uc-speed-dial *:before,
+        .uc-speed-dial *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-speed-dial .sd {
+        position: absolute;
+        left: 50%;
+        bottom: 26px;
+        width: 56px;
+        height: 56px;
+        margin-left: -28px;
+      }
+      .uc-speed-dial .sd-b {
+        position: relative;
+        z-index: 1;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 6px 18px #0006;
+      }
+      .uc-speed-dial .sd-b svg {
+        width: 24px;
+        height: 24px;
+        transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-speed-dial [aria-expanded="true"] svg {
+        transform: rotate(45deg);
+      }
+      .uc-speed-dial .sd-l {
+        list-style: none;
+        position: absolute;
+        inset: 0;
+      }
+      .uc-speed-dial .sd-l li {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        visibility: hidden;
+        opacity: 0;
+        transform: scale(0.4);
+        transition:
+          transform 0.16s ease-in,
+          opacity 0.12s,
+          visibility 0s 0.16s;
+        transition-delay: calc((3 - var(--i)) * 20ms), calc((3 - var(--i)) * 20ms), 0.22s;
+      }
+      .uc-speed-dial .sd.open li {
+        visibility: visible;
+        opacity: 1;
+        transform: translate(var(--x), var(--y));
+        transition:
+          transform 0.32s cubic-bezier(0.2, 1.25, 0.4, 1),
+          opacity 0.14s,
+          visibility 0s;
+        transition-delay: calc(var(--i) * 45ms), calc(var(--i) * 45ms), 0s;
+      }
+      .uc-speed-dial .sd-l button {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .uc-speed-dial .sd-l button svg {
+        width: 20px;
+        height: 20px;
+        stroke-width: 2;
+        transform: none;
+      }
+      .uc-speed-dial .sd-l span {
+        position: absolute;
+        top: calc(100% + 3px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: #c9cefa;
+      }
+      .uc-speed-dial .sd-l button:hover {
+        border-color: var(--a-ink);
+      }
+      .uc-speed-dial .sd-st {
+        position: absolute;
+        top: 12px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-speed-dial">
+      <div class="sd">
+        <button
+          type="button"
+          class="sd-b p"
+          aria-expanded="false"
+          aria-controls="sd-l"
+          aria-label="Add"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <ul class="sd-l" id="sd-l" aria-label="Add">
+          <li style="--i: 0; --x: -98px; --y: -20px">
+            <button type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h8l4 4v14H6z" />
+                <path d="M9 12h6M9 16h6" /></svg
+              ><span>Note</span>
+            </button>
+          </li>
+          <li style="--i: 1; --x: -42px; --y: -92px">
+            <button type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" /></svg
+              ><span>Photo</span>
+            </button>
+          </li>
+          <li style="--i: 2; --x: 42px; --y: -92px">
+            <button type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+              ><span>Voice</span>
+            </button>
+          </li>
+          <li style="--i: 3; --x: 98px; --y: -20px">
+            <button type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" />
+                <circle cx="12" cy="10" r="2.5" /></svg
+              ><span>Place</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <p class="sd-st" role="status"></p>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-speed-dial");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const dial = $(".sd"),
+            btn = $(".sd-b"),
+            items = $$(".sd-l button"),
+            say = $(".sd-st");
+          const set = (open, back) => {
+            dial.classList.toggle("open", open);
+            btn.setAttribute("aria-expanded", String(open));
+            btn.setAttribute("aria-label", open ? "Close" : "Add");
+            if (back) btn.focus();
+          };
+          const isOpen = () => dial.classList.contains("open");
+          btn.onclick = () => {
+            say.textContent = "";
+            set(!isOpen());
+          };
+          dial.onkeydown = (e) => {
+            if (e.key === "Escape" && isOpen()) {
+              e.stopPropagation();
+              set(false, true);
+            }
+          };
+          items.forEach((b) => {
+            b.onclick = () => {
+              set(false, true);
+              say.textContent = b.textContent.trim() + " added";
+            };
+          }); // demo only: start the real action here
+          s.addEventListener("pointerdown", (e) => {
+            if (isOpen() && !e.target.closest(".sd")) set(false);
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

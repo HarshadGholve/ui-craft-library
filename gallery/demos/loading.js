@@ -167,3 +167,62 @@ tm=setTimeout(()=>{const top=buy.offsetTop;offer.hidden=false;offer.classList.ad
 $('.again').onclick=load;buy.onclick=()=>say('Paid ₹1,180.','ok');offer.onclick=()=>say(s.classList.contains('before')?'You opened the offer. You wanted Pay.':'Offer opened.',s.classList.contains('before')?'bad':'');
 const reset=()=>{clearTimeout(tm);offer.hidden=true;offer.classList.remove('go');sc.classList.remove('bad');$('.sc b').textContent='0.00';say('')};
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()})}});
+
+/* Light runs round the edge of the screen while an assistant works; the middle stays calm and says what is going on. */
+ui('edge-glow', {
+  h: `<section class="eg" aria-label="Week planner" aria-busy="false">
+<div class="eg-glow" aria-hidden="true"><span class="eg-band"><i></i></span><span class="eg-line"><i></i></span></div>
+<div class="eg-in"><h3 class="eg-h">Plan your week</h3><p class="eg-p">I'll read your notes and find the free hours.</p>
+<ol class="eg-steps" hidden><li>Reading your notes</li><li>Checking the calendar</li><li>Finding free hours</li></ol>
+<button type="button" class="eg-b p">Start</button></div><p class="eg-st" role="status"></p></section>`,
+  c: `.eg{position:relative;width:184px;height:308px;border-radius:30px;background:#0b0e1c;border:1px solid var(--line);overflow:hidden;isolation:isolate}
+.eg-glow{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .7s ease-out;pointer-events:none;z-index:-1}
+.eg[aria-busy=true] .eg-glow{opacity:1;transition-duration:.35s}
+.eg-band,.eg-line{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.eg-band{-webkit-mask:linear-gradient(90deg,#000,#0000 24%,#0000 76%,#000),linear-gradient(#000,#0000 14%,#0000 86%,#000);mask:linear-gradient(90deg,#000,#0000 24%,#0000 76%,#000),linear-gradient(#000,#0000 14%,#0000 86%,#000)}
+.eg-line{padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.eg-glow i{position:absolute;inset:-100%;background:conic-gradient(#ff7a3d,#ffb648 34deg,#fff1cf 52deg,#ffb648 70deg,#ff6b9d 120deg,#6656ec 200deg,#3b2f9e 270deg,#ff7a3d)}
+.eg-glow i{animation:eg-turn 3.6s linear infinite}
+.eg-band{animation:eg-breathe 1.8s ease-in-out infinite alternate}
+.eg[aria-busy=false] .eg-glow i,.eg[aria-busy=false] .eg-band{animation-play-state:paused}
+@keyframes eg-turn{to{transform:rotate(360deg)}}
+@keyframes eg-breathe{to{opacity:.72}}
+.eg-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px 18px;text-align:center}
+.eg-h{font-size:16px;font-weight:650}
+.eg-p{font-size:12px;line-height:1.45;color:#a9b0d0}
+.eg-steps{list-style:none;display:grid;gap:9px;text-align:left;font-size:12px}
+.eg-steps[hidden]{display:none}
+.eg-steps li{display:flex;align-items:center;gap:8px;color:#a9b0d0;opacity:.55;transition:opacity .25s,color .25s}
+.eg-steps li::before{content:'';width:8px;height:8px;border-radius:50%;border:2px solid currentColor;flex:none;transition:background-color .25s}
+.eg-steps li.now{opacity:1;color:var(--ink)}
+.eg-steps li.ok{opacity:1;color:var(--warm)}
+.eg-steps li.ok::before{background:currentColor}
+.eg-b{font-size:13px;padding:8px 18px;border-radius:999px}
+.eg-st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+  j: ({ $, $$ }) => {
+    const app = $('.eg'), head = $('.eg-h'), text = $('.eg-p'), list = $('.eg-steps'), steps = $$('.eg-steps li');
+    const btn = $('.eg-b'), say = $('.eg-st');
+    let timer = 0;
+    const show = (busy, title, line, label, spoken) => {
+      app.setAttribute('aria-busy', String(busy)); // the light follows this one attribute
+      head.textContent = title;
+      text.textContent = line; text.hidden = !line;
+      list.hidden = !busy;
+      btn.textContent = label;
+      btn.classList.toggle('p', !busy);
+      say.textContent = spoken;
+    };
+    const stop = () => { clearTimeout(timer); show(false, 'Plan your week', "I'll read your notes and find the free hours.", 'Start', 'Stopped'); };
+    const run = i => { // demo only: the timer stands in for your real progress events
+      steps.forEach((li, n) => { li.classList.toggle('ok', n < i); li.classList.toggle('now', n === i); });
+      if (i === steps.length) return show(false, 'Your week is ready', 'Six quiet hours, mostly before lunch.', 'Plan again', 'Your week is ready');
+      say.textContent = steps[i].textContent;
+      timer = setTimeout(run, 1500, i + 1);
+    };
+    btn.onclick = () => {
+      if (app.getAttribute('aria-busy') === 'true') return stop();
+      show(true, 'One moment', '', 'Stop', '');
+      run(0);
+    };
+  },
+});

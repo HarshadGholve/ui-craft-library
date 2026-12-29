@@ -55,12 +55,54 @@ j:({$})=>{const c=$('.card');replay(c);$('.rp').onclick=()=>replay(c)}});
 ui('dark-mode-wipe',{h:`<div class="o"><b>Good evening</b><p>Your dashboard</p></div><div class="n"><b>Good evening</b><p>Your dashboard</p></div><button aria-label="Switch theme">◐</button>`,c:`.o,.n{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:20px;background:#f4f6ff;color:#1b2250}.n{background:#0a0d1f;color:#eef1ff;clip-path:circle(0 at calc(100% - 34px) 34px);transition:clip-path .6s cubic-bezier(.6,0,.2,1)}.on .n{clip-path:circle(150% at calc(100% - 34px) 34px)}button{position:absolute;top:14px;right:14px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--a);color:#fff}`,
 j:({s,$})=>$('button').onclick=()=>s.classList.toggle('on')});
 
-ui('number-odometer',{h:`<div class="card" role="img"></div><button class="rp" data-demo>New number</button>`,c:`.card{display:flex;font:700 40px/1.2 ui-monospace,monospace;height:52px;overflow:hidden;padding:0}span{display:block;transition:transform .9s cubic-bezier(.25,1,.3,1)}i{display:block;font-style:normal;height:48px}`,
-j:({$})=>{const b=$('.card');let v=48785;
-const H=48/* digit height in px: must match the height of i in the CSS */,PRE='₹'/* sample prefix */;
-const make=()=>{b.innerHTML=PRE+String(v).split('').map(()=>`<span>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<i>${n}</i>`).join('')}</span>`).join('')};
-const set=()=>{if(b.querySelectorAll('span').length!==String(v).length)make();b.setAttribute('aria-label',PRE+v.toLocaleString('en-IN'));[...b.querySelectorAll('span')].forEach((s,i)=>{s.style.transitionDelay=i*50+'ms';s.style.transform=`translateY(${-H*String(v)[i]}px)`})};
-make();set();$('.rp').onclick=()=>{v=10000+Math.floor(Math.random()*89999);set()}}});
+ui('number-odometer', {
+  h: `<div class="od"><label class="od-n" for="od-r">Monthly target</label><div class="od-v" aria-hidden="true"></div><input type="range" class="od-r" id="od-r" min="5000" max="120000" step="500" value="98500"></div>`,
+  c: `.od{display:grid;justify-items:center;gap:8px;width:250px}
+.od-n{font-size:13px;color:#a9b0d0}
+.od-v{display:flex;font-size:44px;font-weight:700;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.od-c{position:relative;display:inline-block}
+.od-c span{display:inline-block}
+.od-c .old{position:absolute;left:0;top:0}
+.up .new{animation:od-in-up .28s cubic-bezier(.2,.8,.2,1)}
+.up .old{animation:od-out-up .2s ease-in forwards}
+.down .new{animation:od-in-down .28s cubic-bezier(.2,.8,.2,1)}
+.down .old{animation:od-out-down .2s ease-in forwards}
+@keyframes od-in-up{from{opacity:0;filter:blur(6px);transform:translateY(55%)}}
+@keyframes od-out-up{to{opacity:0;filter:blur(6px);transform:translateY(-55%)}}
+@keyframes od-in-down{from{opacity:0;filter:blur(6px);transform:translateY(-55%)}}
+@keyframes od-out-down{to{opacity:0;filter:blur(6px);transform:translateY(55%)}}
+.od-r{width:100%;height:32px;accent-color:var(--a-ink);cursor:pointer}`,
+  j: ({ $, still }) => {
+    const out = $('.od-v'), range = $('.od-r');
+    const text = n => '₹' + n.toLocaleString('en-IN'); // format for the reader first, then split
+    let now = null;
+    const cell = ch => {
+      const c = document.createElement('span'), d = document.createElement('span');
+      c.className = 'od-c'; d.textContent = ch; c.append(d);
+      return c;
+    };
+    const set = n => {
+      const next = [...text(n)], up = now === null || n >= now;
+      if (now === null) out.append(...next.map(cell));
+      while (out.children.length < next.length) out.children[0].after(cell('')); // a place was gained or lost:
+      while (out.children.length > next.length) out.children[1].remove();        // the other digits keep theirs
+      next.forEach((ch, i) => {
+        const c = out.children[i], old = c.lastElementChild;
+        if (old.textContent === ch) return; // only the digits that changed move
+        const d = document.createElement('span');
+        d.textContent = ch; d.className = 'new';
+        old.className = 'old';
+        if (still) c.replaceChildren(d); else c.replaceChildren(old, d); // a faster change simply takes over
+        c.className = 'od-c ' + (up ? 'up' : 'down');
+        old.onanimationend = () => old.remove();
+      });
+      now = n;
+      range.setAttribute('aria-valuetext', text(n));
+    };
+    set(+range.value);
+    range.oninput = () => set(+range.value);
+  },
+});
 
 ui('text-decode',{h:`<h2 class="card">Build things that feel alive</h2><button class="rp" data-demo aria-label="Replay animation">↻</button>`,c:`.card{font:700 19px ui-monospace,monospace;max-width:92%}`,
 j:({$,still})=>{const b=$('.card'),txt=b.textContent,g='!<>-_/[]{}=+*^?#0123456789';let id;const run=()=>{clearInterval(id);if(still)return;let f=0;id=setInterval(()=>{f+=.8;b.textContent=[...txt].map((c,i)=>i<f||c===' '?c:g[Math.random()*g.length|0]).join('');if(f>=txt.length)clearInterval(id)},30)};b.setAttribute('aria-label',txt);$('.rp').onclick=run;run()}});
@@ -71,8 +113,18 @@ j:({$})=>{const c=$('.card');replay(c);$('.rp').onclick=()=>replay(c)}});
 ui('expand-same-element',{h:`<button aria-expanded="false"><i></i><b>Solar project</b><small>Tap to open. 12 panels, payment due.</small></button>`,c:`button{position:absolute;width:170px;height:74px;left:calc(50% - 85px);top:calc(50% - 37px);overflow:hidden;text-align:left;display:block;padding:14px;border-radius:16px;transition:.4s cubic-bezier(.5,0,.15,1)}i{display:block;height:0;border-radius:10px;background:linear-gradient(135deg,var(--warm),var(--b));transition:.4s}b{display:block}small{display:block;margin-top:6px}[aria-expanded=true]{width:calc(100% - 24px);height:calc(100% - 24px);left:12px;top:12px}[aria-expanded=true] i{height:96px;margin-bottom:12px}`,
 j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}});
 
-ui('icon-crossfade',{h:`<button aria-label="Swap icon"><span>☀️</span><span>🌙</span></button>`,c:`button{position:relative;width:88px;height:88px;border-radius:24px;font-size:38px;padding:0}span{position:absolute;inset:0;display:grid;place-items:center;transition:.2s}span+span,.on span{opacity:0;filter:blur(8px);scale:.6}.on span+span{opacity:1;filter:none;scale:1}`,
-j:({$})=>$('button').onclick=e=>e.currentTarget.classList.toggle('on')});
+ui('icon-crossfade', {
+  h: `<button type="button" class="ic" data-a="Open menu" data-b="Close menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button type="button" class="ic" data-a="Play" data-b="Pause" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+<button type="button" class="ic" data-a="Copy" data-b="Copied" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></button>`,
+  c: `.ic{display:grid;place-items:center;width:72px;height:72px;padding:0;border-radius:22px}
+.ic svg{grid-area:1/1;width:30px;height:30px;transition:opacity .2s,filter .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.ic svg+svg,.ic.on svg{opacity:0;filter:blur(6px);transform:scale(.6)}
+.ic.on svg+svg{opacity:1;filter:none;transform:none}`,
+  j: ({ $$ }) => $$('.ic').forEach(b => {
+    b.onclick = () => b.setAttribute('aria-label', b.classList.toggle('on') ? b.dataset.b : b.dataset.a); // the name changes with the icon
+  }),
+});
 
 ui('rubber-band',{h:`<div class="w"><ul>${['Pull me','down or up','past the edge','and let go'].map(t=>`<li>${t}</li>`).join('')}</ul></div>`,c:`.w{width:200px;height:170px;overflow:hidden;border-radius:14px;border:1px solid var(--line);touch-action:none;cursor:grab}ul{list-style:none;padding:6px}li{padding:11px;margin-bottom:6px;border-radius:9px;background:var(--card)}`,
 j:({$})=>{const w=$('.w'),u=$('ul');let y=null,pos=0,at=0;const min=()=>Math.min(0,170-u.offsetHeight);w.onpointerdown=e=>{y=e.clientY;at=pos;u.style.transition='none';w.setPointerCapture(e.pointerId)};w.onpointermove=e=>{if(y===null)return;let p=at+e.clientY-y;const lim=Math.max(min(),Math.min(0,p)),over=p-lim;pos=lim+over/(1+Math.abs(over)/60);u.style.transform=`translateY(${pos}px)`};w.onpointerup=w.onpointercancel=()=>{y=null;pos=Math.max(min(),Math.min(0,pos));u.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';u.style.transform=`translateY(${pos}px)`}}});

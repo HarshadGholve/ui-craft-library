@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Edge glow</title>
+    <!--
+  Edge glow (loading) from ui-craft-library.
+  Idea: While an assistant works on the whole screen, soft light runs round its edge with one bright spot travelling along it. The middle stays calm and says what is going on.
+  Use: A full-screen wait of a few seconds that belongs to one big request: an AI plan, a voice assistant listening, a first import.
+  Avoid: Ordinary page loads, anything under a second, a wait inside one card (use a skeleton or a spinner), office screens people keep open all day, and more than one glowing thing at a time.
+  Timing: Fade in 350ms, one lap in 3.6s, fade out 700ms when the work is done
+  Accessibility: The light is decoration (aria-hidden). Say the current step in words, on screen and in a role="status" region, set aria-busy on the area that waits, and always offer Stop. Under reduced motion the edge lights up and stays still.
+  Porting: One attribute drives it: aria-busy="true" on the frame. When it turns false the light is paused, not removed, so it fades out where it stands. Two masked layers, a wide soft band and a 2px line, each hold one oversized conic gradient that rotates, so nothing is blurred on every frame. On a real page put .eg-glow in a fixed layer with inset: 0 and pointer-events: none, and set its radius to 0 in a browser window. Take the colours from the brand: one light tone, one main tone, one dark tone.
+  How to reuse: everything is scoped under the class uc-edge-glow, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhga_iNRW4_/
+  Research: https://techcrunch.com/2024/06/10/apple-gives-siri-a-makeover/ https://www.nngroup.com/articles/progress-indicators/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-edge-glow {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-edge-glow {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-edge-glow * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-edge-glow {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-edge-glow button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-edge-glow button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-edge-glow button:focus-visible,
+      .uc-edge-glow [tabindex]:focus-visible,
+      .uc-edge-glow input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-edge-glow input,
+      .uc-edge-glow textarea,
+      .uc-edge-glow select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-edge-glow svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-edge-glow small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-edge-glow *,
+        .uc-edge-glow *:before,
+        .uc-edge-glow *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-edge-glow .eg {
+        position: relative;
+        width: 184px;
+        height: 308px;
+        border-radius: 30px;
+        background: #0b0e1c;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .uc-edge-glow .eg-glow {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.7s ease-out;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .uc-edge-glow .eg[aria-busy="true"] .eg-glow {
+        opacity: 1;
+        transition-duration: 0.35s;
+      }
+      .uc-edge-glow .eg-band,
+      .uc-edge-glow .eg-line {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+      }
+      .uc-edge-glow .eg-band {
+        -webkit-mask:
+          linear-gradient(90deg, #000, #0000 24%, #0000 76%, #000),
+          linear-gradient(#000, #0000 14%, #0000 86%, #000);
+        mask:
+          linear-gradient(90deg, #000, #0000 24%, #0000 76%, #000),
+          linear-gradient(#000, #0000 14%, #0000 86%, #000);
+      }
+      .uc-edge-glow .eg-line {
+        padding: 2px;
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        mask-composite: exclude;
+      }
+      .uc-edge-glow .eg-glow i {
+        position: absolute;
+        inset: -100%;
+        background: conic-gradient(
+          #ff7a3d,
+          #ffb648 34deg,
+          #fff1cf 52deg,
+          #ffb648 70deg,
+          #ff6b9d 120deg,
+          #6656ec 200deg,
+          #3b2f9e 270deg,
+          #ff7a3d
+        );
+      }
+      .uc-edge-glow .eg-glow i {
+        animation: uc-edge-glow-eg-turn 3.6s linear infinite;
+      }
+      .uc-edge-glow .eg-band {
+        animation: uc-edge-glow-eg-breathe 1.8s ease-in-out infinite alternate;
+      }
+      .uc-edge-glow .eg[aria-busy="false"] .eg-glow i,
+      .uc-edge-glow .eg[aria-busy="false"] .eg-band {
+        animation-play-state: paused;
+      }
+      @keyframes uc-edge-glow-eg-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes uc-edge-glow-eg-breathe {
+        to {
+          opacity: 0.72;
+        }
+      }
+      .uc-edge-glow .eg-in {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 30px 18px;
+        text-align: center;
+      }
+      .uc-edge-glow .eg-h {
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .uc-edge-glow .eg-p {
+        font-size: 12px;
+        line-height: 1.45;
+        color: #a9b0d0;
+      }
+      .uc-edge-glow .eg-steps {
+        list-style: none;
+        display: grid;
+        gap: 9px;
+        text-align: left;
+        font-size: 12px;
+      }
+      .uc-edge-glow .eg-steps[hidden] {
+        display: none;
+      }
+      .uc-edge-glow .eg-steps li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #a9b0d0;
+        opacity: 0.55;
+        transition:
+          opacity 0.25s,
+          color 0.25s;
+      }
+      .uc-edge-glow .eg-steps li::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        flex: none;
+        transition: background-color 0.25s;
+      }
+      .uc-edge-glow .eg-steps li.now {
+        opacity: 1;
+        color: var(--ink);
+      }
+      .uc-edge-glow .eg-steps li.ok {
+        opacity: 1;
+        color: var(--warm);
+      }
+      .uc-edge-glow .eg-steps li.ok::before {
+        background: currentColor;
+      }
+      .uc-edge-glow .eg-b {
+        font-size: 13px;
+        padding: 8px 18px;
+        border-radius: 999px;
+      }
+      .uc-edge-glow .eg-st {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-edge-glow-eg-turn {
+          from {
+            transform: rotate(360deg);
+            opacity: 0;
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        @keyframes uc-edge-glow-eg-breathe {
+          from {
+            opacity: 0.72;
+            opacity: 0;
+          }
+          to {
+            opacity: 0.72;
+          }
+        }
+        .uc-edge-glow .eg-glow i,
+        .uc-edge-glow .eg-band {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-edge-glow">
+      <section class="eg" aria-label="Week planner" aria-busy="false">
+        <div class="eg-glow" aria-hidden="true">
+          <span class="eg-band"><i></i></span><span class="eg-line"><i></i></span>
+        </div>
+        <div class="eg-in">
+          <h3 class="eg-h">Plan your week</h3>
+          <p class="eg-p">I'll read your notes and find the free hours.</p>
+          <ol class="eg-steps" hidden>
+            <li>Reading your notes</li>
+            <li>Checking the calendar</li>
+            <li>Finding free hours</li>
+          </ol>
+          <button type="button" class="eg-b p">Start</button>
+        </div>
+        <p class="eg-st" role="status"></p>
+      </section>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-edge-glow");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const app = $(".eg"),
+            head = $(".eg-h"),
+            text = $(".eg-p"),
+            list = $(".eg-steps"),
+            steps = $$(".eg-steps li");
+          const btn = $(".eg-b"),
+            say = $(".eg-st");
+          let timer = 0;
+          const show = (busy, title, line, label, spoken) => {
+            app.setAttribute("aria-busy", String(busy)); // the light follows this one attribute
+            head.textContent = title;
+            text.textContent = line;
+            text.hidden = !line;
+            list.hidden = !busy;
+            btn.textContent = label;
+            btn.classList.toggle("p", !busy);
+            say.textContent = spoken;
+          };
+          const stop = () => {
+            clearTimeout(timer);
+            show(
+              false,
+              "Plan your week",
+              "I'll read your notes and find the free hours.",
+              "Start",
+              "Stopped",
+            );
+          };
+          const run = (i) => {
+            // demo only: the timer stands in for your real progress events
+            steps.forEach((li, n) => {
+              li.classList.toggle("ok", n < i);
+              li.classList.toggle("now", n === i);
+            });
+            if (i === steps.length)
+              return show(
+                false,
+                "Your week is ready",
+                "Six quiet hours, mostly before lunch.",
+                "Plan again",
+                "Your week is ready",
+              );
+            say.textContent = steps[i].textContent;
+            timer = setTimeout(run, 1500, i + 1);
+          };
+          btn.onclick = () => {
+            if (app.getAttribute("aria-busy") === "true") return stop();
+            show(true, "One moment", "", "Stop", "");
+            run(0);
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

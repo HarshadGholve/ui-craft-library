@@ -9,7 +9,7 @@
   Idea: Knob slides and squashes slightly as the track fills; while pressed or travelling it stretches wider, then settles round.
   Use: Settings that apply instantly.
   Avoid: The change needs a Save button (use a checkbox).
-  Timing: 220ms, springy ease-out; stretch about 25% wider while pressed
+  Timing: 280ms with a small overshoot; about 30% wider and 16% flatter at the middle of the trip
   Accessibility: Use role="switch" with aria-checked, or a native checkbox, with a visible label.
   How to reuse: everything is scoped under the class uc-toggle, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -18,7 +18,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -117,46 +117,53 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill,
-            stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
         }
       }
-      .uc-toggle button {
+      .uc-toggle .tg {
         width: 76px;
         height: 42px;
-        border-radius: 21px;
         padding: 4px;
-        transition: 0.22s;
+        border-radius: 21px;
+        transition: background-color 0.24s;
       }
-      .uc-toggle i {
+      .uc-toggle .tg i {
         display: block;
         width: 32px;
         height: 32px;
         border-radius: 16px;
         background: #fff;
-        transition: 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+        transition: translate 0.28s cubic-bezier(0.3, 1.25, 0.5, 1);
       }
-      .uc-toggle button:active i {
-        width: 40px;
-      }
-      .uc-toggle [aria-checked="true"] {
+      .uc-toggle .tg[aria-checked="true"] {
         background: var(--a);
       }
-      .uc-toggle [aria-checked="true"] i {
-        transform: translateX(34px);
+      .uc-toggle .tg[aria-checked="true"] i {
+        translate: 34px;
       }
-      .uc-toggle [aria-checked="true"]:active i {
-        transform: translateX(26px);
+      .uc-toggle .tg:active i {
+        scale: 1.08 0.94;
+      }
+      .uc-toggle .tg.go i {
+        animation: uc-toggle-tg-squash 0.28s ease-out;
+      }
+      @keyframes uc-toggle-tg-squash {
+        40% {
+          scale: 1.3 0.84;
+        }
+        75% {
+          scale: 0.95 1.04;
+        }
       }
     </style>
   </head>
   <body>
     <div class="uc-toggle">
       <span class="lb" id="tg-l">Wi-Fi</span
-      ><button role="switch" aria-checked="false" aria-labelledby="tg-l">
+      ><button type="button" class="tg" role="switch" aria-checked="false" aria-labelledby="tg-l">
         <i></i>
       </button>
     </div>
@@ -166,13 +173,18 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
         (({ $ }) => {
-          const b = $("button");
-          b.onclick = () =>
-            b.setAttribute(
-              "aria-checked",
-              b.getAttribute("aria-checked") !== "true",
-            );
+          const b = $(".tg");
+          b.onclick = () => {
+            b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true"));
+            replay(b); // the knob stretches along its path, then settles round
+          };
         })({ s, $, $$, still });
       })();
     </script>

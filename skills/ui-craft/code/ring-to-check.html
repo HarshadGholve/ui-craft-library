@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ring to check</title>
+    <!--
+  Ring to check (feedback) from ui-craft-library.
+  Idea: The loading ring does not disappear when the work is done. It closes, fills and draws its own tick, in the same spot, so the wait and the result are one shape.
+  Use: Items that finish one by one: files saving, setup steps, a synced list, a payment being confirmed.
+  Avoid: Work with a known percentage (use Progress ring), waits too short to see a ring, and choices people make themselves (use a real checkbox).
+  Timing: Ring closes in 360ms, disc fills from 300ms, tick draws from 500ms to 740ms
+  Accessibility: The ring is decoration (aria-hidden). Each row says its state in words (Saving, Saved, Not saved) and a role="status" region announces the result, not the start. Failure differs by shape, colour and text, and comes with Retry. Under reduced motion the end state simply appears.
+  Porting: One data-st attribute per item: wait, run, ok or bad. The arc has pathLength="100", so closing it is stroke-dasharray from 26 74 to 100 0. Keep the ring turning while it closes and stop it afterwards; stopping it at once makes the arc jump. Set the state from your real response.
+  How to reuse: everything is scoped under the class uc-ring-to-check, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhga_iNRW4_/
+  Research: https://www.nngroup.com/articles/progress-indicators/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-ring-to-check {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-ring-to-check {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-ring-to-check * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-ring-to-check {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-ring-to-check button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-ring-to-check button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-ring-to-check button:focus-visible,
+      .uc-ring-to-check [tabindex]:focus-visible,
+      .uc-ring-to-check input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-ring-to-check input,
+      .uc-ring-to-check textarea,
+      .uc-ring-to-check select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-ring-to-check svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-ring-to-check small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-ring-to-check *,
+        .uc-ring-to-check *:before,
+        .uc-ring-to-check *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-ring-to-check .rc {
+        display: grid;
+        gap: 12px;
+        width: 264px;
+      }
+      .uc-ring-to-check .rc-l {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+      .uc-ring-to-check .rc-l li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        font-size: 14px;
+      }
+      .uc-ring-to-check .rc-l b {
+        font-weight: 600;
+      }
+      .uc-ring-to-check .rc-l small {
+        margin-left: auto;
+        font-size: 12px;
+        color: #a9b0d0;
+      }
+      .uc-ring-to-check .rc-r {
+        margin-left: auto;
+        padding: 4px 12px;
+        font-size: 12px;
+        border-radius: 999px;
+      }
+      .uc-ring-to-check .rc-l small + .rc-r {
+        margin-left: 0;
+      }
+      .uc-ring-to-check .rc-v {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        overflow: visible;
+      }
+      .uc-ring-to-check .rc-t,
+      .uc-ring-to-check .rc-a {
+        stroke-width: 4;
+      }
+      .uc-ring-to-check .rc-t {
+        stroke: var(--line);
+      }
+      .uc-ring-to-check .rc-a {
+        stroke: var(--sky);
+        stroke-dasharray: 26 74;
+        opacity: 0;
+        transition:
+          stroke-dasharray 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+          stroke 0.3s,
+          opacity 0.2s;
+      }
+      .uc-ring-to-check .rc-g,
+      .uc-ring-to-check .rc-d {
+        transform-origin: 22px 22px;
+      }
+      .uc-ring-to-check .rc-d {
+        stroke: none;
+        fill: var(--ok);
+        transform: scale(0);
+        transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+      }
+      .uc-ring-to-check .rc-k {
+        stroke: #06281c;
+        stroke-width: 4.5;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        opacity: 0;
+        transition:
+          stroke-dashoffset 0.24s ease-out 0.5s,
+          opacity 0.01s 0.48s;
+      }
+      .uc-ring-to-check .rc-e {
+        stroke: #2b1800;
+        stroke-width: 4.5;
+        opacity: 0;
+        transition: opacity 0.15s 0.5s;
+      }
+      .uc-ring-to-check [data-st="run"] .rc-a,
+      .uc-ring-to-check [data-st="ok"] .rc-a,
+      .uc-ring-to-check [data-st="bad"] .rc-a {
+        opacity: 1;
+      }
+      .uc-ring-to-check [data-st="run"] .rc-g,
+      .uc-ring-to-check .rc-turn .rc-g {
+        animation: uc-ring-to-check-rc-turn 0.9s linear infinite;
+      }
+      .uc-ring-to-check [data-st="ok"] .rc-a,
+      .uc-ring-to-check [data-st="bad"] .rc-a {
+        stroke-dasharray: 100 0;
+      }
+      .uc-ring-to-check [data-st="ok"] .rc-a {
+        stroke: var(--ok);
+      }
+      .uc-ring-to-check [data-st="bad"] .rc-a {
+        stroke: var(--warm);
+      }
+      .uc-ring-to-check [data-st="bad"] .rc-d {
+        fill: var(--warm);
+      }
+      .uc-ring-to-check [data-st="ok"] .rc-d,
+      .uc-ring-to-check [data-st="bad"] .rc-d {
+        transform: none;
+      }
+      .uc-ring-to-check [data-st="ok"] .rc-k {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      .uc-ring-to-check [data-st="bad"] .rc-e {
+        opacity: 1;
+      }
+      .uc-ring-to-check [data-st="wait"] * {
+        transition-duration: 0s;
+        transition-delay: 0s;
+      }
+      @keyframes uc-ring-to-check-rc-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .uc-ring-to-check .rc-b {
+        justify-self: start;
+      }
+      .uc-ring-to-check .rc-b[aria-disabled="true"] {
+        opacity: 0.55;
+        cursor: progress;
+      }
+      .uc-ring-to-check .rc-st {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-ring-to-check-rc-turn {
+          from {
+            transform: rotate(360deg);
+            opacity: 0;
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        .uc-ring-to-check [data-st="run"] .rc-g,
+        .uc-ring-to-check .rc-turn .rc-g {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-ring-to-check">
+      <div class="rc">
+        <ul class="rc-l" aria-label="Backup"></ul>
+        <button type="button" class="rc-b p">Back up</button>
+        <p class="rc-st" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-ring-to-check");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          const list = $(".rc-l"),
+            btn = $(".rc-b"),
+            say = $(".rc-st");
+          const RING = `<svg class="rc-v" viewBox="0 0 44 44" aria-hidden="true"><circle class="rc-t" cx="22" cy="22" r="19"/><circle class="rc-d" cx="22" cy="22" r="21"/><g class="rc-g"><circle class="rc-a" cx="22" cy="22" r="19" pathLength="100"/></g><path class="rc-k" pathLength="1" d="M13.5 23l6 6 11.5-13"/><path class="rc-e" d="M22 12.5v11.5M22 30.5v.1"/></svg>`;
+          const SAY = { wait: "Waiting", run: "Saving", ok: "Saved", bad: "Not saved" };
+          const set = (li, st) => {
+            li.dataset.st = st;
+            li.querySelector("small").textContent = SAY[st];
+            li.querySelector(".rc-r").hidden = st !== "bad";
+            if (st === "ok" || st === "bad") {
+              // the ring keeps turning while it closes, then rests: a closed ring looks still anyway
+              li.classList.add("rc-turn");
+              setTimeout(() => li.classList.remove("rc-turn"), 450);
+            }
+            if (st !== "wait" && st !== "run")
+              say.textContent = li.querySelector("b").textContent + ": " + SAY[st];
+          };
+          let busy = false,
+            failOnce = true;
+          ["Photos", "Invoices", "Contacts"].forEach((name) => {
+            const li = document.createElement("li");
+            li.innerHTML =
+              RING +
+              '<b></b><small></small><button type="button" class="rc-r" hidden>Retry</button>';
+            li.querySelector("b").textContent = name;
+            li.querySelector(".rc-r").setAttribute("aria-label", "Retry " + name);
+            list.append(li);
+            set(li, "wait");
+            li.querySelector(".rc-r").onclick = () => {
+              btn.focus();
+              save(li);
+            };
+          });
+          const save = (li) =>
+            new Promise((done) => {
+              // demo only: stands in for a real upload; Invoices fails the first time
+              set(li, "run");
+              setTimeout(() => {
+                const fail = failOnce && li.querySelector("b").textContent === "Invoices";
+                if (fail) failOnce = false;
+                set(li, fail ? "bad" : "ok");
+                setTimeout(done, 500);
+              }, 1300);
+            });
+          btn.onclick = async () => {
+            if (busy || $("[data-st=run]")) return;
+            busy = true;
+            btn.setAttribute("aria-disabled", "true");
+            $$(".rc-l li").forEach((li) => set(li, "wait"));
+            for (const li of $$(".rc-l li")) await save(li);
+            btn.setAttribute("aria-disabled", "false");
+            btn.textContent = "Back up again";
+            busy = false;
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

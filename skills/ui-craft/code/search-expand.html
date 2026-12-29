@@ -10,7 +10,7 @@
   Use: Search is secondary and space is tight.
   Avoid: Search is the main action.
   Timing: 320ms
-  Accessibility: The icon is a button labelled "Search" that moves focus into the field; Escape collapses it.
+  Accessibility: The icon is a button labelled "Search" with aria-expanded that moves focus into the field. Closed, the field and the x cannot be focused. The x and Escape first clear the words, then close and return focus to the icon; the x is named "Clear search" or "Close search" to match.
   Porting: Animate the form width (or flex-basis) so neighbours in the same flex row move with it; keep the close (x) button inside the field once it is open.
   How to reuse: everything is scoped under the class uc-search-expand, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Source: https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -118,61 +118,136 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill,
-            stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
         }
       }
-      .uc-search-expand form {
+      .uc-search-expand .se {
         display: flex;
-        background: var(--card);
-        border-radius: 24px;
-        width: 46px;
-        transition: width 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+        align-items: center;
+        gap: 10px;
+        width: 280px;
       }
-      .uc-search-expand form.on {
-        width: 230px;
-      }
-      .uc-search-expand input {
+      .uc-search-expand .se-t {
         flex: 1;
         min-width: 0;
-        width: 0;
-        background: none;
-        border: 0;
-        outline: 0;
-        padding: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 18px;
+        transition: opacity 0.2s;
+      }
+      .uc-search-expand .se:has(.on) .se-t {
         opacity: 0;
       }
-      .uc-search-expand .on input {
-        padding-left: 18px;
-        opacity: 1;
+      .uc-search-expand .se-f {
+        display: flex;
+        align-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        overflow: clip;
+        transition: width 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
       }
-      .uc-search-expand button {
-        width: 46px;
-        height: 46px;
+      .uc-search-expand .se-f.on {
+        width: 194px;
+      }
+      .uc-search-expand .se-f:focus-within {
+        border-color: var(--sky);
+      }
+      .uc-search-expand .se-f button {
+        flex: none;
+        width: 42px;
+        height: 42px;
+        padding: 0;
         border: 0;
+        border-radius: 50%;
         background: none;
         display: grid;
         place-items: center;
-        padding: 0;
+      }
+      .uc-search-expand .se-f svg {
+        width: 20px;
+        height: 20px;
+      }
+      .uc-search-expand .se-q {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: 0;
+        background: none;
+        font-size: 16px;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      .uc-search-expand .se-q:focus-visible {
+        outline: 0;
+      }
+      .uc-search-expand .se-q::placeholder {
+        color: #a9b0d0;
+        opacity: 1;
+      }
+      .uc-search-expand .se-f .se-x {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.6);
+        transition:
+          opacity 0.16s,
+          transform 0.16s,
+          visibility 0s 0.16s;
+      }
+      .uc-search-expand .on .se-q {
+        opacity: 1;
+        transition-delay: 0.1s;
+      }
+      .uc-search-expand .se-f.on .se-x {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition-delay: 0.14s, 0.14s, 0s;
+      }
+      .uc-search-expand .se-n {
+        flex: none;
+        padding: 9px 14px;
       }
     </style>
   </head>
   <body>
     <div class="uc-search-expand">
-      <form>
-        <input placeholder="Search…" aria-label="Search" /><button
-          type="button"
-          aria-label="Open search"
-        >
-          <svg width="20" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4-4" />
-          </svg>
-        </button>
-      </form>
+      <div class="se">
+        <b class="se-t">Orders</b>
+        <form class="se-f" role="search">
+          <button
+            type="button"
+            class="se-o"
+            aria-label="Search"
+            aria-expanded="false"
+            aria-controls="se-q"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" />
+            </svg></button
+          ><input
+            id="se-q"
+            class="se-q"
+            type="text"
+            enterkeyhint="search"
+            placeholder="Search orders"
+            aria-label="Search orders"
+            tabindex="-1"
+            autocomplete="off"
+          /><button type="button" class="se-x" aria-label="Close search" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+          </button>
+        </form>
+        <button type="button" class="se-n">New</button>
+      </div>
     </div>
     <script>
       (() => {
@@ -180,11 +255,45 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        (({ $ }) => {
-          $("button").onclick = () => {
-            if ($("form").classList.toggle("on")) $("input").focus();
+        (({ s, $ }) => {
+          const form = $(".se-f"),
+            opener = $(".se-o"),
+            field = $(".se-q"),
+            x = $(".se-x");
+          const isOpen = () => form.classList.contains("on");
+          const name = () =>
+            x.setAttribute("aria-label", field.value ? "Clear search" : "Close search");
+          const set = (on, back) => {
+            form.classList.toggle("on", on);
+            opener.setAttribute("aria-expanded", String(on));
+            field.tabIndex = x.tabIndex = on ? 0 : -1; // nothing hidden can take focus
+            if (on) field.focus({ preventScroll: true });
+            else {
+              field.value = "";
+              name();
+              if (back) opener.focus({ preventScroll: true });
+            }
           };
-          $("form").onsubmit = (e) => e.preventDefault();
+          const back = () => {
+            // the first press clears the words, the next one closes the field
+            if (!field.value) return set(false, true);
+            field.value = "";
+            name();
+            field.focus({ preventScroll: true });
+          };
+          opener.onclick = () => (isOpen() ? field.focus() : set(true));
+          x.onclick = back;
+          field.oninput = name;
+          form.onkeydown = (e) => {
+            if (e.key === "Escape" && isOpen()) {
+              e.stopPropagation();
+              back();
+            }
+          };
+          form.onsubmit = (e) => e.preventDefault(); // demo only: run your search here
+          s.addEventListener("pointerdown", (e) => {
+            if (isOpen() && !field.value && !e.target.closest(".se-f")) set(false);
+          });
         })({ s, $, $$, still });
       })();
     </script>

@@ -7,10 +7,11 @@
     <!--
   Icon crossfade with blur (signature) from ui-craft-library.
   Idea: Icons swap through a quick blur.
-  Use: Copy to tick, sun to moon.
-  Avoid: Large illustrations.
+  Use: Any icon button with two states: menu and close, play and pause, copy and copied.
+  Avoid: Large illustrations, and pairs whose lines can simply bend into each other (see Menu to close).
   Timing: 200ms
-  Accessibility: Change the accessible name with the icon (for example "Copy" then "Copied").
+  Accessibility: Change the accessible name with the icon (for example "Copy" then "Copied"). The icons are aria-hidden. Under reduced motion they only fade.
+  Porting: Stack both icons in one grid cell so nothing shifts. The one leaving shrinks to 0.6 and blurs by 6px while the other does the reverse, at the same time. In React keep both in the markup and toggle a class; mounting and unmounting loses the way out.
   How to reuse: everything is scoped under the class uc-icon-crossfade, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -18,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DgOXXIOtR2O/
+  Source: https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/Dhga_iNRW4_/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -123,37 +124,58 @@
           scroll-behavior: auto !important;
         }
       }
-      .uc-icon-crossfade button {
-        position: relative;
-        width: 88px;
-        height: 88px;
-        border-radius: 24px;
-        font-size: 38px;
-        padding: 0;
-      }
-      .uc-icon-crossfade span {
-        position: absolute;
-        inset: 0;
+      .uc-icon-crossfade .ic {
         display: grid;
         place-items: center;
-        transition: 0.2s;
+        width: 72px;
+        height: 72px;
+        padding: 0;
+        border-radius: 22px;
       }
-      .uc-icon-crossfade span + span,
-      .uc-icon-crossfade .on span {
+      .uc-icon-crossfade .ic svg {
+        grid-area: 1/1;
+        width: 30px;
+        height: 30px;
+        transition:
+          opacity 0.2s,
+          filter 0.2s,
+          transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-icon-crossfade .ic svg + svg,
+      .uc-icon-crossfade .ic.on svg {
         opacity: 0;
-        filter: blur(8px);
-        scale: 0.6;
+        filter: blur(6px);
+        transform: scale(0.6);
       }
-      .uc-icon-crossfade .on span + span {
+      .uc-icon-crossfade .ic.on svg + svg {
         opacity: 1;
         filter: none;
-        scale: 1;
+        transform: none;
       }
     </style>
   </head>
   <body>
     <div class="uc-icon-crossfade">
-      <button aria-label="Swap icon"><span>☀️</span><span>🌙</span></button>
+      <button
+        type="button"
+        class="ic"
+        data-a="Open menu"
+        data-b="Close menu"
+        aria-label="Open menu"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <button type="button" class="ic" data-a="Play" data-b="Pause" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg>
+      </button>
+      <button type="button" class="ic" data-a="Copy" data-b="Copied" aria-label="Copy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2.5" />
+          <path d="M5 15V6a2 2 0 0 1 2-2h8" /></svg
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" /></svg>
+      </button>
     </div>
     <script>
       (() => {
@@ -161,12 +183,11 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        (({ $ }) => ($("button").onclick = (e) => e.currentTarget.classList.toggle("on")))({
-          s,
-          $,
-          $$,
-          still,
-        });
+        (({ $$ }) =>
+          $$(".ic").forEach((b) => {
+            b.onclick = () =>
+              b.setAttribute("aria-label", b.classList.toggle("on") ? b.dataset.b : b.dataset.a); // the name changes with the icon
+          }))({ s, $, $$, still });
       })();
     </script>
   </body>

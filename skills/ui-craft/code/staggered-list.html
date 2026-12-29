@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/
+  Source: https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/
   Research: https://m1.material.io/motion/choreography.html https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations https://motion.dev/docs/stagger
 -->
     <style>
@@ -127,8 +127,7 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-property:
-            opacity, color, background-color, border-color, outline-color, fill,
-            stroke !important;
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
           transition-duration: 150ms !important;
           transition-delay: 0s !important;
           scroll-behavior: auto !important;
@@ -157,8 +156,7 @@
         background: var(--a-ink);
       }
       .uc-staggered-list .sl.go li {
-        animation: uc-staggered-list-sl-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1)
-          both;
+        animation: uc-staggered-list-sl-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         animation-delay: calc(min(var(--i), 8) * 50ms);
       }
       @supports (animation-delay: calc(sibling-index() * 1ms)) {

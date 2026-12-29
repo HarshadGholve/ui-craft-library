@@ -2,7 +2,7 @@
 name: Staggered list cascade
 slug: staggered-list
 category: lists
-sources: https://www.instagram.com/reel/DhMBJQEK6Xd/
+sources: https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/
 idea: When a list appears, rows come in one after another a few tens of milliseconds apart, in reading order, so the eye is led down the list instead of hit by a block.
 use: The first load of a feed, a search result list, a menu or a set of cards; filtering that swaps the whole list.
 avoid: Long lists (stagger only the first visible rows), lists that refresh often, and delays so long that people wait for the last row.
@@ -14,7 +14,7 @@ port: animation-delay: calc(min(sibling-index() - 1, 8) * 50ms) where sibling-in
 
 Code: `skills/ui-craft/code/staggered-list.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/lists.js`, block `ui('staggered-list', ...)`
-Related: [Sequenced hero entrance](sequenced-hero-entrance.md) for a page's first view, [Follow through](follow-through.md).
+Related: [Sequenced hero entrance](sequenced-hero-entrance.md) for a page's first view, [Follow through](follow-through.md), [Speed dial](speed-dial.md) for the same timing on a plus button.
 
 ## Why it works
 
@@ -36,6 +36,7 @@ Chrome's current guide shows the modern CSS way to do it with sibling-index(), a
 ## Sources
 
 - Reel: mangoblogger.website (AI website redesign account), "20 UI effects", Dec 2026, https://www.instagram.com/reel/DhMBJQEK6Xd/
+- Reel: charles.unemployed (Charles Liu), "10 High Craft Transitions AI Won't Do Unless You Ask", Dec 28 2026, https://www.instagram.com/reel/Dhga_iNRW4_/ (buttons appear "one after another instead of all at once")
 - Material Design (v1), motion choreography: https://m1.material.io/motion/choreography.html
 - Chrome for Developers, Creating a stagger animation (sibling-index): https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations
 - Motion, stagger: https://motion.dev/docs/stagger
