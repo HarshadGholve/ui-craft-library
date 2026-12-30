@@ -52,7 +52,8 @@ PHONE = ['bigger-hit-areas', 'fitts-law', 'sticky-primary-action', 'mobile-table
          'filter-chips', 'one-question-form', 'bulk-actions', 'long-localized-text', 'skeleton', 'upload', 'stepper', 'toggle',
          'hold-to-confirm', 'detent-scrubber', 'collapsing-header', 'blur-preview', 'last-screen-first',
          'optimistic-like', 'upload-while-typing', 'search-as-you-type', 'load-more', 'timeout-retry', 'pay-once',
-         'background-job', 'resend-timer', 'reserve-space', 'fit-the-container', 'page-push', 'speed-dial']
+         'background-job', 'resend-timer', 'reserve-space', 'fit-the-container', 'page-push', 'speed-dial',
+         'sheet-step-back', 'card-tuck', 'jiggle-edit', 'wheel-picker']
 for g, (_, gcats) in GROUPS.items():
     missing_cats = [c for c in gcats if c not in cats]
     if missing_cats:

@@ -13,3 +13,4 @@ a11y: Decorative; the button still needs a visible focus style for keyboard user
 Code: `skills/ui-craft/code/ripple-tap.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/feedback.js`, block `ui('ripple-tap', ...)`
 Related: [Tactile press](tactile-press.md) is the quieter everyday press effect.
+Related: [Screen ripple](screen-ripple.md) bends the whole screen, for one rare moment.

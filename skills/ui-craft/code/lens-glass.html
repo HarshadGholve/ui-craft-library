@@ -9,9 +9,9 @@
   Idea: Glass that bends what is behind it at the rim and stays clear in the middle, instead of blurring everything evenly.
   Use: One small floating control over rich, moving content: a player bar, a switch knob, a slider thumb, a dock over a photo.
   Avoid: Large panels, long text, many glass pieces at once, plain backgrounds (there is nothing to bend), and business screens.
-  Timing: Not an animation; the bend follows the scroll or drag live
+  Timing: Not an animation; the bend follows the scroll, or the glass itself when you drag it, live
   Accessibility: Put a dark (or light) tint under the text and keep only the rim clear, then check 4.5:1 with the brightest content scrolled behind it. The copy inside the glass is aria-hidden and must hold nothing focusable. Under prefers-reduced-transparency use a solid bar.
-  Porting: The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll. Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch.
+  Porting: The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll and with the bar when it is dragged (the copy moves the other way). Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch.
   How to reuse: everything is scoped under the class uc-lens-glass, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DhSgG0INYA_/
+  Source: https://www.instagram.com/reel/DhSgG0INYA_/ https://www.instagram.com/reel/DhjOCpCilnL/
   Research: https://aave.com/design/building-glass-for-the-web https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://bugs.webkit.org/show_bug.cgi?id=245510 https://www.nngroup.com/articles/liquid-glass/
 -->
     <style>
@@ -217,6 +217,8 @@
         gap: 10px;
         padding: 0 14px 0 8px;
         box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.7);
+        touch-action: none;
+        cursor: grab;
       }
       .uc-lens-glass .lg-ref,
       .uc-lens-glass.lg-ref {
@@ -435,7 +437,10 @@
           /* copy what the glass covers, hidden from screen readers, and keep it in step with the scroll */
           const twin = page.cloneNode(true);
           ref.append(twin);
-          const sync = () => (twin.style.transform = `translateY(${-scroll.scrollTop}px)`);
+          let bx = 0,
+            by = 0; // how far the bar has been dragged from its corner
+          const sync = () =>
+            (twin.style.transform = `translate(${-bx}px,${-by - scroll.scrollTop}px)`);
           scroll.addEventListener("scroll", sync, { passive: true });
 
           /* the bend map: red moves pixels sideways, green up and down, 128 leaves them alone.
@@ -467,6 +472,25 @@
             return c.toDataURL();
           };
           $(".lg-map").setAttribute("href", lensMap(264, 92, 20, 20)); // bar 224 x 52 plus 20 around it (CSS)
+
+          /* pick the glass up and slide it over the page: the copy moves the other way, so the picture stays put and only the bend travels */
+          const bar = $(".lg-bar");
+          let grab = null;
+          bar.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button")) return;
+            grab = [e.clientX - bx, e.clientY - by];
+            bar.setPointerCapture(e.pointerId);
+          });
+          bar.addEventListener("pointermove", (e) => {
+            if (!grab) return;
+            bx = Math.max(-14, Math.min(14, e.clientX - grab[0]));
+            by = Math.max(-120, Math.min(8, e.clientY - grab[1])); // stays inside .lg
+            bar.style.transform = `translate(${bx}px,${by}px)`;
+            sync();
+          });
+          ["pointerup", "pointercancel"].forEach((n) =>
+            bar.addEventListener(n, () => (grab = null)),
+          );
 
           const play = $(".lg-play");
           play.onclick = () => {

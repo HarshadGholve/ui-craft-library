@@ -12,3 +12,4 @@ a11y: Offer a keyboard way to reorder (move up and down buttons, or arrow keys o
 
 Code: `skills/ui-craft/code/drag-lift.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/lists.js`, block `ui('drag-lift', ...)`
+Related: [Jiggle to edit](jiggle-edit.md) for a grid that is arranged once in a while.

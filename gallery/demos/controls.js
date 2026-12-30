@@ -254,3 +254,169 @@ transition:transform .32s cubic-bezier(.2,1.25,.4,1),opacity .14s,visibility 0s;
     s.addEventListener('pointerdown', e => { if (isOpen() && !e.target.closest('.sd')) set(false); });
   },
 });
+ui('dock-wave', {
+  h: `<div class="dw"><p class="dw-out" role="status">Run along the dock</p><nav class="dw-dock" aria-label="Apps"><i class="dw-bar" aria-hidden="true"></i></nav><span class="dw-tip" aria-hidden="true"></span></div>`,
+  c: `.dw{position:relative;width:292px;height:196px}
+.dw-out{position:absolute;left:0;right:0;top:38px;text-align:center;font-size:15px;color:var(--mute)}
+.dw-dock{position:absolute;left:0;right:0;bottom:12px;height:48px;touch-action:none}
+.dw-bar{position:absolute;top:0;bottom:0;border-radius:17px;background:#ffffff1c;border:1px solid #ffffff33}
+.dw-dock button{position:absolute;bottom:8px;width:32px;height:32px;padding:0;border:0;background:none;transform-origin:50% 100%;will-change:transform}
+.dw-dock button span{display:grid;place-items:center;width:100%;height:100%;border-radius:9px;color:#fff;background:var(--c);box-shadow:inset 0 1px 0 #ffffff55,0 3px 6px #0005}
+.dw-dock button:focus-visible{outline:0}
+.dw-dock button:focus-visible span{outline:2px solid var(--sky);outline-offset:1px}
+.dw-dock svg{width:20px;height:20px;stroke-width:2}
+.dw-dock .hop span{animation:dw-hop .62s}
+@keyframes dw-hop{25%{transform:translateY(-14px);animation-timing-function:ease-in}50%{transform:none;animation-timing-function:ease-out}68%{transform:translateY(-6px);animation-timing-function:ease-in}84%{transform:none}}
+.dw-tip{position:absolute;left:0;top:0;padding:3px 9px;border-radius:7px;font-size:12px;white-space:nowrap;background:#05070f;color:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
+.dw-tip.on{opacity:1}`,
+  j: ({ $, still }) => {
+    const APPS = [ // six fit a 292px wide box even when swollen
+      ['Notes', '#b45309', '<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 9h6"/>'],
+      ['Maps', '#15803d', '<path d="M12 21s7-6 7-11.500A7 7 0 0 0 5 9.500C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>'],
+      ['Camera', '#475569', '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.300"/>'],
+      ['Mail', '#1d4ed8', '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>'],
+      ['Music', '#be123c', '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'],
+      ['Weather', '#7c3aed', '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/>'],
+    ];
+    const SIZE = 32;   // resting size in px, as in the CSS
+    const BIG = 54;    // size right under the pointer
+    const REACH = 84;  // how far the swell is felt, in px
+    const GAP = 6, PAD = 8;
+    const box = $('.dw'), dock = $('.dw-dock'), bar = $('.dw-bar'), tip = $('.dw-tip'), out = $('.dw-out');
+    const row = APPS.length * SIZE + (APPS.length - 1) * GAP, start = (292 - row) / 2; // 292: width of .dw
+    const rest = i => start + i * (SIZE + GAP); // where icon i starts when nothing is swollen
+    const btns = APPS.map(([name, colour, shape], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', name);
+      b.innerHTML = `<span><svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg></span>`;
+      b.style.left = rest(i) + 'px'; b.style.setProperty('--c', colour);
+      dock.append(b);
+      return b;
+    });
+    let x = 146, amount = 0, goal = 0, raf = 0, near = -1;
+    const draw = () => {
+      // size falls off as a smooth hump, so there is no step between one icon and the next
+      const w = btns.map((_, i) => {
+        const d = Math.abs(rest(i) + SIZE / 2 - x);
+        return SIZE + (BIG - SIZE) * amount * (d < REACH ? Math.cos((d / REACH) * (Math.PI / 2)) ** 2 : 0);
+      });
+      const left = []; w.reduce((at, size, i) => ((left[i] = at), at + size + GAP), start);
+      // keep the spot under the pointer still: neighbours are pushed away from it, it never slides off
+      const j = Math.max(0, Math.min(btns.length - 1, Math.floor((x - start + GAP / 2) / (SIZE + GAP))));
+      const into = Math.max(0, Math.min(1, (x - rest(j)) / SIZE)), shift = rest(j) + into * SIZE - (left[j] + into * w[j]);
+      btns.forEach((b, i) => { b.style.transform = `translateX(${left[i] + shift + w[i] / 2 - rest(i) - SIZE / 2}px) scale(${w[i] / SIZE})`; });
+      const end = left.at(-1) + w.at(-1);
+      bar.style.left = left[0] + shift - PAD + 'px'; bar.style.width = end - left[0] + PAD * 2 + 'px';
+      near = j;
+      tip.textContent = APPS[j][0];
+      tip.style.transform = `translate(calc(${left[j] + shift + w[j] / 2}px - 50%),${196 - 12 - 8 - w[j] - 30}px)`; // 196: height of .dw
+      tip.classList.toggle('on', goal === 1);
+    };
+    const step = () => {
+      amount += (goal - amount) * .22; // the swell eases in and out; the position follows the pointer at once
+      if (Math.abs(goal - amount) < .004) amount = goal;
+      draw();
+      raf = amount === goal ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => {
+      if (still) { amount = 0; draw(); return; } // reduced motion: the label still shows, nothing swells
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const at = clientX => { x = Math.max(start, Math.min(start + row, clientX - box.getBoundingClientRect().left)); goal = 1; wake(); };
+    const leave = () => { goal = 0; wake(); };
+    const open = i => { out.textContent = `${APPS[i][0]} opened`; if (!still) replay(btns[i], 'hop'); };
+    dock.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || e.pressure) at(e.clientX); });
+    dock.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { dock.setPointerCapture(e.pointerId); at(e.clientX); } });
+    // touch: slide along, let go on the app you want
+    dock.addEventListener('pointerup', e => { if (e.pointerType === 'touch') { open(near); leave(); } });
+    dock.addEventListener('pointercancel', leave);
+    dock.addEventListener('pointerleave', leave);
+    let touched = false;
+    dock.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; }, true);
+    btns.forEach((b, i) => {
+      b.onclick = () => { if (!touched) open(i); touched = false; }; // a touch was already handled on pointerup
+      b.onfocus = () => { if (b.matches(':focus-visible')) { x = rest(i) + SIZE / 2; goal = 1; wake(); } };
+      b.onblur = leave;
+    });
+    draw();
+  },
+});
+ui('wheel-picker', {
+  h: `<div class="wp"><div class="wp-w" role="group" aria-label="Timer length"><i class="wp-band" aria-hidden="true"></i></div><output class="wp-out"></output></div>`,
+  c: `.wp{width:272px;display:grid;gap:8px;justify-items:center}
+.wp-w{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:164px;border-radius:20px;overflow:hidden;background:linear-gradient(#070a17,#10152c 50%,#070a17)}
+.wp-band{position:absolute;left:8px;right:8px;top:66px;height:32px;border-radius:9px;background:#ffffff1f}
+.wp-c{position:relative;height:164px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:grab}
+.wp-c::-webkit-scrollbar{display:none}
+.wp-c:focus-visible{outline:2px solid var(--sky);outline-offset:-4px;border-radius:16px}
+.wp-c ul{list-style:none;padding:66px 0}
+.wp-c li{height:32px;scroll-snap-align:center}
+.wp-c li span{display:block;line-height:32px;padding-right:calc(50% + 4px);text-align:right;font-size:21px;font-variant-numeric:tabular-nums;visibility:hidden}
+.wp-u{position:absolute;top:66px;line-height:32px;font-size:13px;font-weight:600;pointer-events:none}
+.wp-out{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}`,
+  j: ({ $, still }) => {
+    const ROW = 32;     // px, height of li in the CSS
+    const DRUM = 74;    // px, radius of the drum: about half the height of .wp-w
+    const COPIES = 5;   // the list is repeated so it can run past the end; it quietly returns to the middle copy
+    const wrap = $('.wp-w'), out = $('.wp-out'), value = {};
+    const say = () => { out.textContent = `Rings in ${value.hours} h ${value.min} min ${value.sec} s`; };
+    [['hours', 24, 0, 'Hours'], ['min', 60, 25, 'Minutes'], ['sec', 60, 0, 'Seconds']].forEach(([unit, count, first, label], c) => {
+      const col = document.createElement('div'), list = document.createElement('ul'), tag = document.createElement('span');
+      col.className = 'wp-c'; col.tabIndex = 0;
+      col.setAttribute('role', 'spinbutton'); col.setAttribute('aria-label', label);
+      col.setAttribute('aria-valuemin', 0); col.setAttribute('aria-valuemax', count - 1);
+      for (let i = 0; i < count * COPIES; i++) { const li = document.createElement('li'), n = document.createElement('span'); n.textContent = i % count; li.append(n); list.append(li); }
+      const rows = [...list.children].map(li => li.firstChild), // the numbers are bent, never the li: a moved li would move its snap point
+        mid = count * Math.floor(COPIES / 2);
+      col.append(list);
+      tag.className = 'wp-u'; tag.textContent = unit; tag.setAttribute('aria-hidden', 'true');
+      tag.style.left = `calc(${(c * 100) / 3}% + ${100 / 6}%)`;
+      wrap.append(col, tag);
+
+      let shown = [], timer = 0, target = mid + first; // target: the row we are on, or on the way to
+      const paint = () => { // wrap the flat list round a drum
+        const pos = col.scrollTop / ROW, now = Math.round(pos), next = [];
+        for (let i = Math.max(0, now - 4); i <= Math.min(rows.length - 1, now + 4); i++) {
+          const flat = (i - pos) * ROW, a = flat / DRUM; // distance along the rim becomes an angle
+          if (Math.abs(a) > 1.5) continue;
+          rows[i].style.visibility = 'visible';
+          rows[i].style.transform = `translateY(${DRUM * Math.sin(a) - flat}px) perspective(420px) rotateX(${-a}rad)`;
+          rows[i].style.opacity = i === now ? 1 : .62 * Math.cos(a) ** .8;
+          next.push(rows[i]);
+        }
+        shown.forEach(r => { if (!next.includes(r)) r.style.visibility = ''; });
+        shown = next;
+        const v = ((now % count) + count) % count;
+        if (v !== value[unit]) {
+          if (value[unit] !== undefined && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(4); // the click, where phones allow it
+          value[unit] = v;
+          col.setAttribute('aria-valuenow', v); col.setAttribute('aria-valuetext', `${v} ${label.toLowerCase()}`);
+          if (value.sec !== undefined) say();
+        }
+      };
+      const settle = () => {
+        const at = col.scrollTop / ROW, v = Math.round(at);
+        target = mid + (((v % count) + count) % count);
+        if (Math.abs(at - target) > .03) { col.scrollTop = target * ROW; paint(); } // same number, middle copy
+      };
+      const go = (i, jump) => { target = Math.max(0, Math.min(rows.length - 1, i)); col.scrollTo({ top: target * ROW, behavior: still || jump ? 'auto' : 'smooth' }); };
+      col.addEventListener('scroll', () => { paint(); clearTimeout(timer); timer = setTimeout(settle, 140); }, { passive: true });
+      list.onclick = e => { const i = [...list.children].indexOf(e.target.closest('li')); if (i >= 0) go(i); }; // tap a number to bring it to the middle
+      let typed = '', typing = 0;
+      col.onkeydown = e => {
+        const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+        if (by) go(target + by);
+        else if (e.key === 'Home') go(mid);
+        else if (e.key === 'End') go(mid + count - 1);
+        else if (/^\d$/.test(e.key)) { // or just type it
+          clearTimeout(typing); typed = (typed + e.key).slice(-2); if (+typed >= count) typed = e.key;
+          go(mid + +typed, true); typing = setTimeout(() => (typed = ''), 900);
+        } else return;
+        e.preventDefault();
+      };
+      col.scrollTop = target * ROW;
+      paint();
+    });
+    say();
+  },
+});

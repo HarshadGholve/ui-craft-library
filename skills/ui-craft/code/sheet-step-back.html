@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sheet that steps the page back</title>
+    <!--
+  Sheet that steps the page back (overlays) from ui-craft-library.
+  Idea: A sheet slides up and the page behind it steps back: a little smaller, darker and with rounder corners. Drag the sheet down and the page comes forward with your finger.
+  Use: A short side task on a phone that belongs to the page behind it: a size guide, filters, hourly weather, sharing, picking a date.
+  Avoid: Long or many-step tasks (use a full page), a sheet on top of a sheet, content people need all the time, and wide desktop screens (use a dialog or a side panel).
+  Timing: 480ms cubic-bezier(.32,.72,0,1) both ways; it follows the finger live while dragged
+  Accessibility: role="dialog" with aria-modal and a name. The page behind is inert, focus goes to Close and returns to the button that opened it, and Escape closes it. A visible Close button and a tap on the page do the same as the swipe. Under reduced motion the sheet fades in place and the page does not shrink.
+  Porting: One custom property, --p from 0 to 1, drives the sheet, the page, its corners and the dimming, so a drag moves them all together. Put the page in one wrapper with overflow hidden: scaling the body breaks fixed headers. TALL is how much of the sheet shows. On the web, also close it with the browser Back button (push a history entry when it opens). With unsaved changes, ask before a swipe closes it.
+  How to reuse: everything is scoped under the class uc-sheet-step-back, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://www.nngroup.com/articles/bottom-sheet/ https://developer.apple.com/design/human-interface-guidelines/sheets
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-sheet-step-back {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-sheet-step-back {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-sheet-step-back * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-sheet-step-back {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-sheet-step-back button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-sheet-step-back button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-sheet-step-back button:focus-visible,
+      .uc-sheet-step-back [tabindex]:focus-visible,
+      .uc-sheet-step-back input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-sheet-step-back input,
+      .uc-sheet-step-back textarea,
+      .uc-sheet-step-back select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-sheet-step-back svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-sheet-step-back small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-sheet-step-back *,
+        .uc-sheet-step-back *:before,
+        .uc-sheet-step-back *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-sheet-step-back .sb {
+        --p: 0;
+        position: relative;
+        width: 216px;
+        height: 312px;
+        border-radius: 32px;
+        border: 5px solid #04060d;
+        overflow: hidden;
+        background: #04060d;
+        box-shadow: 0 0 0 1px #ffffff2e;
+      }
+      .uc-sheet-step-back .sb-page,
+      .uc-sheet-step-back .sb-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        transition:
+          transform 0.48s cubic-bezier(0.32, 0.72, 0, 1),
+          border-radius 0.48s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .uc-sheet-step-back .sb-page {
+        inset: 0;
+        overflow: hidden;
+        background: #f7f3ea;
+        color: #1c2421;
+        border-radius: calc(27px - var(--p) * 13px);
+        transform-origin: 50% 0;
+        transform: translateY(calc(var(--p) * 13px)) scale(calc(1 - var(--p) * 0.1));
+      }
+      .uc-sheet-step-back .sb-page svg {
+        width: 100%;
+        stroke: none;
+      }
+      .uc-sheet-step-back .sb h3 {
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+      .uc-sheet-step-back .sb-page h3 {
+        margin: 14px 14px 2px;
+      }
+      .uc-sheet-step-back .sb-page p {
+        margin: 0 14px 14px;
+        font-size: 13px;
+        color: #56605a;
+      }
+      .uc-sheet-step-back .sb-page .sb-open {
+        margin: 0 14px;
+        border: 0;
+        border-radius: 99px;
+        background: #1c2421;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .uc-sheet-step-back .sb-dim {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: calc(var(--p) * 0.42);
+        transition: opacity 0.48s cubic-bezier(0.32, 0.72, 0, 1);
+        pointer-events: none;
+      }
+      .uc-sheet-step-back .sb-sheet {
+        bottom: -40px;
+        height: 254px;
+        padding-bottom: 40px;
+        background: #fff;
+        color: #1c2421;
+        border-radius: 18px 18px 0 0;
+        transform: translateY(calc((1 - var(--p)) * 104%));
+        visibility: hidden;
+        transition:
+          transform 0.48s cubic-bezier(0.32, 0.72, 0, 1),
+          visibility 0s 0.48s;
+      }
+      .uc-sheet-step-back .on .sb-sheet {
+        visibility: visible;
+        transition-delay: 0s;
+      }
+      .uc-sheet-step-back .drag .sb-page,
+      .uc-sheet-step-back .drag .sb-sheet,
+      .uc-sheet-step-back .drag .sb-dim {
+        transition: none;
+      }
+      .uc-sheet-step-back .sb-top {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 10px 8px 16px;
+        touch-action: none;
+        cursor: grab;
+      }
+      .uc-sheet-step-back .sb-grab {
+        position: absolute;
+        left: 50%;
+        top: 7px;
+        width: 34px;
+        height: 4px;
+        margin-left: -17px;
+        border-radius: 2px;
+        background: #c3c8c4;
+      }
+      .uc-sheet-step-back .sb-x {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #eceeea;
+        color: #1c2421;
+      }
+      .uc-sheet-step-back .sb-x svg {
+        width: 16px;
+        height: 16px;
+      }
+      .uc-sheet-step-back .sb-sheet table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-sheet-step-back .sb-sheet th,
+      .uc-sheet-step-back .sb-sheet td {
+        height: 34px;
+        padding: 0 0 0 16px;
+        text-align: left;
+        border-top: 1px solid #e7eae5;
+      }
+      .uc-sheet-step-back .sb-sheet td {
+        padding-left: 8px;
+      }
+      .uc-sheet-step-back .sb-best {
+        background: #e4f3ea;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-sheet-step-back .sb-page {
+          transform: none;
+          border-radius: 27px;
+        }
+        .uc-sheet-step-back .sb-sheet {
+          transform: none;
+          opacity: var(--p);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-sheet-step-back">
+      <div class="sb">
+        <section class="sb-page" aria-label="Ridge walk">
+          <svg viewBox="0 0 206 118" aria-hidden="true">
+            <path fill="#f2b27a" d="M0 0h206v118H0z" />
+            <circle cx="150" cy="40" r="17" fill="#fff0cf" />
+            <path fill="#b9716b" d="M0 74l44-34 34 26 40-38 88 58v32H0z" />
+            <path fill="#6d4a63" d="M0 96l58-28 52 26 46-20 50 24v20H0z" />
+            <path fill="#33304d" d="M0 110q50-18 104-6t102-8v22H0z" />
+          </svg>
+          <h3>Ridge walk</h3>
+          <p>9.4 km, about 4 hours</p>
+          <button type="button" class="sb-open" aria-haspopup="dialog">Hourly weather</button
+          ><i class="sb-dim" aria-hidden="true"></i>
+        </section>
+        <section class="sb-sheet" role="dialog" aria-modal="true" aria-label="Hourly weather" inert>
+          <header class="sb-top">
+            <i class="sb-grab" aria-hidden="true"></i>
+            <h3>Hourly weather</h3>
+            <button type="button" class="sb-x" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            </button>
+          </header>
+          <table>
+            <tr>
+              <th scope="row">6 AM</th>
+              <td>14°</td>
+              <td>Clear</td>
+            </tr>
+            <tr class="sb-best">
+              <th scope="row">8 AM</th>
+              <td>18°</td>
+              <td>Clear, best start</td>
+            </tr>
+            <tr>
+              <th scope="row">11 AM</th>
+              <td>25°</td>
+              <td>Haze</td>
+            </tr>
+            <tr>
+              <th scope="row">2 PM</th>
+              <td>29°</td>
+              <td>Storm risk</td>
+            </tr>
+          </table>
+        </section>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-sheet-step-back");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const box = $(".sb"),
+            page = $(".sb-page"),
+            sheet = $(".sb-sheet"),
+            top = $(".sb-top"),
+            opener = $(".sb-open"),
+            x = $(".sb-x");
+          const TALL = 214; // how much of the sheet shows when open: height minus the 40px tucked below
+          const set = (p) => box.style.setProperty("--p", p);
+          const open = () => {
+            box.classList.add("on");
+            set(1);
+            sheet.inert = false;
+            page.inert = true; // the page behind can't be reached until the sheet is gone
+            x.focus({ preventScroll: true });
+          };
+          const close = () => {
+            box.classList.remove("on");
+            set(0);
+            page.inert = false;
+            opener.focus({ preventScroll: true });
+            sheet.inert = true;
+          };
+          opener.onclick = open;
+          x.onclick = close;
+          box.addEventListener("click", (e) => {
+            if (e.target === box && box.classList.contains("on")) close();
+          }); // the page is inert, so a tap on it lands on the frame: go back
+          sheet.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              close();
+            }
+          });
+          // drag the sheet: the page behind follows the finger, so both read as one movement
+          let from = null,
+            y = 0,
+            at = 0,
+            speed = 0;
+          top.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button")) return;
+            from = y = e.clientY;
+            at = e.timeStamp;
+            speed = 0;
+            top.setPointerCapture(e.pointerId);
+            box.classList.add("drag");
+          });
+          top.addEventListener("pointermove", (e) => {
+            if (from === null) return;
+            const d = e.clientY - from,
+              dt = e.timeStamp - at;
+            if (dt > 0) speed = 0.6 * ((e.clientY - y) / dt) + 0.4 * speed;
+            y = e.clientY;
+            at = e.timeStamp;
+            set(d > 0 ? Math.max(0, 1 - d / TALL) : 1 + Math.min(0.1, -d / 900)); // pulling up gives a little, then holds
+          });
+          const drop = (e) => {
+            if (from === null) return;
+            const d = y - from;
+            from = null;
+            box.classList.remove("drag");
+            if (e.type === "pointerup" && (d > TALL * 0.4 || (d > 12 && speed > 0.5))) close();
+            else set(1);
+          };
+          top.addEventListener("pointerup", drop);
+          top.addEventListener("pointercancel", drop);
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

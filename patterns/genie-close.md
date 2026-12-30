@@ -14,7 +14,7 @@ port: The card is copied into strips 3px high, and each strip gets its own left 
 
 Code: `skills/ui-craft/code/genie-close.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/overlays.js`, block `ui('genie-close', ...)`
-Related: [Expand the same element](expand-same-element.md) for the calmer way to open from a thumbnail, [Origin-aware popover](origin-aware-popover.md) for menus, [Undo, don't confirm](undo-not-confirm.md) for deleting, [Moving in arcs](move-in-arcs.md).
+Related: [Expand the same element](expand-same-element.md) for the calmer way to open from a thumbnail, [Origin-aware popover](origin-aware-popover.md) for menus, [Undo, don't confirm](undo-not-confirm.md) for deleting, [Dust away](dust-away.md) for things that are gone for good, [Moving in arcs](move-in-arcs.md).
 
 ## Why it works
 

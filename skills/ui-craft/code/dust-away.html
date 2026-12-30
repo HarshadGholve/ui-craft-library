@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dust away</title>
+    <!--
+  Dust away (signature) from ui-craft-library.
+  Idea: Dismiss a card and it crumbles into grains that blow off to one side, then the list closes the gap. Press Undo and the grains fly back and become the card again.
+  Use: Getting rid of something for good that people are glad to see go: a nagging banner, a finished goal, a cancelled plan, clearing a demo.
+  Avoid: Things that are only put away (use Genie close), work screens where people delete many rows, big or complex cards, and sad or serious content.
+  Timing: 1.6s in total, from left to right; the gap closes from 0.9s on; Undo plays it backwards
+  Accessibility: The card is out of reach at once (inert), focus goes to Undo, and a status says it was removed. The grains are copies hidden from screen readers. After Undo, focus returns to the close button. Under reduced motion the card fades in 150ms and nothing flies.
+  Porting: No canvas picture of the page is needed: the card is copied SHEETS times, and each copy gets a mask that lets through its own share of the grains. Only transform and opacity move, so it runs on any HTML. Copies cost memory: keep the card small, with no video or iframe. The masks are made on the first use; call cut() again if the card changes size. All moves last equally long, which is what lets reverse() bring the card back. 112 and 100 must match the CSS heights. Give the copies the same styles as the card (.da-card, .da-dust>div).
+  How to reuse: everything is scoped under the class uc-dust-away, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://bluewings.github.io/en/thanos-explained https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-dust-away {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-dust-away {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-dust-away * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-dust-away {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-dust-away button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-dust-away button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-dust-away button:focus-visible,
+      .uc-dust-away [tabindex]:focus-visible,
+      .uc-dust-away input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-dust-away input,
+      .uc-dust-away textarea,
+      .uc-dust-away select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-dust-away svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-dust-away small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-dust-away *,
+        .uc-dust-away *:before,
+        .uc-dust-away *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-dust-away .da {
+        position: relative;
+        width: 292px;
+        height: 300px;
+      }
+      .uc-dust-away .da header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 34px;
+        margin-bottom: 10px;
+      }
+      .uc-dust-away .da header b {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .uc-dust-away .da-undo {
+        padding: 5px 14px;
+        border-radius: 99px;
+        font-size: 13px;
+      }
+      .uc-dust-away .da-slot {
+        height: 112px;
+      }
+      .uc-dust-away .da-card,
+      .uc-dust-away .da-dust > div {
+        position: relative;
+        width: 292px;
+        height: 100px;
+        padding: 20px 16px;
+        border-radius: 18px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(105deg, #c2410c, #be123c 55%, #9d174d);
+      }
+      .uc-dust-away .da-card > b,
+      .uc-dust-away .da-dust b {
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      .uc-dust-away .da p {
+        width: 158px;
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      .uc-dust-away .da-star {
+        position: absolute;
+        right: 42px;
+        top: 20px;
+        width: 60px;
+        height: 60px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #ffc94d;
+        color: #5b1a06;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .uc-dust-away .da-x {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #0000004d;
+        color: #fff;
+      }
+      .uc-dust-away .da-x svg {
+        width: 14px;
+        height: 14px;
+      }
+      .uc-dust-away .da ul {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+      .uc-dust-away .da li {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-dust-away .da li i {
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        background: var(--c);
+      }
+      .uc-dust-away .da li small {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-dust-away .da-dust {
+        position: absolute;
+        left: 0;
+        top: 44px;
+        pointer-events: none;
+      }
+      .uc-dust-away .da-dust > div {
+        position: absolute;
+        left: 0;
+        top: 0;
+        will-change: transform, opacity;
+      }
+      .uc-dust-away .da-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-dust-away">
+      <div class="da">
+        <header><b>Today</b><button type="button" class="da-undo" hidden>Undo</button></header>
+        <div class="da-slot">
+          <section class="da-card" aria-label="Rating request">
+            <b>Enjoying the app?</b>
+            <p>You have closed this nine times. Please rate us.</p>
+            <span class="da-star" aria-hidden="true">★ 10</span
+            ><button type="button" class="da-x" aria-label="Dismiss the rating request">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            </button>
+          </section>
+        </div>
+        <ul>
+          <li><i style="--c: #0f766e"></i>Water the ferns<small>8:00</small></li>
+          <li><i style="--c: #4f46c8"></i>Call the framer<small>11:30</small></li>
+          <li><i style="--c: #b45309"></i>Pick up film<small>17:00</small></li>
+        </ul>
+        <div class="da-dust" aria-hidden="true" inert></div>
+        <span class="da-sr" role="status"></span>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-dust-away");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const SHEETS = 24; // the card is shared out over this many see-through copies: more is finer, and heavier
+          const GRAIN = 2; // px, size of one grain
+          const FLY = 820; // ms each sheet is in the air
+          const WAIT = 34; // ms between one sheet and the next
+          const slot = $(".da-slot"),
+            card = $(".da-card"),
+            dust = $(".da-dust"),
+            undo = $(".da-undo"),
+            x = $(".da-x"),
+            status = $(".da-sr");
+          const TOTAL = FLY + (SHEETS - 1) * WAIT;
+          let masks = null,
+            moves = [],
+            gone = false,
+            fold = null;
+          /* Every grain belongs to exactly one sheet, so together the sheets are the whole card.
+       Grains on the left mostly get an early sheet, so the card starts to go from that side. */
+          const cut = (w, h) => {
+            const cols = Math.ceil(w / GRAIN),
+              rows = Math.ceil(h / GRAIN),
+              owner = new Uint8Array(cols * rows);
+            for (let i = 0; i < owner.length; i++)
+              owner[i] = Math.min(
+                SHEETS - 1,
+                SHEETS * (0.7 * ((i % cols) / cols) + 0.3 * Math.random()),
+              );
+            return Array.from({ length: SHEETS }, (_, n) => {
+              const c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              const g = c.getContext && c.getContext("2d");
+              if (!g) return "";
+              owner.forEach((o, i) => {
+                if (o === n)
+                  g.fillRect((i % cols) * GRAIN, Math.floor(i / cols) * GRAIN, GRAIN, GRAIN);
+              });
+              return `url(${c.toDataURL()})`;
+            });
+          };
+          const room = (to) => {
+            // the list closes the gap once most of the card has left, and opens it again on Undo
+            const from = slot.offsetHeight;
+            if (fold) fold.cancel();
+            slot.style.height = to + "px";
+            fold = slot.animate(
+              { height: [from + "px", to + "px"] },
+              {
+                duration: 340,
+                delay: to ? 0 : TOTAL * 0.55,
+                fill: "backwards",
+                easing: "cubic-bezier(.3,.9,.3,1)",
+              },
+            );
+          };
+          const settle = () => {
+            // back to one real card, or nothing at all
+            moves.forEach((m) => m.cancel());
+            moves = [];
+            dust.replaceChildren();
+            card.style.opacity = gone ? 0 : "";
+          };
+          const blow = () => {
+            masks = masks || cut(card.offsetWidth, card.offsetHeight);
+            dust.replaceChildren(
+              ...masks.map((m) => {
+                const d = document.createElement("div");
+                d.innerHTML = card.innerHTML; // a picture of the card, not a second one: .da-dust is inert and hidden from screen readers
+                d.style.webkitMaskImage = d.style.maskImage = m;
+                return d;
+              }),
+            );
+            card.style.opacity = 0;
+            moves = [...dust.children].map((d, n) =>
+              d.animate(
+                [
+                  { transform: "none", opacity: 1, easing: "cubic-bezier(.5,0,.8,.6)" },
+                  { opacity: 0.9, offset: 0.45 },
+                  {
+                    transform: `translate(${60 + Math.random() * 70}px,${-46 + Math.random() * 64}px) rotate(${-7 + Math.random() * 14}deg)`,
+                    opacity: 0,
+                  },
+                ],
+                { duration: FLY, delay: n * WAIT, endDelay: (SHEETS - 1 - n) * WAIT, fill: "both" },
+              ),
+            ); // same total for all, so it runs backwards cleanly
+            moves[0].onfinish = settle;
+          };
+          x.onclick = () => {
+            if (gone) return;
+            gone = true;
+            if (still) {
+              card.style.opacity = 0;
+              card.animate({ opacity: [1, 0] }, 150);
+              slot.style.height = "0px";
+            } // reduced motion: a short fade
+            else {
+              if (moves.length) moves.forEach((m) => m.reverse());
+              else blow();
+              room(0);
+            }
+            card.inert = true;
+            undo.hidden = false;
+            undo.focus({ preventScroll: true });
+            status.textContent = "Rating request removed";
+          };
+          undo.onclick = () => {
+            // the grains blow back into place
+            gone = false;
+            card.inert = false;
+            if (still) {
+              card.style.opacity = "";
+              slot.style.height = "112px";
+              card.animate({ opacity: [0, 1] }, 150);
+            } else {
+              if (!moves.length) {
+                blow();
+                moves.forEach((m) => {
+                  m.currentTime = TOTAL;
+                });
+              }
+              moves.forEach((m) => m.reverse());
+              room(112); // 112: height of .da-slot in the CSS
+            }
+            undo.hidden = true;
+            x.focus({ preventScroll: true });
+            status.textContent = "Rating request is back";
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

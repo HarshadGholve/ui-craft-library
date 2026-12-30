@@ -15,3 +15,4 @@ Gallery demo: `gallery/demos/overlays.js`, block `ui('modal-pop', ...)`
 
 Related: [Figure-ground](figure-ground.md) explains why the backdrop matters.
 Related: [Origin-aware popover](origin-aware-popover.md) is the anchored counterpart: menus grow from their button, dialogs stay centred.
+Related: [Sheet that steps the page back](sheet-step-back.md) on phones.

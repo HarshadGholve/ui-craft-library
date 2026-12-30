@@ -709,3 +709,163 @@ void main(){vec2 q=(gl_PointCoord+vec2(mod(vN,4.),floor(vN/4.)))/4.;gl_FragColor
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { if (still) render(); else run(); } }, { threshold: 0.25 }).observe(root);
   },
 });
+ui('screen-ripple', {
+  h: `<div class="rw"><div class="rw-page"><header><b>Field notes</b><span>8 places</span></header><ul></ul></div><i class="rw-ring" aria-hidden="true"></i>
+<svg width="0" height="0" class="rw-defs" aria-hidden="true"><filter id="rw-wave" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="292" height="312" color-interpolation-filters="sRGB"><feFlood flood-color="rgb(128,128,128)" result="flat"/><feImage class="rw-map" x="0" y="0" width="10" height="10" preserveAspectRatio="none" result="ring"/><feMerge result="map"><feMergeNode in="flat"/><feMergeNode in="ring"/></feMerge><feDisplacementMap class="rw-bend" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg></div>`,
+  c: `.rw{position:relative;width:292px;height:312px;border-radius:22px;overflow:hidden}
+.rw-page{position:absolute;inset:0;padding:16px;color:#fff;background:linear-gradient(160deg,#123c4a,#15506a 55%,#27406f)}
+.rw-page header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.rw-page b{font-size:20px;letter-spacing:-.02em}
+.rw-page header span{font-size:12px;color:#d6e6ee}
+.rw ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.rw li button{display:grid;gap:5px;width:100%;padding:0;border:0;border-radius:12px;background:none;color:#fff;font-size:11.5px;text-align:left}
+.rw li svg{width:100%;aspect-ratio:1.18;border-radius:12px;stroke:none}
+.rw li button[aria-pressed=true] svg{box-shadow:0 0 0 2.5px #fff}
+/* the light on the crest: carries the effect too where the bend is not drawn */
+.rw-ring{position:absolute;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,transparent 50%,#ffffff40 74%,#ffffff12 88%,transparent)}
+.rw-defs{position:absolute}`,
+  j: ({ $, still }) => {
+    const PLACES = [['Dunes', '#e9b872', '#c9803f', 'M0 62q30-26 62-8t56-14v38H0z'], ['Cove', '#7fc8c2', '#1f6f7d', 'M0 44h118v34H0z'], ['Pines', '#a9c7a0', '#2f5d43', 'M10 70l16-42 16 42zM44 70l18-52 18 52zM82 70l14-36 14 36z'], ['Mesa', '#f0a07c', '#a14a3a', 'M14 78V44h34v-8h30v14h26v28z'], ['Glacier', '#cfe3f2', '#6b93bd', 'M0 78l30-46 22 26 20-36 46 56z'], ['Lagoon', '#8ed3c7', '#2a7f86', 'M0 58q28-10 60 0t58 0v20H0z'], ['Moor', '#c6b3d6', '#6b4f86', 'M0 50q40-18 118 4v24H0z'], ['Delta', '#e6cf9a', '#5a8a72', 'M0 78l40-34 14 34 22-40 42 40z'], ['Reef', '#7cc0e0', '#d2604f', 'M16 78q-6-26 10-30t8 30zM56 78q-8-40 8-44t10 44zM88 78q-2-20 10-24t6 24z']];
+    const TIME = 1100;  // ms for one wave
+    const SPEED = 520;  // px per second at the front
+    const BEND = 34;    // px between the two extremes of the bend, at its strongest
+    const box = $('.rw'), page = $('.rw-page'), map = $('.rw-map'), bend = $('.rw-bend'), ring = $('.rw-ring'), list = $('.rw ul');
+    /* One picture of a round wave: red says how far a pixel moves sideways, green up and down, 128 is still.
+       It is drawn once and then only stretched, which is far cheaper than drawing a new one every frame. */
+    const waveMap = n => {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext && c.getContext('2d'); if (!g) return '';
+      const im = g.createImageData(n, n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const nx = ((x + .5) / n) * 2 - 1, ny = ((y + .5) / n) * 2 - 1, r = Math.hypot(nx, ny) || 1, i = (y * n + x) * 4;
+        const u = (r - .74) / .26; // the wave lives in a wide band inside the edge
+        const k = Math.abs(u) < 1 ? Math.sin(u * Math.PI) * Math.cos((u * Math.PI) / 2) ** 2 : 0;
+        im.data[i] = 128 + (nx / r) * k * 127; im.data[i + 1] = 128 + (ny / r) * k * 127; im.data[i + 2] = 128; im.data[i + 3] = r < 1 ? 255 : 0;
+      }
+      g.putImageData(im, 0, 0); return c.toDataURL();
+    };
+    let raf = 0, ready = false;
+    const wave = (x, y) => {
+      if (still) return; // reduced motion: the selection alone answers the tap
+      if (!ready) { map.setAttribute('href', waveMap(256)); ready = true; }
+      cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      page.style.filter = 'url(#rw-wave)';
+      const step = now => {
+        const t = Math.max(0, now - t0) / TIME;
+        if (t >= 1) { page.style.filter = ''; ring.style.opacity = 0; raf = 0; return; } // no filter at rest: text stays crisp
+        const R = 18 + (t * TIME / 1000) * SPEED, power = Math.min(1, t * 9) * (1 - t) ** 1.6; // quick to rise, slow to die
+        for (const [k, v] of [['x', x - R], ['y', y - R], ['width', R * 2], ['height', R * 2]]) map.setAttribute(k, v.toFixed(1));
+        bend.setAttribute('scale', Math.min(BEND * power, R * .13).toFixed(2)); // a small wave may only bend a little, or the picture folds over itself
+        ring.style.transform = `translate(${x}px,${y}px) scale(${R / 100})`;
+        ring.style.opacity = power;
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    PLACES.forEach(([name, sky, land, d]) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" aria-pressed="false"><svg viewBox="0 0 118 78" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${sky}" d="M0 0h118v78H0z"/><circle cx="88" cy="20" r="9" fill="#fff" opacity=".75"/><path fill="${land}" d="${d}"/></svg>${name}</button>`;
+      const b = li.firstChild;
+      b.onclick = e => {
+        list.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+        const o = box.getBoundingClientRect(), r = b.getBoundingClientRect(), key = !e.detail; // from the keyboard: start in the middle of the tile
+        wave((key ? r.left + r.width / 2 : e.clientX) - o.left, (key ? r.top + r.height / 2 : e.clientY) - o.top);
+      };
+      list.append(li);
+    });
+  },
+});
+ui('dust-away', {
+  h: `<div class="da"><header><b>Today</b><button type="button" class="da-undo" hidden>Undo</button></header>
+<div class="da-slot"><section class="da-card" aria-label="Rating request"><b>Enjoying the app?</b><p>You have closed this nine times. Please rate us.</p><span class="da-star" aria-hidden="true">★ 10</span><button type="button" class="da-x" aria-label="Dismiss the rating request"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></section></div>
+<ul><li><i style="--c:#0f766e"></i>Water the ferns<small>8:00</small></li><li><i style="--c:#4f46c8"></i>Call the framer<small>11:30</small></li><li><i style="--c:#b45309"></i>Pick up film<small>17:00</small></li></ul>
+<div class="da-dust" aria-hidden="true" inert></div><span class="da-sr" role="status"></span></div>`,
+  c: `.da{position:relative;width:292px;height:300px}
+.da header{display:flex;align-items:center;justify-content:space-between;height:34px;margin-bottom:10px}
+.da header b{font-size:20px;letter-spacing:-.02em}
+.da-undo{padding:5px 14px;border-radius:99px;font-size:13px}
+.da-slot{height:112px}
+.da-card,.da-dust>div{position:relative;width:292px;height:100px;padding:20px 16px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(105deg,#c2410c,#be123c 55%,#9d174d)}
+.da-card>b,.da-dust b{font-size:19px;letter-spacing:-.02em}
+.da p{width:158px;margin-top:3px;font-size:12px;line-height:1.35}
+.da-star{position:absolute;right:42px;top:20px;width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:#ffc94d;color:#5b1a06;font-size:15px;font-weight:800}
+.da-x{position:absolute;right:6px;top:6px;width:30px;height:30px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#0000004d;color:#fff}
+.da-x svg{width:14px;height:14px}
+.da ul{list-style:none;display:grid;gap:8px}
+.da li{display:flex;align-items:center;gap:11px;height:44px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.da li i{width:10px;height:10px;border-radius:4px;background:var(--c)}
+.da li small{margin-left:auto;font-variant-numeric:tabular-nums}
+.da-dust{position:absolute;left:0;top:44px;pointer-events:none}
+.da-dust>div{position:absolute;left:0;top:0;will-change:transform,opacity}
+.da-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+  j: ({ $, still }) => {
+    const SHEETS = 24;  // the card is shared out over this many see-through copies: more is finer, and heavier
+    const GRAIN = 2;    // px, size of one grain
+    const FLY = 820;    // ms each sheet is in the air
+    const WAIT = 34;    // ms between one sheet and the next
+    const slot = $('.da-slot'), card = $('.da-card'), dust = $('.da-dust'), undo = $('.da-undo'), x = $('.da-x'), status = $('.da-sr');
+    const TOTAL = FLY + (SHEETS - 1) * WAIT;
+    let masks = null, moves = [], gone = false, fold = null;
+    /* Every grain belongs to exactly one sheet, so together the sheets are the whole card.
+       Grains on the left mostly get an early sheet, so the card starts to go from that side. */
+    const cut = (w, h) => {
+      const cols = Math.ceil(w / GRAIN), rows = Math.ceil(h / GRAIN), owner = new Uint8Array(cols * rows);
+      for (let i = 0; i < owner.length; i++) owner[i] = Math.min(SHEETS - 1, SHEETS * (.7 * ((i % cols) / cols) + .3 * Math.random()));
+      return Array.from({ length: SHEETS }, (_, n) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext && c.getContext('2d'); if (!g) return '';
+        owner.forEach((o, i) => { if (o === n) g.fillRect((i % cols) * GRAIN, Math.floor(i / cols) * GRAIN, GRAIN, GRAIN); });
+        return `url(${c.toDataURL()})`;
+      });
+    };
+    const room = to => { // the list closes the gap once most of the card has left, and opens it again on Undo
+      const from = slot.offsetHeight;
+      if (fold) fold.cancel();
+      slot.style.height = to + 'px';
+      fold = slot.animate({ height: [from + 'px', to + 'px'] }, { duration: 340, delay: to ? 0 : TOTAL * .55, fill: 'backwards', easing: 'cubic-bezier(.3,.9,.3,1)' });
+    };
+    const settle = () => { // back to one real card, or nothing at all
+      moves.forEach(m => m.cancel()); moves = [];
+      dust.replaceChildren();
+      card.style.opacity = gone ? 0 : '';
+    };
+    const blow = () => {
+      masks = masks || cut(card.offsetWidth, card.offsetHeight);
+      dust.replaceChildren(...masks.map(m => {
+        const d = document.createElement('div');
+        d.innerHTML = card.innerHTML; // a picture of the card, not a second one: .da-dust is inert and hidden from screen readers
+        d.style.webkitMaskImage = d.style.maskImage = m;
+        return d;
+      }));
+      card.style.opacity = 0;
+      moves = [...dust.children].map((d, n) => d.animate([
+        { transform: 'none', opacity: 1, easing: 'cubic-bezier(.5,0,.8,.6)' },
+        { opacity: .9, offset: .45 },
+        { transform: `translate(${60 + Math.random() * 70}px,${-46 + Math.random() * 64}px) rotate(${-7 + Math.random() * 14}deg)`, opacity: 0 },
+      ], { duration: FLY, delay: n * WAIT, endDelay: (SHEETS - 1 - n) * WAIT, fill: 'both' })); // same total for all, so it runs backwards cleanly
+      moves[0].onfinish = settle;
+    };
+    x.onclick = () => {
+      if (gone) return;
+      gone = true;
+      if (still) { card.style.opacity = 0; card.animate({ opacity: [1, 0] }, 150); slot.style.height = '0px'; } // reduced motion: a short fade
+      else { if (moves.length) moves.forEach(m => m.reverse()); else blow(); room(0); }
+      card.inert = true;
+      undo.hidden = false; undo.focus({ preventScroll: true });
+      status.textContent = 'Rating request removed';
+    };
+    undo.onclick = () => { // the grains blow back into place
+      gone = false;
+      card.inert = false;
+      if (still) { card.style.opacity = ''; slot.style.height = '112px'; card.animate({ opacity: [0, 1] }, 150); }
+      else {
+        if (!moves.length) { blow(); moves.forEach(m => { m.currentTime = TOTAL; }); }
+        moves.forEach(m => m.reverse());
+        room(112); // 112: height of .da-slot in the CSS
+      }
+      undo.hidden = true; x.focus({ preventScroll: true });
+      status.textContent = 'Rating request is back';
+    };
+  },
+});

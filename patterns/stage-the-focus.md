@@ -11,3 +11,4 @@ timing: 250ms
 
 Code: `skills/ui-craft/code/stage-the-focus.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/overlays.js`, block `ui('stage-the-focus', ...)`
+Related: [Sheet that steps the page back](sheet-step-back.md) is the phone version.

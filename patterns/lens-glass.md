@@ -2,14 +2,14 @@
 name: Refractive glass
 slug: lens-glass
 category: polish
-sources: https://www.instagram.com/reel/DhSgG0INYA_/
+sources: https://www.instagram.com/reel/DhSgG0INYA_/ https://www.instagram.com/reel/DhjOCpCilnL/
 idea: Glass that bends what is behind it at the rim and stays clear in the middle, instead of blurring everything evenly.
 use: One small floating control over rich, moving content: a player bar, a switch knob, a slider thumb, a dock over a photo.
 avoid: Large panels, long text, many glass pieces at once, plain backgrounds (there is nothing to bend), and business screens.
-timing: Not an animation; the bend follows the scroll or drag live
+timing: Not an animation; the bend follows the scroll, or the glass itself when you drag it, live
 refs: https://aave.com/design/building-glass-for-the-web https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://bugs.webkit.org/show_bug.cgi?id=245510 https://www.nngroup.com/articles/liquid-glass/
 a11y: Put a dark (or light) tint under the text and keep only the rim clear, then check 4.5:1 with the brightest content scrolled behind it. The copy inside the glass is aria-hidden and must hold nothing focusable. Under prefers-reduced-transparency use a solid bar.
-port: The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll. Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch.
+port: The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll and with the bar when it is dragged (the copy moves the other way). Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch.
 ---
 
 Code: `skills/ui-craft/code/lens-glass.html` (readable, scoped, runs on its own).
@@ -31,7 +31,7 @@ Three layers make it:
 - Keep the bend at the rim (here the outer 20px of a 52px bar) and the middle calm.
 - Set `color-interpolation-filters="sRGB"` on the filter. The default is linearRGB, which shifts the neutral grey.
 - Use one light direction for the highlights, the rim and the shadow.
-- Scroll or move something behind it. Glass over a still page looks like a border.
+- Scroll something behind it, or let people pick the glass up and slide it. Glass over a still page looks like a border.
 
 ## Don't
 
@@ -48,6 +48,7 @@ Three layers make it:
 ## Sources
 
 - Reel: uimunna (Niaz Mohammad), "Day / Night Toggle", Dec 23 2026, https://www.instagram.com/reel/DhSgG0INYA_/ . The reel shows the material but not how it was made.
+- Reel: theecommguy (David Feldman), "10 Apple details AI skips unless you ask", Dec 29 2026, https://www.instagram.com/reel/DhjOCpCilnL/ . It drags a glass pill across a shop page: "everything underneath bends like real glass". The dragging was added for this one.
 - Aave: Building glass for the web: https://aave.com/design/building-glass-for-the-web
 - MDN: feDisplacementMap: https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap
 - WebKit bug 245510: https://bugs.webkit.org/show_bug.cgi?id=245510
