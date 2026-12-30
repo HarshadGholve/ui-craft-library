@@ -13,4 +13,4 @@ port: Port only the After state: drop the data-demo switch, the Tab button and t
 
 Code: `skills/ui-craft/code/visible-focus.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('visible-focus', ...)`
-Related: [Obvious selected states](obvious-selection.md).
+Related: [Obvious selected states](obvious-selection.md). [Real buttons](real-buttons.md): a ring needs something that can take focus.

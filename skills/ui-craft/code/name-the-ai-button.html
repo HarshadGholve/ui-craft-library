@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Say what the AI button does</title>
+    <!--
+  Say what the AI button does (ai-tells) from ui-craft-library.
+  Idea: Write the result on the button ("Make it shorter"), show the change as a suggestion, and keep the person's own text one tap away.
+  Use: Writing help, summaries, image tools, search answers: any AI feature inside a product.
+  Avoid: A lone sparkle, and a chat box where one clear button would do.
+  Timing: Instant swap; the note says what happened
+  Accessibility: The sparkle is decoration (aria-hidden), the words are the name. After a change, focus moves to the new text and a status message says what to do.
+  Porting: Keep the original until the person accepts. Say that AI made the change where the change is. Handle slow and failed answers like any other server call. The answers in the demo are canned.
+  How to reuse: everything is scoped under the class uc-name-the-ai-button, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://nngroup.com/articles/ai-sparkles-icon-problem/ https://design.google/library/ai-sparkle-icon-research-pozos-schmidt
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-name-the-ai-button {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-name-the-ai-button .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-name-the-ai-button {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-name-the-ai-button * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-name-the-ai-button {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-name-the-ai-button button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-name-the-ai-button button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-name-the-ai-button button:focus-visible,
+      .uc-name-the-ai-button [tabindex]:focus-visible,
+      .uc-name-the-ai-button[tabindex]:focus-visible,
+      .uc-name-the-ai-button input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-name-the-ai-button input,
+      .uc-name-the-ai-button textarea,
+      .uc-name-the-ai-button select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-name-the-ai-button svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-name-the-ai-button small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-name-the-ai-button *,
+        .uc-name-the-ai-button *:before,
+        .uc-name-the-ai-button *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-name-the-ai-button .cmp,
+      .uc-name-the-ai-button.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-name-the-ai-button .cmp-b,
+      .uc-name-the-ai-button.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-name-the-ai-button .cmp-b[aria-pressed="true"],
+      .uc-name-the-ai-button.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-name-the-ai-button .sr,
+      .uc-name-the-ai-button.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-name-the-ai-button .wr,
+      .uc-name-the-ai-button.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-name-the-ai-button .cap,
+      .uc-name-the-ai-button.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-name-the-ai-button .seg,
+      .uc-name-the-ai-button.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-name-the-ai-button .seg button,
+      .uc-name-the-ai-button.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-name-the-ai-button .seg button[aria-pressed="true"],
+      .uc-name-the-ai-button.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-name-the-ai-button .go,
+      .uc-name-the-ai-button.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-name-the-ai-button .nt,
+      .uc-name-the-ai-button.nt {
+        min-height: 142px;
+        display: grid;
+        align-content: space-between;
+        gap: 8px;
+        padding: 15px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-name-the-ai-button .tx,
+      .uc-name-the-ai-button.tx {
+        font-size: 13.5px;
+        line-height: 1.5;
+        outline-offset: 4px;
+      }
+      .uc-name-the-ai-button .by,
+      .uc-name-the-ai-button.by {
+        min-height: 16px;
+        font-size: 11.5px;
+        color: var(--sky);
+      }
+      .uc-name-the-ai-button .before .by,
+      .uc-name-the-ai-button.before .by {
+        visibility: hidden;
+      }
+      .uc-name-the-ai-button .ac,
+      .uc-name-the-ai-button.ac {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .uc-name-the-ai-button .ac button,
+      .uc-name-the-ai-button.ac button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+      .uc-name-the-ai-button .ac svg,
+      .uc-name-the-ai-button.ac svg {
+        width: 15px;
+        stroke-width: 2;
+        color: var(--a-ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-name-the-ai-button">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="nt">
+          <p class="tx" id="na-t" tabindex="-1"></p>
+          <p class="by"></p>
+        </div>
+        <div class="ac"></div>
+        <p class="cap" role="status"></p>
+      </div>
+      <template class="t-s"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z" /></svg
+      ></template>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-name-the-ai-button");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const mine =
+            "Hi all, just a quick note to say that the boat on Friday leaves from the east pier and not from the usual one, so please dont go to the west pier like last time.";
+          const out = {
+            short: "Friday’s boat leaves from the east pier, not the west one.",
+            spell: mine.replace("dont", "don’t"),
+            odd: "Ahoy! Friday’s voyage departs from a different pier. Get ready for adventure!",
+          };
+          const tx = $(".tx"),
+            by = $(".by");
+          const btn = (label, icon, fn, aria) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            if (icon) b.append($(".t-s").content.firstElementChild.cloneNode(true));
+            if (label) b.append(label);
+            if (aria) b.setAttribute("aria-label", aria);
+            b.onclick = fn;
+            return b;
+          };
+          const cap = (t) => {
+            $(".cap").textContent = t;
+          };
+          /* demo only: canned answers. Keep the person's own text until they accept the new one. */
+          const start = (t) => {
+            tx.textContent = mine;
+            by.textContent = "";
+            if (s.classList.contains("before")) {
+              $(".ac").replaceChildren(
+                ...["odd", "short", "spell"].map((k) =>
+                  btn(
+                    "",
+                    1,
+                    () => {
+                      tx.textContent = out[k];
+                      cap("Something changed. Your own note is gone.");
+                    },
+                    "AI",
+                  ),
+                ),
+              );
+              cap(t || "Three stars. What does each one do?");
+            } else {
+              $(".ac").replaceChildren(
+                btn("Make it shorter", 1, () => use("short", "Shortened")),
+                btn("Fix spelling", 1, () => use("spell", "Spelling fixed")),
+              );
+              cap(t || "The words say what will happen.");
+            }
+          };
+          const use = (k, what) => {
+            tx.textContent = out[k];
+            by.textContent = what + " by AI. Read it before you send it.";
+            $(".ac").replaceChildren(
+              btn("Keep this", 0, () => {
+                by.textContent = "";
+                $(".ac").replaceChildren(btn("Start again", 0, () => start()));
+                cap("Kept. It is your note again.");
+              }),
+              btn("Put mine back", 0, () => start("Back to your own words.")),
+            );
+            cap("You see the change and choose.");
+            tx.focus();
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              start();
+            };
+          });
+          start();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

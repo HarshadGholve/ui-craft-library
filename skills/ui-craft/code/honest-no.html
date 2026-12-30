@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>An honest no</title>
+    <!--
+  An honest no (ai-tells) from ui-craft-library.
+  Idea: Give yes and no the same size and plain words, tick nothing in advance, invent no hurry, and offer a way back.
+  Use: Upsells, cookie and notification asks, subscriptions, cancelling, deleting an account.
+  Avoid: Two equal buttons where one choice destroys something. There, make the safe one stronger.
+  Timing: Instant
+  Accessibility: After a choice, focus moves to the new heading. "No thanks" has the same target size and contrast as the yes.
+  Porting: Port the After card. Then check the flow, not only the card: is leaving as short as joining? Say it in the prompt: "no countdowns, no pre-ticked boxes, no shaming, same weight for no".
+  How to reuse: everything is scoped under the class uc-honest-no, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://arxiv.org/html/2502.13499v2 https://www.deceptive.design/types/confirmshaming
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-honest-no {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-honest-no .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-honest-no {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-honest-no * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-honest-no {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-honest-no button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-honest-no button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-honest-no button:focus-visible,
+      .uc-honest-no [tabindex]:focus-visible,
+      .uc-honest-no[tabindex]:focus-visible,
+      .uc-honest-no input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-honest-no input,
+      .uc-honest-no textarea,
+      .uc-honest-no select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-honest-no svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-honest-no small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-honest-no *,
+        .uc-honest-no *:before,
+        .uc-honest-no *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-honest-no .cmp,
+      .uc-honest-no.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-honest-no .cmp-b,
+      .uc-honest-no.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-honest-no .cmp-b[aria-pressed="true"],
+      .uc-honest-no.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-honest-no .sr,
+      .uc-honest-no.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-honest-no .wr,
+      .uc-honest-no.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-honest-no .cap,
+      .uc-honest-no.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-honest-no .seg,
+      .uc-honest-no.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-honest-no .seg button,
+      .uc-honest-no.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-honest-no .seg button[aria-pressed="true"],
+      .uc-honest-no.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-honest-no .go,
+      .uc-honest-no.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-honest-no .md,
+      .uc-honest-no.md {
+        display: grid;
+        gap: 9px;
+        padding: 18px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        min-height: 168px;
+        align-content: center;
+      }
+      .uc-honest-no .md h3,
+      .uc-honest-no.md h3 {
+        font-size: 18px;
+        letter-spacing: -0.01em;
+        outline-offset: 4px;
+      }
+      .uc-honest-no .tx,
+      .uc-honest-no.tx {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--mute);
+      }
+      .uc-honest-no .tm,
+      .uc-honest-no.tm,
+      .uc-honest-no .ck,
+      .uc-honest-no.ck {
+        display: none;
+      }
+      .uc-honest-no .ac,
+      .uc-honest-no.ac {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .uc-honest-no .ac button,
+      .uc-honest-no.ac button {
+        padding: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        border-color: var(--mute);
+      }
+      .uc-honest-no .ac.one,
+      .uc-honest-no.ac.one {
+        grid-template-columns: auto;
+        justify-content: start;
+      }
+      .uc-honest-no .ac [hidden],
+      .uc-honest-no.ac [hidden] {
+        display: none;
+      }
+      .uc-honest-no .before .tm,
+      .uc-honest-no.before .tm {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ff9a9a;
+      }
+      .uc-honest-no .before .ck,
+      .uc-honest-no.before .ck {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        font-size: 10px;
+        color: #6f78a5;
+      }
+      .uc-honest-no .before .ck input,
+      .uc-honest-no.before .ck input {
+        width: 12px;
+        height: 12px;
+      }
+      .uc-honest-no .before .ac,
+      .uc-honest-no.before .ac {
+        grid-template-columns: 1fr;
+      }
+      .uc-honest-no .before .y,
+      .uc-honest-no.before .y {
+        background: var(--a);
+        color: var(--on-a);
+        border-color: transparent;
+        padding: 13px;
+        font-size: 15px;
+      }
+      .uc-honest-no .before .n,
+      .uc-honest-no.before .n {
+        border: 0;
+        background: none;
+        padding: 2px;
+        font-size: 10px;
+        font-weight: 400;
+        color: #6f78a5;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-honest-no">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <section class="md" aria-labelledby="hn-h">
+          <p class="tm"></p>
+          <h3 id="hn-h" tabindex="-1"></h3>
+          <p class="tx"></p>
+          <label class="ck"
+            ><input type="checkbox" checked /> <span>Send me a box every month</span></label
+          >
+          <div class="ac">
+            <button type="button" class="y"></button><button type="button" class="n"></button>
+          </div>
+        </section>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-honest-no");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const set = (h, t, y, n) => {
+            $("h3").textContent = h;
+            $(".tx").textContent = t;
+            $(".y").textContent = y;
+            $(".y").hidden = !y;
+            $(".n").textContent = n;
+            $(".ac").classList.toggle("one", !y);
+          };
+          const cap = (t) => {
+            $(".cap").textContent = t;
+          };
+          let no = 0;
+          const start = () => {
+            no = 0;
+            if (s.classList.contains("before")) {
+              $(".tm").textContent = "Offer ends in 04:59 (again)";
+              set(
+                "WAIT! Don’t miss out!",
+                "Everyone adds the honey sampler.",
+                "Yes! Treat me",
+                "No thanks, I don’t like nice things",
+              );
+              cap("Try to say no.");
+            } else {
+              set(
+                "Add a honey sampler?",
+                "Three small jars, ₹180. Once, not every month.",
+                "Add it",
+                "No thanks",
+              );
+              cap("Two answers, same size, one tap each.");
+            }
+          };
+          $(".y").onclick = () => {
+            if (s.classList.contains("before")) {
+              set(
+                "Added!",
+                "And a box every month, from the ticked line you may not have seen.",
+                "",
+                "Remove it (call us, weekdays 9 to 11)",
+              );
+              cap("Yes was one tap. The way back is a phone call.");
+            } else {
+              set("Sampler added", "₹180 more. Your basket is ₹1,020.", "", "Take it out");
+              cap("And one tap back.");
+            }
+            $("h3").focus();
+          };
+          $(".n").onclick = () => {
+            if (s.classList.contains("before")) {
+              if ($(".y").hidden) return;
+              no++;
+              if (no === 1) {
+                set(
+                  "Are you sure??",
+                  "The bees worked really hard on this.",
+                  "OK, add it",
+                  "I’m sure, and I dislike bees",
+                );
+                cap("That was a no. It asked again.");
+              } else {
+                set("Last chance!", "We’ll be so sad.", "Fine, add it", "Still no");
+                cap(no + " times no. Still asking.");
+              }
+            } else if ($(".y").hidden) start();
+            else {
+              set(
+                "No sampler",
+                "It stays in the shop if you change your mind.",
+                "",
+                "Look at it again",
+              );
+              cap("One no was enough.");
+            }
+            $("h3").focus();
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              start();
+            };
+          });
+          start();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

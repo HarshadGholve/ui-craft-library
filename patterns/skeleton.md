@@ -14,7 +14,7 @@ port: Stack the skeleton and the real content in one grid cell (grid-area: 1/1) 
 
 Code: `skills/ui-craft/code/skeleton.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/loading.js`, block `ui('skeleton', ...)`
-Related: [Text before assets](text-before-assets.md) when the text is ready before the images, [Tiny photo preview](blur-preview.md) for the photos themselves, [Open on the last screen](last-screen-first.md) for return visits.
+Related: [Text before assets](text-before-assets.md) when the text is ready before the images, [Tiny photo preview](blur-preview.md) for the photos themselves, [Open on the last screen](last-screen-first.md) for return visits. [Five states, one screen](five-states.md) for the other four.
 
 ## When to skip it
 
@@ -23,6 +23,10 @@ The "Make app fast" reel says to stop using skeletons. It is right about photos 
 ## Reserve the real size
 
 A skeleton only helps if the content lands exactly on it. Give each shape the height of the thing it stands for, or the page jumps at the handover. [Save its seat](reserve-space.md) shows what that jump costs.
+
+## Which waiting time?
+
+Articles give thresholds such as "skeleton after 400ms" or "nothing under 200ms" as if they were settled. The pages we checked disagree with each other, and one that is cited for them has no numbers at all. NN/g's advice (no indicator under about one second) is the best supported. Pick one number for the whole app, and let a skeleton that has appeared stay for a moment, so it doesn't flash.
 
 ## Sources
 

@@ -11,7 +11,7 @@ opens that pattern on its own page.
 ## For Claude Code
 
 The `ui-craft` skill is self-contained: `skills/ui-craft/` holds the instructions, a short index,
-catalog files by kind of work (usability and business, production, components, polish, soft UI, rules, marketing, colour and dark themes, phone),
+catalog files by kind of work (AI tells, usability and business, production, components, polish, soft UI, rules, marketing, colour and dark themes, phone),
 porting notes and one readable code file per pattern. Claude reads the index first and then only the
 file the screen needs.
 
@@ -19,6 +19,11 @@ The `production-ready` skill comes with it: a read-only audit for "can I launch 
 access rules, keys, backups, limits, payments, slow queries, time limits and logs, asks for proof of
 each, and says what a small app does not need yet. Ask "is this app production ready?". Its 32 checks
 are in [checklist.md](skills/production-ready/checklist.md).
+
+The `looks-ai-made` skill answers "does this look AI-made?": a read-only review with 30 checks (words, claims,
+layout, colour, states, motion, keyboard), proof for each, and how sure the evidence is. It also has a
+[one-page brief](skills/looks-ai-made/brief.md) to fill in before the first screen. Its checks are in
+[checklist.md](skills/looks-ai-made/checklist.md), and each points to a working pattern here.
 
 Pick one way to install both.
 
@@ -36,11 +41,12 @@ git clone https://github.com/HarshadGholve/ui-craft-library ~/ui-craft-library
 mkdir -p ~/.claude/skills
 ln -s ~/ui-craft-library/skills/ui-craft ~/.claude/skills/ui-craft
 ln -s ~/ui-craft-library/skills/production-ready ~/.claude/skills/production-ready
+ln -s ~/ui-craft-library/skills/looks-ai-made ~/.claude/skills/looks-ai-made
 ```
 `git pull` in `~/ui-craft-library` keeps it current. On Windows, copy the
-`skills/ui-craft` and `skills/production-ready` folders into `%USERPROFILE%\.claude\skills\` instead of linking them.
+folders inside `skills/` into `%USERPROFILE%\.claude\skills\` instead of linking them.
 
-**Option 3: one project only.** Copy `skills/ui-craft` (and `skills/production-ready` if you want it) into that project's `.claude/skills/`
+**Option 3: one project only.** Copy `skills/ui-craft` (and `skills/production-ready` or `skills/looks-ai-made` if you want them) into that project's `.claude/skills/`
 and commit it, so everyone working on the project gets it.
 
 Then ask for any screen ("build a premium login page", "add a KPI card to the dashboard").
@@ -91,5 +97,7 @@ Where a reel only named a tip, the demo is our reading of that name. Each card l
 The **business** patterns come from design-system guidance and research instead of a reel; their
 cards link the pages they were written from. The **production** patterns and the `production-ready`
 checklist start from a reel of one-line prompts; each point was checked against the source it links,
-and says where the reel's version is wrong or too early. The **soft-ui** patterns were studied on neu
+and says where the reel's version is wrong or too early. The **ai-tells** patterns come from
+studies, tests and published lists of the signs that make a screen look generated, not from a reel. Each card
+links what was read and says whether the point was measured or is an opinion. The **soft-ui** patterns were studied on neu
 (neu.beyondtheinnovation.com, MIT licence); no code was copied from it.

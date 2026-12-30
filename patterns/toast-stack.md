@@ -13,4 +13,4 @@ port: Cap the stack at about three visible toasts and auto-dismiss after 4 to 6 
 
 Code: `skills/ui-craft/code/toast-stack.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/overlays.js`, block `ui('toast-stack', ...)`
-Related: [Undo, don't confirm](undo-not-confirm.md) for an Undo toast.
+Related: [Undo, don't confirm](undo-not-confirm.md) for an Undo toast. [Say it where it happened](say-it-in-place.md) first: most success toasts are not needed.

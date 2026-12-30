@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Let the layout talk</title>
+    <!--
+  Let the layout talk (ai-tells) from ui-craft-library.
+  Idea: Remove the labels and helper lines that only explain other text; let size, order and a clear value do that job.
+  Use: Detail screens, tickets, cards, receipts, section headings on landing pages.
+  Avoid: Form fields. An input always keeps its visible label. Also keep a label where the bare value is unclear (two dates, two amounts).
+  Timing: Lines fold away in 320ms; instant with reduced motion
+  Accessibility: A value with no label must make sense when read aloud on its own. If it doesn't, keep the label, or use a description list and hide the term visually.
+  Porting: Write the value so that it explains itself ("Saturday 13 February, 19:30"), then delete the label. Drop the word counter.
+  How to reuse: everything is scoped under the class uc-cut-the-labels, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://daily.dev/blog/how-to-make-website-not-look-ai-generated/ https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-cut-the-labels {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-cut-the-labels .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-cut-the-labels {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-cut-the-labels * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-cut-the-labels {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-cut-the-labels button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-cut-the-labels button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-cut-the-labels button:focus-visible,
+      .uc-cut-the-labels [tabindex]:focus-visible,
+      .uc-cut-the-labels[tabindex]:focus-visible,
+      .uc-cut-the-labels input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-cut-the-labels input,
+      .uc-cut-the-labels textarea,
+      .uc-cut-the-labels select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-cut-the-labels svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-cut-the-labels small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-cut-the-labels *,
+        .uc-cut-the-labels *:before,
+        .uc-cut-the-labels *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-cut-the-labels .cmp,
+      .uc-cut-the-labels.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-cut-the-labels .cmp-b,
+      .uc-cut-the-labels.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-cut-the-labels .cmp-b[aria-pressed="true"],
+      .uc-cut-the-labels.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-cut-the-labels .sr,
+      .uc-cut-the-labels.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-cut-the-labels .wr,
+      .uc-cut-the-labels.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-cut-the-labels .cap,
+      .uc-cut-the-labels.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-cut-the-labels .seg,
+      .uc-cut-the-labels.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-cut-the-labels .seg button,
+      .uc-cut-the-labels.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-cut-the-labels .seg button[aria-pressed="true"],
+      .uc-cut-the-labels.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-cut-the-labels .go,
+      .uc-cut-the-labels.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-cut-the-labels .tk,
+      .uc-cut-the-labels.tk {
+        display: grid;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-cut-the-labels .x,
+      .uc-cut-the-labels.x {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.2s,
+          visibility 0.32s;
+      }
+      .uc-cut-the-labels .x > p,
+      .uc-cut-the-labels.x > p {
+        overflow: hidden;
+      }
+      .uc-cut-the-labels .before .x,
+      .uc-cut-the-labels.before .x {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        opacity: 1;
+      }
+      .uc-cut-the-labels .ey,
+      .uc-cut-the-labels.ey {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--a-ink);
+      }
+      .uc-cut-the-labels .hd,
+      .uc-cut-the-labels.hd {
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .uc-cut-the-labels .ds,
+      .uc-cut-the-labels.ds {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-cut-the-labels .lb,
+      .uc-cut-the-labels.lb {
+        font-size: 10.5px;
+        color: var(--mute);
+        line-height: 1.7;
+      }
+      .uc-cut-the-labels .nm,
+      .uc-cut-the-labels.nm {
+        font-size: 22px;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+        transition: font-size 0.32s;
+      }
+      .uc-cut-the-labels .vl,
+      .uc-cut-the-labels.vl {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .uc-cut-the-labels .before .nm,
+      .uc-cut-the-labels.before .nm {
+        font-size: 14px;
+        letter-spacing: 0;
+        margin: 0;
+        font-weight: 500;
+      }
+      .uc-cut-the-labels .before .vl,
+      .uc-cut-the-labels.before .vl {
+        font-size: 13px;
+      }
+      .uc-cut-the-labels .cx,
+      .uc-cut-the-labels.cx {
+        justify-self: start;
+        margin-top: 12px;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      .uc-cut-the-labels .before .cx,
+      .uc-cut-the-labels.before .cx {
+        margin-top: 7px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-cut-the-labels">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <section class="tk">
+          <div class="x"><p class="ey">Your ticket</p></div>
+          <div class="x"><p class="hd">Ticket details</p></div>
+          <div class="x"><p class="ds">View the details of your upcoming event below.</p></div>
+          <div class="x"><p class="lb">Event name</p></div>
+          <h3 class="nm">Moth night walk</h3>
+          <div class="x"><p class="lb">Date and time</p></div>
+          <p class="vl">Saturday 13 February, 19:30</p>
+          <div class="x"><p class="lb">Location</p></div>
+          <p class="vl">North gate. Bring a torch.</p>
+          <div class="x"><p class="ds">Please arrive on time for your event.</p></div>
+          <button type="button" class="cx">Give up my place</button>
+        </section>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-cut-the-labels");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          /* demo only: counts the words a reader has to pass. */
+          const count = () => {
+            const before = s.classList.contains("before"),
+              t = $(".tk").cloneNode(true);
+            const all = t.textContent
+              .replace(/([a-z.])([A-Z])/g, "$1 $2")
+              .trim()
+              .split(/\s+/).length;
+            t.querySelectorAll(".x").forEach((e) => e.remove());
+            const kept = t.textContent
+              .replace(/([a-z.0-9])([A-Z])/g, "$1 $2")
+              .trim()
+              .split(/\s+/).length;
+            $(".cap").textContent = before
+              ? all + " words. " + (all - kept) + " of them explain the other " + kept + "."
+              : kept + " words. Size and order do the explaining.";
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              count();
+            };
+          });
+          count();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

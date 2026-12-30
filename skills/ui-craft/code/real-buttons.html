@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Real buttons</title>
+    <!--
+  Real buttons (ai-tells) from ui-craft-library.
+  Idea: Build controls from the browser's own button, input, select and link, and test the main task with the Tab key alone.
+  Use: Everything people press, tick, choose or type in.
+  Avoid: Rebuilding a native control for looks. Style the real one first.
+  Timing: Focus ring is instant
+  Accessibility: Native controls bring focus, Enter and Space, a name and a role. The ring is 3px with a 3px gap and shows for the keyboard only.
+  Porting: Use button type="button" for actions, a for places, label around or for every input. Add one automated test that finishes the main task with keys only. The "Press Tab" button is the test.
+  How to reuse: everything is scoped under the class uc-real-buttons, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://arxiv.org/pdf/2612.02028 https://arxiv.org/pdf/2611.29822 https://faculty.washington.edu/wobbrock/pubs/assets-26.04.pdf
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-real-buttons {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-real-buttons .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-real-buttons {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-real-buttons * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-real-buttons {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-real-buttons button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-real-buttons button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-real-buttons button:focus-visible,
+      .uc-real-buttons [tabindex]:focus-visible,
+      .uc-real-buttons[tabindex]:focus-visible,
+      .uc-real-buttons input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-real-buttons input,
+      .uc-real-buttons textarea,
+      .uc-real-buttons select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-real-buttons svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-real-buttons small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-real-buttons *,
+        .uc-real-buttons *:before,
+        .uc-real-buttons *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-real-buttons .cmp,
+      .uc-real-buttons.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-real-buttons .cmp-b,
+      .uc-real-buttons.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-real-buttons .cmp-b[aria-pressed="true"],
+      .uc-real-buttons.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-real-buttons .sr,
+      .uc-real-buttons.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-real-buttons .wr,
+      .uc-real-buttons.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-real-buttons .cap,
+      .uc-real-buttons.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-real-buttons .seg,
+      .uc-real-buttons.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-real-buttons .seg button,
+      .uc-real-buttons.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-real-buttons .seg button[aria-pressed="true"],
+      .uc-real-buttons.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-real-buttons .go,
+      .uc-real-buttons.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-real-buttons .cd,
+      .uc-real-buttons.cd {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 16px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-real-buttons .cd h3,
+      .uc-real-buttons.cd h3 {
+        font-size: 16px;
+      }
+      .uc-real-buttons .q,
+      .uc-real-buttons.q {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .uc-real-buttons .q button,
+      .uc-real-buttons.q button,
+      .uc-real-buttons .q .fb,
+      .uc-real-buttons.q .fb {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid var(--mute);
+        font-size: 16px;
+      }
+      .uc-real-buttons .n,
+      .uc-real-buttons.n {
+        min-width: 16px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-real-buttons .ck,
+      .uc-real-buttons.ck {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .uc-real-buttons .ck input,
+      .uc-real-buttons.ck input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--a-ink);
+      }
+      .uc-real-buttons .fx,
+      .uc-real-buttons.fx {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 1px solid var(--mute);
+      }
+      .uc-real-buttons .tl,
+      .uc-real-buttons.tl {
+        justify-self: end;
+        font-size: 12.5px;
+        color: var(--a-ink);
+      }
+      .uc-real-buttons .pay,
+      .uc-real-buttons.pay {
+        grid-column: 1/-1;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .uc-real-buttons .fb,
+      .uc-real-buttons.fb {
+        cursor: pointer;
+      }
+      .uc-real-buttons .fb.pay,
+      .uc-real-buttons.fb.pay {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-real-buttons .fake,
+      .uc-real-buttons.fake,
+      .uc-real-buttons .before .real,
+      .uc-real-buttons.before .real {
+        display: none;
+      }
+      .uc-real-buttons .before .fake,
+      .uc-real-buttons.before .fake {
+        display: grid;
+      }
+      .uc-real-buttons .on,
+      .uc-real-buttons.on,
+      .uc-real-buttons .c:focus-visible,
+      .uc-real-buttons.c:focus-visible {
+        outline: 3px solid var(--sky);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-real-buttons">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="cd real">
+          <h3>Two boat tickets</h3>
+          <div class="q">
+            <button type="button" class="c mi" aria-label="One ticket fewer">−</button
+            ><output class="n">2</output
+            ><button type="button" class="c pl" aria-label="One ticket more">+</button>
+          </div>
+          <label class="ck"><input type="checkbox" class="c" /> <span>Bring a bicycle</span></label
+          ><a href="#" class="c tl">Boat rules</a
+          ><button type="button" class="c p pay">Pay ₹640</button>
+        </div>
+        <div class="cd fake">
+          <h3>Two boat tickets</h3>
+          <div class="q">
+            <span class="fb">−</span><span class="n">2</span><span class="fb">+</span>
+          </div>
+          <p class="ck"><span class="fx"></span> <span>Bring a bicycle</span></p>
+          <a href="#" class="c tl">Boat rules</a><span class="fb pay">Pay ₹640</span>
+        </div>
+        <button type="button" class="go tab" data-demo>Press Tab for me</button>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-real-buttons");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          let i = -1,
+            n = 2;
+          const names = {
+            mi: "fewer tickets",
+            pl: "more tickets",
+            tl: "the rules link",
+            pay: "Pay",
+          };
+          const say = (t) => {
+            $(".cap").textContent = t;
+          };
+          const list = () => $$((s.classList.contains("before") ? ".fake" : ".real") + " .c");
+          const reset = () => {
+            i = -1;
+            $$(".on").forEach((e) => e.classList.remove("on"));
+            say("No mouse today. Can you reach Pay?");
+          };
+          /* demo only: walks the same stops the Tab key would. The outline is drawn by a class so a mouse user sees it too. */
+          $(".tab").onclick = () => {
+            const l = list();
+            $$(".on").forEach((e) => e.classList.remove("on"));
+            i++;
+            if (i >= l.length) {
+              const b = s.classList.contains("before");
+              i = -1;
+              say(
+                b
+                  ? "Out of the card after one stop. Pay was never reachable."
+                  : "Five stops, in order. Then it starts again.",
+              );
+              return;
+            }
+            l[i].classList.add("on");
+            const key = Object.keys(names).find((k) => l[i].classList.contains(k));
+            say("Stop " + (i + 1) + ": " + (names[key] || "the bicycle box") + ".");
+          };
+          const set = (d) => {
+            n = Math.min(9, Math.max(1, n + d));
+            $(".real .n").textContent = n;
+            $(".real .pay").textContent = "Pay ₹" + n * 320;
+            $(".real h3").textContent =
+              n === 1 ? "One boat ticket" : n === 2 ? "Two boat tickets" : n + " boat tickets";
+          };
+          $(".mi").onclick = () => set(-1);
+          $(".pl").onclick = () => set(1);
+          $$(".tl").forEach((a) => {
+            a.onclick = (e) => e.preventDefault();
+          });
+          $(".real .pay").onclick = () => say("Paid. Any key, any mouse, any screen reader.");
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              reset();
+            };
+          });
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

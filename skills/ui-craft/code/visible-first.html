@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Visible before it moves</title>
+    <!--
+  Visible before it moves (ai-tells) from ui-craft-library.
+  Idea: Put the content on the page visible and let motion only shift it, so nothing is lost when the script, the motion setting or the printer gets in the way.
+  Use: Landing pages with scroll reveals, blogs, menus, any page that animates in.
+  Avoid: Fading in every section. One arrival per page is plenty.
+  Timing: Shift of 16px over 420ms, 60ms apart, once
+  Accessibility: Text at opacity 0 is unread by people who turned motion off, if the script or style that reveals it never runs. Test with reduced motion switched on.
+  Porting: Animate transform only and leave opacity alone. If you must fade, set the hidden state from the script that also reveals it, inside @media (prefers-reduced-motion: no-preference), and add a print rule. The visit buttons are the test.
+  How to reuse: everything is scoped under the class uc-visible-first, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://dev.to/lawebe/how-an-accessibility-saas-broke-its-own-landing-and-how-we-fixed-it-5802 https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-visible-first {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-visible-first .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-visible-first {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-visible-first * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-visible-first {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-visible-first button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-visible-first button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-visible-first button:focus-visible,
+      .uc-visible-first [tabindex]:focus-visible,
+      .uc-visible-first[tabindex]:focus-visible,
+      .uc-visible-first input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-visible-first input,
+      .uc-visible-first textarea,
+      .uc-visible-first select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-visible-first svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-visible-first small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-visible-first *,
+        .uc-visible-first *:before,
+        .uc-visible-first *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-visible-first .cmp,
+      .uc-visible-first.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-visible-first .cmp-b,
+      .uc-visible-first.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-visible-first .cmp-b[aria-pressed="true"],
+      .uc-visible-first.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-visible-first .sr,
+      .uc-visible-first.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-visible-first .wr,
+      .uc-visible-first.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-visible-first .cap,
+      .uc-visible-first.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-visible-first .seg,
+      .uc-visible-first.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-visible-first .seg button,
+      .uc-visible-first.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-visible-first .seg button[aria-pressed="true"],
+      .uc-visible-first.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-visible-first .go,
+      .uc-visible-first.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-visible-first .pg,
+      .uc-visible-first.pg {
+        min-height: 150px;
+        display: grid;
+        align-content: start;
+        gap: 9px;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-visible-first .pg h3,
+      .uc-visible-first.pg h3 {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .uc-visible-first .rv,
+      .uc-visible-first.rv {
+        padding: 8px 11px;
+        border-radius: 9px;
+        background: #26306a;
+        font-size: 13px;
+      }
+      .uc-visible-first .pg.pr,
+      .uc-visible-first.pg.pr {
+        background: #ffffff;
+        color: #111111;
+        border-radius: 0;
+      }
+      .uc-visible-first .pg.pr .rv,
+      .uc-visible-first.pg.pr .rv {
+        background: #ffffff;
+        color: #111111;
+        padding: 0;
+      }
+      .uc-visible-first .pg.play .rv,
+      .uc-visible-first.pg.play .rv {
+        animation: uc-visible-first-vf-up 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      }
+      .uc-visible-first .pg.play .rv:nth-child(3),
+      .uc-visible-first.pg.play .rv:nth-child(3) {
+        animation-delay: 60ms;
+      }
+      .uc-visible-first .pg.play .rv:nth-child(4),
+      .uc-visible-first.pg.play .rv:nth-child(4) {
+        animation-delay: 0.12s;
+      }
+      @keyframes uc-visible-first-vf-up {
+        from {
+          transform: translateY(16px);
+        }
+      }
+      .uc-visible-first .before .rv,
+      .uc-visible-first.before .rv {
+        opacity: 0;
+      }
+      .uc-visible-first .before .pg.play .rv,
+      .uc-visible-first.before .pg.play .rv {
+        opacity: 1;
+        animation: uc-visible-first-vf-old 0.7s ease-out backwards;
+      }
+      @keyframes uc-visible-first-vf-old {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-visible-first-vf-up {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-visible-first-vf-old {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-visible-first .pg.play .rv,
+        .uc-visible-first.pg.play .rv,
+        .uc-visible-first .before .pg.play .rv,
+        .uc-visible-first.before .pg.play .rv {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-visible-first">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <article class="pg">
+          <h3>The lighthouse is open</h3>
+          <p class="rv">Climb 164 steps to the lamp room.</p>
+          <p class="rv">Tours at 10:00 and 15:00.</p>
+          <p class="rv">Free for island families.</p>
+        </article>
+        <div class="seg" role="group" aria-label="What happens to the page" data-demo>
+          <button type="button" data-k="ok" aria-pressed="true">Normal visit</button
+          ><button type="button" data-k="js" aria-pressed="false">Script fails</button
+          ><button type="button" data-k="rm" aria-pressed="false">Less motion</button
+          ><button type="button" data-k="pr" aria-pressed="false">Printed</button>
+        </div>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-visible-first");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const pg = $(".pg");
+          let k = "ok";
+          const words = {
+            before: {
+              ok: "Looks fine on the maker’s laptop.",
+              js: "The script that reveals it never ran. The page is blank.",
+              rm: "The animation was skipped, so nothing ever appeared.",
+              pr: "Paper can’t scroll. Nothing to read.",
+            },
+            after: {
+              ok: "The text only moves. It was never hidden.",
+              js: "No script, no problem: the words are in the page.",
+              rm: "Nothing moves, everything shows.",
+              pr: "The page prints.",
+            },
+          };
+          const draw = () => {
+            pg.className = "pg" + (k === "pr" ? " pr" : "");
+            void pg.offsetWidth;
+            if (k === "ok")
+              pg.classList.add("play"); /* demo only: the other three visits never get this class */
+            $(".cap").textContent = words[s.classList.contains("before") ? "before" : "after"][k];
+          };
+          $$(".seg button").forEach((b) => {
+            b.onclick = () => {
+              k = b.dataset.k;
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

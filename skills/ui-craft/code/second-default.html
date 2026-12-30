@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>New coat, same page</title>
+    <!--
+  New coat, same page (ai-tells) from ui-craft-library.
+  Idea: Changing the colours is not a design decision: let the one thing people came for set the layout, and the page stays yours in any colour.
+  Use: The moment you ask an AI tool to make a page "less AI", and it answers with a cream background.
+  Avoid: Being different for its own sake. A settings page can look like a settings page.
+  Timing: Repaint 250ms; colour only, so it stays with reduced motion
+  Accessibility: All four coats keep body text at 4.5:1 or more on their own background.
+  Porting: Port the idea, not the ferry: find the first thing people look for, make it the largest thing, and give everything else less room. The coat buttons are the test.
+  How to reuse: everything is scoped under the class uc-second-default, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://capitalandcompute.net/md/fix-ai-slop-design.md https://github.com/JCarterJohnson/vibecoded-design-tells https://daily.dev/blog/how-to-make-website-not-look-ai-generated/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-second-default {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-second-default .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-second-default {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-second-default * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-second-default {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-second-default button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-second-default button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-second-default button:focus-visible,
+      .uc-second-default [tabindex]:focus-visible,
+      .uc-second-default[tabindex]:focus-visible,
+      .uc-second-default input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-second-default input,
+      .uc-second-default textarea,
+      .uc-second-default select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-second-default svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-second-default small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-second-default *,
+        .uc-second-default *:before,
+        .uc-second-default *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-second-default .cmp,
+      .uc-second-default.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-second-default .cmp-b,
+      .uc-second-default.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-second-default .cmp-b[aria-pressed="true"],
+      .uc-second-default.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-second-default .sr,
+      .uc-second-default.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-second-default .wr,
+      .uc-second-default.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-second-default .cap,
+      .uc-second-default.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-second-default .seg,
+      .uc-second-default.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-second-default .seg button,
+      .uc-second-default.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-second-default .seg button[aria-pressed="true"],
+      .uc-second-default.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-second-default .go,
+      .uc-second-default.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-second-default .c-purple,
+      .uc-second-default.c-purple {
+        --bg: #1a1033;
+        --fg: #f3eeff;
+        --mu: #b9a9e0;
+        --ac: #7c3aed;
+        --oa: #ffffff;
+        --ln: #3b2a66;
+        --rd: 12px;
+        --ff: system-ui, sans-serif;
+      }
+      .uc-second-default .c-cream,
+      .uc-second-default.c-cream {
+        --bg: #f4f1ea;
+        --fg: #2a211b;
+        --mu: #665849;
+        --ac: #a5462a;
+        --oa: #ffffff;
+        --ln: #dcd3c4;
+        --rd: 12px;
+        --ff: Georgia, serif;
+      }
+      .uc-second-default .c-acid,
+      .uc-second-default.c-acid {
+        --bg: #0b0b0b;
+        --fg: #f2f2f2;
+        --mu: #a3a3a3;
+        --ac: #c6ff3d;
+        --oa: #111111;
+        --ln: #2c2c2c;
+        --rd: 6px;
+        --ff: ui-monospace, Menlo, monospace;
+      }
+      .uc-second-default .c-news,
+      .uc-second-default.c-news {
+        --bg: #ffffff;
+        --fg: #111111;
+        --mu: #555555;
+        --ac: #111111;
+        --oa: #ffffff;
+        --ln: #111111;
+        --rd: 0;
+        --ff: Georgia, serif;
+      }
+      .uc-second-default .win,
+      .uc-second-default.win {
+        height: 166px;
+        padding: 14px;
+        border-radius: 14px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        transition:
+          background-color 0.25s,
+          color 0.25s;
+      }
+      .uc-second-default .gen,
+      .uc-second-default.gen {
+        display: none;
+      }
+      .uc-second-default .before .gen,
+      .uc-second-default.before .gen {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+        text-align: center;
+      }
+      .uc-second-default .before .own,
+      .uc-second-default.before .own {
+        display: none;
+      }
+      .uc-second-default .bdg,
+      .uc-second-default.bdg {
+        padding: 2px 8px;
+        border: 1px solid var(--ln);
+        border-radius: 99px;
+        font-size: 10px;
+        color: var(--mu);
+        background: var(--bg);
+      }
+      .uc-second-default .gh,
+      .uc-second-default.gh {
+        font: 700 20px/1.1 var(--ff);
+        letter-spacing: -0.02em;
+      }
+      .uc-second-default .gs,
+      .uc-second-default.gs {
+        font-size: 11px;
+        color: var(--mu);
+        background: var(--bg);
+      }
+      .uc-second-default .bs,
+      .uc-second-default.bs {
+        display: flex;
+        gap: 6px;
+      }
+      .uc-second-default .bs i,
+      .uc-second-default.bs i {
+        padding: 5px 10px;
+        border-radius: var(--rd);
+        font-size: 10.5px;
+        font-style: normal;
+      }
+      .uc-second-default .b1,
+      .uc-second-default.b1 {
+        background: var(--ac);
+        color: var(--oa);
+      }
+      .uc-second-default .b2,
+      .uc-second-default.b2 {
+        border: 1px solid var(--ln);
+      }
+      .uc-second-default .tri,
+      .uc-second-default.tri {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .uc-second-default .tri i,
+      .uc-second-default.tri i {
+        padding: 9px 0;
+        border: 1px solid var(--ln);
+        border-radius: var(--rd);
+        font-size: 10.5px;
+        font-style: normal;
+      }
+      .uc-second-default .own,
+      .uc-second-default.own {
+        height: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto 1fr auto;
+        column-gap: 14px;
+      }
+      .uc-second-default .ro,
+      .uc-second-default.ro {
+        grid-column: 1/-1;
+        font-size: 11.5px;
+        color: var(--mu);
+        background: var(--bg);
+      }
+      .uc-second-default .tm,
+      .uc-second-default.tm {
+        align-self: end;
+        font: 750 58px/0.9 var(--ff);
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-second-default .nx,
+      .uc-second-default.nx {
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .uc-second-default .lt,
+      .uc-second-default.lt {
+        grid-column: 2;
+        grid-row: 2/4;
+        align-self: end;
+        list-style: none;
+        display: grid;
+        gap: 7px;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-second-default .lt li,
+      .uc-second-default.lt li {
+        display: grid;
+        gap: 1px;
+        padding-left: 9px;
+        border-left: 1px solid var(--ln);
+      }
+      .uc-second-default .lt span,
+      .uc-second-default.lt span {
+        font-size: 10.5px;
+        color: var(--mu);
+        background: var(--bg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-second-default">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="win c-purple">
+          <div class="gen">
+            <span class="bdg">New</span><b class="gh">Travel, reimagined</b
+            ><span class="gs">The smarter way to cross the water.</span
+            ><span class="bs"><i class="b1">Get started</i><i class="b2">Learn more</i></span
+            ><span class="tri"><i>Fast</i><i>Simple</i><i>Secure</i></span>
+          </div>
+          <div class="own">
+            <span class="ro">Skerry ferry, east pier</span><b class="tm">14:20</b
+            ><span class="nx">Next boat. 12 seats left.</span>
+            <ol class="lt">
+              <li><b>15:40</b><span>31 seats</span></li>
+              <li><b>17:00</b><span>full</span></li>
+              <li><b>18:20</b><span>last boat</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Coat of paint" data-demo>
+          <button type="button" data-c="purple" aria-pressed="true">Purple glow</button
+          ><button type="button" data-c="cream" aria-pressed="false">Cream and serif</button
+          ><button type="button" data-c="acid" aria-pressed="false">Black and acid</button
+          ><button type="button" data-c="news" aria-pressed="false">Newspaper</button>
+        </div>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-second-default");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const say = () => {
+            $(".cap").textContent = s.classList.contains("before")
+              ? "Four coats, one skeleton: badge, centred line, two buttons, three boxes."
+              : "The boat times decide the layout. Any coat still looks like this ferry.";
+          };
+          /* demo only: repaints the page to show how little the coat changes. */
+          $$(".seg button").forEach((b) => {
+            b.onclick = () => {
+              $(".win").className = "win c-" + b.dataset.c;
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              say();
+            };
+          });
+          say();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

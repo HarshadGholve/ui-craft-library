@@ -36,4 +36,4 @@ Gallery demo: `gallery/demos/business.js`, block `ui('autosave-status', ...)`. T
 - W3C, Understanding SC 4.1.3 Status Messages: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 - VA.gov Design System, Autosave: https://design.va.gov/components/form/autosave
 
-Related: [Offline queue](offline-queue.md), [Toast stack](toast-stack.md) for messages that really are passing news, [Doherty threshold](doherty-threshold.md).
+Related: [Offline queue](offline-queue.md), [Toast stack](toast-stack.md) for messages that really are passing news, [Doherty threshold](doherty-threshold.md). [Keep what they typed](keep-their-words.md).

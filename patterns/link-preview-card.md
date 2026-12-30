@@ -56,6 +56,10 @@ merastartup.in, Dec 19 2026 (an ad for their store builder, in Hinglish): you se
 - Don't put the brand twice in the title; the domain already shows under the card.
 - Don't change the image at the same URL and expect old shares to update.
 
+## What goes wrong when an assistant adds it
+
+A worked example from a developer's checker: after the prompt "add social preview and favicon" the tags were there, but the picture's address was relative, the picture itself had never been made, and the icon was still the starter's. The page looked done and the card stayed blank. After any change to the head: open the image address in a browser, search for `localhost`, and look at the tab (see [Finish the tab](finish-the-tab.md)).
+
 ## Sources
 
 - Reel: merastartup.in, Dec 19 2026, https://www.instagram.com/reel/DhIYgxXtGgb/
@@ -64,3 +68,4 @@ merastartup.in, Dec 19 2026 (an ad for their store builder, in Hinglish): you se
 - Meta for Developers, Images in link shares: https://developers.facebook.com/documentation/sharing/webmasters/images
 - X Developer, Cards markup: https://developer.x.com/cards/markup
 - Android Authority on WhatsApp's suspicious link label (Jul 9 2018): https://www.androidauthority.com/whatsapp-suspicious-link-detection-883950
+- polydraft, Your link preview is a blank card (a checker script): https://dev.to/polydraft/your-vibe-coded-link-preview-is-a-blank-card-i-wrote-a-checker-6i0

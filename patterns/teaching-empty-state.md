@@ -13,7 +13,7 @@ port: Port only the After state: drop the data-demo switch and the before branch
 
 Code: `skills/ui-craft/code/teaching-empty-state.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('teaching-empty-state', ...)`
-Related: [Open folder](open-folder.md) for a playful empty-state icon. [Search as you type](search-as-you-type.md) for the search itself, [Only the buttons you can use](role-aware-ui.md) when the list is empty because of a role.
+Related: [Open folder](open-folder.md) for a playful empty-state icon. [Search as you type](search-as-you-type.md) for the search itself, [Only the buttons you can use](role-aware-ui.md) when the list is empty because of a role. [Five states, one screen](five-states.md).
 
 ## Four kinds of empty
 

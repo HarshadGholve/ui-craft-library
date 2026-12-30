@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Design with ugly data</title>
+    <!--
+  Design with ugly data (ai-tells) from ui-craft-library.
+  Idea: Build and review every screen with the longest name, the empty field, the zero, the minus and the huge number, not with John Doe.
+  Use: Lists, tables, cards, invoices, profiles, anything filled from a database.
+  Avoid: Real people's data in test files. Make up names that are as awkward as real ones.
+  Timing: Not an animation
+  Accessibility: Truncated text needs a way to be read in full. Give text in another script a lang attribute so that screen readers switch voice.
+  Porting: Port the decisions, not the names: names wrap (overflow-wrap: anywhere, min-width: 0 on the grid cell), long emails shorten with an ellipsis, a missing value gets words, zero and minus get their own words. Keep the ugly set as a fixture for every new screen.
+  How to reuse: everything is scoped under the class uc-ugly-data, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://alistapart.com/article/design-with-difficult-data
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-ugly-data {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-ugly-data .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-ugly-data {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-ugly-data * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-ugly-data {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-ugly-data button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-ugly-data button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-ugly-data button:focus-visible,
+      .uc-ugly-data [tabindex]:focus-visible,
+      .uc-ugly-data[tabindex]:focus-visible,
+      .uc-ugly-data input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-ugly-data input,
+      .uc-ugly-data textarea,
+      .uc-ugly-data select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-ugly-data svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-ugly-data small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-ugly-data *,
+        .uc-ugly-data *:before,
+        .uc-ugly-data *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-ugly-data .cmp,
+      .uc-ugly-data.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-ugly-data .cmp-b,
+      .uc-ugly-data.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-ugly-data .cmp-b[aria-pressed="true"],
+      .uc-ugly-data.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-ugly-data .sr,
+      .uc-ugly-data.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-ugly-data .wr,
+      .uc-ugly-data.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-ugly-data .cap,
+      .uc-ugly-data.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-ugly-data .seg,
+      .uc-ugly-data.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-ugly-data .seg button,
+      .uc-ugly-data.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-ugly-data .seg button[aria-pressed="true"],
+      .uc-ugly-data.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-ugly-data .go,
+      .uc-ugly-data.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-ugly-data .ls,
+      .uc-ugly-data.ls {
+        list-style: none;
+        display: grid;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-ugly-data .r,
+      .uc-ugly-data.r {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+      }
+      .uc-ugly-data .r + .r,
+      .uc-ugly-data.r + .r {
+        border-top: 1px solid var(--line);
+      }
+      .uc-ugly-data .av,
+      .uc-ugly-data.av {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #2d3670;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .uc-ugly-data .nm,
+      .uc-ugly-data.nm {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .uc-ugly-data .em,
+      .uc-ugly-data.em {
+        font-size: 11.5px;
+        color: var(--mute);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .uc-ugly-data .am,
+      .uc-ugly-data.am {
+        font-size: 13px;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-ugly-data .am small,
+      .uc-ugly-data.am small {
+        display: block;
+        font-size: 10.5px;
+      }
+      .uc-ugly-data .before .ls,
+      .uc-ugly-data.before .ls {
+        overflow: hidden;
+      }
+      .uc-ugly-data .before .r,
+      .uc-ugly-data.before .r {
+        grid-template-columns: 32px 120px auto;
+        height: 54px;
+      }
+      .uc-ugly-data .before .nm,
+      .uc-ugly-data.before .nm,
+      .uc-ugly-data .before .em,
+      .uc-ugly-data.before .em {
+        white-space: nowrap;
+        overflow: visible;
+        overflow-wrap: normal;
+      }
+      .uc-ugly-data .before .am,
+      .uc-ugly-data.before .am {
+        font-variant-numeric: normal;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-ugly-data">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="seg" role="group" aria-label="Data" data-demo>
+          <button type="button" aria-pressed="false">Demo data</button
+          ><button type="button" aria-pressed="true">Real life</button>
+        </div>
+        <ul class="ls" aria-label="Customers"></ul>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-ugly-data");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const sets = {
+            demo: [
+              ["Jane Doe", "jane@example.com", 12345],
+              ["John Smith", "john@example.com", 6789],
+              ["Amy Lee", "amy@example.com", 1000],
+            ],
+            real: [
+              ["Venkatanarasimharajuvaripeta Fernandez", null, 124500000],
+              ["सौ. अनुराधा देशपांडे-कुलकर्णी", "anuradha.deshpande.kulkarni@example.com", 0],
+              ["Al", "al@example.com", -450],
+            ],
+          };
+          let k = "real";
+          /* The After state decides what a missing, zero or negative value says. The Before state prints whatever arrives. */
+          const amount = (v) =>
+            v === 0
+              ? ["Nothing due"]
+              : v < 0
+                ? ["₹" + (-v).toLocaleString("en-IN"), "in credit"]
+                : ["₹" + v.toLocaleString("en-IN"), "due"];
+          const draw = () => {
+            const b = s.classList.contains("before");
+            $(".ls").replaceChildren(
+              ...sets[k].map(([n, e, v]) => {
+                const li = E("li", "r"),
+                  t = E("div"),
+                  first = n.replace(/^सौ\. /, "");
+                const av = E("span", "av", b ? n[0] : [...first][0]),
+                  am = E("div", "am"),
+                  [x, y] = b ? ["₹" + v] : amount(v);
+                av.setAttribute("aria-hidden", "true");
+                const mail = E("p", "em", b ? String(e) : e || "No email yet");
+                if (e && !b) mail.title = e;
+                const nm = E("p", "nm", n);
+                if (/[\u0900-\u097F]/.test(n))
+                  nm.lang = "mr"; /* the reader's voice switches with the script */
+                t.append(nm, mail);
+                am.append(x);
+                if (y) am.append(E("small", "", y));
+                li.append(av, t, am);
+                return li;
+              }),
+            );
+            $(".cap").textContent =
+              k === "demo"
+                ? "Three short names. Every layout survives this."
+                : b
+                  ? "“null”, a cut-off name, ₹0 owed and a minus sign."
+                  : "Long names wrap, gaps get words, a minus becomes “in credit”.";
+          };
+          $$(".seg button").forEach((b, i) => {
+            b.onclick = () => {
+              k = i ? "real" : "demo";
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

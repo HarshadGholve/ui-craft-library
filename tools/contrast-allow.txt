@@ -10,3 +10,5 @@ peak-end .pe-pm  # sits on the white Before screen .pe-plain (7.6:1); the checke
 day-night .dn-m  # sits on the day sky of its own button (#8fd3ff, 6.5:1); the checker can't see that ancestor
 eclipse-toggle .ec-l,.ec-tip  # sits on the painted day scene, not over --card; at least 10:1 measured in Chrome over the picture
 eclipse-toggle .ec.on .ec-l,.ec.on .ec-tip  # same labels over the painted night scene; at least 10:1 measured in Chrome
+swap-test .tx  # sits on the white page .pg (7.7:1); the checker can't see that ancestor
+swap-test .stamp  # same white page (5.3:1); a decorative stamp, repeated in the caption

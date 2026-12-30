@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The swap test</title>
+    <!--
+  The swap test (ai-tells) from ui-craft-library.
+  Idea: Read your headline with another company's name above it: if it still works, it says nothing about you, so rewrite it until only you could say it.
+  Use: Heroes, taglines, about pages, app store text, the first line of a pitch.
+  Avoid: Product screens where plain, expected words are right (a Save button should be the same everywhere).
+  Timing: Name swap 350ms; the test itself takes ten seconds
+  Accessibility: The headline is real text in one heading, not split into animated letters. The demo's verdict is a polite status message.
+  Porting: There is nothing to port except the After copy style: a thing you do, for whom, and a detail that can be checked. The Swap button, the stamp and the tilt are the test, not the page.
+  How to reuse: everything is scoped under the class uc-swap-test, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://kopfundstift.de/ki-slop/ https://www.dixi.agency/blog/why-ai-websites-look-the-same https://arxiv.org/pdf/2603.13036
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-swap-test {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-swap-test .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-swap-test {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-swap-test * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-swap-test {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-swap-test button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-swap-test button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-swap-test button:focus-visible,
+      .uc-swap-test [tabindex]:focus-visible,
+      .uc-swap-test[tabindex]:focus-visible,
+      .uc-swap-test input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-swap-test input,
+      .uc-swap-test textarea,
+      .uc-swap-test select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-swap-test svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-swap-test small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-swap-test *,
+        .uc-swap-test *:before,
+        .uc-swap-test *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-swap-test .cmp,
+      .uc-swap-test.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-swap-test .cmp-b,
+      .uc-swap-test.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-swap-test .cmp-b[aria-pressed="true"],
+      .uc-swap-test.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-swap-test .sr,
+      .uc-swap-test.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-swap-test .wr,
+      .uc-swap-test.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-swap-test .cap,
+      .uc-swap-test.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-swap-test .seg,
+      .uc-swap-test.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-swap-test .seg button,
+      .uc-swap-test.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-swap-test .seg button[aria-pressed="true"],
+      .uc-swap-test.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-swap-test .go,
+      .uc-swap-test.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-swap-test .pg,
+      .uc-swap-test.pg {
+        position: relative;
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+        padding: 16px;
+        border-radius: 14px;
+        background: #fff;
+        color: #1c1a17;
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-swap-test .lg,
+      .uc-swap-test.lg {
+        font-size: 12.5px;
+        color: #1c1a17;
+      }
+      .uc-swap-test .lg.in,
+      .uc-swap-test.lg.in {
+        animation: uc-swap-test-sw-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-swap-test-sw-in {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+      }
+      .uc-swap-test .hl,
+      .uc-swap-test.hl {
+        font-size: 22px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .uc-swap-test .tx,
+      .uc-swap-test.tx {
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #57524a;
+      }
+      .uc-swap-test .bt,
+      .uc-swap-test.bt {
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: #1c1a17;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .uc-swap-test .stamp,
+      .uc-swap-test.stamp {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        padding: 4px 9px;
+        border: 2px solid currentColor;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1b7a4b;
+        transform: rotate(-7deg);
+        opacity: 0;
+      }
+      .uc-swap-test .swapped .stamp,
+      .uc-swap-test.swapped .stamp {
+        opacity: 1;
+        animation: uc-swap-test-sw-st 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes uc-swap-test-sw-st {
+        from {
+          opacity: 0;
+          transform: rotate(-7deg) scale(1.6);
+        }
+      }
+      .uc-swap-test .swapped .pg,
+      .uc-swap-test.swapped .pg {
+        transform: rotate(-1.4deg);
+      }
+      .uc-swap-test .before.swapped .pg,
+      .uc-swap-test.before.swapped .pg {
+        transform: none;
+      }
+      .uc-swap-test .before .stamp,
+      .uc-swap-test.before .stamp {
+        color: #b3261e;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-swap-test-sw-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-swap-test-sw-st {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-swap-test .lg.in,
+        .uc-swap-test.lg.in,
+        .uc-swap-test .swapped .stamp,
+        .uc-swap-test.swapped .stamp {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-swap-test">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <article class="pg">
+          <b class="lg"></b>
+          <h3 class="hl"></h3>
+          <p class="tx"></p>
+          <span class="bt"></span><span class="stamp" aria-hidden="true"></span>
+        </article>
+        <p class="cap" role="status"></p>
+        <button type="button" class="go p">Swap the company</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-swap-test");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$, still }) => {
+          /* demo only: the companies. The test itself: read your headline with someone else's name above it. */
+          const names = [
+            "Reshma Violin Repairs",
+            "Tidewater Dental",
+            "Goat Yoga Club",
+            "Harbour Submarine Hire",
+          ];
+          const copy = {
+            before: {
+              hl: "Quality you can trust.",
+              tx: "We combine passion and expertise to bring your vision to life.",
+              bt: "Get started",
+              stamp: "Fits anyone",
+              cap: [
+                "Sounds fine. Now swap the name.",
+                "Still works for a dentist.",
+                "Still works for goats.",
+                "Still works for submarines. So it says nothing about violins.",
+              ],
+            },
+            after: {
+              hl: "Your violin, playing again by Friday.",
+              tx: "Open seams, cracks and bow rehairs, done at a bench you can visit.",
+              bt: "Book a bench visit",
+              stamp: "Fits one",
+              cap: [
+                "Now swap the name.",
+                "A dentist can’t say this.",
+                "Goats can’t say this either.",
+                "Only one shop can say this. That’s the test passed.",
+              ],
+            },
+          };
+          let i = 0;
+          const draw = () => {
+            const c = copy[s.classList.contains("before") ? "before" : "after"];
+            ["hl", "tx", "bt", "stamp"].forEach((k) => {
+              $("." + k).textContent = c[k];
+            });
+            $(".lg").textContent = names[i];
+            $(".cap").textContent = c.cap[i];
+            s.classList.remove("swapped");
+            void s.offsetWidth;
+            s.classList.toggle("swapped", i > 0);
+            if (!still) replay($(".lg"), "in");
+          };
+          $(".go").onclick = () => {
+            i = (i + 1) % names.length;
+            draw();
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              i = 0;
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

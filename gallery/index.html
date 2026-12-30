@@ -49,15 +49,16 @@ a{color:#38bdf8}
 <script src="demos/editorial.js"></script>
 <script src="demos/business.js"></script>
 <script src="demos/production.js"></script>
+<script src="demos/ai-tells.js"></script>
 <script>
-const order=['signature','production','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','soft-ui','palettes','theming','editorial'];
+const order=['signature','ai-tells','production','controls','feedback','loading','lists','overlays','motion','principles','usability','business','polish','soft-ui','palettes','theming','editorial'];
 const main=document.querySelector('main'),bar=document.querySelector('.bar'),q=bar.querySelector('input');
 let cat='all';
 const FAST=['upload-while-typing','optimistic-like','last-screen-first','blur-preview']; /* tall demos, first in loading */
-const TALL=['reserve-space','fit-the-container','page-push','edge-glow','sheet-step-back','card-tuck','jiggle-edit','screen-ripple']; /* need the taller stage; every production demo does too */
-const FIRST=['dust-away','screen-ripple','genie-close','digit-portrait']; /* top of the gallery, in this order */
+const TALL=['reserve-space','fit-the-container','page-push','edge-glow','sheet-step-back','card-tuck','jiggle-edit','screen-ripple']; /* need the taller stage; every production and ai-tells demo does too */
+const FIRST=['swap-test','dust-away','screen-ripple','genie-close','digit-portrait']; /* top of the gallery, in this order */
 const items=CARDS.slice().sort((a,b)=>(FIRST.indexOf(a.slug)+99)%99-(FIRST.indexOf(b.slug)+99)%99||(b.slug==='lamp-lit-panel')-(a.slug==='lamp-lit-panel')||order.indexOf(a.category)-order.indexOf(b.category)||FAST.indexOf(b.slug)-FAST.indexOf(a.slug)||(b.slug==='eclipse-toggle')-(a.slug==='eclipse-toggle')||(b.slug==='liquid-auth-swap')-(a.slug==='liquid-auth-swap')||(b.slug==='pull-cord-lamp')-(a.slug==='pull-cord-lamp')).map(c=>{
-  const el=document.createElement('article');if(['liquid-auth-swap','pull-cord-lamp','eclipse-toggle','lamp-lit-panel','blur-preview','digit-portrait','genie-close','dust-away'].includes(c.slug))el.className=['eclipse-toggle','lamp-lit-panel','blur-preview','digit-portrait','genie-close','dust-away'].includes(c.slug)?'wide tall':'wide';else if(FAST.includes(c.slug)||TALL.includes(c.slug)||c.category==='production')el.className=c.slug==='fit-the-container'?'wide tall':'tall';
+  const el=document.createElement('article');if(['liquid-auth-swap','pull-cord-lamp','eclipse-toggle','lamp-lit-panel','blur-preview','digit-portrait','genie-close','dust-away'].includes(c.slug))el.className=['eclipse-toggle','lamp-lit-panel','blur-preview','digit-portrait','genie-close','dust-away'].includes(c.slug)?'wide tall':'wide';else if(FAST.includes(c.slug)||TALL.includes(c.slug)||c.category==='production'||c.category==='ai-tells')el.className=c.slug==='fit-the-container'?'wide tall':'tall';
   el.innerHTML=`<div class="stage"></div><div class="info"><h2></h2><p class="i"></p><p><b>Use:</b> <span class="u"></span></p><p><b>Avoid:</b> <span class="v"></span></p><p><b>Timing:</b> <span class="t"></span></p><p class="y"><b>A11y:</b> <span></span></p><p class="o"><b>Origin:</b> <span></span></p><p class="l"></p></div>`;
   const set=(s,v)=>el.querySelector(s).textContent=v;
   set('h2',c.name);set('.i',c.idea);set('.u',c.use);set('.v',c.avoid);set('.t',c.timing);

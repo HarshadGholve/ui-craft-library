@@ -30,7 +30,7 @@ window.CARDS=[
 "use": "Reviewing any landing page, hero or portfolio built fast or with an AI tool, before you ship it.",
 "avoid": "Treating the list as a ban: one tell on its own is fine. It is the stack of five or more that reads as generated.",
 "timing": "Not an animation",
-"refs": "https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics https://www.nngroup.com/articles/good-visual-design/",
+"refs": "https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics https://www.nngroup.com/articles/good-visual-design/ https://daily.dev/blog/how-to-make-website-not-look-ai-generated/ https://adriankrebs.ch/blog/design-slop/ https://github.com/JCarterJohnson/vibecoded-design-tells",
 "a11y": "Several tells hurt access too: tiny all-caps eyebrows are hard to read, and emoji in buttons are read aloud by screen readers.",
 "port": "This is a checklist, not a component. Use the Before card as the list of things to look for and the After card as the target: one typeface used with conviction, one real product, one clear action."
 },
@@ -253,6 +253,18 @@ window.CARDS=[
 "a11y": "Expose the level as text or role=\"meter\" with aria-valuenow; the animation alone says nothing to screen readers."
 },
 {
+"name": "A chart with a question",
+"slug": "chart-with-a-question",
+"category": "ai-tells",
+"sources": "https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://ui-design-lab.vercel.app/en/knowledge/dashboard-hierarchy-and-alerts",
+"idea": "Put the question above the chart and the answer under it, draw only what answers it, and leave out charts that change no decision.",
+"use": "Dashboards, weekly reports, client summaries.",
+"avoid": "A single number that needs no history. Write the number.",
+"timing": "Selection is instant; no drawing animation on return visits",
+"a11y": "Every bar is a button whose name says the whole sentence. The answer is in text, so the chart is never the only source. The dashed line has its own label.",
+"port": "Write the question first. Mark the limit (stock, budget, capacity) as a line, and colour only what crosses it. Calculate the answer sentence from the same data. In the demo 1.6px stands for one loaf in both the script and the CSS: change them together."
+},
+{
 "name": "Checkbox draw",
 "slug": "checkbox",
 "category": "controls",
@@ -314,6 +326,30 @@ window.CARDS=[
 "port": "Inside the scrolling element, put the image layer in an overflow-hidden header. A passive, rAF-throttled scroll handler sets --p (0 to 1) and --y (scrollTop x 0.6) on a wrapper; the image uses translateY(var(--y)) scale() blur(), the title opacity 1 - p, the bar opacity p. Where supported, animation-timeline: scroll() does the same without script."
 },
 {
+"name": "Colour from the subject",
+"slug": "colour-from-the-subject",
+"category": "ai-tells",
+"sources": "https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://capitalandcompute.net/md/fix-ai-slop-design.md",
+"idea": "Take the palette, the shape and the type from what the business touches every day, and be able to say where each colour comes from.",
+"use": "New brands, small business sites, portfolios, any project without a colour system.",
+"avoid": "A project that already has brand colours. Those win.",
+"timing": "Theme change 250 to 300ms",
+"a11y": "Check every pair after picking: the honey button has dark text, because white on it fails.",
+"port": "Write 4 to 6 named colours with their job and their origin into the design file before any screen exists. Map them to tokens. Choose one shape rule that comes from the same place."
+},
+{
+"name": "Colour with a job",
+"slug": "colour-with-a-job",
+"category": "ai-tells",
+"sources": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://adriankrebs.ch/blog/design-slop/",
+"idea": "Keep stripes, dots and bright chips for one meaning each, write the meaning next to them, and leave everything else neutral.",
+"use": "Order lists, task boards, status columns, notifications, calendars.",
+"avoid": "Category colours people chose themselves (calendar colours, labels). Those are a tool, but still need names.",
+"timing": "Grey check 250ms",
+"a11y": "Colour is never the only sign: the word is always there. Look at the screen in grey, which is what the demo's button does.",
+"port": "Define a short status list (ready, working, late, tomorrow), one style each, in one file. The left stripe belongs only to the status that needs action. Drop the grey button."
+},
+{
 "name": "Concentric radius",
 "slug": "concentric-radius",
 "category": "polish",
@@ -347,7 +383,8 @@ window.CARDS=[
 "avoid": "Pale placeholders, hover colours lighter than the base, and disabled text you can't read.",
 "timing": "Hover background 150ms",
 "a11y": "Aim for 4.5:1 for text in every state (placeholder and hover included) and 3:1 for focus rings and borders; disabled text is exempt in WCAG, but keep it legible (the demo aims for 3:1). In dark mode, check text on the lightest surface it can sit on, and watch for light-theme greys left behind: #6B7280 on #1C1F24 is 3.42:1.",
-"port": "Port only the After colours: drop the data-demo switch and the contrast badges (they are a gallery check). Map the palette to the project's tokens and check them with a contrast tool."
+"port": "Port only the After colours: drop the data-demo switch and the contrast badges (they are a gallery check). Map the palette to the project's tokens and check them with a contrast tool.",
+"refs": "https://arxiv.org/pdf/2611.29822"
 },
 {
 "name": "Copy confirm",
@@ -385,6 +422,18 @@ window.CARDS=[
 "refs": "https://web.dev/articles/prefers-reduced-motion https://motion.dev/docs/3d-transforms",
 "a11y": "Turn it off for prefers-reduced-motion (tilt and parallax can cause dizziness) and for coarse pointers. Nothing should depend on it.",
 "port": "Parent gets perspective (about 700px); the card gets transform-style: preserve-3d and rotateX/rotateY from custom properties set on pointermove (max about 8deg). Lift inner layers with translateZ. Reset on pointerleave. Check matchMedia for reduced motion and pointer: fine first."
+},
+{
+"name": "Let the layout talk",
+"slug": "cut-the-labels",
+"category": "ai-tells",
+"sources": "https://daily.dev/blog/how-to-make-website-not-look-ai-generated/ https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns",
+"idea": "Remove the labels and helper lines that only explain other text; let size, order and a clear value do that job.",
+"use": "Detail screens, tickets, cards, receipts, section headings on landing pages.",
+"avoid": "Form fields. An input always keeps its visible label. Also keep a label where the bare value is unclear (two dates, two amounts).",
+"timing": "Lines fold away in 320ms; instant with reduced motion",
+"a11y": "A value with no label must make sense when read aloud on its own. If it doesn't, keep the label, or use a description list and hide the term visually.",
+"port": "Write the value so that it explains itself (\"Saturday 13 February, 19:30\"), then delete the label. Drop the word counter."
 },
 {
 "name": "Dark mode wipe",
@@ -767,6 +816,18 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the .before rules. Keep the applied filters in the URL query (for example ?status=unpaid&client=sharma) so reload, Back and a shared link keep them. Filters of the same type are OR, different types are AND. The project's own design tokens and motion limits win over the demo's values."
 },
 {
+"name": "Finish the tab",
+"slug": "finish-the-tab",
+"category": "ai-tells",
+"sources": "https://dev.to/polydraft/your-vibe-coded-site-gives-every-page-the-same-title-i-wrote-a-checker-3bfo https://dev.to/polydraft/your-vibe-coded-link-preview-is-a-blank-card-i-wrote-a-checker-6i0 https://developers.google.com/search/docs/appearance/title-link",
+"idea": "Give every page its own title, page first and name second, and your own icon, before anyone else sees the site.",
+"use": "Every website and web app, before the first link is shared.",
+"avoid": "Stuffing titles with keywords.",
+"timing": "Not an animation",
+"a11y": "The title is the first thing a screen reader says about a page. Set the page language too: 29 of 90 AI-built sites in a recent study had it missing or wrong.",
+"port": "Set title, description, icon and lang per route, on the server or at build time, not after load. Then search the build for the starter's own title and icon. The tabs in the demo are a drawing."
+},
+{
 "name": "Fit the space, not the screen",
 "slug": "fit-the-container",
 "category": "usability",
@@ -788,6 +849,18 @@ window.CARDS=[
 "use": "Placing primary actions.",
 "avoid": "Do not enlarge dangerous actions.",
 "timing": "Not an animation"
+},
+{
+"name": "Five states, one screen",
+"slug": "five-states",
+"category": "ai-tells",
+"sources": "https://blog.vibecoder.me/empty-states-loading-states-error-states https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://arxiv.org/pdf/2611.29822",
+"idea": "Design empty, loading, partly loaded, failed and no access next to the full screen, because the first version only ever shows the full one.",
+"use": "Every screen that loads something.",
+"avoid": "Static pages.",
+"timing": "State change 200ms fade; bones pulse slowly at 1.6s",
+"a11y": "The region is a polite live region with aria-busy while it loads. Skeleton rows are hidden, and one hidden sentence says what is loading. Each state has one clear button.",
+"port": "Make a component with a state for each of these and no way to render without choosing one. Keep the last good data and its time for the failed state. The chips are the test."
 },
 {
 "name": "Floating label",
@@ -844,7 +917,8 @@ window.CARDS=[
 "idea": "The more often something is used, the less it should animate.",
 "use": "Command palettes, keyboard navigation, menus used all day.",
 "avoid": "First-run and rare moments, which can afford motion.",
-"timing": "Instant for repeated actions"
+"timing": "Instant for repeated actions",
+"refs": "https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md https://rauno.me/craft/interaction-design"
 },
 {
 "name": "Genie close",
@@ -931,6 +1005,18 @@ window.CARDS=[
 "port": "A real button with a fill span scaled with transform: scaleX. Start on pointerdown (with setPointerCapture) and on keydown without repeat; cancel on pointerup, pointercancel, keyup and Escape. One setTimeout decides; the CSS transition only shows it. Block the long-press context menu on touch. Under reduced motion show the progress as text instead of a moving fill."
 },
 {
+"name": "An honest no",
+"slug": "honest-no",
+"category": "ai-tells",
+"sources": "https://arxiv.org/html/2502.13499v2 https://www.deceptive.design/types/confirmshaming",
+"idea": "Give yes and no the same size and plain words, tick nothing in advance, invent no hurry, and offer a way back.",
+"use": "Upsells, cookie and notification asks, subscriptions, cancelling, deleting an account.",
+"avoid": "Two equal buttons where one choice destroys something. There, make the safe one stronger.",
+"timing": "Instant",
+"a11y": "After a choice, focus moves to the new heading. \"No thanks\" has the same target size and contrast as the yes.",
+"port": "Port the After card. Then check the flow, not only the card: is leaving as short as joining? Say it in the prompt: \"no countdowns, no pre-ticked boxes, no shaming, same weight for no\"."
+},
+{
 "name": "Icon crossfade with blur",
 "slug": "icon-crossfade",
 "category": "signature",
@@ -956,6 +1042,18 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the test button. Without a server, build a click-to-chat link, https://wa.me/<number>?text=<encoded answers>, with the number in international format without + or spaces; the visitor's WhatsApp opens with the message filled in and they press Send. With a server, post the answers to your back end and send the alert from there (WhatsApp Business Platform, email or a bot), and still show a clear \"Sent\" screen."
 },
 {
+"name": "Motion that can turn round",
+"slug": "interruptible-motion",
+"category": "ai-tells",
+"sources": "https://rauno.me/craft/interaction-design https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md",
+"idea": "Let a second tap reverse a movement from where it is now, instead of jumping to the end and playing the way back.",
+"use": "Drawers, menus, accordions, toggles, anything people open and close quickly.",
+"avoid": "One-time scenes that nobody reverses, such as a finished-goal moment.",
+"timing": "The demo runs 700ms so you can see it; use about 300ms in a real drawer",
+"a11y": "The closed panel is visibility: hidden, so the keyboard can't reach it. With reduced motion it fades instead.",
+"port": "Use CSS transitions (or a spring) that move towards a state, not keyframes that replay a film. Don't block taps while something moves. Drop the \"Change your mind\" button."
+},
+{
 "name": "Jakob's law",
 "slug": "jakob-law",
 "category": "principles",
@@ -977,6 +1075,18 @@ window.CARDS=[
 "refs": "https://blog.github.com/engineering/user-experience/exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements",
 "a11y": "An Edit button does the same as the hold, because nobody can see a hold. Three ways to sort: drag, tap an icon and then its new place, or the arrow keys. Every move is spoken with its new place, removed icons can be undone, and Escape leaves edit mode. Under reduced motion nothing wobbles: a dashed outline marks the icons instead.",
 "port": "Set --d and --t for each item from its number, so they never swing together; one shared rhythm looks like an earthquake. order holds the truth and place() draws it. The page order is changed only after the icons have settled, since moving elements earlier would cut the animation. Save the order when Done is pressed. HOLD, COLS, W and H are at the top."
+},
+{
+"name": "Keep what they typed",
+"slug": "keep-their-words",
+"category": "ai-tells",
+"sources": "https://blog.vibecoder.me/empty-states-loading-states-error-states https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md",
+"idea": "When sending fails, keep every word in place, say what went wrong and that nothing is lost, and let the same button try again.",
+"use": "Messages, reviews, reports, applications, long forms.",
+"avoid": "Passwords and card numbers. Never store those as a draft.",
+"timing": "Instant; no motion needed",
+"a11y": "The message is a status region linked to the field. The button uses aria-disabled while sending, so focus stays where it was.",
+"port": "Save the draft on the device as they type, clear it only after the server says yes, and tell them when it is only on this device. Send a key with the message so a second try can't post it twice (see Pay once). The failing server is pretend."
 },
 {
 "name": "Labels above inputs",
@@ -1226,6 +1336,30 @@ window.CARDS=[
 "port": "Two nested elements make the curve: the outer one moves sideways, the inner one up and down, each with its own easing. CSS offset-path with offset-distance does the same with one element when the path is fixed. Fly a small copy of the product picture, and update the count when it lands."
 },
 {
+"name": "Say what the AI button does",
+"slug": "name-the-ai-button",
+"category": "ai-tells",
+"sources": "https://nngroup.com/articles/ai-sparkles-icon-problem/ https://design.google/library/ai-sparkle-icon-research-pozos-schmidt",
+"idea": "Write the result on the button (\"Make it shorter\"), show the change as a suggestion, and keep the person's own text one tap away.",
+"use": "Writing help, summaries, image tools, search answers: any AI feature inside a product.",
+"avoid": "A lone sparkle, and a chat box where one clear button would do.",
+"timing": "Instant swap; the note says what happened",
+"a11y": "The sparkle is decoration (aria-hidden), the words are the name. After a change, focus moves to the new text and a status message says what to do.",
+"port": "Keep the original until the person accepts. Say that AI made the change where the change is. Handle slow and failed answers like any other server call. The answers in the demo are canned."
+},
+{
+"name": "Start with what needs you",
+"slug": "needs-you-first",
+"category": "ai-tells",
+"sources": "https://ui-design-lab.vercel.app/en/knowledge/dashboard-hierarchy-and-alerts https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it",
+"idea": "Open the home screen on the few things that wait for this person, each with its action, and put the totals underneath.",
+"use": "Home screens of business apps, admin panels, shop and school dashboards.",
+"avoid": "Screens whose job really is watching numbers (a trading desk, a control room). There the state comes first.",
+"timing": "Tick draws in 250ms; nothing else moves",
+"a11y": "After an action the button is gone, so focus moves to the next one, or to the heading when none is left. The heading holds the count, and a status message says it.",
+"port": "Build the list from real conditions (missing, late, below the limit), each with one action. Cap it at about five and link the rest. Say plainly when it is empty."
+},
+{
 "name": "No pure black",
 "slug": "no-pure-black",
 "category": "theming",
@@ -1237,6 +1371,18 @@ window.CARDS=[
 "refs": "https://codelabs.developers.google.com/codelabs/design-material-darktheme/ https://design.google/library/material-design-dark-theme",
 "a11y": "Dark grey still leaves lots of contrast: #E6E8EB on #121417 is 15.03:1 and #A0A6AE is 7.52:1. Black is not needed for legibility.",
 "port": "Use #121417 (or the project's own near-black) as --bg and build surfaces from it. Drop the page-colour slider: it is a gallery control. If the product has an OLED \"true black\" option, keep it as a separate, opt-in theme."
+},
+{
+"name": "Nothing hides behind hover",
+"slug": "nothing-behind-hover",
+"category": "ai-tells",
+"sources": "https://web.dev/learn/design/interaction.md https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md https://arxiv.org/pdf/2611.29822",
+"idea": "Make every action visible or one tap away without a mouse, at finger size, and use hover only to add polish.",
+"use": "List rows, cards, tables, galleries, players.",
+"avoid": "Removing hover for mouse users. It is welcome as an extra.",
+"timing": "Hover 150ms",
+"a11y": "Row actions sit behind a 44px button with a full name (\"Actions for Boat timetable\") and aria-expanded, and keyboard focus shows them too.",
+"port": "Style hover inside @media (hover: hover), make targets bigger inside @media (pointer: coarse), and keep the actions in the page either way. The Mouse and Finger switch is the test."
 },
 {
 "name": "Notification bell",
@@ -1297,6 +1443,18 @@ window.CARDS=[
 "refs": "https://www.nngroup.com/articles/animation-usability/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics",
 "a11y": "Stop the loop for prefers-reduced-motion. Never make content depend on the animation, and avoid motion that runs forever beside text people are reading.",
 "port": "Keep only the .hm-obj float and its shadow (or any single slow loop). Everything else is static. Under prefers-reduced-motion, remove the animation."
+},
+{
+"name": "One icon family",
+"slug": "one-icon-family",
+"category": "ai-tells",
+"sources": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it https://www.dixi.agency/blog/why-ai-websites-look-the-same",
+"idea": "Use one icon set with one grid and one line thickness, drawn in the text colour, instead of emoji or a mix of sets.",
+"use": "Navigation, toolbars, settings, lists.",
+"avoid": "Emoji in messages, reactions and notes, where they are people's own words.",
+"timing": "Colour change 150ms",
+"a11y": "Icons next to a word are aria-hidden. An icon alone needs an aria-label, and people need to know it already. Screen readers read emoji aloud by name.",
+"port": "Set stroke width and size once (a CSS variable or the icon component). Use currentColor so that hover, active and dark mode come free. The slider is a check."
 },
 {
 "name": "One part down, the rest works",
@@ -1556,6 +1714,18 @@ window.CARDS=[
 "port": "Two layers: the shapes sit alone under an SVG filter (blur, then a hard cut on alpha) that melts whatever touches, and the icons sit on top without a filter so they stay sharp. Both layers share the same translateX values: change them together. stdDeviation sets how long the neck gets; the resting gap (8px here) must be wider than about one stdDeviation or the two never part. Keep the filtered layer small."
 },
 {
+"name": "Say it plainly",
+"slug": "plain-copy",
+"category": "ai-tells",
+"sources": "https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://techcrunch.com/2025/11/20/the-best-guide-to-spotting-ai-writing-comes-from-wikipedia/ https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://capitalandcompute.net/md/fix-ai-slop-design.md",
+"idea": "Take out every word that says nothing; if the sentence disappears, it had no fact in it, so write what happens, for whom and when.",
+"use": "Hero text, feature text, onboarding, buttons, empty states, notifications.",
+"avoid": "Cutting so far that people have to guess. Short is not the goal, facts are.",
+"timing": "Filler shrinks away in 450ms; instant with reduced motion",
+"a11y": "The removed words are hidden from screen readers as well. In a real page the words are simply gone.",
+"port": "Nothing to port but the habit. Squeezing is a review step: mark filler, delete it, read what is left aloud."
+},
+{
 "name": "Play and pause",
 "slug": "play-pause",
 "category": "loading",
@@ -1646,6 +1816,18 @@ window.CARDS=[
 "a11y": "Use role=\"progressbar\" with aria-valuenow, min and max; keep the number as text."
 },
 {
+"name": "Proof you can check",
+"slug": "proof-you-can-check",
+"category": "ai-tells",
+"sources": "https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials https://kopfundstift.de/ki-slop/ https://daily.dev/blog/how-to-make-website-not-look-ai-generated/ https://capitalandcompute.net/md/fix-ai-slop-design.md",
+"idea": "Every number, quote and logo on the page can answer \"who counted?\": show what you really have, say where it comes from, and leave the rest out.",
+"use": "Landing pages, portfolios, pricing pages, pitch decks: anywhere a page claims something about itself.",
+"avoid": "Filling a stats row because the layout has one. No numbers is better than borrowed ones.",
+"timing": "Source opens in 250ms",
+"a11y": "Each claim is a button with aria-expanded, and the source follows it in reading order. The strike-through in Before is only decoration; the sentence says it too.",
+"port": "Keep the claim and its source together in your content (text, source, date), so neither can be published alone. Render the source as a line, a link or a disclosure. Drop the shake."
+},
+{
 "name": "Pull-cord lamp sign-in",
 "slug": "pull-cord-lamp",
 "category": "signature",
@@ -1715,6 +1897,18 @@ window.CARDS=[
 "timing": "Width eases over 450ms (demo only)",
 "a11y": "Use relative units (ch, rem) so the measure holds when people zoom or enlarge text.",
 "port": "Only the .tx rule is the pattern: max-width about 60 to 65ch and line-height 1.5 to 1.7. The page thumbnail, the scale transform and the character meter are demo only."
+},
+{
+"name": "Real buttons",
+"slug": "real-buttons",
+"category": "ai-tells",
+"sources": "https://arxiv.org/pdf/2612.02028 https://arxiv.org/pdf/2611.29822 https://faculty.washington.edu/wobbrock/pubs/assets-26.04.pdf",
+"idea": "Build controls from the browser's own button, input, select and link, and test the main task with the Tab key alone.",
+"use": "Everything people press, tick, choose or type in.",
+"avoid": "Rebuilding a native control for looks. Style the real one first.",
+"timing": "Focus ring is instant",
+"a11y": "Native controls bring focus, Enter and Space, a name and a role. The ring is 3px with a 3px gap and shows for the keyboard only.",
+"port": "Use button type=\"button\" for actions, a for places, label around or for every input. Add one automated test that finishes the main task with keys only. The \"Press Tab\" button is the test."
 },
 {
 "name": "Resend code timer",
@@ -1815,6 +2009,18 @@ window.CARDS=[
 "a11y": "Only for touch overscroll; never block normal scrolling or keyboard scrolling."
 },
 {
+"name": "Say it where it happened",
+"slug": "say-it-in-place",
+"category": "ai-tells",
+"sources": "https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns",
+"idea": "Show the result on the thing that changed, and keep toasts for news from somewhere else.",
+"use": "Checklists, tables, settings, any row with an action.",
+"avoid": "Work that finishes later or on another screen, and undo after something disappears. A toast is right there.",
+"timing": "Tick 240ms, row colour 200ms",
+"a11y": "The button keeps its place and its focus, and aria-pressed tells the new state. The count is visible text. No extra announcement is needed for a state the button already reports.",
+"port": "Update the row first, then the server, and put the row back with a reason if it fails. Remove success toasts for anything visible on screen."
+},
+{
 "name": "Screen ripple",
 "slug": "screen-ripple",
 "category": "signature",
@@ -1864,6 +2070,18 @@ window.CARDS=[
 "timing": "320ms",
 "a11y": "The icon is a button labelled \"Search\" with aria-expanded that moves focus into the field. Closed, the field and the x cannot be focused. The x and Escape first clear the words, then close and return focus to the icon; the x is named \"Clear search\" or \"Close search\" to match.",
 "port": "Animate the form width (or flex-basis) so neighbours in the same flex row move with it; keep the close (x) button inside the field once it is open."
+},
+{
+"name": "New coat, same page",
+"slug": "second-default",
+"category": "ai-tells",
+"sources": "https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://capitalandcompute.net/md/fix-ai-slop-design.md https://github.com/JCarterJohnson/vibecoded-design-tells https://daily.dev/blog/how-to-make-website-not-look-ai-generated/",
+"idea": "Changing the colours is not a design decision: let the one thing people came for set the layout, and the page stays yours in any colour.",
+"use": "The moment you ask an AI tool to make a page \"less AI\", and it answers with a cream background.",
+"avoid": "Being different for its own sake. A settings page can look like a settings page.",
+"timing": "Repaint 250ms; colour only, so it stays with reduced motion",
+"a11y": "All four coats keep body text at 4.5:1 or more on their own background.",
+"port": "Port the idea, not the ferry: find the first thing people look for, make it the largest thing, and give everything else less room. The coat buttons are the test."
 },
 {
 "name": "Secondary action",
@@ -1923,6 +2141,18 @@ window.CARDS=[
 "refs": "https://www.nngroup.com/articles/bottom-sheet/ https://developer.apple.com/design/human-interface-guidelines/sheets",
 "a11y": "role=\"dialog\" with aria-modal and a name. The page behind is inert, focus goes to Close and returns to the button that opened it, and Escape closes it. A visible Close button and a tap on the page do the same as the swipe. Under reduced motion the sheet fades in place and the page does not shrink.",
 "port": "One custom property, --p from 0 to 1, drives the sheet, the page, its corners and the dimming, so a drag moves them all together. Put the page in one wrapper with overflow hidden: scaling the body breaks fixed headers. TALL is how much of the sheet shows. On the web, also close it with the browser Back button (push a history entry when it opens). With unsaved changes, ask before a swipe closes it."
+},
+{
+"name": "Show it working",
+"slug": "show-it-working",
+"category": "ai-tells",
+"sources": "https://adriankrebs.ch/blog/design-slop/ https://www.dixi.agency/blog/why-ai-websites-look-the-same https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it",
+"idea": "Replace the row of three promise cards with one small working piece of the product that people can move.",
+"use": "Landing pages for tools, calculators, planners, editors, APIs, courses.",
+"avoid": "Products that need an account or a long setup to make sense. Show a real screen with real content there.",
+"timing": "Posts rise in 220ms",
+"a11y": "The control is a real range input with a label, and the result is text in a status region. The picture is hidden from screen readers because the text says it.",
+"port": "Port the idea: one input, one result, the real calculation. Keep it light, with no sign-up. Leave a sensible starting value so that it says something before anyone touches it."
 },
 {
 "name": "Skeleton loader",
@@ -2137,6 +2367,18 @@ window.CARDS=[
 "port": "Two shapes under the object: a small, dark, barely blurred ellipse (contact) and a wider, softer one offset away from the light (cast). Move the light by one custom property. Drop the slider (data-demo). For photos, shoot or render with one key light instead."
 },
 {
+"name": "The swap test",
+"slug": "swap-test",
+"category": "ai-tells",
+"sources": "https://kopfundstift.de/ki-slop/ https://www.dixi.agency/blog/why-ai-websites-look-the-same https://arxiv.org/pdf/2603.13036",
+"idea": "Read your headline with another company's name above it: if it still works, it says nothing about you, so rewrite it until only you could say it.",
+"use": "Heroes, taglines, about pages, app store text, the first line of a pitch.",
+"avoid": "Product screens where plain, expected words are right (a Save button should be the same everywhere).",
+"timing": "Name swap 350ms; the test itself takes ten seconds",
+"a11y": "The headline is real text in one heading, not split into animated letters. The demo's verdict is a polite status message.",
+"port": "There is nothing to port except the After copy style: a thing you do, for whom, and a detail that can be checked. The Swap button, the stamp and the tilt are the test, not the page."
+},
+{
 "name": "Swipe actions",
 "slug": "swipe-actions",
 "category": "lists",
@@ -2180,7 +2422,7 @@ window.CARDS=[
 "use": "Buttons, cards and list rows that act on click, icon buttons, add to cart.",
 "avoid": "Text links, buttons pressed many times in a row (number pads, steppers), large surfaces where a scale looks like a wobble.",
 "timing": "scale(.96) on :active, 120ms ease-out back",
-"refs": "https://emilkowal.ski/ui/7-practical-animation-tips",
+"refs": "https://emilkowal.ski/ui/7-practical-animation-tips https://developer.android.com/develop/ui/views/haptics/haptics-principles",
 "a11y": "Not a substitute for a visible focus style; keep both. The scale is small enough to be safe with reduced motion, but drop the transition there.",
 "port": ".btn{transition:transform .12s cubic-bezier(.22,1,.36,1)} .btn:active{transform:scale(.96)}. The tap counter is demo only."
 },
@@ -2246,6 +2488,18 @@ window.CARDS=[
 "port": "morph(text) is the whole pattern: read where every letter is, swap the text, then animate each kept letter from its old place to its new one (FLIP) and animate the width. It reads positions mid-move, so it can be interrupted. Split Latin text by letter. Split scripts whose letters join or stack, such as Devanagari and Arabic, by word: a letter cut out of a conjunct loses its shape. Letters in separate boxes lose kerning, so for large headlines put the plain text back when the move ends. In React keep the label out of the render tree of this function or use the Torph library (MIT)."
 },
 {
+"name": "One set of corners",
+"slug": "three-radii",
+"category": "ai-tells",
+"sources": "https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://www.dixi.agency/blog/why-ai-websites-look-the-same https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md",
+"idea": "Pick three corner sizes and one spacing step for the whole product, and give each size a job.",
+"use": "Design tokens, component libraries, any app built screen by screen with an assistant.",
+"avoid": "Making every corner the same. One radius on everything is a tell too.",
+"timing": "Not an animation",
+"a11y": "Corner size is not information: don't use it as the only sign of a state.",
+"port": "Tokens: small 8px (buttons, inputs, chips), medium 16px (inner panels), large 24px (cards, sheets), and gaps in steps of 8 (4 for tight spots). Lint for any other value. The size badges are a check."
+},
+{
 "name": "Time limit, then a way on",
 "slug": "timeout-retry",
 "category": "production",
@@ -2302,6 +2556,30 @@ window.CARDS=[
 "avoid": "Nobody is really replying.",
 "timing": "1s loop",
 "a11y": "Use role=\"status\" with text such as \"Assistant is typing\"."
+},
+{
+"name": "Design with ugly data",
+"slug": "ugly-data",
+"category": "ai-tells",
+"sources": "https://alistapart.com/article/design-with-difficult-data",
+"idea": "Build and review every screen with the longest name, the empty field, the zero, the minus and the huge number, not with John Doe.",
+"use": "Lists, tables, cards, invoices, profiles, anything filled from a database.",
+"avoid": "Real people's data in test files. Make up names that are as awkward as real ones.",
+"timing": "Not an animation",
+"a11y": "Truncated text needs a way to be read in full. Give text in another script a lang attribute so that screen readers switch voice.",
+"port": "Port the decisions, not the names: names wrap (overflow-wrap: anywhere, min-width: 0 on the grid cell), long emails shorten with an ellipsis, a missing value gets words, zero and minus get their own words. Keep the ugly set as a fixture for every new screen."
+},
+{
+"name": "No boxes needed",
+"slug": "unbox-it",
+"category": "ai-tells",
+"sources": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it",
+"idea": "Group with space, order and type; draw a box only around something people can pick up, press or move as one piece.",
+"use": "Detail pages, settings, recipes, reports, any screen where cards sit inside cards.",
+"avoid": "Boards, galleries and pick-one lists, where each card really is an object.",
+"timing": "Boxes fold in 280ms",
+"a11y": "Without boxes the headings carry the structure, so use real heading levels and lists.",
+"port": "Port level 0: the two gap sizes (about 6px inside a group, 18px between groups) and the heading styles. The slider is the test."
 },
 {
 "name": "Undo, don't confirm",
@@ -2375,6 +2653,18 @@ window.CARDS=[
 "refs": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions https://developer.mozilla.org/docs/Web/CSS/rotate",
 "a11y": "Decoration only: the real control is a native range input with a label and aria-valuetext. Skip the tilt under prefers-reduced-motion.",
 "port": "On each input or pointermove, velocity = distance moved / time since the last event (px per ms). Set rotate to minus velocity times a factor, clamped, with transform-origin at the point where the bubble meets the thumb. Reset to 0deg after about 70ms without movement so the spring transition plays."
+},
+{
+"name": "Visible before it moves",
+"slug": "visible-first",
+"category": "ai-tells",
+"sources": "https://dev.to/lawebe/how-an-accessibility-saas-broke-its-own-landing-and-how-we-fixed-it-5802 https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md",
+"idea": "Put the content on the page visible and let motion only shift it, so nothing is lost when the script, the motion setting or the printer gets in the way.",
+"use": "Landing pages with scroll reveals, blogs, menus, any page that animates in.",
+"avoid": "Fading in every section. One arrival per page is plenty.",
+"timing": "Shift of 16px over 420ms, 60ms apart, once",
+"a11y": "Text at opacity 0 is unread by people who turned motion off, if the script or style that reveals it never runs. Test with reduced motion switched on.",
+"port": "Animate transform only and leave opacity alone. If you must fade, set the hidden state from the script that also reveals it, inside @media (prefers-reduced-motion: no-preference), and add a print rule. The visit buttons are the test."
 },
 {
 "name": "Visible keyboard focus",

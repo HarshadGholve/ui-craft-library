@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Five states, one screen</title>
+    <!--
+  Five states, one screen (ai-tells) from ui-craft-library.
+  Idea: Design empty, loading, partly loaded, failed and no access next to the full screen, because the first version only ever shows the full one.
+  Use: Every screen that loads something.
+  Avoid: Static pages.
+  Timing: State change 200ms fade; bones pulse slowly at 1.6s
+  Accessibility: The region is a polite live region with aria-busy while it loads. Skeleton rows are hidden, and one hidden sentence says what is loading. Each state has one clear button.
+  Porting: Make a component with a state for each of these and no way to render without choosing one. Keep the last good data and its time for the failed state. The chips are the test.
+  How to reuse: everything is scoped under the class uc-five-states, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://blog.vibecoder.me/empty-states-loading-states-error-states https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://arxiv.org/pdf/2611.29822
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-five-states {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-five-states .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-five-states {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-five-states * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-five-states {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-five-states button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-five-states button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-five-states button:focus-visible,
+      .uc-five-states [tabindex]:focus-visible,
+      .uc-five-states[tabindex]:focus-visible,
+      .uc-five-states input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-five-states input,
+      .uc-five-states textarea,
+      .uc-five-states select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-five-states svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-five-states small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-five-states *,
+        .uc-five-states *:before,
+        .uc-five-states *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-five-states .cmp,
+      .uc-five-states.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-five-states .cmp-b,
+      .uc-five-states.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-five-states .cmp-b[aria-pressed="true"],
+      .uc-five-states.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-five-states .sr,
+      .uc-five-states.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-five-states .wr,
+      .uc-five-states.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-five-states .cap,
+      .uc-five-states.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-five-states .seg,
+      .uc-five-states.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-five-states .seg button,
+      .uc-five-states.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-five-states .seg button[aria-pressed="true"],
+      .uc-five-states.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-five-states .go,
+      .uc-five-states.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-five-states .pn,
+      .uc-five-states.pn {
+        min-height: 206px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-five-states .pn h3,
+      .uc-five-states.pn h3 {
+        font-size: 16px;
+      }
+      .uc-five-states .bd,
+      .uc-five-states.bd {
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .uc-five-states .bd.mid,
+      .uc-five-states.bd.mid {
+        align-content: center;
+        justify-items: start;
+      }
+      .uc-five-states .bd.in > *,
+      .uc-five-states.bd.in > * {
+        animation: uc-five-states-fs-in 0.2s ease-out;
+      }
+      @keyframes uc-five-states-fs-in {
+        from {
+          opacity: 0;
+        }
+      }
+      .uc-five-states .rw,
+      .uc-five-states.rw {
+        display: grid;
+        grid-template-columns: 44px 1fr auto;
+        gap: 10px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+      }
+      .uc-five-states .rw span:last-child,
+      .uc-five-states.rw span:last-child {
+        color: var(--mute);
+      }
+      .uc-five-states .bd strong,
+      .uc-five-states.bd strong {
+        font-size: 14.5px;
+      }
+      .uc-five-states .bd small,
+      .uc-five-states.bd small {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .uc-five-states .bd button,
+      .uc-five-states.bd button {
+        justify-self: start;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      .uc-five-states .nt,
+      .uc-five-states.nt {
+        display: grid;
+        gap: 7px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #3a2c14;
+        color: #ffdc9e;
+        font-size: 12px;
+      }
+      .uc-five-states .nt button,
+      .uc-five-states.nt button {
+        background: none;
+        border-color: #8a6a2c;
+      }
+      .uc-five-states .sk,
+      .uc-five-states.sk {
+        height: 14px;
+        border-radius: 5px;
+        background: #2b3466;
+        animation: uc-five-states-fs-pu 1.6s ease-in-out infinite alternate;
+      }
+      .uc-five-states .rw .sk:nth-child(1),
+      .uc-five-states.rw .sk:nth-child(1) {
+        width: 38px;
+      }
+      .uc-five-states .rw .sk:nth-child(2),
+      .uc-five-states.rw .sk:nth-child(2) {
+        width: 70%;
+      }
+      .uc-five-states .rw .sk:nth-child(3),
+      .uc-five-states.rw .sk:nth-child(3) {
+        width: 26px;
+      }
+      @keyframes uc-five-states-fs-pu {
+        from {
+          opacity: 0.55;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .uc-five-states .before .bd,
+      .uc-five-states.before .bd {
+        place-content: center;
+        justify-items: center;
+        color: var(--mute);
+      }
+      .uc-five-states .before .bd.list,
+      .uc-five-states.before .bd.list {
+        place-content: start stretch;
+        justify-items: stretch;
+        color: var(--ink);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-five-states-fs-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-five-states-fs-pu {
+          from {
+            opacity: 1;
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        .uc-five-states .bd.in > *,
+        .uc-five-states.bd.in > *,
+        .uc-five-states .sk,
+        .uc-five-states.sk {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-five-states">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="seg" role="group" aria-label="State" data-demo>
+          <button type="button" data-k="empty" aria-pressed="false">Empty</button
+          ><button type="button" data-k="load" aria-pressed="false">Loading</button
+          ><button type="button" data-k="part" aria-pressed="true">Partly</button
+          ><button type="button" data-k="fail" aria-pressed="false">Failed</button
+          ><button type="button" data-k="no" aria-pressed="false">No access</button>
+        </div>
+        <section class="pn" aria-labelledby="fs-h">
+          <h3 id="fs-h">Tables tonight</h3>
+          <div class="bd" role="status"></div>
+        </section>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-five-states");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const btn = (x) => {
+            const b = E("button", "", x);
+            b.type = "button";
+            return b;
+          };
+          const row = (a, b, c) => {
+            const r = E("p", "rw");
+            r.append(E("span", "", a), E("span", "", b), E("span", "", c));
+            return r;
+          };
+          const bone = () => {
+            const r = E("div", "rw");
+            r.setAttribute("aria-hidden", "true");
+            r.append(E("i", "sk"), E("i", "sk"), E("i", "sk"));
+            return r;
+          };
+          const note = () => {
+            const n = E(
+              "div",
+              "nt",
+              "These are the phone bookings. The ones from the website didn’t load.",
+            );
+            n.append(btn("Load the rest"));
+            return n;
+          };
+          const views = {
+            before: {
+              empty: () => [E("p", "", "No data found")],
+              load: () => [E("p", "", "Loading...")],
+              part: () => [row("19:00", "Okafor", "4"), row("20:15", "Lind", "2")],
+              fail: () => [E("p", "", "Something went wrong")],
+              no: () => [E("p", "", "Error 403")],
+            },
+            after: {
+              empty: () => [
+                E("strong", "", "No tables booked yet"),
+                E("small", "", "New bookings show up here by themselves."),
+                btn("Add a booking"),
+              ],
+              load: () => [bone(), bone(), bone(), E("span", "sr", "Loading tonight’s tables")],
+              part: () => [row("19:00", "Okafor", "4"), row("20:15", "Lind", "2"), note()],
+              fail: () => [
+                E("strong", "", "Can’t reach the booking list"),
+                E("small", "", "At 18:05 there were 6 tables. Check the wifi, then try again."),
+                btn("Try again"),
+              ],
+              no: () => [
+                E("strong", "", "Bookings are for floor staff"),
+                E("small", "", "Meher can add you. It takes a minute."),
+                btn("Ask Meher"),
+              ],
+            },
+          };
+          let k = "part";
+          const draw = () => {
+            const b = s.classList.contains("before"),
+              bd = $(".bd");
+            bd.className = "bd" + (k === "part" || k === "load" ? " list" : " mid");
+            bd.setAttribute("aria-busy", k === "load");
+            bd.replaceChildren(...views[b ? "before" : "after"][k]());
+            replay(bd, "in");
+          };
+          $$(".seg button").forEach((b) => {
+            b.onclick = () => {
+              k = b.dataset.k;
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

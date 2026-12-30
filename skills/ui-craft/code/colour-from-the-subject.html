@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Colour from the subject</title>
+    <!--
+  Colour from the subject (ai-tells) from ui-craft-library.
+  Idea: Take the palette, the shape and the type from what the business touches every day, and be able to say where each colour comes from.
+  Use: New brands, small business sites, portfolios, any project without a colour system.
+  Avoid: A project that already has brand colours. Those win.
+  Timing: Theme change 250 to 300ms
+  Accessibility: Check every pair after picking: the honey button has dark text, because white on it fails.
+  Porting: Write 4 to 6 named colours with their job and their origin into the design file before any screen exists. Map them to tokens. Choose one shape rule that comes from the same place.
+  How to reuse: everything is scoped under the class uc-colour-from-the-subject, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://capitalandcompute.net/md/fix-ai-slop-design.md
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-colour-from-the-subject {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-colour-from-the-subject .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-colour-from-the-subject {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-colour-from-the-subject * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-colour-from-the-subject {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-colour-from-the-subject button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-colour-from-the-subject button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-colour-from-the-subject button:focus-visible,
+      .uc-colour-from-the-subject [tabindex]:focus-visible,
+      .uc-colour-from-the-subject[tabindex]:focus-visible,
+      .uc-colour-from-the-subject input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-colour-from-the-subject input,
+      .uc-colour-from-the-subject textarea,
+      .uc-colour-from-the-subject select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-colour-from-the-subject svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-colour-from-the-subject small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-colour-from-the-subject *,
+        .uc-colour-from-the-subject *:before,
+        .uc-colour-from-the-subject *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-colour-from-the-subject .cmp,
+      .uc-colour-from-the-subject.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-colour-from-the-subject .cmp-b,
+      .uc-colour-from-the-subject.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-colour-from-the-subject .cmp-b[aria-pressed="true"],
+      .uc-colour-from-the-subject.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-colour-from-the-subject .sr,
+      .uc-colour-from-the-subject.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-colour-from-the-subject .wr,
+      .uc-colour-from-the-subject.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-colour-from-the-subject .cap,
+      .uc-colour-from-the-subject.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-colour-from-the-subject .seg,
+      .uc-colour-from-the-subject.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-colour-from-the-subject .seg button,
+      .uc-colour-from-the-subject.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-colour-from-the-subject .seg button[aria-pressed="true"],
+      .uc-colour-from-the-subject.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-colour-from-the-subject .go,
+      .uc-colour-from-the-subject.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-colour-from-the-subject .t-bee,
+      .uc-colour-from-the-subject.t-bee {
+        --bg: #fbeec4;
+        --fg: #2b2118;
+        --ac: #f0a81c;
+        --oa: #2b2118;
+        --rd: 14px;
+        --ff: Georgia, serif;
+      }
+      .uc-colour-from-the-subject .t-sea,
+      .uc-colour-from-the-subject.t-sea {
+        --bg: #0d2030;
+        --fg: #e8f1f5;
+        --ac: #ffd166;
+        --oa: #0d2030;
+        --rd: 99px;
+        --ff: system-ui, sans-serif;
+      }
+      .uc-colour-from-the-subject .t-til,
+      .uc-colour-from-the-subject.t-til {
+        --bg: #e6ecee;
+        --fg: #17243a;
+        --ac: #1f4e9e;
+        --oa: #ffffff;
+        --rd: 2px;
+        --ff: "Trebuchet MS", system-ui, sans-serif;
+      }
+      .uc-colour-from-the-subject .t-def,
+      .uc-colour-from-the-subject.t-def {
+        --bg: #ffffff;
+        --fg: #1f2937;
+        --ac: #4f46e5;
+        --oa: #ffffff;
+        --rd: 8px;
+        --ff: system-ui, sans-serif;
+      }
+      .uc-colour-from-the-subject .cd,
+      .uc-colour-from-the-subject.cd {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        align-items: start;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--bg);
+        color: var(--fg);
+        transition:
+          background-color 0.25s,
+          color 0.25s;
+      }
+      .uc-colour-from-the-subject .nm,
+      .uc-colour-from-the-subject.nm {
+        font: 700 21px/1.1 var(--ff);
+        letter-spacing: -0.01em;
+      }
+      .uc-colour-from-the-subject .ln,
+      .uc-colour-from-the-subject.ln {
+        grid-column: 1;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+      .uc-colour-from-the-subject .bt,
+      .uc-colour-from-the-subject.bt {
+        grid-column: 1;
+        justify-self: start;
+        margin-top: 6px;
+        padding: 7px 13px;
+        border-radius: var(--rd);
+        background: var(--ac);
+        color: var(--oa);
+        font-size: 12px;
+        font-weight: 650;
+        transition:
+          border-radius 0.25s,
+          background-color 0.25s;
+      }
+      .uc-colour-from-the-subject .mo,
+      .uc-colour-from-the-subject.mo {
+        grid-column: 2;
+        grid-row: 1/4;
+        width: 62px;
+        height: 62px;
+        background: var(--ac);
+        transition:
+          clip-path 0.3s,
+          border-radius 0.3s;
+      }
+      .uc-colour-from-the-subject .t-bee .mo,
+      .uc-colour-from-the-subject.t-bee .mo {
+        clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      }
+      .uc-colour-from-the-subject .t-sea .mo,
+      .uc-colour-from-the-subject.t-sea .mo {
+        border-radius: 50%;
+        box-shadow:
+          inset 0 0 0 7px var(--bg),
+          inset 0 0 0 9px var(--ac);
+        clip-path: none;
+      }
+      .uc-colour-from-the-subject .t-til .mo,
+      .uc-colour-from-the-subject.t-til .mo {
+        background: conic-gradient(var(--ac) 25%, transparent 0 50%, var(--ac) 0 75%, transparent 0)
+          0 0/31px 31px;
+      }
+      .uc-colour-from-the-subject .t-def .mo,
+      .uc-colour-from-the-subject.t-def .mo {
+        border-radius: 14px;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+      }
+      .uc-colour-from-the-subject .sw,
+      .uc-colour-from-the-subject.sw {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        min-height: 44px;
+      }
+      .uc-colour-from-the-subject .sw li,
+      .uc-colour-from-the-subject.sw li {
+        display: grid;
+        gap: 4px;
+        font-size: 11px;
+        line-height: 1.25;
+        color: var(--mute);
+      }
+      .uc-colour-from-the-subject .sw i,
+      .uc-colour-from-the-subject.sw i {
+        height: 14px;
+        border-radius: 4px;
+        border: 1px solid #ffffff2e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-colour-from-the-subject">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <article class="cd t-bee">
+          <span class="mo" aria-hidden="true"></span>
+          <h3 class="nm"></h3>
+          <p class="ln"></p>
+          <span class="bt"></span>
+        </article>
+        <ul class="sw" aria-label="Where the colours come from"></ul>
+        <div class="seg" role="group" aria-label="Business" data-demo>
+          <button type="button" data-k="bee" aria-pressed="true">Beekeeper</button
+          ><button type="button" data-k="sea" aria-pressed="false">Night ferry</button
+          ><button type="button" data-k="til" aria-pressed="false">Tile maker</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-colour-from-the-subject");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const data = {
+            bee: {
+              nm: "Hill Hive Honey",
+              ln: "Raw honey from forty hives, by the jar.",
+              bt: "Order a jar",
+              sw: [
+                ["#f0a81c", "honey on the comb"],
+                ["#fbeec4", "new wax"],
+                ["#2b2118", "the smoker"],
+              ],
+            },
+            sea: {
+              nm: "Skerry Night Boat",
+              ln: "Leaves at 23:10. You wake up on the island.",
+              bt: "Pick a bunk",
+              sw: [
+                ["#ffd166", "the harbour lamp"],
+                ["#0d2030", "water at midnight"],
+                ["#e8f1f5", "foam at the bow"],
+              ],
+            },
+            til: {
+              nm: "Kobalt Tiles",
+              ln: "Floor tiles, glazed by hand and cut to your plan.",
+              bt: "Send a floor plan",
+              sw: [
+                ["#1f4e9e", "cobalt glaze"],
+                ["#e6ecee", "wet slip"],
+                ["#17243a", "the kiln door"],
+              ],
+            },
+          };
+          let k = "bee";
+          const draw = () => {
+            const d = data[k],
+              b = s.classList.contains("before");
+            $(".cd").className = "cd t-" + (b ? "def" : k);
+            $(".nm").textContent = d.nm;
+            $(".ln").textContent = d.ln;
+            $(".bt").textContent = d.bt;
+            $(".sw").replaceChildren(
+              ...(b
+                ? [
+                    ["#4f46e5", "the demo colour"],
+                    ["#a855f7", "its gradient friend"],
+                    ["#ffffff", "nobody chose this"],
+                  ]
+                : d.sw
+              ).map(([c, t]) => {
+                const li = document.createElement("li"),
+                  i = document.createElement("i");
+                i.style.background = c;
+                li.append(i, t);
+                return li;
+              }),
+            );
+          };
+          $$(".seg button").forEach((b) => {
+            b.onclick = () => {
+              k = b.dataset.k;
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -14,6 +14,7 @@ port: Build the mockup from a few real components (two or three KPI tiles and on
 
 Code: `skills/ui-craft/code/product-in-hero.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/editorial.js`, block `ui('product-in-hero', ...)`
+Related: [Show it working](show-it-working.md) when people can try it on the page.
 
 ## Why it works
 
