@@ -76,10 +76,34 @@ ul{position:absolute;left:10px;right:10px;top:72px;list-style:none;background:#2
 li{font-size:12px;padding:2px 8px;border-radius:6px}.open ul{transform:none;opacity:1}`,
 j:({$,$$})=>{const fs=$$('figure');fs.forEach(f=>f.querySelector('button').onclick=()=>f.classList.toggle('open'));$('.p').onclick=()=>{const o=!fs[0].classList.contains('open');fs.forEach(f=>f.classList.toggle('open',o));$('.p').textContent=o?'Close both':'Open both'}}});
 
-ui('exaggerated-feedback',{h:`<div class="g"><figure><figcaption><b>Before</b>Quiet red border</figcaption><div class="pin">• • • •</div><small class="m"></small></figure><figure><figcaption><b>After</b>Shake you can't miss</figcaption><div class="pin">• • • •</div><small class="m">Wrong code</small></figure></div><button class="p">Enter wrong code</button>`,
-c:`.s{flex-direction:column;gap:10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}figure{position:relative;height:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:8px;padding-top:24px}figcaption{position:absolute;top:8px;left:10px;font-size:11px;color:var(--mute)}figcaption b{display:block;color:var(--ink);font-size:12px}
-.pin{width:110px;padding:8px 0;text-align:center;letter-spacing:2px;border-radius:10px;border:1.5px solid var(--line);background:#0f1430;transition:border-color .2s}
-.m{height:14px;font-size:11px;color:#ff6b6b;opacity:0;transform:translateY(-4px);transition:.2s}
-.bad .pin{border-color:#ff6b6b}figure:last-of-type.bad .pin{animation:k .36s;background:#ff6b6b1a}figure:last-of-type.bad .m{opacity:1;transform:none}
-@keyframes k{15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}`,
-j:({$,$$})=>{let t;$('.p').onclick=()=>{clearTimeout(t);$$('figure').forEach(f=>replay(f,'bad'));t=setTimeout(()=>$$('figure').forEach(f=>f.classList.remove('bad')),1600)}}});
+ui('exaggerated-feedback', {
+  h: `<div class="g"><figure><figcaption><b>Before</b>Quiet red border</figcaption><div class="pin" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small class="m"></small></figure><figure><figcaption><b>After</b>Shakes its head, then clears</figcaption><div class="pin" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small class="m" role="status"></small></figure></div><button class="p">Enter a wrong code</button>`,
+  c: `.s{flex-direction:column;gap:10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%}figure{position:relative;height:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:8px;padding-top:30px}figcaption{position:absolute;top:8px;left:10px;right:6px;font-size:11px;line-height:1.3;color:var(--mute)}figcaption b{display:block;color:var(--ink);font-size:12px}
+.pin{display:flex;justify-content:center;align-items:center;gap:9px;width:110px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#0f1430;transition:border-color .2s,background-color .2s}
+.pin i{width:8px;height:8px;border-radius:50%;background:var(--ink);transform:scale(0);opacity:0;transition:transform .16s,opacity .16s}
+.pin i.in{transform:none;opacity:1}
+.m{height:14px;font-size:11px;color:#ff8080}
+.bad .pin{border-color:#ff6b6b}
+figure:last-of-type.no .pin{background:#ff6b6b1a;animation:k .44s cubic-bezier(.36,.07,.19,.97)}
+@keyframes k{12%{transform:translateX(-10px)}30%{transform:translateX(9px)}48%{transform:translateX(-7px)}65%{transform:translateX(5px)}82%{transform:translateX(-2px)}}`,
+  j: ({ $, $$ }) => {
+    const [before, after] = $$('figure'), go = $('.p'), note = after.querySelector('.m');
+    const dots = f => [...f.querySelectorAll('.pin i')];
+    const fill = (f, n) => dots(f).forEach((d, i) => d.classList.toggle('in', i < n));
+    let runs = [];
+    const later = (ms, f) => runs.push(setTimeout(f, ms));
+    go.onclick = () => {
+      runs.forEach(clearTimeout); runs = [];
+      [before, after].forEach(f => { f.classList.remove('bad', 'no'); fill(f, 0); });
+      note.textContent = '';
+      [1, 2, 3, 4].forEach(n => later(n * 110, () => { fill(before, n); fill(after, n); }));
+      later(640, () => {
+        before.classList.add('bad');            // the old code sits there and has to be deleted by hand
+        after.classList.add('bad', 'no');       // a head shake: no
+        note.textContent = 'Wrong code, try again';
+      });
+      [3, 2, 1, 0].forEach((n, i) => later(1120 + i * 55, () => fill(after, n))); // then the field empties itself, ready to retype
+      later(1360, () => after.classList.remove('bad', 'no'));
+    };
+  },
+});

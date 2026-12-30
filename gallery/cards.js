@@ -218,6 +218,19 @@ window.CARDS=[
 "a11y": "Hide the face that is turned away (aria-hidden or inert) and keep the flip control a real button."
 },
 {
+"name": "Card tuck",
+"slug": "card-tuck",
+"category": "lists",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "A stack of cards shows only their top edges. Pick one and it rises to the top and opens, while the rest slide into a small pile at the bottom, still there, out of the way.",
+"use": "A handful of card-like things used one at a time: passes and tickets, payment cards, loyalty cards, saved addresses, bookings.",
+"avoid": "More than about 8 cards, things people compare side by side, and plain lists that have no card in real life.",
+"timing": "560ms with a very small overshoot; the code on the card fades in after 200ms",
+"refs": "https://www.nngroup.com/articles/progressive-disclosure/",
+"a11y": "Each card is a button with aria-expanded, in the order you see them. While one is out, the pile is a single button named \"Show all cards\" and its cards are inert, so nobody tabs through hidden edges. Escape goes back and focus returns to the card. Under reduced motion the cards change places without sliding.",
+"port": "place() works out every position from three numbers: PEEK, FOOT and TALL (the height of .ct in the CSS). With more cards, lower PEEK or let the stack scroll. Keep the real order in the pile, so the way back is the way out. Load the barcode or code before the tap, not after it: people are standing at a reader."
+},
+{
 "name": "Carousel depth",
 "slug": "carousel-depth",
 "category": "lists",
@@ -508,6 +521,19 @@ window.CARDS=[
 "a11y": "Open on Enter and Space too, and close with Escape; return focus to the item."
 },
 {
+"name": "Dock wave",
+"slug": "dock-wave",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "The icon under the pointer swells and its neighbours swell a little less, so the row moves like one wave and shows what you are about to press.",
+"use": "A short row of 5 to 9 familiar icons with room above it: a tool bar in a canvas app, an app launcher, a reaction picker, a portfolio dock.",
+"avoid": "Main navigation in business apps, rows of text links, more than about 10 icons, and any row with content right above it.",
+"timing": "Position follows the pointer at once; the swell itself eases in and out over about 200ms",
+"refs": "https://www.dgp.toronto.edu/~ravin/papers/chi2002_expandingtargets.pdf https://dev.to/puruvj/amazing-macos-dock-animation-in-svelte-5hfb",
+"a11y": "Every icon is a real button with a name, and the wave follows keyboard focus as well as the pointer. The floating label is a picture of that name (aria-hidden). On touch, slide along and let go on the one you want; a plain tap works too. Under reduced motion nothing swells and the label still shows.",
+"port": "SIZE, BIG, REACH and GAP set the feel; SIZE, 292 (width) and 196 (height) must match the CSS. Everything is a transform worked out from resting positions, so nothing is measured while it moves. Keep the shift line: it holds the spot under the pointer still. For a dock at the side of the screen swap x for y."
+},
+{
 "name": "Doherty threshold",
 "slug": "doherty-threshold",
 "category": "principles",
@@ -549,6 +575,19 @@ window.CARDS=[
 "avoid": "Order has no meaning.",
 "timing": "200ms lift, 250ms reflow",
 "a11y": "Offer a keyboard way to reorder (move up and down buttons, or arrow keys on a focused handle) and announce the new position."
+},
+{
+"name": "Dust away",
+"slug": "dust-away",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "Dismiss a card and it crumbles into grains that blow off to one side, then the list closes the gap. Press Undo and the grains fly back and become the card again.",
+"use": "Getting rid of something for good that people are glad to see go: a nagging banner, a finished goal, a cancelled plan, clearing a demo.",
+"avoid": "Things that are only put away (use Genie close), work screens where people delete many rows, big or complex cards, and sad or serious content.",
+"timing": "1.6s in total, from left to right; the gap closes from 0.9s on; Undo plays it backwards",
+"refs": "https://bluewings.github.io/en/thanos-explained https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+"a11y": "The card is out of reach at once (inert), focus goes to Undo, and a status says it was removed. The grains are copies hidden from screen readers. After Undo, focus returns to the close button. Under reduced motion the card fades in 150ms and nothing flies.",
+"port": "No canvas picture of the page is needed: the card is copied SHEETS times, and each copy gets a mask that lets through its own share of the grains. Only transform and opacity move, so it runs on any HTML. Copies cost memory: keep the card small, with no video or iframe. The masks are made on the first use; call cut() again if the card changes size. All moves last equally long, which is what lets reverse() bring the card back. 112 and 100 must match the CSS heights. Give the copies the same styles as the card (.da-card, .da-dust>div)."
 },
 {
 "name": "Ask the easy questions first",
@@ -655,13 +694,13 @@ window.CARDS=[
 "name": "Exaggerated feedback",
 "slug": "exaggerated-feedback",
 "category": "motion",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
-"idea": "Push the reaction a little further than real life so it is noticed.",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "Push the reaction a little further than real life so it is noticed. At a wrong code the field shakes its head, \"no\", and then empties itself, ready for the next try.",
 "use": "Wrong PIN, failed sign-in, invalid field.",
 "avoid": "Success states that happen often.",
-"timing": "Shake about 360ms",
-"a11y": "Set aria-invalid on the field and tie the message to it with aria-describedby; announce failed sign-in in an aria-live region.",
-"port": "Use the After figure only: the .bad class with the shake keyframes and the message. Add the class on a failed submit or invalid field and remove it on the next input."
+"timing": "Shake about 440ms, wide first and dying away; then the code clears in 220ms",
+"a11y": "Set aria-invalid on the field and tie the message to it with aria-describedby; announce failed sign-in in an aria-live region. The words carry the news, not the shake: under reduced motion only the border and the message change. Keep focus in the field.",
+"port": "Use the After figure only: the .bad class with the shake keyframes and the message. Add the class on a failed submit or invalid field and remove it on the next input. Clear only the short code or the password, never the email or user name, and only after the server has said no. The dots here are a picture of a code field: use a real input."
 },
 {
 "name": "Expand the same element",
@@ -927,6 +966,19 @@ window.CARDS=[
 "timing": "Not an animation"
 },
 {
+"name": "Jiggle to edit",
+"slug": "jiggle-edit",
+"category": "lists",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "Hold an icon and the whole grid starts to wobble: everything is loose now and can be moved or removed. Tap Done and it all sits still again.",
+"use": "Grids people arrange once in a while and then leave alone: home screen shortcuts, dashboard tiles, favourite tools, photo order.",
+"avoid": "Lists that are sorted by the system, screens where people edit all the time (show the handles), and long text rows, which are hard to read while they move.",
+"timing": "Each icon swings 1.7 degrees every 230 to 300ms, out of step with the others; places change in 320ms; hold for 420ms",
+"refs": "https://blog.github.com/engineering/user-experience/exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements",
+"a11y": "An Edit button does the same as the hold, because nobody can see a hold. Three ways to sort: drag, tap an icon and then its new place, or the arrow keys. Every move is spoken with its new place, removed icons can be undone, and Escape leaves edit mode. Under reduced motion nothing wobbles: a dashed outline marks the icons instead.",
+"port": "Set --d and --t for each item from its number, so they never swing together; one shared rhythm looks like an earthquake. order holds the truth and place() draws it. The page order is changed only after the icons have settled, since moving elements earlier would cut the animation. Save the order when Done is pressed. HOLD, COLS, W and H are at the top."
+},
+{
 "name": "Labels above inputs",
 "slug": "labels-above-inputs",
 "category": "usability",
@@ -981,14 +1033,14 @@ window.CARDS=[
 "name": "Refractive glass",
 "slug": "lens-glass",
 "category": "polish",
-"sources": "https://www.instagram.com/reel/DhSgG0INYA_/",
+"sources": "https://www.instagram.com/reel/DhSgG0INYA_/ https://www.instagram.com/reel/DhjOCpCilnL/",
 "idea": "Glass that bends what is behind it at the rim and stays clear in the middle, instead of blurring everything evenly.",
 "use": "One small floating control over rich, moving content: a player bar, a switch knob, a slider thumb, a dock over a photo.",
 "avoid": "Large panels, long text, many glass pieces at once, plain backgrounds (there is nothing to bend), and business screens.",
-"timing": "Not an animation; the bend follows the scroll or drag live",
+"timing": "Not an animation; the bend follows the scroll, or the glass itself when you drag it, live",
 "refs": "https://aave.com/design/building-glass-for-the-web https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://bugs.webkit.org/show_bug.cgi?id=245510 https://www.nngroup.com/articles/liquid-glass/",
 "a11y": "Put a dark (or light) tint under the text and keep only the rim clear, then check 4.5:1 with the brightest content scrolled behind it. The copy inside the glass is aria-hidden and must hold nothing focusable. Under prefers-reduced-transparency use a solid bar.",
-"port": "The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll. Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch."
+"port": "The bend is an SVG filter (feImage with a map, then feDisplacementMap) on a second copy of the content, kept in step with the scroll and with the bar when it is dragged (the copy moves the other way). Do not put the same filter in backdrop-filter: url() only works there in Chromium. Rebuild the map only when the glass changes size, and match lensMap(width, height, pad, bezel) to the CSS. Keep the copy small and simple. Drop the Frosted / Lens switch."
 },
 {
 "name": "Like burst",
@@ -1491,6 +1543,19 @@ window.CARDS=[
 "a11y": "Announce the success in a status region, skip the confetti when the user prefers reduced motion, and move focus to the next action."
 },
 {
+"name": "Pill split",
+"slug": "pill-split",
+"category": "feedback",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "One thing is running in a small pill. A second one starts, and the pill lets go of a round drop with a thin neck that snaps, so you see that there are now two and that they belong together.",
+"use": "Two live things that both have a start and an end: music and a timer, an upload and a call, a recording and a download.",
+"avoid": "Three or more at once, adverts or promotions, anything that needs reading, and web pages that would copy the phone's own cut-out at the top of the screen.",
+"timing": "620ms with a small overshoot; the content of the drop fades in after 160ms",
+"refs": "https://developer.apple.com/design/human-interface-guidelines/live-activities https://tympanus.net/codrops/2015/03/10/creative-gooey-effects/",
+"a11y": "The black shapes are decoration (aria-hidden). The drop is role=\"timer\" with a label, and a polite status says when it starts, stops and is done, not every second. Under reduced motion the drop is simply there, with a short fade.",
+"port": "Two layers: the shapes sit alone under an SVG filter (blur, then a hard cut on alpha) that melts whatever touches, and the icons sit on top without a filter so they stay sharp. Both layers share the same translateX values: change them together. stdDeviation sets how long the neck gets; the resting gap (8px here) must be wider than about one stdDeviation or the two never part. Keep the filtered layer small."
+},
+{
 "name": "Play and pause",
 "slug": "play-pause",
 "category": "loading",
@@ -1750,6 +1815,19 @@ window.CARDS=[
 "a11y": "Only for touch overscroll; never block normal scrolling or keyboard scrolling."
 },
 {
+"name": "Screen ripple",
+"slug": "screen-ripple",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "Tap anywhere and a wave runs out from your finger through the whole screen, bending the pictures and words it passes, like a stone dropped in a pond.",
+"use": "One rare, happy moment on a visual page: a photo picked, a scan that worked, a device paired, a surprise in a portfolio or a launch page.",
+"avoid": "Every tap, business screens, pages with a lot of text, video, very large areas, and people in the middle of a task.",
+"timing": "1.1s; the front moves at 520px a second, rises fast and dies away",
+"refs": "https://developer.apple.com/videos/play/wwdc2024/10151 https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+"a11y": "The wave is decoration: the choice is also shown with a ring and aria-pressed. From the keyboard the wave starts in the middle of the tile. Under reduced motion there is no wave at all, only the selection.",
+"port": "An SVG filter bends the page: feDisplacementMap reads a small picture of a wave (feImage) and the script only stretches that picture and turns the strength down, so nothing is redrawn per frame. Set the filter's width and height to the size of the box. Put the filter on only while it runs: at rest the text must be drawn normally. BEND, SPEED and TIME set the feel; keep the R * .13 limit, which stops a young, narrow wave from folding the picture over itself. Bend one box of up to about 400px, not the whole desktop page. The bright ring on top needs no filter and carries the effect where the bend is missing. In a WebGL or native app use a shader instead."
+},
+{
 "name": "Scroll zoom reveal",
 "slug": "scroll-zoom-reveal",
 "category": "editorial",
@@ -1832,6 +1910,19 @@ window.CARDS=[
 "refs": "https://www.nngroup.com/articles/scroll-animations/ https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics",
 "a11y": "Content must be in the page and readable without the animation: animate only from a class added by script, and skip it for prefers-reduced-motion.",
 "port": "Give each item --i (0, 1, 2...) and animate with animation-delay: calc(var(--i) * 110ms) and fill-mode both, only when the parent has the go class. Drop the Replay button (data-demo)."
+},
+{
+"name": "Sheet that steps the page back",
+"slug": "sheet-step-back",
+"category": "overlays",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "A sheet slides up and the page behind it steps back: a little smaller, darker and with rounder corners. Drag the sheet down and the page comes forward with your finger.",
+"use": "A short side task on a phone that belongs to the page behind it: a size guide, filters, hourly weather, sharing, picking a date.",
+"avoid": "Long or many-step tasks (use a full page), a sheet on top of a sheet, content people need all the time, and wide desktop screens (use a dialog or a side panel).",
+"timing": "480ms cubic-bezier(.32,.72,0,1) both ways; it follows the finger live while dragged",
+"refs": "https://www.nngroup.com/articles/bottom-sheet/ https://developer.apple.com/design/human-interface-guidelines/sheets",
+"a11y": "role=\"dialog\" with aria-modal and a name. The page behind is inert, focus goes to Close and returns to the button that opened it, and Escape closes it. A visible Close button and a tap on the page do the same as the swipe. Under reduced motion the sheet fades in place and the page does not shrink.",
+"port": "One custom property, --p from 0 to 1, drives the sheet, the page, its corners and the dimming, so a drag moves them all together. Put the page in one wrapper with overflow hidden: scaling the body breaks fixed headers. TALL is how much of the sheet shows. On the web, also close it with the browser Back button (push a history entry when it opens). With unsaved changes, ask before a swipe closes it."
 },
 {
 "name": "Skeleton loader",
@@ -2320,5 +2411,18 @@ window.CARDS=[
 "avoid": "Colouring every tag, row and button; when everything is loud, nothing stands out.",
 "timing": "Not an animation",
 "a11y": "Do not rely on colour alone: the standout item also differs in size, weight or position, and its text keeps 4.5:1 contrast."
+},
+{
+"name": "Wheel picker",
+"slug": "wheel-picker",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/DhjOCpCilnL/",
+"idea": "Numbers printed on a drum. You flick it, it rolls on, slows down and clicks into place, and the row in the middle is the answer.",
+"use": "Short values with a natural order that people set by feel on a phone: a timer, an alarm, a height or weight, a rough duration.",
+"avoid": "Birth dates and years (too far to spin), exact amounts of money, long or unordered lists, desktop forms where typing is faster, and lists of fewer than five.",
+"timing": "The browser's own scroll physics; it settles on a row about 140ms after the last movement",
+"refs": "https://developer.apple.com/design/human-interface-guidelines/pickers https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton",
+"a11y": "Each wheel is one role=\"spinbutton\" with a label and a spoken value (\"25 minutes\"). Up and Down move one, Page Up and Page Down five, Home and End go to the ends, and typing digits sets the number. Tapping a row brings it to the middle, so a drag is never needed. The full answer is written out below. Under reduced motion key presses jump instead of rolling.",
+"port": "It is a real scrolling list with scroll-snap, so flicks, wheels and trackpads feel right without any physics code. Script only bends the rows round a drum: ROW and DRUM must match the CSS. The list is repeated five times and quietly returns to the middle copy when it stops, which is what makes 59 roll over to 0. For minutes in a booking form use steps of 5 or 15. In a plain form, offer <input type=\"time\"> first."
 }
 ];

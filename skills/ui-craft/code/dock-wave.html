@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dock wave</title>
+    <!--
+  Dock wave (controls) from ui-craft-library.
+  Idea: The icon under the pointer swells and its neighbours swell a little less, so the row moves like one wave and shows what you are about to press.
+  Use: A short row of 5 to 9 familiar icons with room above it: a tool bar in a canvas app, an app launcher, a reaction picker, a portfolio dock.
+  Avoid: Main navigation in business apps, rows of text links, more than about 10 icons, and any row with content right above it.
+  Timing: Position follows the pointer at once; the swell itself eases in and out over about 200ms
+  Accessibility: Every icon is a real button with a name, and the wave follows keyboard focus as well as the pointer. The floating label is a picture of that name (aria-hidden). On touch, slide along and let go on the one you want; a plain tap works too. Under reduced motion nothing swells and the label still shows.
+  Porting: SIZE, BIG, REACH and GAP set the feel; SIZE, 292 (width) and 196 (height) must match the CSS. Everything is a transform worked out from resting positions, so nothing is measured while it moves. Keep the shift line: it holds the spot under the pointer still. For a dock at the side of the screen swap x for y.
+  How to reuse: everything is scoped under the class uc-dock-wave, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://www.dgp.toronto.edu/~ravin/papers/chi2002_expandingtargets.pdf https://dev.to/puruvj/amazing-macos-dock-animation-in-svelte-5hfb
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-dock-wave {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-dock-wave {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-dock-wave * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-dock-wave {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-dock-wave button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-dock-wave button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-dock-wave button:focus-visible,
+      .uc-dock-wave [tabindex]:focus-visible,
+      .uc-dock-wave input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-dock-wave input,
+      .uc-dock-wave textarea,
+      .uc-dock-wave select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-dock-wave svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-dock-wave small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-dock-wave *,
+        .uc-dock-wave *:before,
+        .uc-dock-wave *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-dock-wave .dw {
+        position: relative;
+        width: 292px;
+        height: 196px;
+      }
+      .uc-dock-wave .dw-out {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 38px;
+        text-align: center;
+        font-size: 15px;
+        color: var(--mute);
+      }
+      .uc-dock-wave .dw-dock {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 12px;
+        height: 48px;
+        touch-action: none;
+      }
+      .uc-dock-wave .dw-bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 17px;
+        background: #ffffff1c;
+        border: 1px solid #ffffff33;
+      }
+      .uc-dock-wave .dw-dock button {
+        position: absolute;
+        bottom: 8px;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        background: none;
+        transform-origin: 50% 100%;
+        will-change: transform;
+      }
+      .uc-dock-wave .dw-dock button span {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 9px;
+        color: #fff;
+        background: var(--c);
+        box-shadow:
+          inset 0 1px 0 #ffffff55,
+          0 3px 6px #0005;
+      }
+      .uc-dock-wave .dw-dock button:focus-visible {
+        outline: 0;
+      }
+      .uc-dock-wave .dw-dock button:focus-visible span {
+        outline: 2px solid var(--sky);
+        outline-offset: 1px;
+      }
+      .uc-dock-wave .dw-dock svg {
+        width: 20px;
+        height: 20px;
+        stroke-width: 2;
+      }
+      .uc-dock-wave .dw-dock .hop span {
+        animation: uc-dock-wave-dw-hop 0.62s;
+      }
+      @keyframes uc-dock-wave-dw-hop {
+        25% {
+          transform: translateY(-14px);
+          animation-timing-function: ease-in;
+        }
+        50% {
+          transform: none;
+          animation-timing-function: ease-out;
+        }
+        68% {
+          transform: translateY(-6px);
+          animation-timing-function: ease-in;
+        }
+        84% {
+          transform: none;
+        }
+      }
+      .uc-dock-wave .dw-tip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 3px 9px;
+        border-radius: 7px;
+        font-size: 12px;
+        white-space: nowrap;
+        background: #05070f;
+        color: #fff;
+        opacity: 0;
+        transition: opacity 0.12s;
+        pointer-events: none;
+      }
+      .uc-dock-wave .dw-tip.on {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-dock-wave">
+      <div class="dw">
+        <p class="dw-out" role="status">Run along the dock</p>
+        <nav class="dw-dock" aria-label="Apps"><i class="dw-bar" aria-hidden="true"></i></nav>
+        <span class="dw-tip" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-dock-wave");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* restart a CSS animation by removing and re-adding its class */
+        const replay = (el, c = "go") => {
+          el.classList.remove(c);
+          void el.offsetWidth;
+          el.classList.add(c);
+        };
+        (({ $, still }) => {
+          const APPS = [
+            // six fit a 292px wide box even when swollen
+            ["Notes", "#b45309", '<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 9h6"/>'],
+            [
+              "Maps",
+              "#15803d",
+              '<path d="M12 21s7-6 7-11.500A7 7 0 0 0 5 9.500C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>',
+            ],
+            [
+              "Camera",
+              "#475569",
+              '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
+            ],
+            ["Mail", "#1d4ed8", '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>'],
+            [
+              "Music",
+              "#be123c",
+              '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+            ],
+            [
+              "Weather",
+              "#7c3aed",
+              '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/>',
+            ],
+          ];
+          const SIZE = 32; // resting size in px, as in the CSS
+          const BIG = 54; // size right under the pointer
+          const REACH = 84; // how far the swell is felt, in px
+          const GAP = 6,
+            PAD = 8;
+          const box = $(".dw"),
+            dock = $(".dw-dock"),
+            bar = $(".dw-bar"),
+            tip = $(".dw-tip"),
+            out = $(".dw-out");
+          const row = APPS.length * SIZE + (APPS.length - 1) * GAP,
+            start = (292 - row) / 2; // 292: width of .dw
+          const rest = (i) => start + i * (SIZE + GAP); // where icon i starts when nothing is swollen
+          const btns = APPS.map(([name, colour, shape], i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", name);
+            b.innerHTML = `<span><svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg></span>`;
+            b.style.left = rest(i) + "px";
+            b.style.setProperty("--c", colour);
+            dock.append(b);
+            return b;
+          });
+          let x = 146,
+            amount = 0,
+            goal = 0,
+            raf = 0,
+            near = -1;
+          const draw = () => {
+            // size falls off as a smooth hump, so there is no step between one icon and the next
+            const w = btns.map((_, i) => {
+              const d = Math.abs(rest(i) + SIZE / 2 - x);
+              return (
+                SIZE +
+                (BIG - SIZE) * amount * (d < REACH ? Math.cos((d / REACH) * (Math.PI / 2)) ** 2 : 0)
+              );
+            });
+            const left = [];
+            w.reduce((at, size, i) => ((left[i] = at), at + size + GAP), start);
+            // keep the spot under the pointer still: neighbours are pushed away from it, it never slides off
+            const j = Math.max(
+              0,
+              Math.min(btns.length - 1, Math.floor((x - start + GAP / 2) / (SIZE + GAP))),
+            );
+            const into = Math.max(0, Math.min(1, (x - rest(j)) / SIZE)),
+              shift = rest(j) + into * SIZE - (left[j] + into * w[j]);
+            btns.forEach((b, i) => {
+              b.style.transform = `translateX(${left[i] + shift + w[i] / 2 - rest(i) - SIZE / 2}px) scale(${w[i] / SIZE})`;
+            });
+            const end = left.at(-1) + w.at(-1);
+            bar.style.left = left[0] + shift - PAD + "px";
+            bar.style.width = end - left[0] + PAD * 2 + "px";
+            near = j;
+            tip.textContent = APPS[j][0];
+            tip.style.transform = `translate(calc(${left[j] + shift + w[j] / 2}px - 50%),${196 - 12 - 8 - w[j] - 30}px)`; // 196: height of .dw
+            tip.classList.toggle("on", goal === 1);
+          };
+          const step = () => {
+            amount += (goal - amount) * 0.22; // the swell eases in and out; the position follows the pointer at once
+            if (Math.abs(goal - amount) < 0.004) amount = goal;
+            draw();
+            raf = amount === goal ? 0 : requestAnimationFrame(step);
+          };
+          const wake = () => {
+            if (still) {
+              amount = 0;
+              draw();
+              return;
+            } // reduced motion: the label still shows, nothing swells
+            if (!raf) raf = requestAnimationFrame(step);
+          };
+          const at = (clientX) => {
+            x = Math.max(start, Math.min(start + row, clientX - box.getBoundingClientRect().left));
+            goal = 1;
+            wake();
+          };
+          const leave = () => {
+            goal = 0;
+            wake();
+          };
+          const open = (i) => {
+            out.textContent = `${APPS[i][0]} opened`;
+            if (!still) replay(btns[i], "hop");
+          };
+          dock.addEventListener("pointermove", (e) => {
+            if (e.pointerType !== "touch" || e.pressure) at(e.clientX);
+          });
+          dock.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch") {
+              dock.setPointerCapture(e.pointerId);
+              at(e.clientX);
+            }
+          });
+          // touch: slide along, let go on the app you want
+          dock.addEventListener("pointerup", (e) => {
+            if (e.pointerType === "touch") {
+              open(near);
+              leave();
+            }
+          });
+          dock.addEventListener("pointercancel", leave);
+          dock.addEventListener("pointerleave", leave);
+          let touched = false;
+          dock.addEventListener(
+            "pointerdown",
+            (e) => {
+              touched = e.pointerType === "touch";
+            },
+            true,
+          );
+          btns.forEach((b, i) => {
+            b.onclick = () => {
+              if (!touched) open(i);
+              touched = false;
+            }; // a touch was already handled on pointerup
+            b.onfocus = () => {
+              if (b.matches(":focus-visible")) {
+                x = rest(i) + SIZE / 2;
+                goal = 1;
+                wake();
+              }
+            };
+            b.onblur = leave;
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jiggle to edit</title>
+    <!--
+  Jiggle to edit (lists) from ui-craft-library.
+  Idea: Hold an icon and the whole grid starts to wobble: everything is loose now and can be moved or removed. Tap Done and it all sits still again.
+  Use: Grids people arrange once in a while and then leave alone: home screen shortcuts, dashboard tiles, favourite tools, photo order.
+  Avoid: Lists that are sorted by the system, screens where people edit all the time (show the handles), and long text rows, which are hard to read while they move.
+  Timing: Each icon swings 1.7 degrees every 230 to 300ms, out of step with the others; places change in 320ms; hold for 420ms
+  Accessibility: An Edit button does the same as the hold, because nobody can see a hold. Three ways to sort: drag, tap an icon and then its new place, or the arrow keys. Every move is spoken with its new place, removed icons can be undone, and Escape leaves edit mode. Under reduced motion nothing wobbles: a dashed outline marks the icons instead.
+  Porting: Set --d and --t for each item from its number, so they never swing together; one shared rhythm looks like an earthquake. order holds the truth and place() draws it. The page order is changed only after the icons have settled, since moving elements earlier would cut the animation. Save the order when Done is pressed. HOLD, COLS, W and H are at the top.
+  How to reuse: everything is scoped under the class uc-jiggle-edit, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://blog.github.com/engineering/user-experience/exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-jiggle-edit {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-jiggle-edit {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-jiggle-edit * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-jiggle-edit {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-jiggle-edit button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-jiggle-edit button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-jiggle-edit button:focus-visible,
+      .uc-jiggle-edit [tabindex]:focus-visible,
+      .uc-jiggle-edit input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-jiggle-edit input,
+      .uc-jiggle-edit textarea,
+      .uc-jiggle-edit select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-jiggle-edit svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-jiggle-edit small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-jiggle-edit *,
+        .uc-jiggle-edit *:before,
+        .uc-jiggle-edit *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-jiggle-edit .jg {
+        width: 268px;
+      }
+      .uc-jiggle-edit .jg header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        margin-bottom: 10px;
+      }
+      .uc-jiggle-edit .jg header b {
+        flex: 1;
+        font-size: 16px;
+      }
+      .uc-jiggle-edit .jg header button {
+        padding: 5px 13px;
+        border-radius: 99px;
+        font-size: 13px;
+      }
+      .uc-jiggle-edit .jg-e[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+        border-color: transparent;
+      }
+      .uc-jiggle-edit .jg ul {
+        list-style: none;
+        position: relative;
+        height: 228px;
+      }
+      .uc-jiggle-edit .jg li {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 67px;
+        height: 76px;
+        transition: transform 0.32s cubic-bezier(0.3, 1.1, 0.4, 1);
+      }
+      .uc-jiggle-edit .jg-w {
+        position: relative;
+        display: block;
+        width: 52px;
+        margin: 0 auto;
+      }
+      .uc-jiggle-edit .jg-i {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        width: 52px;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: none;
+        font-size: 11px;
+        color: var(--ink);
+        touch-action: manipulation;
+        -webkit-touch-callout: none;
+      }
+      .uc-jiggle-edit .jg-i span {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        color: #fff;
+        background: var(--c);
+        box-shadow:
+          inset 0 1px 0 #ffffff4d,
+          0 4px 10px #0005;
+        transition:
+          scale 0.18s,
+          box-shadow 0.18s;
+      }
+      .uc-jiggle-edit .jg-i svg {
+        width: 26px;
+        height: 26px;
+        stroke-width: 2;
+      }
+      .uc-jiggle-edit .jg-x {
+        position: absolute;
+        left: -10px;
+        top: -10px;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        display: grid;
+        place-items: center;
+        transform: scale(0);
+        opacity: 0;
+        visibility: hidden;
+        transition: 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+      }
+      .uc-jiggle-edit .jg-x::before {
+        content: "";
+        grid-area: 1/1;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #e6e9f5;
+        box-shadow: 0 1px 4px #0007;
+      }
+      .uc-jiggle-edit .jg-x::after {
+        content: "";
+        grid-area: 1/1;
+        z-index: 1;
+        width: 9px;
+        height: 2px;
+        border-radius: 1px;
+        background: #1b2140;
+      }
+      .uc-jiggle-edit .edit .jg-x {
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+      }
+      .uc-jiggle-edit .edit .jg-i {
+        touch-action: none;
+        cursor: grab;
+      }
+      .uc-jiggle-edit .edit .jg-w {
+        animation: uc-jiggle-edit-jg-w 0.26s ease-in-out infinite alternate;
+        animation-delay: var(--d);
+        animation-duration: var(--t);
+      }
+      @keyframes uc-jiggle-edit-jg-w {
+        from {
+          transform: rotate(-1.7deg) translateY(0.4px);
+        }
+        to {
+          transform: rotate(1.7deg) translateY(-0.4px);
+        }
+      }
+      .uc-jiggle-edit .jg li.up {
+        z-index: 3;
+        transition: none;
+      }
+      .uc-jiggle-edit .jg li.up .jg-w {
+        animation: none;
+      }
+      .uc-jiggle-edit .jg li.up .jg-i span {
+        scale: 1.16;
+        box-shadow: 0 14px 24px #000a;
+      }
+      .uc-jiggle-edit .jg li.up .jg-x {
+        opacity: 0;
+      }
+      .uc-jiggle-edit .jg-i[aria-pressed="true"] span {
+        outline: 2.5px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-jiggle-edit .jg li.gone {
+        opacity: 0;
+        scale: 0.3;
+        transition: 0.22s;
+        pointer-events: none;
+      }
+      .uc-jiggle-edit .jg-tip {
+        margin-top: 4px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-jiggle-edit .jg-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-jiggle-edit .edit .jg-i span {
+          outline: 1.5px dashed #9aa3cf;
+          outline-offset: 2px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-jiggle-edit-jg-w {
+          from {
+            transform: rotate(1.7deg) translateY(-0.4px);
+            opacity: 0;
+          }
+          to {
+            transform: rotate(1.7deg) translateY(-0.4px);
+          }
+        }
+        .uc-jiggle-edit .edit .jg-w {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-jiggle-edit">
+      <div class="jg">
+        <header>
+          <b>Shortcuts</b><button type="button" class="jg-undo" hidden>Undo</button
+          ><button type="button" class="jg-e" aria-pressed="false">Edit</button>
+        </header>
+        <ul></ul>
+        <p class="jg-tip">Press and hold an icon, or tap Edit.</p>
+        <span class="jg-sr" role="status"></span>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-jiggle-edit");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const APPS = [
+            ["Notes", "#b45309", '<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 9h6"/>'],
+            [
+              "Maps",
+              "#15803d",
+              '<path d="M12 21s7-6 7-11.500A7 7 0 0 0 5 9.500C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>',
+            ],
+            [
+              "Camera",
+              "#475569",
+              '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
+            ],
+            ["Mail", "#1d4ed8", '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>'],
+            [
+              "Music",
+              "#be123c",
+              '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+            ],
+            ["Chat", "#0f766e", '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>'],
+            [
+              "Weather",
+              "#7c3aed",
+              '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/>',
+            ],
+            ["Clock", "#1f2937", '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>'],
+            ["Goals", "#a21caf", '<path d="M6 21V4h12l-3 4.500L18 13H6"/>'],
+            [
+              "Books",
+              "#9a3412",
+              '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13"/>',
+            ],
+            ["Files", "#0369a1", '<path d="M4 6h6l2 2.500h8V19H4z"/>'],
+          ];
+          const COLS = 4,
+            W = 67,
+            H = 76; // one cell, as li in the CSS
+          const HOLD = 420; // ms to hold before edit mode starts
+          const box = $(".jg"),
+            list = $(".jg ul"),
+            edit = $(".jg-e"),
+            undo = $(".jg-undo"),
+            tip = $(".jg-tip"),
+            status = $(".jg-sr");
+          let order = [],
+            editing = false,
+            picked = null,
+            lost = null,
+            later = 0;
+          const spot = (i) => [(i % COLS) * W, Math.floor(i / COLS) * H];
+          const at = (li) => {
+            const [x, y] = spot(order.indexOf(li));
+            return `translate(${x}px,${y}px)`;
+          };
+          const place = () =>
+            order.forEach((li) => {
+              if (!li.classList.contains("up")) li.style.transform = at(li);
+            });
+          const sync = () => {
+            // once things have settled, give the page the same order as the screen, for keyboards and screen readers
+            clearTimeout(later);
+            later = setTimeout(() => {
+              if ($(".jg li.up")) return sync();
+              const focus = list.getRootNode().activeElement;
+              list.append(...order);
+              if (focus && list.contains(focus)) focus.focus({ preventScroll: true });
+            }, 400);
+          };
+          const say = (t) => {
+            status.textContent = t;
+          };
+          const pick = (li) => {
+            // tap one, then tap where it goes: the way to sort without dragging
+            if (picked) picked.querySelector(".jg-i").setAttribute("aria-pressed", "false");
+            picked = li;
+            if (li) {
+              li.querySelector(".jg-i").setAttribute("aria-pressed", "true");
+              say(
+                `${li.dataset.n} picked up. Tap another icon to move it there, or use the arrow keys.`,
+              );
+            }
+            tip.textContent = !editing
+              ? "Press and hold an icon, or tap Edit."
+              : li
+                ? `Now tap where ${li.dataset.n} should go.`
+                : "Drag to sort, or tap one and then its new place.";
+          };
+          const move = (li, to) => {
+            const from = order.indexOf(li);
+            to = Math.max(0, Math.min(order.length - 1, to));
+            if (from === to) return;
+            order.splice(from, 1);
+            order.splice(to, 0, li);
+            place();
+            sync();
+            say(`${li.dataset.n} moved to place ${to + 1} of ${order.length}`);
+          };
+          const mode = (on) => {
+            editing = on;
+            box.classList.toggle("edit", on);
+            edit.textContent = on ? "Done" : "Edit";
+            edit.setAttribute("aria-pressed", on);
+            if (!on) {
+              undo.hidden = true;
+              if (lost) lost[0].remove();
+              lost = null;
+            }
+            pick(null);
+          };
+          APPS.forEach(([name, colour, shape], n) => {
+            const li = document.createElement("li");
+            li.dataset.n = name;
+            li.innerHTML = `<span class="jg-w"><button type="button" class="jg-i"><span><svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg></span>${name}</button><button type="button" class="jg-x" aria-label="Remove ${name}"></button></span>`;
+            li.style.setProperty("--c", colour);
+            li.style.setProperty("--d", -((n * 137) % 260) + "ms"); // each one starts elsewhere in the swing
+            li.style.setProperty("--t", 230 + ((n * 53) % 70) + "ms"); // and swings at its own pace
+            order.push(li);
+            list.append(li);
+            const icon = li.querySelector(".jg-i");
+            let hold = 0,
+              start = null,
+              dragged = false;
+            icon.addEventListener("pointerdown", (e) => {
+              if (e.button) return;
+              dragged = false;
+              const r = list.getBoundingClientRect(),
+                [x, y] = spot(order.indexOf(li));
+              start = {
+                x: e.clientX,
+                y: e.clientY,
+                dx: e.clientX - r.left - x,
+                dy: e.clientY - r.top - y,
+                id: e.pointerId,
+              };
+              if (!editing)
+                hold = setTimeout(() => {
+                  mode(true);
+                  dragged = true;
+                }, HOLD);
+            });
+            icon.addEventListener("pointermove", (e) => {
+              if (!start) return;
+              const far = Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6;
+              if (!editing) {
+                if (far) {
+                  clearTimeout(hold);
+                  start = null;
+                }
+                return;
+              } // it was a scroll, not a hold
+              if (!li.classList.contains("up")) {
+                if (!far) return;
+                dragged = true;
+                pick(null);
+                li.classList.add("up");
+                icon.setPointerCapture(start.id);
+              }
+              const r = list.getBoundingClientRect(),
+                x = e.clientX - r.left - start.dx,
+                y = e.clientY - r.top - start.dy;
+              li.style.transform = `translate(${x}px,${y}px)`;
+              const c = Math.max(0, Math.min(COLS - 1, Math.round(x / W))),
+                row = Math.max(0, Math.round(y / H));
+              const to = Math.min(order.length - 1, row * COLS + c),
+                from = order.indexOf(li);
+              if (to !== from) {
+                order.splice(from, 1);
+                order.splice(to, 0, li);
+                place();
+              } // the others make room at once
+            });
+            const drop = () => {
+              clearTimeout(hold);
+              start = null;
+              if (!li.classList.contains("up")) return;
+              li.classList.remove("up");
+              void li.offsetWidth; // let the transition back in before it glides to its cell
+              place();
+              sync();
+              setTimeout(() => (dragged = false), 50); // the click that follows a drag is ignored, the next one is not
+              say(`${name} moved to place ${order.indexOf(li) + 1} of ${order.length}`);
+            };
+            icon.addEventListener("pointerup", drop);
+            icon.addEventListener("pointercancel", drop);
+            icon.addEventListener(
+              "touchmove",
+              (e) => {
+                if (editing) e.preventDefault();
+              },
+              { passive: false },
+            ); // hold, then drag in one go, without the page scrolling
+            icon.addEventListener("contextmenu", (e) => {
+              if (editing || start) e.preventDefault();
+            });
+            icon.onclick = () => {
+              if (dragged) {
+                dragged = false;
+                return;
+              }
+              if (!editing) {
+                tip.textContent = `${name} opened`;
+                return;
+              }
+              if (!picked) pick(li);
+              else if (picked === li) pick(null);
+              else {
+                const p = picked;
+                move(p, order.indexOf(li));
+                pick(null);
+                p.querySelector(".jg-i").focus({ preventScroll: true });
+              }
+            };
+            icon.onkeydown = (e) => {
+              const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS }[e.key];
+              if (!editing || !by) return;
+              e.preventDefault();
+              move(li, order.indexOf(li) + by);
+            };
+            li.querySelector(".jg-x").onclick = () => {
+              const i = order.indexOf(li);
+              if (lost) lost[0].remove(); // Undo covers the last one only
+              lost = [li, i];
+              order.splice(i, 1);
+              pick(null);
+              li.classList.add("gone");
+              li.inert = true;
+              place();
+              undo.hidden = false;
+              undo.focus({ preventScroll: true });
+              say(`${name} removed`);
+            };
+          });
+          undo.onclick = () => {
+            const [li, i] = lost;
+            lost = null;
+            order.splice(i, 0, li);
+            li.inert = false;
+            li.classList.remove("gone");
+            place();
+            sync();
+            undo.hidden = true;
+            li.querySelector(".jg-i").focus({ preventScroll: true });
+            say(`${li.dataset.n} is back`);
+          };
+          edit.onclick = () => mode(!editing);
+          box.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && editing) {
+              e.stopPropagation();
+              if (picked) pick(null);
+              else {
+                mode(false);
+                edit.focus({ preventScroll: true });
+              }
+            }
+          });
+          place();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

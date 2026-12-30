@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Wheel picker</title>
+    <!--
+  Wheel picker (controls) from ui-craft-library.
+  Idea: Numbers printed on a drum. You flick it, it rolls on, slows down and clicks into place, and the row in the middle is the answer.
+  Use: Short values with a natural order that people set by feel on a phone: a timer, an alarm, a height or weight, a rough duration.
+  Avoid: Birth dates and years (too far to spin), exact amounts of money, long or unordered lists, desktop forms where typing is faster, and lists of fewer than five.
+  Timing: The browser's own scroll physics; it settles on a row about 140ms after the last movement
+  Accessibility: Each wheel is one role="spinbutton" with a label and a spoken value ("25 minutes"). Up and Down move one, Page Up and Page Down five, Home and End go to the ends, and typing digits sets the number. Tapping a row brings it to the middle, so a drag is never needed. The full answer is written out below. Under reduced motion key presses jump instead of rolling.
+  Porting: It is a real scrolling list with scroll-snap, so flicks, wheels and trackpads feel right without any physics code. Script only bends the rows round a drum: ROW and DRUM must match the CSS. The list is repeated five times and quietly returns to the middle copy when it stops, which is what makes 59 roll over to 0. For minutes in a booking form use steps of 5 or 15. In a plain form, offer <input type="time"> first.
+  How to reuse: everything is scoped under the class uc-wheel-picker, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://developer.apple.com/design/human-interface-guidelines/pickers https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-wheel-picker {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-wheel-picker {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-wheel-picker * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-wheel-picker {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-wheel-picker button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-wheel-picker button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-wheel-picker button:focus-visible,
+      .uc-wheel-picker [tabindex]:focus-visible,
+      .uc-wheel-picker input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-wheel-picker input,
+      .uc-wheel-picker textarea,
+      .uc-wheel-picker select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-wheel-picker svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-wheel-picker small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-wheel-picker *,
+        .uc-wheel-picker *:before,
+        .uc-wheel-picker *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-wheel-picker .wp {
+        width: 272px;
+        display: grid;
+        gap: 8px;
+        justify-items: center;
+      }
+      .uc-wheel-picker .wp-w {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        height: 164px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: linear-gradient(#070a17, #10152c 50%, #070a17);
+      }
+      .uc-wheel-picker .wp-band {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 66px;
+        height: 32px;
+        border-radius: 9px;
+        background: #ffffff1f;
+      }
+      .uc-wheel-picker .wp-c {
+        position: relative;
+        height: 164px;
+        overflow-y: scroll;
+        overscroll-behavior: contain;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        cursor: grab;
+      }
+      .uc-wheel-picker .wp-c::-webkit-scrollbar {
+        display: none;
+      }
+      .uc-wheel-picker .wp-c:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: -4px;
+        border-radius: 16px;
+      }
+      .uc-wheel-picker .wp-c ul {
+        list-style: none;
+        padding: 66px 0;
+      }
+      .uc-wheel-picker .wp-c li {
+        height: 32px;
+        scroll-snap-align: center;
+      }
+      .uc-wheel-picker .wp-c li span {
+        display: block;
+        line-height: 32px;
+        padding-right: calc(50% + 4px);
+        text-align: right;
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+        visibility: hidden;
+      }
+      .uc-wheel-picker .wp-u {
+        position: absolute;
+        top: 66px;
+        line-height: 32px;
+        font-size: 13px;
+        font-weight: 600;
+        pointer-events: none;
+      }
+      .uc-wheel-picker .wp-out {
+        font-size: 13px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-wheel-picker">
+      <div class="wp">
+        <div class="wp-w" role="group" aria-label="Timer length">
+          <i class="wp-band" aria-hidden="true"></i>
+        </div>
+        <output class="wp-out"></output>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-wheel-picker");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const ROW = 32; // px, height of li in the CSS
+          const DRUM = 74; // px, radius of the drum: about half the height of .wp-w
+          const COPIES = 5; // the list is repeated so it can run past the end; it quietly returns to the middle copy
+          const wrap = $(".wp-w"),
+            out = $(".wp-out"),
+            value = {};
+          const say = () => {
+            out.textContent = `Rings in ${value.hours} h ${value.min} min ${value.sec} s`;
+          };
+          [
+            ["hours", 24, 0, "Hours"],
+            ["min", 60, 25, "Minutes"],
+            ["sec", 60, 0, "Seconds"],
+          ].forEach(([unit, count, first, label], c) => {
+            const col = document.createElement("div"),
+              list = document.createElement("ul"),
+              tag = document.createElement("span");
+            col.className = "wp-c";
+            col.tabIndex = 0;
+            col.setAttribute("role", "spinbutton");
+            col.setAttribute("aria-label", label);
+            col.setAttribute("aria-valuemin", 0);
+            col.setAttribute("aria-valuemax", count - 1);
+            for (let i = 0; i < count * COPIES; i++) {
+              const li = document.createElement("li"),
+                n = document.createElement("span");
+              n.textContent = i % count;
+              li.append(n);
+              list.append(li);
+            }
+            const rows = [...list.children].map((li) => li.firstChild), // the numbers are bent, never the li: a moved li would move its snap point
+              mid = count * Math.floor(COPIES / 2);
+            col.append(list);
+            tag.className = "wp-u";
+            tag.textContent = unit;
+            tag.setAttribute("aria-hidden", "true");
+            tag.style.left = `calc(${(c * 100) / 3}% + ${100 / 6}%)`;
+            wrap.append(col, tag);
+
+            let shown = [],
+              timer = 0,
+              target = mid + first; // target: the row we are on, or on the way to
+            const paint = () => {
+              // wrap the flat list round a drum
+              const pos = col.scrollTop / ROW,
+                now = Math.round(pos),
+                next = [];
+              for (let i = Math.max(0, now - 4); i <= Math.min(rows.length - 1, now + 4); i++) {
+                const flat = (i - pos) * ROW,
+                  a = flat / DRUM; // distance along the rim becomes an angle
+                if (Math.abs(a) > 1.5) continue;
+                rows[i].style.visibility = "visible";
+                rows[i].style.transform =
+                  `translateY(${DRUM * Math.sin(a) - flat}px) perspective(420px) rotateX(${-a}rad)`;
+                rows[i].style.opacity = i === now ? 1 : 0.62 * Math.cos(a) ** 0.8;
+                next.push(rows[i]);
+              }
+              shown.forEach((r) => {
+                if (!next.includes(r)) r.style.visibility = "";
+              });
+              shown = next;
+              const v = ((now % count) + count) % count;
+              if (v !== value[unit]) {
+                if (
+                  value[unit] !== undefined &&
+                  navigator.vibrate &&
+                  navigator.userActivation?.hasBeenActive
+                )
+                  navigator.vibrate(4); // the click, where phones allow it
+                value[unit] = v;
+                col.setAttribute("aria-valuenow", v);
+                col.setAttribute("aria-valuetext", `${v} ${label.toLowerCase()}`);
+                if (value.sec !== undefined) say();
+              }
+            };
+            const settle = () => {
+              const at = col.scrollTop / ROW,
+                v = Math.round(at);
+              target = mid + (((v % count) + count) % count);
+              if (Math.abs(at - target) > 0.03) {
+                col.scrollTop = target * ROW;
+                paint();
+              } // same number, middle copy
+            };
+            const go = (i, jump) => {
+              target = Math.max(0, Math.min(rows.length - 1, i));
+              col.scrollTo({ top: target * ROW, behavior: still || jump ? "auto" : "smooth" });
+            };
+            col.addEventListener(
+              "scroll",
+              () => {
+                paint();
+                clearTimeout(timer);
+                timer = setTimeout(settle, 140);
+              },
+              { passive: true },
+            );
+            list.onclick = (e) => {
+              const i = [...list.children].indexOf(e.target.closest("li"));
+              if (i >= 0) go(i);
+            }; // tap a number to bring it to the middle
+            let typed = "",
+              typing = 0;
+            col.onkeydown = (e) => {
+              const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+              if (by) go(target + by);
+              else if (e.key === "Home") go(mid);
+              else if (e.key === "End") go(mid + count - 1);
+              else if (/^\d$/.test(e.key)) {
+                // or just type it
+                clearTimeout(typing);
+                typed = (typed + e.key).slice(-2);
+                if (+typed >= count) typed = e.key;
+                go(mid + +typed, true);
+                typing = setTimeout(() => (typed = ""), 900);
+              } else return;
+              e.preventDefault();
+            };
+            col.scrollTop = target * ROW;
+            paint();
+          });
+          say();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

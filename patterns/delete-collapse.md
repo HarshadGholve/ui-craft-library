@@ -12,3 +12,4 @@ a11y: Move focus to the next row (or the list) after removal and offer Undo; ann
 
 Code: `skills/ui-craft/code/delete-collapse.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/lists.js`, block `ui('delete-collapse', ...)`
+Related: [Dust away](dust-away.md) for the one delete that deserves a show, [Undo, don't confirm](undo-not-confirm.md).

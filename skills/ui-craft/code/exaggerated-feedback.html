@@ -6,12 +6,12 @@
     <title>Exaggerated feedback</title>
     <!--
   Exaggerated feedback (motion) from ui-craft-library.
-  Idea: Push the reaction a little further than real life so it is noticed.
+  Idea: Push the reaction a little further than real life so it is noticed. At a wrong code the field shakes its head, "no", and then empties itself, ready for the next try.
   Use: Wrong PIN, failed sign-in, invalid field.
   Avoid: Success states that happen often.
-  Timing: Shake about 360ms
-  Accessibility: Set aria-invalid on the field and tie the message to it with aria-describedby; announce failed sign-in in an aria-live region.
-  Porting: Use the After figure only: the .bad class with the shake keyframes and the message. Add the class on a failed submit or invalid field and remove it on the next input.
+  Timing: Shake about 440ms, wide first and dying away; then the code clears in 220ms
+  Accessibility: Set aria-invalid on the field and tie the message to it with aria-describedby; announce failed sign-in in an aria-live region. The words carry the news, not the shake: under reduced motion only the border and the message change. Keep focus in the field.
+  Porting: Use the After figure only: the .bad class with the shake keyframes and the message. Add the class on a failed submit or invalid field and remove it on the next input. Clear only the short code or the password, never the email or user name, and only after the server has said no. The dots here are a picture of a code field: use a real input.
   This demo shows Before and After side by side: port only the After figure.
   How to reuse: everything is scoped under the class uc-exaggerated-feedback, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -20,7 +20,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DfphRvFBx54/
+  Source: https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/DhjOCpCilnL/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -146,13 +146,15 @@
         place-content: center;
         justify-items: center;
         gap: 8px;
-        padding-top: 24px;
+        padding-top: 30px;
       }
       .uc-exaggerated-feedback figcaption {
         position: absolute;
         top: 8px;
         left: 10px;
+        right: 6px;
         font-size: 11px;
+        line-height: 1.3;
         color: var(--mute);
       }
       .uc-exaggerated-feedback figcaption b {
@@ -161,48 +163,60 @@
         font-size: 12px;
       }
       .uc-exaggerated-feedback .pin {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
         width: 110px;
-        padding: 8px 0;
-        text-align: center;
-        letter-spacing: 2px;
+        height: 34px;
         border-radius: 10px;
         border: 1.5px solid var(--line);
         background: #0f1430;
-        transition: border-color 0.2s;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+      .uc-exaggerated-feedback .pin i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ink);
+        transform: scale(0);
+        opacity: 0;
+        transition:
+          transform 0.16s,
+          opacity 0.16s;
+      }
+      .uc-exaggerated-feedback .pin i.in {
+        transform: none;
+        opacity: 1;
       }
       .uc-exaggerated-feedback .m {
         height: 14px;
         font-size: 11px;
-        color: #ff6b6b;
-        opacity: 0;
-        transform: translateY(-4px);
-        transition: 0.2s;
+        color: #ff8080;
       }
       .uc-exaggerated-feedback .bad .pin {
         border-color: #ff6b6b;
       }
-      .uc-exaggerated-feedback figure:last-of-type.bad .pin {
-        animation: uc-exaggerated-feedback-k 0.36s;
+      .uc-exaggerated-feedback figure:last-of-type.no .pin {
         background: #ff6b6b1a;
-      }
-      .uc-exaggerated-feedback figure:last-of-type.bad .m {
-        opacity: 1;
-        transform: none;
+        animation: uc-exaggerated-feedback-k 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
       }
       @keyframes uc-exaggerated-feedback-k {
-        15% {
-          transform: translateX(-8px);
+        12% {
+          transform: translateX(-10px);
         }
         30% {
-          transform: translateX(7px);
+          transform: translateX(9px);
         }
-        45% {
-          transform: translateX(-5px);
+        48% {
+          transform: translateX(-7px);
         }
-        60% {
-          transform: translateX(4px);
+        65% {
+          transform: translateX(5px);
         }
-        75% {
+        82% {
           transform: translateX(-2px);
         }
       }
@@ -213,16 +227,16 @@
       <div class="g">
         <figure>
           <figcaption><b>Before</b>Quiet red border</figcaption>
-          <div class="pin">• • • •</div>
+          <div class="pin" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <small class="m"></small>
         </figure>
         <figure>
-          <figcaption><b>After</b>Shake you can't miss</figcaption>
-          <div class="pin">• • • •</div>
-          <small class="m">Wrong code</small>
+          <figcaption><b>After</b>Shakes its head, then clears</figcaption>
+          <div class="pin" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <small class="m" role="status"></small>
         </figure>
       </div>
-      <button class="p">Enter wrong code</button>
+      <button class="p">Enter a wrong code</button>
     </div>
     <script>
       (() => {
@@ -230,18 +244,35 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        /* restart a CSS animation by removing and re-adding its class */
-        const replay = (el, c = "go") => {
-          el.classList.remove(c);
-          void el.offsetWidth;
-          el.classList.add(c);
-        };
         (({ $, $$ }) => {
-          let t;
-          $(".p").onclick = () => {
-            clearTimeout(t);
-            $$("figure").forEach((f) => replay(f, "bad"));
-            t = setTimeout(() => $$("figure").forEach((f) => f.classList.remove("bad")), 1600);
+          const [before, after] = $$("figure"),
+            go = $(".p"),
+            note = after.querySelector(".m");
+          const dots = (f) => [...f.querySelectorAll(".pin i")];
+          const fill = (f, n) => dots(f).forEach((d, i) => d.classList.toggle("in", i < n));
+          let runs = [];
+          const later = (ms, f) => runs.push(setTimeout(f, ms));
+          go.onclick = () => {
+            runs.forEach(clearTimeout);
+            runs = [];
+            [before, after].forEach((f) => {
+              f.classList.remove("bad", "no");
+              fill(f, 0);
+            });
+            note.textContent = "";
+            [1, 2, 3, 4].forEach((n) =>
+              later(n * 110, () => {
+                fill(before, n);
+                fill(after, n);
+              }),
+            );
+            later(640, () => {
+              before.classList.add("bad"); // the old code sits there and has to be deleted by hand
+              after.classList.add("bad", "no"); // a head shake: no
+              note.textContent = "Wrong code, try again";
+            });
+            [3, 2, 1, 0].forEach((n, i) => later(1120 + i * 55, () => fill(after, n))); // then the field empties itself, ready to retype
+            later(1360, () => after.classList.remove("bad", "no"));
           };
         })({ s, $, $$, still });
       })();

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pill split</title>
+    <!--
+  Pill split (feedback) from ui-craft-library.
+  Idea: One thing is running in a small pill. A second one starts, and the pill lets go of a round drop with a thin neck that snaps, so you see that there are now two and that they belong together.
+  Use: Two live things that both have a start and an end: music and a timer, an upload and a call, a recording and a download.
+  Avoid: Three or more at once, adverts or promotions, anything that needs reading, and web pages that would copy the phone's own cut-out at the top of the screen.
+  Timing: 620ms with a small overshoot; the content of the drop fades in after 160ms
+  Accessibility: The black shapes are decoration (aria-hidden). The drop is role="timer" with a label, and a polite status says when it starts, stops and is done, not every second. Under reduced motion the drop is simply there, with a short fade.
+  Porting: Two layers: the shapes sit alone under an SVG filter (blur, then a hard cut on alpha) that melts whatever touches, and the icons sit on top without a filter so they stay sharp. Both layers share the same translateX values: change them together. stdDeviation sets how long the neck gets; the resting gap (8px here) must be wider than about one stdDeviation or the two never part. Keep the filtered layer small.
+  How to reuse: everything is scoped under the class uc-pill-split, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://developer.apple.com/design/human-interface-guidelines/live-activities https://tympanus.net/codrops/2015/03/10/creative-gooey-effects/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-pill-split {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-pill-split {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-pill-split * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-pill-split {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-pill-split button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-pill-split button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-pill-split button:focus-visible,
+      .uc-pill-split [tabindex]:focus-visible,
+      .uc-pill-split input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-pill-split input,
+      .uc-pill-split textarea,
+      .uc-pill-split select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-pill-split svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-pill-split small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-pill-split *,
+        .uc-pill-split *:before,
+        .uc-pill-split *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-pill-split .ps {
+        position: relative;
+        width: 280px;
+        height: 192px;
+        border-radius: 26px 26px 14px 14px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(165deg, #0d5c63, #1d3f72 55%, #43246b);
+      }
+      .uc-pill-split .ps-goo {
+        position: absolute;
+        inset: 0;
+        filter: url(#ps-goo);
+      }
+      .uc-pill-split .ps-goo i,
+      .uc-pill-split .ps-now,
+      .uc-pill-split .ps-tm {
+        position: absolute;
+        top: 14px;
+        height: 36px;
+        border-radius: 18px;
+        transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+      }
+      .uc-pill-split .ps-goo i {
+        background: #000;
+      }
+      .uc-pill-split .ps-p,
+      .uc-pill-split .ps-now {
+        left: 74px;
+        width: 132px;
+      }
+      .uc-pill-split .ps-d,
+      .uc-pill-split .ps-tm {
+        left: 170px;
+        width: 36px;
+      }
+      .uc-pill-split .two .ps-p,
+      .uc-pill-split .two .ps-now {
+        transform: translateX(-22px);
+      }
+      .uc-pill-split .two .ps-d,
+      .uc-pill-split .two .ps-tm {
+        transform: translateX(22px);
+      }
+      .uc-pill-split .ps-now {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px 0 9px;
+      }
+      .uc-pill-split .ps-now svg {
+        width: 20px;
+        height: 20px;
+        padding: 3px;
+        border-radius: 6px;
+        background: #c2410c;
+      }
+      .uc-pill-split .ps-eq {
+        display: flex;
+        align-items: center;
+        gap: 2.5px;
+        height: 14px;
+      }
+      .uc-pill-split .ps-eq i {
+        width: 2.5px;
+        height: 100%;
+        border-radius: 2px;
+        background: #fdba74;
+        animation: uc-pill-split-ps-eq 0.9s ease-in-out infinite alternate;
+      }
+      .uc-pill-split .ps-eq i:nth-child(2) {
+        animation-delay: -0.5s;
+      }
+      .uc-pill-split .ps-eq i:nth-child(3) {
+        animation-delay: -0.2s;
+      }
+      .uc-pill-split .ps-eq i:nth-child(4) {
+        animation-delay: -0.75s;
+      }
+      @keyframes uc-pill-split-ps-eq {
+        0% {
+          transform: scaleY(0.25);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(0.45);
+        }
+      }
+      .uc-pill-split .ps-tm {
+        display: grid;
+        place-items: center;
+        opacity: 0;
+        transition:
+          transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1),
+          opacity 0.14s;
+      }
+      .uc-pill-split .two .ps-tm {
+        opacity: 1;
+        transition:
+          transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1),
+          opacity 0.2s 0.16s;
+      }
+      .uc-pill-split .ps-tm svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .uc-pill-split .ps-tr {
+        stroke: #4a3410;
+        stroke-width: 3;
+      }
+      .uc-pill-split .ps-rg {
+        stroke: #ffb648;
+        stroke-width: 3;
+        stroke-dasharray: 1;
+        stroke-dashoffset: var(--gone, 0);
+        transition: stroke-dashoffset 1s linear;
+      }
+      .uc-pill-split .ps-tm b {
+        position: relative;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: #ffd28a;
+      }
+      .uc-pill-split .ps-cl {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 66px;
+        text-align: center;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .uc-pill-split .ps-go {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        translate: -50% 0;
+        border: 0;
+        border-radius: 99px;
+        background: #fff;
+        color: #14223f;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .uc-pill-split .ps-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-pill-split .ps-defs {
+        position: absolute;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-pill-split">
+      <div class="ps">
+        <div class="ps-goo" aria-hidden="true"><i class="ps-p"></i><i class="ps-d"></i></div>
+        <div class="ps-now">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18V6l10-2v12" />
+            <circle cx="6.500" cy="18" r="2.500" />
+            <circle cx="16.500" cy="16" r="2.500" /></svg
+          ><span class="ps-sr">Playing: Slow tide</span
+          ><span class="ps-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="ps-tm" role="timer" aria-label="Tea timer">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ps-tr" cx="18" cy="18" r="13" />
+            <circle class="ps-rg" cx="18" cy="18" r="13" pathLength="1" /></svg
+          ><b></b>
+        </div>
+        <p class="ps-cl" aria-hidden="true">9:41</p>
+        <button type="button" class="ps-go">Start tea timer</button
+        ><span class="ps-sr" role="status"></span>
+        <svg width="0" height="0" class="ps-defs" aria-hidden="true">
+          <filter
+            id="ps-goo"
+            x="-20%"
+            y="-60%"
+            width="140%"
+            height="220%"
+            color-interpolation-filters="sRGB"
+          >
+            <feGaussianBlur stdDeviation="6" />
+            <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9.500" />
+          </filter>
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-pill-split");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $ }) => {
+          const TIME = 12; // seconds on the timer
+          const box = $(".ps"),
+            go = $(".ps-go"),
+            num = $(".ps-tm b"),
+            status = $(".ps-sr[role=status]");
+          let left = 0,
+            tick = 0;
+          const show = () => {
+            num.textContent = left;
+            box.style.setProperty("--gone", 1 - left / TIME);
+          };
+          const stop = (why) => {
+            // the drop runs back into the pill
+            clearInterval(tick);
+            tick = 0;
+            box.classList.remove("two");
+            go.textContent = "Start tea timer";
+            status.textContent = why;
+          };
+          go.onclick = () => {
+            if (tick) return stop("Timer stopped");
+            left = TIME;
+            show();
+            box.classList.add("two");
+            go.textContent = "Stop timer";
+            status.textContent = `Tea timer started, ${TIME} seconds`;
+            tick = setInterval(() => {
+              left -= 1;
+              show();
+              if (left <= 0) stop("Tea is ready");
+            }, 1000);
+          };
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Screen ripple</title>
+    <!--
+  Screen ripple (signature) from ui-craft-library.
+  Idea: Tap anywhere and a wave runs out from your finger through the whole screen, bending the pictures and words it passes, like a stone dropped in a pond.
+  Use: One rare, happy moment on a visual page: a photo picked, a scan that worked, a device paired, a surprise in a portfolio or a launch page.
+  Avoid: Every tap, business screens, pages with a lot of text, video, very large areas, and people in the middle of a task.
+  Timing: 1.1s; the front moves at 520px a second, rises fast and dies away
+  Accessibility: The wave is decoration: the choice is also shown with a ring and aria-pressed. From the keyboard the wave starts in the middle of the tile. Under reduced motion there is no wave at all, only the selection.
+  Porting: An SVG filter bends the page: feDisplacementMap reads a small picture of a wave (feImage) and the script only stretches that picture and turns the strength down, so nothing is redrawn per frame. Set the filter's width and height to the size of the box. Put the filter on only while it runs: at rest the text must be drawn normally. BEND, SPEED and TIME set the feel; keep the R * .13 limit, which stops a young, narrow wave from folding the picture over itself. Bend one box of up to about 400px, not the whole desktop page. The bright ring on top needs no filter and carries the effect where the bend is missing. In a WebGL or native app use a shader instead.
+  How to reuse: everything is scoped under the class uc-screen-ripple, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/DhjOCpCilnL/
+  Research: https://developer.apple.com/videos/play/wwdc2024/10151 https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-screen-ripple {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-screen-ripple {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-screen-ripple * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-screen-ripple {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-screen-ripple button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-screen-ripple button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-screen-ripple button:focus-visible,
+      .uc-screen-ripple [tabindex]:focus-visible,
+      .uc-screen-ripple input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-screen-ripple input,
+      .uc-screen-ripple textarea,
+      .uc-screen-ripple select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-screen-ripple svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-screen-ripple small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-screen-ripple *,
+        .uc-screen-ripple *:before,
+        .uc-screen-ripple *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-screen-ripple .rw {
+        position: relative;
+        width: 292px;
+        height: 312px;
+        border-radius: 22px;
+        overflow: hidden;
+      }
+      .uc-screen-ripple .rw-page {
+        position: absolute;
+        inset: 0;
+        padding: 16px;
+        color: #fff;
+        background: linear-gradient(160deg, #123c4a, #15506a 55%, #27406f);
+      }
+      .uc-screen-ripple .rw-page header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 12px;
+      }
+      .uc-screen-ripple .rw-page b {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .uc-screen-ripple .rw-page header span {
+        font-size: 12px;
+        color: #d6e6ee;
+      }
+      .uc-screen-ripple .rw ul {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px 10px;
+      }
+      .uc-screen-ripple .rw li button {
+        display: grid;
+        gap: 5px;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: #fff;
+        font-size: 11.5px;
+        text-align: left;
+      }
+      .uc-screen-ripple .rw li svg {
+        width: 100%;
+        aspect-ratio: 1.18;
+        border-radius: 12px;
+        stroke: none;
+      }
+      .uc-screen-ripple .rw li button[aria-pressed="true"] svg {
+        box-shadow: 0 0 0 2.5px #fff;
+      }
+      .uc-screen-ripple .rw-ring {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 200px;
+        margin: -100px 0 0 -100px;
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+          closest-side,
+          transparent 50%,
+          #ffffff40 74%,
+          #ffffff12 88%,
+          transparent
+        );
+      }
+      .uc-screen-ripple .rw-defs {
+        position: absolute;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-screen-ripple">
+      <div class="rw">
+        <div class="rw-page">
+          <header><b>Field notes</b><span>8 places</span></header>
+          <ul></ul>
+        </div>
+        <i class="rw-ring" aria-hidden="true"></i>
+        <svg width="0" height="0" class="rw-defs" aria-hidden="true">
+          <filter
+            id="rw-wave"
+            filterUnits="userSpaceOnUse"
+            primitiveUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="292"
+            height="312"
+            color-interpolation-filters="sRGB"
+          >
+            <feFlood flood-color="rgb(128,128,128)" result="flat" />
+            <feImage
+              class="rw-map"
+              x="0"
+              y="0"
+              width="10"
+              height="10"
+              preserveAspectRatio="none"
+              result="ring"
+            />
+            <feMerge result="map">
+              <feMergeNode in="flat" />
+              <feMergeNode in="ring" />
+            </feMerge>
+            <feDisplacementMap
+              class="rw-bend"
+              in="SourceGraphic"
+              in2="map"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-screen-ripple");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, still }) => {
+          const PLACES = [
+            ["Dunes", "#e9b872", "#c9803f", "M0 62q30-26 62-8t56-14v38H0z"],
+            ["Cove", "#7fc8c2", "#1f6f7d", "M0 44h118v34H0z"],
+            [
+              "Pines",
+              "#a9c7a0",
+              "#2f5d43",
+              "M10 70l16-42 16 42zM44 70l18-52 18 52zM82 70l14-36 14 36z",
+            ],
+            ["Mesa", "#f0a07c", "#a14a3a", "M14 78V44h34v-8h30v14h26v28z"],
+            ["Glacier", "#cfe3f2", "#6b93bd", "M0 78l30-46 22 26 20-36 46 56z"],
+            ["Lagoon", "#8ed3c7", "#2a7f86", "M0 58q28-10 60 0t58 0v20H0z"],
+            ["Moor", "#c6b3d6", "#6b4f86", "M0 50q40-18 118 4v24H0z"],
+            ["Delta", "#e6cf9a", "#5a8a72", "M0 78l40-34 14 34 22-40 42 40z"],
+            [
+              "Reef",
+              "#7cc0e0",
+              "#d2604f",
+              "M16 78q-6-26 10-30t8 30zM56 78q-8-40 8-44t10 44zM88 78q-2-20 10-24t6 24z",
+            ],
+          ];
+          const TIME = 1100; // ms for one wave
+          const SPEED = 520; // px per second at the front
+          const BEND = 34; // px between the two extremes of the bend, at its strongest
+          const box = $(".rw"),
+            page = $(".rw-page"),
+            map = $(".rw-map"),
+            bend = $(".rw-bend"),
+            ring = $(".rw-ring"),
+            list = $(".rw ul");
+          /* One picture of a round wave: red says how far a pixel moves sideways, green up and down, 128 is still.
+       It is drawn once and then only stretched, which is far cheaper than drawing a new one every frame. */
+          const waveMap = (n) => {
+            const c = document.createElement("canvas");
+            c.width = c.height = n;
+            const g = c.getContext && c.getContext("2d");
+            if (!g) return "";
+            const im = g.createImageData(n, n);
+            for (let y = 0; y < n; y++)
+              for (let x = 0; x < n; x++) {
+                const nx = ((x + 0.5) / n) * 2 - 1,
+                  ny = ((y + 0.5) / n) * 2 - 1,
+                  r = Math.hypot(nx, ny) || 1,
+                  i = (y * n + x) * 4;
+                const u = (r - 0.74) / 0.26; // the wave lives in a wide band inside the edge
+                const k =
+                  Math.abs(u) < 1 ? Math.sin(u * Math.PI) * Math.cos((u * Math.PI) / 2) ** 2 : 0;
+                im.data[i] = 128 + (nx / r) * k * 127;
+                im.data[i + 1] = 128 + (ny / r) * k * 127;
+                im.data[i + 2] = 128;
+                im.data[i + 3] = r < 1 ? 255 : 0;
+              }
+            g.putImageData(im, 0, 0);
+            return c.toDataURL();
+          };
+          let raf = 0,
+            ready = false;
+          const wave = (x, y) => {
+            if (still) return; // reduced motion: the selection alone answers the tap
+            if (!ready) {
+              map.setAttribute("href", waveMap(256));
+              ready = true;
+            }
+            cancelAnimationFrame(raf);
+            const t0 = performance.now();
+            page.style.filter = "url(#rw-wave)";
+            const step = (now) => {
+              const t = Math.max(0, now - t0) / TIME;
+              if (t >= 1) {
+                page.style.filter = "";
+                ring.style.opacity = 0;
+                raf = 0;
+                return;
+              } // no filter at rest: text stays crisp
+              const R = 18 + ((t * TIME) / 1000) * SPEED,
+                power = Math.min(1, t * 9) * (1 - t) ** 1.6; // quick to rise, slow to die
+              for (const [k, v] of [
+                ["x", x - R],
+                ["y", y - R],
+                ["width", R * 2],
+                ["height", R * 2],
+              ])
+                map.setAttribute(k, v.toFixed(1));
+              bend.setAttribute("scale", Math.min(BEND * power, R * 0.13).toFixed(2)); // a small wave may only bend a little, or the picture folds over itself
+              ring.style.transform = `translate(${x}px,${y}px) scale(${R / 100})`;
+              ring.style.opacity = power;
+              raf = requestAnimationFrame(step);
+            };
+            raf = requestAnimationFrame(step);
+          };
+          PLACES.forEach(([name, sky, land, d]) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<button type="button" aria-pressed="false"><svg viewBox="0 0 118 78" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${sky}" d="M0 0h118v78H0z"/><circle cx="88" cy="20" r="9" fill="#fff" opacity=".75"/><path fill="${land}" d="${d}"/></svg>${name}</button>`;
+            const b = li.firstChild;
+            b.onclick = (e) => {
+              list
+                .querySelectorAll("button")
+                .forEach((o) => o.setAttribute("aria-pressed", o === b));
+              const o = box.getBoundingClientRect(),
+                r = b.getBoundingClientRect(),
+                key = !e.detail; // from the keyboard: start in the middle of the tile
+              wave(
+                (key ? r.left + r.width / 2 : e.clientX) - o.left,
+                (key ? r.top + r.height / 2 : e.clientY) - o.top,
+              );
+            };
+            list.append(li);
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

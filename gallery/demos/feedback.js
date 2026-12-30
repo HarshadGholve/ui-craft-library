@@ -330,3 +330,55 @@ ui('ring-to-check', {
     };
   },
 });
+ui('pill-split', {
+  h: `<div class="ps"><div class="ps-goo" aria-hidden="true"><i class="ps-p"></i><i class="ps-d"></i></div>
+<div class="ps-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span class="ps-sr">Playing: Slow tide</span><span class="ps-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+<div class="ps-tm" role="timer" aria-label="Tea timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ps-tr" cx="18" cy="18" r="13"/><circle class="ps-rg" cx="18" cy="18" r="13" pathLength="1"/></svg><b></b></div>
+<p class="ps-cl" aria-hidden="true">9:41</p><button type="button" class="ps-go">Start tea timer</button><span class="ps-sr" role="status"></span>
+<svg width="0" height="0" class="ps-defs" aria-hidden="true"><filter id="ps-goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9.500"/></filter></svg></div>`,
+  c: `.ps{position:relative;width:280px;height:192px;border-radius:26px 26px 14px 14px;overflow:hidden;color:#fff;background:linear-gradient(165deg,#0d5c63,#1d3f72 55%,#43246b)}
+/* the two black shapes live alone on a layer that melts whatever touches */
+.ps-goo{position:absolute;inset:0;filter:url(#ps-goo)}
+.ps-goo i,.ps-now,.ps-tm{position:absolute;top:14px;height:36px;border-radius:18px;transition:transform .62s cubic-bezier(.34,1.45,.5,1)}
+.ps-goo i{background:#000}
+.ps-p,.ps-now{left:74px;width:132px}
+.ps-d,.ps-tm{left:170px;width:36px}
+.two .ps-p,.two .ps-now{transform:translateX(-22px)}
+.two .ps-d,.two .ps-tm{transform:translateX(22px)}
+.ps-now{display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 9px}
+.ps-now svg{width:20px;height:20px;padding:3px;border-radius:6px;background:#c2410c}
+.ps-eq{display:flex;align-items:center;gap:2.5px;height:14px}
+.ps-eq i{width:2.5px;height:100%;border-radius:2px;background:#fdba74;animation:ps-eq .9s ease-in-out infinite alternate}
+.ps-eq i:nth-child(2){animation-delay:-.5s}.ps-eq i:nth-child(3){animation-delay:-.2s}.ps-eq i:nth-child(4){animation-delay:-.75s}
+@keyframes ps-eq{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.45)}}
+.ps-tm{display:grid;place-items:center;opacity:0;transition:transform .62s cubic-bezier(.34,1.45,.5,1),opacity .14s}
+.two .ps-tm{opacity:1;transition:transform .62s cubic-bezier(.34,1.45,.5,1),opacity .2s .16s}
+.ps-tm svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ps-tr{stroke:#4a3410;stroke-width:3}
+.ps-rg{stroke:#ffb648;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:var(--gone,0);transition:stroke-dashoffset 1s linear}
+.ps-tm b{position:relative;font-size:12px;font-variant-numeric:tabular-nums;color:#ffd28a}
+.ps-cl{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:46px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.ps-go{position:absolute;left:50%;bottom:18px;translate:-50% 0;border:0;border-radius:99px;background:#fff;color:#14223f;font-weight:600;white-space:nowrap}
+.ps-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ps-defs{position:absolute}`,
+  j: ({ $ }) => {
+    const TIME = 12; // seconds on the timer
+    const box = $('.ps'), go = $('.ps-go'), num = $('.ps-tm b'), status = $('.ps-sr[role=status]');
+    let left = 0, tick = 0;
+    const show = () => { num.textContent = left; box.style.setProperty('--gone', 1 - left / TIME); };
+    const stop = why => { // the drop runs back into the pill
+      clearInterval(tick); tick = 0;
+      box.classList.remove('two');
+      go.textContent = 'Start tea timer';
+      status.textContent = why;
+    };
+    go.onclick = () => {
+      if (tick) return stop('Timer stopped');
+      left = TIME; show();
+      box.classList.add('two');
+      go.textContent = 'Stop timer';
+      status.textContent = `Tea timer started, ${TIME} seconds`;
+      tick = setInterval(() => { left -= 1; show(); if (left <= 0) stop('Tea is ready'); }, 1000);
+    };
+  },
+});

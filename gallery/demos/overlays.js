@@ -136,3 +136,71 @@ ui('genie-close', {
     stage.onkeydown = e => { if (e.key === 'Escape' && !card.hidden && !goal) { e.stopPropagation(); close(); } };
   },
 });
+ui('sheet-step-back', {
+  h: `<div class="sb"><section class="sb-page" aria-label="Ridge walk"><svg viewBox="0 0 206 118" aria-hidden="true"><path fill="#f2b27a" d="M0 0h206v118H0z"/><circle cx="150" cy="40" r="17" fill="#fff0cf"/><path fill="#b9716b" d="M0 74l44-34 34 26 40-38 88 58v32H0z"/><path fill="#6d4a63" d="M0 96l58-28 52 26 46-20 50 24v20H0z"/><path fill="#33304d" d="M0 110q50-18 104-6t102-8v22H0z"/></svg><h3>Ridge walk</h3><p>9.4 km, about 4 hours</p><button type="button" class="sb-open" aria-haspopup="dialog">Hourly weather</button><i class="sb-dim" aria-hidden="true"></i></section>
+<section class="sb-sheet" role="dialog" aria-modal="true" aria-label="Hourly weather" inert><header class="sb-top"><i class="sb-grab" aria-hidden="true"></i><h3>Hourly weather</h3><button type="button" class="sb-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><table><tr><th scope="row">6 AM</th><td>14°</td><td>Clear</td></tr><tr class="sb-best"><th scope="row">8 AM</th><td>18°</td><td>Clear, best start</td></tr><tr><th scope="row">11 AM</th><td>25°</td><td>Haze</td></tr><tr><th scope="row">2 PM</th><td>29°</td><td>Storm risk</td></tr></table></section></div>`,
+  c: `/* one number drives everything: --p is 0 when the sheet is shut and 1 when it is open */
+.sb{--p:0;position:relative;width:216px;height:312px;border-radius:32px;border:5px solid #04060d;overflow:hidden;background:#04060d;box-shadow:0 0 0 1px #ffffff2e}
+.sb-page,.sb-sheet{position:absolute;left:0;right:0;transition:transform .48s cubic-bezier(.32,.72,0,1),border-radius .48s cubic-bezier(.32,.72,0,1)}
+.sb-page{inset:0;overflow:hidden;background:#f7f3ea;color:#1c2421;border-radius:calc(27px - var(--p)*13px);transform-origin:50% 0;transform:translateY(calc(var(--p)*13px)) scale(calc(1 - var(--p)*.1))}
+.sb-page svg{width:100%;stroke:none}
+.sb h3{font-size:18px;letter-spacing:-.02em}
+.sb-page h3{margin:14px 14px 2px}
+.sb-page p{margin:0 14px 14px;font-size:13px;color:#56605a}
+.sb-page .sb-open{margin:0 14px;border:0;border-radius:99px;background:#1c2421;color:#fff;font-size:13px;font-weight:600}
+.sb-dim{position:absolute;inset:0;background:#000;opacity:calc(var(--p)*.42);transition:opacity .48s cubic-bezier(.32,.72,0,1);pointer-events:none}
+.sb-sheet{bottom:-40px;height:254px;padding-bottom:40px;background:#fff;color:#1c2421;border-radius:18px 18px 0 0;transform:translateY(calc((1 - var(--p))*104%));visibility:hidden;transition:transform .48s cubic-bezier(.32,.72,0,1),visibility 0s .48s}
+.on .sb-sheet{visibility:visible;transition-delay:0s}
+.drag .sb-page,.drag .sb-sheet,.drag .sb-dim{transition:none}
+.sb-top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 10px 8px 16px;touch-action:none;cursor:grab}
+.sb-grab{position:absolute;left:50%;top:7px;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:#c3c8c4}
+.sb-x{width:30px;height:30px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#eceeea;color:#1c2421}
+.sb-x svg{width:16px;height:16px}
+.sb-sheet table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sb-sheet th,.sb-sheet td{height:34px;padding:0 0 0 16px;text-align:left;border-top:1px solid #e7eae5}
+.sb-sheet td{padding-left:8px}
+.sb-best{background:#e4f3ea}
+@media (prefers-reduced-motion:reduce){.sb-page{transform:none;border-radius:27px}.sb-sheet{transform:none;opacity:var(--p)}}`,
+  j: ({ $ }) => {
+    const box = $('.sb'), page = $('.sb-page'), sheet = $('.sb-sheet'), top = $('.sb-top'), opener = $('.sb-open'), x = $('.sb-x');
+    const TALL = 214; // how much of the sheet shows when open: height minus the 40px tucked below
+    const set = p => box.style.setProperty('--p', p);
+    const open = () => {
+      box.classList.add('on'); set(1);
+      sheet.inert = false; page.inert = true; // the page behind can't be reached until the sheet is gone
+      x.focus({ preventScroll: true });
+    };
+    const close = () => {
+      box.classList.remove('on'); set(0);
+      page.inert = false; opener.focus({ preventScroll: true }); sheet.inert = true;
+    };
+    opener.onclick = open;
+    x.onclick = close;
+    box.addEventListener('click', e => { if (e.target === box && box.classList.contains('on')) close(); }); // the page is inert, so a tap on it lands on the frame: go back
+    sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    // drag the sheet: the page behind follows the finger, so both read as one movement
+    let from = null, y = 0, at = 0, speed = 0;
+    top.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      from = y = e.clientY; at = e.timeStamp; speed = 0;
+      top.setPointerCapture(e.pointerId);
+      box.classList.add('drag');
+    });
+    top.addEventListener('pointermove', e => {
+      if (from === null) return;
+      const d = e.clientY - from, dt = e.timeStamp - at;
+      if (dt > 0) speed = .6 * ((e.clientY - y) / dt) + .4 * speed;
+      y = e.clientY; at = e.timeStamp;
+      set(d > 0 ? Math.max(0, 1 - d / TALL) : 1 + Math.min(.1, -d / 900)); // pulling up gives a little, then holds
+    });
+    const drop = e => {
+      if (from === null) return;
+      const d = y - from;
+      from = null;
+      box.classList.remove('drag');
+      if (e.type === 'pointerup' && (d > TALL * .4 || (d > 12 && speed > .5))) close(); else set(1);
+    };
+    top.addEventListener('pointerup', drop);
+    top.addEventListener('pointercancel', drop);
+  },
+});

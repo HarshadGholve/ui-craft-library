@@ -69,3 +69,202 @@ $('.bk').onclick=()=>back(false);
 /* Pressing the tab you are on goes back to its top level. */
 $$('.t').forEach(b=>b.onclick=()=>{if(b.dataset.t===tab){if(tab==='li'&&deep)back(false);return}tab=b.dataset.t;render(true)});render(true);
 $$('.cmp-b').forEach(b=>b.onclick=()=>{s.classList.toggle('before',b.textContent==='Before');$$('.cmp-b').forEach(x=>x.setAttribute('aria-pressed',x===b))})}});
+ui('card-tuck', {
+  h: `<div class="ct"><ul class="ct-l"></ul><p class="ct-hint" aria-hidden="true"><b>Ready to scan</b>Hold it near the reader</p><button type="button" class="ct-all" aria-label="Show all cards" hidden></button></div>`,
+  c: `.ct{position:relative;width:236px;height:306px;overflow:hidden;border-radius:18px}
+.ct-l{list-style:none}
+.ct-l li{position:absolute;left:0;right:0;top:0;transform-origin:50% 0;transition:transform .56s cubic-bezier(.3,1.12,.4,1);will-change:transform}
+.ct-c{display:block;width:100%;height:150px;padding:13px 15px;border:0;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 -5px 14px #0006,inset 0 1px 0 #ffffff59}
+.ct-c:focus-visible{outline-offset:-4px;outline-color:#fff}
+.ct-h{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ct-h span:last-child{font-variant-numeric:tabular-nums}
+.ct-b{display:block;height:58px;margin-top:29px;padding:8px 12px;border-radius:9px;background:#fff;opacity:0;transform:translateY(8px);transition:.2s}
+.ct-b svg{width:100%;height:100%;stroke:none;fill:#111}
+.picked .ct-b{opacity:1;transform:none;transition:.3s .2s}
+.ct-hint{position:absolute;left:0;right:0;top:172px;display:grid;gap:3px;text-align:center;font-size:12.5px;color:var(--mute);opacity:0;transition:opacity .15s}
+.ct-hint b{font-size:14px;color:var(--ink)}
+.on .ct-hint{opacity:1;transition:opacity .3s .26s}
+.ct-all{position:absolute;left:0;right:0;bottom:0;height:78px;z-index:9;border:0;border-radius:16px;background:none}
+.ct-all[hidden]{display:none}`,
+  j: ({ $ }) => {
+    const CARDS = [['Museum pass', '2 visits', '#b4532a', '#8c2f39'], ['Library card', 'No. 2207', '#0f766e', '#155e52'], ['Metro card', '₹240', '#4f46c8', '#3730a3'], ['Coffee club', '7 of 10', '#2c3245', '#12151f']];
+    const PEEK = 48;    // how much of each card shows in the stack
+    const FOOT = 58;    // how much of the front card shows once they are tucked away
+    const TALL = 306;   // height of .ct
+    const box = $('.ct'), list = $('.ct-l'), all = $('.ct-all');
+    const bars = seed => { let x = 0, d = ''; while (x < 176) { seed = (seed * 73 + 41) % 997; const w = 1 + (seed % 3); d += `M${x} 0h${w}v42h-${w}z`; x += w + 1 + ((seed >> 3) % 3); } return `<svg viewBox="0 0 180 42" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`; };
+    const items = CARDS.map(([name, note, a, b], i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" class="ct-c" aria-expanded="false"><span class="ct-h"><span>${name}</span><span>${note}</span></span><span class="ct-b">${bars(i * 91 + 17)}</span></button>`;
+      li.style.setProperty('--c1', a); li.style.setProperty('--c2', b);
+      list.append(li);
+      return li;
+    });
+    const btn = li => li.firstChild;
+    let picked = -1;
+    const place = () => {
+      let k = 0;
+      items.forEach((li, i) => {
+        const mine = i === picked, last = items.length - 2; // last: the front card of the tucked pile
+        // the picked card rises to the top; the rest slide into a shallow pile at the bottom, in their own order
+        const y = picked < 0 ? i * PEEK : mine ? 0 : TALL - FOOT - (last - k) * 9;
+        const scale = picked < 0 || mine ? 1 : 1 - (last - k) * .035;
+        if (!mine) k++;
+        li.style.transform = `translateY(${y}px) scale(${scale})`;
+        li.classList.toggle('picked', mine);
+        li.inert = picked >= 0 && !mine; // the pile is one button while a card is out
+        btn(li).setAttribute('aria-expanded', mine);
+      });
+      box.classList.toggle('on', picked >= 0);
+      all.hidden = picked < 0;
+    };
+    const back = () => { const was = items[picked]; picked = -1; place(); btn(was).focus({ preventScroll: true }); };
+    items.forEach((li, i) => { btn(li).onclick = () => { if (picked === i) return back(); picked = i; place(); }; });
+    all.onclick = back;
+    box.addEventListener('keydown', e => { if (e.key === 'Escape' && picked >= 0) { e.stopPropagation(); back(); } });
+    place();
+  },
+});
+ui('jiggle-edit', {
+  h: `<div class="jg"><header><b>Shortcuts</b><button type="button" class="jg-undo" hidden>Undo</button><button type="button" class="jg-e" aria-pressed="false">Edit</button></header><ul></ul><p class="jg-tip">Press and hold an icon, or tap Edit.</p><span class="jg-sr" role="status"></span></div>`,
+  c: `.jg{width:268px}
+.jg header{display:flex;align-items:center;gap:8px;height:34px;margin-bottom:10px}
+.jg header b{flex:1;font-size:16px}
+.jg header button{padding:5px 13px;border-radius:99px;font-size:13px}
+.jg-e[aria-pressed=true]{background:var(--a);color:var(--on-a);border-color:transparent}
+.jg ul{list-style:none;position:relative;height:228px}
+.jg li{position:absolute;left:0;top:0;width:67px;height:76px;transition:transform .32s cubic-bezier(.3,1.1,.4,1)}
+.jg-w{position:relative;display:block;width:52px;margin:0 auto}
+.jg-i{display:grid;justify-items:center;gap:4px;width:52px;padding:0;border:0;border-radius:14px;background:none;font-size:11px;color:var(--ink);touch-action:manipulation;-webkit-touch-callout:none}
+.jg-i span{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;color:#fff;background:var(--c);box-shadow:inset 0 1px 0 #ffffff4d,0 4px 10px #0005;transition:scale .18s,box-shadow .18s}
+.jg-i svg{width:26px;height:26px;stroke-width:2}
+.jg-x{position:absolute;left:-10px;top:-10px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;transform:scale(0);opacity:0;visibility:hidden;transition:.2s cubic-bezier(.3,1.5,.5,1)}
+.jg-x::before{content:'';grid-area:1/1;width:20px;height:20px;border-radius:50%;background:#e6e9f5;box-shadow:0 1px 4px #0007}
+.jg-x::after{content:'';grid-area:1/1;z-index:1;width:9px;height:2px;border-radius:1px;background:#1b2140}
+/* edit mode */
+.edit .jg-x{transform:none;opacity:1;visibility:visible}
+.edit .jg-i{touch-action:none;cursor:grab}
+.edit .jg-w{animation:jg-w .26s ease-in-out infinite alternate;animation-delay:var(--d);animation-duration:var(--t)}
+@keyframes jg-w{from{transform:rotate(-1.7deg) translateY(.4px)}to{transform:rotate(1.7deg) translateY(-.4px)}}
+.jg li.up{z-index:3;transition:none}
+.jg li.up .jg-w{animation:none}
+.jg li.up .jg-i span{scale:1.16;box-shadow:0 14px 24px #000a}
+.jg li.up .jg-x{opacity:0}
+.jg-i[aria-pressed=true] span{outline:2.5px solid var(--sky);outline-offset:2px}
+.jg li.gone{opacity:0;scale:.3;transition:.22s;pointer-events:none}
+.jg-tip{margin-top:4px;text-align:center;font-size:12px;color:var(--mute)}
+.jg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.edit .jg-i span{outline:1.5px dashed #9aa3cf;outline-offset:2px}}`,
+  j: ({ $ }) => {
+    const APPS = [['Notes', '#b45309', '<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 9h6"/>'], ['Maps', '#15803d', '<path d="M12 21s7-6 7-11.500A7 7 0 0 0 5 9.500C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>'], ['Camera', '#475569', '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.300"/>'], ['Mail', '#1d4ed8', '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>'], ['Music', '#be123c', '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'], ['Chat', '#0f766e', '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>'], ['Weather', '#7c3aed', '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/>'], ['Clock', '#1f2937', '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>'], ['Goals', '#a21caf', '<path d="M6 21V4h12l-3 4.500L18 13H6"/>'], ['Books', '#9a3412', '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13"/>'], ['Files', '#0369a1', '<path d="M4 6h6l2 2.500h8V19H4z"/>']];
+    const COLS = 4, W = 67, H = 76; // one cell, as li in the CSS
+    const HOLD = 420;               // ms to hold before edit mode starts
+    const box = $('.jg'), list = $('.jg ul'), edit = $('.jg-e'), undo = $('.jg-undo'), tip = $('.jg-tip'), status = $('.jg-sr');
+    let order = [], editing = false, picked = null, lost = null, later = 0;
+    const spot = i => [(i % COLS) * W, Math.floor(i / COLS) * H];
+    const at = li => { const [x, y] = spot(order.indexOf(li)); return `translate(${x}px,${y}px)`; };
+    const place = () => order.forEach(li => { if (!li.classList.contains('up')) li.style.transform = at(li); });
+    const sync = () => { // once things have settled, give the page the same order as the screen, for keyboards and screen readers
+      clearTimeout(later);
+      later = setTimeout(() => {
+        if ($('.jg li.up')) return sync();
+        const focus = list.getRootNode().activeElement;
+        list.append(...order);
+        if (focus && list.contains(focus)) focus.focus({ preventScroll: true });
+      }, 400);
+    };
+    const say = t => { status.textContent = t; };
+    const pick = li => { // tap one, then tap where it goes: the way to sort without dragging
+      if (picked) picked.querySelector('.jg-i').setAttribute('aria-pressed', 'false');
+      picked = li;
+      if (li) { li.querySelector('.jg-i').setAttribute('aria-pressed', 'true'); say(`${li.dataset.n} picked up. Tap another icon to move it there, or use the arrow keys.`); }
+      tip.textContent = !editing ? 'Press and hold an icon, or tap Edit.' : li ? `Now tap where ${li.dataset.n} should go.` : 'Drag to sort, or tap one and then its new place.';
+    };
+    const move = (li, to) => {
+      const from = order.indexOf(li); to = Math.max(0, Math.min(order.length - 1, to));
+      if (from === to) return;
+      order.splice(from, 1); order.splice(to, 0, li);
+      place(); sync();
+      say(`${li.dataset.n} moved to place ${to + 1} of ${order.length}`);
+    };
+    const mode = on => {
+      editing = on; box.classList.toggle('edit', on);
+      edit.textContent = on ? 'Done' : 'Edit'; edit.setAttribute('aria-pressed', on);
+      if (!on) { undo.hidden = true; if (lost) lost[0].remove(); lost = null; }
+      pick(null);
+    };
+    APPS.forEach(([name, colour, shape], n) => {
+      const li = document.createElement('li');
+      li.dataset.n = name;
+      li.innerHTML = `<span class="jg-w"><button type="button" class="jg-i"><span><svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg></span>${name}</button><button type="button" class="jg-x" aria-label="Remove ${name}"></button></span>`;
+      li.style.setProperty('--c', colour);
+      li.style.setProperty('--d', -((n * 137) % 260) + 'ms'); // each one starts elsewhere in the swing
+      li.style.setProperty('--t', 230 + ((n * 53) % 70) + 'ms'); // and swings at its own pace
+      order.push(li); list.append(li);
+      const icon = li.querySelector('.jg-i');
+      let hold = 0, start = null, dragged = false;
+      icon.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        dragged = false;
+        const r = list.getBoundingClientRect(), [x, y] = spot(order.indexOf(li));
+        start = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left - x, dy: e.clientY - r.top - y, id: e.pointerId };
+        if (!editing) hold = setTimeout(() => { mode(true); dragged = true; }, HOLD);
+      });
+      icon.addEventListener('pointermove', e => {
+        if (!start) return;
+        const far = Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6;
+        if (!editing) { if (far) { clearTimeout(hold); start = null; } return; } // it was a scroll, not a hold
+        if (!li.classList.contains('up')) {
+          if (!far) return;
+          dragged = true; pick(null); li.classList.add('up'); icon.setPointerCapture(start.id);
+        }
+        const r = list.getBoundingClientRect(), x = e.clientX - r.left - start.dx, y = e.clientY - r.top - start.dy;
+        li.style.transform = `translate(${x}px,${y}px)`;
+        const c = Math.max(0, Math.min(COLS - 1, Math.round(x / W))), row = Math.max(0, Math.round(y / H));
+        const to = Math.min(order.length - 1, row * COLS + c), from = order.indexOf(li);
+        if (to !== from) { order.splice(from, 1); order.splice(to, 0, li); place(); } // the others make room at once
+      });
+      const drop = () => {
+        clearTimeout(hold); start = null;
+        if (!li.classList.contains('up')) return;
+        li.classList.remove('up');
+        void li.offsetWidth; // let the transition back in before it glides to its cell
+        place(); sync();
+        setTimeout(() => (dragged = false), 50); // the click that follows a drag is ignored, the next one is not
+        say(`${name} moved to place ${order.indexOf(li) + 1} of ${order.length}`);
+      };
+      icon.addEventListener('pointerup', drop);
+      icon.addEventListener('pointercancel', drop);
+      icon.addEventListener('touchmove', e => { if (editing) e.preventDefault(); }, { passive: false }); // hold, then drag in one go, without the page scrolling
+      icon.addEventListener('contextmenu', e => { if (editing || start) e.preventDefault(); });
+      icon.onclick = () => {
+        if (dragged) { dragged = false; return; }
+        if (!editing) { tip.textContent = `${name} opened`; return; }
+        if (!picked) pick(li); else if (picked === li) pick(null); else { const p = picked; move(p, order.indexOf(li)); pick(null); p.querySelector('.jg-i').focus({ preventScroll: true }); }
+      };
+      icon.onkeydown = e => {
+        const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS }[e.key];
+        if (!editing || !by) return;
+        e.preventDefault();
+        move(li, order.indexOf(li) + by);
+      };
+      li.querySelector('.jg-x').onclick = () => {
+        const i = order.indexOf(li);
+        if (lost) lost[0].remove(); // Undo covers the last one only
+        lost = [li, i]; order.splice(i, 1); pick(null);
+        li.classList.add('gone'); li.inert = true; place();
+        undo.hidden = false; undo.focus({ preventScroll: true });
+        say(`${name} removed`);
+      };
+    });
+    undo.onclick = () => {
+      const [li, i] = lost; lost = null;
+      order.splice(i, 0, li); li.inert = false; li.classList.remove('gone'); place(); sync();
+      undo.hidden = true; li.querySelector('.jg-i').focus({ preventScroll: true });
+      say(`${li.dataset.n} is back`);
+    };
+    edit.onclick = () => mode(!editing);
+    box.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) { e.stopPropagation(); if (picked) pick(null); else { mode(false); edit.focus({ preventScroll: true }); } } });
+    place();
+  },
+});

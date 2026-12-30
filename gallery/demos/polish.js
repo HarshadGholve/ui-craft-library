@@ -144,7 +144,7 @@ ui('lens-glass', {
 .lg-scroll:focus-visible{outline:2px solid var(--sky);outline-offset:-3px;border-radius:18px}
 .lg-page{padding:10px 10px 80px;display:grid;gap:8px;width:260px}
 .lg-row{height:58px;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.03em;color:#fff;background:repeating-linear-gradient(115deg,rgb(255 255 255 / .13) 0 10px,transparent 10px 22px),linear-gradient(100deg,var(--c1),var(--c2))}
-.lg-bar{position:absolute;left:18px;bottom:12px;width:224px;height:52px;border-radius:26px;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;box-shadow:0 10px 24px -8px rgb(0 0 0 / .7)}
+.lg-bar{position:absolute;left:18px;bottom:12px;width:224px;height:52px;border-radius:26px;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;box-shadow:0 10px 24px -8px rgb(0 0 0 / .7);touch-action:none;cursor:grab}
 /* the lens: a second copy of what is behind the bar, bent by the filter */
 .lg-ref{position:absolute;left:-20px;top:-20px;width:264px;height:92px;filter:url(#lg-lens);background:#0c0f1c;overflow:hidden}
 .lg-ref .lg-page{position:absolute;left:2px;top:-112px;will-change:transform}
@@ -169,7 +169,8 @@ ui('lens-glass', {
     });
     /* copy what the glass covers, hidden from screen readers, and keep it in step with the scroll */
     const twin = page.cloneNode(true); ref.append(twin);
-    const sync = () => (twin.style.transform = `translateY(${-scroll.scrollTop}px)`);
+    let bx = 0, by = 0; // how far the bar has been dragged from its corner
+    const sync = () => (twin.style.transform = `translate(${-bx}px,${-by - scroll.scrollTop}px)`);
     scroll.addEventListener('scroll', sync, { passive: true });
 
     /* the bend map: red moves pixels sideways, green up and down, 128 leaves them alone.
@@ -186,6 +187,17 @@ ui('lens-glass', {
       g.putImageData(im, 0, 0); return c.toDataURL();
     };
     $('.lg-map').setAttribute('href', lensMap(264, 92, 20, 20)); // bar 224 x 52 plus 20 around it (CSS)
+
+    /* pick the glass up and slide it over the page: the copy moves the other way, so the picture stays put and only the bend travels */
+    const bar = $('.lg-bar');
+    let grab = null;
+    bar.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; grab = [e.clientX - bx, e.clientY - by]; bar.setPointerCapture(e.pointerId); });
+    bar.addEventListener('pointermove', (e) => {
+      if (!grab) return;
+      bx = Math.max(-14, Math.min(14, e.clientX - grab[0])); by = Math.max(-120, Math.min(8, e.clientY - grab[1])); // stays inside .lg
+      bar.style.transform = `translate(${bx}px,${by}px)`; sync();
+    });
+    ['pointerup', 'pointercancel'].forEach((n) => bar.addEventListener(n, () => (grab = null)));
 
     const play = $('.lg-play');
     play.onclick = () => { const on = play.getAttribute('aria-pressed') !== 'true'; play.setAttribute('aria-pressed', on); };
