@@ -108,10 +108,10 @@ Read with `SKILL.md`. Each has a way to test it, what to decide instead, how str
 - **Evidence:** widely listed (one designer calls the stripe almost as reliable a sign as em dashes)
 - **Pattern:** `colour-with-a-job`
 
-### 15. Random corners and gaps, or one corner on everything
+### 15. An untouched component kit, or random corners and gaps
 
-- **Test:** Read the values from the page.
-- **Decide:** Three corner sizes and one spacing step.
+- **Test:** Compare a button and a card with the kit's own website. Read the corner and gap values from the page.
+- **Decide:** Restyle button, input, card, chip and sheet with the project's tokens. Three corner sizes, one spacing step.
 - **Evidence:** widely listed
 - **Pattern:** `three-radii`
 

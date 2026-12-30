@@ -63,6 +63,12 @@ The reels are opinions. By the end of 2026 there are counts as well.
 - The best-known list, from Reddit, scanned 3.2 million posts, but only 46,971 were on topic and the ranking comes from 3,033 comments.
 - One added line in the project's instructions, "Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.", cut the signs by 32% on two Claude models.
 
+## The kit nobody restyled
+
+The top complaint in the Reddit list is the untouched component kit: the same zinc greys, 8px corners, thin borders, Button and Card. The kit is not the problem. shadcn/ui was found on about 124,000 sites in October 2026, three times as many as a year before (HTTP Archive data, read by DIXI), so its defaults now look like nobody's.
+
+Restyle five parts before the first screen: button (with its pressed state), input, card, chip and sheet. Give them your colours, corners, depth and type as tokens, and build screens only from those.
+
 ## One card for each decision
 
 This card is the overview. The "ai-tells" group has a working Before and After for each decision:
@@ -84,3 +90,4 @@ To review a whole site, ask Claude Code "does this look AI-made?". The `looks-ai
 - daily.dev, 18 design skills on 1,100 pages (Dec 2026): https://daily.dev/blog/how-to-make-website-not-look-ai-generated/
 - Adrian Krebs, Scoring Show HN submissions for AI design patterns: https://adriankrebs.ch/blog/design-slop/
 - JCarterJohnson, vibecoded-design-tells: https://github.com/JCarterJohnson/vibecoded-design-tells
+- DIXI, Why AI websites all look the same: 2026 data and fix: https://www.dixi.agency/blog/why-ai-websites-look-the-same
