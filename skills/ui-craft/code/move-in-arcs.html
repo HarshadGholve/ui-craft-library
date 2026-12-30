@@ -10,6 +10,8 @@
   Use: Add to cart, fly to favourites, drag and drop return.
   Avoid: Tiny moves where a curve cannot be seen.
   Timing: 600-700ms
+  Accessibility: The flying copy is decoration (aria-hidden). Announce the result in words, such as "Added to cart, 3 items". Under reduced motion skip the flight and change the count.
+  Porting: Two nested elements make the curve: the outer one moves sideways, the inner one up and down, each with its own easing. CSS offset-path with offset-distance does the same with one element when the path is fixed. Fly a small copy of the product picture, and update the count when it lands.
   This demo shows Before and After side by side: port only the After figure.
   How to reuse: everything is scoped under the class uc-move-in-arcs, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
@@ -18,7 +20,8 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DfphRvFBx54/
+  Source: https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/Dhga_iNRW4_/
+  Research: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Motion_path
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */

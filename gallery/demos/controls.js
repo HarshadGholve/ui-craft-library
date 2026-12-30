@@ -1,6 +1,20 @@
-ui('toggle',{h:`<span class="lb" id="tg-l">Wi-Fi</span><button role="switch" aria-checked="false" aria-labelledby="tg-l"><i></i></button>`,
-c:`button{width:76px;height:42px;border-radius:21px;padding:4px;transition:.22s}i{display:block;width:32px;height:32px;border-radius:16px;background:#fff;transition:.22s cubic-bezier(.3,1.5,.5,1)}button:active i{width:40px}[aria-checked=true]{background:var(--a)}[aria-checked=true] i{transform:translateX(34px)}[aria-checked=true]:active i{transform:translateX(26px)}`,
-j:({$})=>{const b=$('button');b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}});
+ui('toggle', {
+  h: `<span class="lb" id="tg-l">Wi-Fi</span><button type="button" class="tg" role="switch" aria-checked="false" aria-labelledby="tg-l"><i></i></button>`,
+  c: `.tg{width:76px;height:42px;padding:4px;border-radius:21px;transition:background-color .24s}
+.tg i{display:block;width:32px;height:32px;border-radius:16px;background:#fff;transition:translate .28s cubic-bezier(.3,1.25,.5,1)}
+.tg[aria-checked=true]{background:var(--a)}
+.tg[aria-checked=true] i{translate:34px}
+.tg:active i{scale:1.08 .94}
+.tg.go i{animation:tg-squash .28s ease-out}
+@keyframes tg-squash{40%{scale:1.3 .84}75%{scale:.95 1.04}}`,
+  j: ({ $ }) => {
+    const b = $('.tg');
+    b.onclick = () => {
+      b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+      replay(b); // the knob stretches along its path, then settles round
+    };
+  },
+});
 
 ui('checkbox',{h:`<label><input type="checkbox"><span><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7"/></svg></span>Ship it</label>`,
 c:`label{display:flex;gap:12px;align-items:center;cursor:pointer;font-size:17px}input{position:absolute;opacity:0;width:1px;height:1px}span{width:34px;height:34px;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;transition:.2s}svg{width:24px;stroke:#fff}path{stroke-dasharray:1;stroke-dashoffset:1;transition:.25s .08s}input:checked+span{background:var(--a);border-color:var(--a);transform:scale(1.08)}input:checked+span path{stroke-dashoffset:0}input:focus-visible+span{outline:2px solid var(--sky)}`});
@@ -27,9 +41,46 @@ j:({$,$$})=>{const tabs=$$('[role=tab]'),p=$('.tw-p'),txt=['4 tasks due today','
 ui('float-label',{h:`<label><input placeholder=" "><span>Work email</span></label>`,
 c:`label{position:relative;width:220px}input{width:100%;background:none;border:1.5px solid var(--line);border-radius:12px;padding:20px 14px 8px;outline:0}span{position:absolute;left:14px;top:15px;color:var(--mute);pointer-events:none;transition:.18s}input:focus{border-color:var(--a)}input:focus+span,input:not(:placeholder-shown)+span{top:5px;font-size:11px;color:var(--a-ink)}`});
 
-ui('search-expand',{h:`<form><input placeholder="Search…" aria-label="Search"><button type="button" aria-label="Open search"><svg width="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>`,
-c:`form{display:flex;background:var(--card);border-radius:24px;width:46px;transition:width .32s cubic-bezier(.2,.9,.3,1)}form.on{width:230px}input{flex:1;min-width:0;width:0;background:none;border:0;outline:0;padding:0;opacity:0}.on input{padding-left:18px;opacity:1}button{width:46px;height:46px;border:0;background:none;display:grid;place-items:center;padding:0}`,
-j:({$})=>{$('button').onclick=()=>{if($('form').classList.toggle('on'))$('input').focus()};$('form').onsubmit=e=>e.preventDefault()}});
+ui('search-expand', {
+  h: `<div class="se"><b class="se-t">Orders</b><form class="se-f" role="search"><button type="button" class="se-o" aria-label="Search" aria-expanded="false" aria-controls="se-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input id="se-q" class="se-q" type="text" enterkeyhint="search" placeholder="Search orders" aria-label="Search orders" tabindex="-1" autocomplete="off"><button type="button" class="se-x" aria-label="Close search" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></form><button type="button" class="se-n">New</button></div>`,
+  c: `.se{display:flex;align-items:center;gap:10px;width:280px}
+.se-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:18px;transition:opacity .2s}
+.se:has(.on) .se-t{opacity:0}
+.se-f{display:flex;align-items:center;flex:none;width:44px;height:44px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;overflow:clip;transition:width .32s cubic-bezier(.2,.9,.3,1)}
+.se-f.on{width:194px}
+.se-f:focus-within{border-color:var(--sky)}
+.se-f button{flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center}
+.se-f svg{width:20px;height:20px}
+.se-q{flex:1;min-width:0;height:100%;border:0;background:none;font-size:16px;opacity:0;transition:opacity .18s}
+.se-q:focus-visible{outline:0}
+.se-q::placeholder{color:#a9b0d0;opacity:1}
+.se-f .se-x{opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .16s,transform .16s,visibility 0s .16s}
+.on .se-q{opacity:1;transition-delay:.1s}
+.se-f.on .se-x{opacity:1;visibility:visible;transform:none;transition-delay:.14s,.14s,0s}
+.se-n{flex:none;padding:9px 14px}`,
+  j: ({ s, $ }) => {
+    const form = $('.se-f'), opener = $('.se-o'), field = $('.se-q'), x = $('.se-x');
+    const isOpen = () => form.classList.contains('on');
+    const name = () => x.setAttribute('aria-label', field.value ? 'Clear search' : 'Close search');
+    const set = (on, back) => {
+      form.classList.toggle('on', on);
+      opener.setAttribute('aria-expanded', String(on));
+      field.tabIndex = x.tabIndex = on ? 0 : -1; // nothing hidden can take focus
+      if (on) field.focus({ preventScroll: true });
+      else { field.value = ''; name(); if (back) opener.focus({ preventScroll: true }); }
+    };
+    const back = () => { // the first press clears the words, the next one closes the field
+      if (!field.value) return set(false, true);
+      field.value = ''; name(); field.focus({ preventScroll: true });
+    };
+    opener.onclick = () => (isOpen() ? field.focus() : set(true));
+    x.onclick = back;
+    field.oninput = name;
+    form.onkeydown = e => { if (e.key === 'Escape' && isOpen()) { e.stopPropagation(); back(); } };
+    form.onsubmit = e => e.preventDefault(); // demo only: run your search here
+    s.addEventListener('pointerdown', e => { if (isOpen() && !field.value && !e.target.closest('.se-f')) set(false); });
+  },
+});
 
 ui('menu-to-close',{h:`<button aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>`,
 c:`button{width:60px;height:60px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 16px;border-radius:16px}i{height:3px;border-radius:2px;background:var(--ink);transition:.25s}[aria-expanded=true]{background:var(--b)}[aria-expanded=true] i:nth-child(1){transform:translateY(9px) rotate(45deg)}[aria-expanded=true] i:nth-child(2){opacity:0}[aria-expanded=true] i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}`,
@@ -163,5 +214,43 @@ ui('detent-scrubber', {
       if (next) { r.value = next[0]; replay(ticks[CH.indexOf(next)], 'hit'); paint(); }
     });
     paint();
+  },
+});
+
+/* One plus button opens into a few labelled actions, one after another, then folds back into itself. */
+ui('speed-dial', {
+  h: `<div class="sd"><button type="button" class="sd-b p" aria-expanded="false" aria-controls="sd-l" aria-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<ul class="sd-l" id="sd-l" aria-label="Add">
+<li style="--i:0;--x:-98px;--y:-20px"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg><span>Note</span></button></li>
+<li style="--i:1;--x:-42px;--y:-92px"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo</span></button></li>
+<li style="--i:2;--x:42px;--y:-92px"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></li>
+<li style="--i:3;--x:98px;--y:-20px"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Place</span></button></li></ul></div><p class="sd-st" role="status"></p>`,
+  c: `.sd{position:absolute;left:50%;bottom:26px;width:56px;height:56px;margin-left:-28px}
+.sd-b{position:relative;z-index:1;width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px #0006}
+.sd-b svg{width:24px;height:24px;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+[aria-expanded=true] svg{transform:rotate(45deg)}
+.sd-l{list-style:none;position:absolute;inset:0}
+.sd-l li{position:absolute;left:4px;top:4px;visibility:hidden;opacity:0;transform:scale(.4);
+transition:transform .16s ease-in,opacity .12s,visibility 0s .16s;transition-delay:calc((3 - var(--i)) * 20ms),calc((3 - var(--i)) * 20ms),.22s}
+.sd.open li{visibility:visible;opacity:1;transform:translate(var(--x),var(--y));
+transition:transform .32s cubic-bezier(.2,1.25,.4,1),opacity .14s,visibility 0s;transition-delay:calc(var(--i) * 45ms),calc(var(--i) * 45ms),0s}
+.sd-l button{position:relative;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+.sd-l button svg{width:20px;height:20px;stroke-width:2;transform:none}
+.sd-l span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:#c9cefa}
+.sd-l button:hover{border-color:var(--a-ink)}
+.sd-st{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}`,
+  j: ({ s, $, $$ }) => {
+    const dial = $('.sd'), btn = $('.sd-b'), items = $$('.sd-l button'), say = $('.sd-st');
+    const set = (open, back) => {
+      dial.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close' : 'Add');
+      if (back) btn.focus();
+    };
+    const isOpen = () => dial.classList.contains('open');
+    btn.onclick = () => { say.textContent = ''; set(!isOpen()); };
+    dial.onkeydown = e => { if (e.key === 'Escape' && isOpen()) { e.stopPropagation(); set(false, true); } };
+    items.forEach(b => { b.onclick = () => { set(false, true); say.textContent = b.textContent.trim() + ' added'; }; }); // demo only: start the real action here
+    s.addEventListener('pointerdown', e => { if (isOpen() && !e.target.closest('.sd')) set(false); });
   },
 });

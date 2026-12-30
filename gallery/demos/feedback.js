@@ -150,3 +150,183 @@ ui('liquid-like', {
     };
   },
 });
+
+/* The label changes letter by letter: letters both words share slide to their new place, the rest fade. */
+ui('text-morph', {
+  h: `<button type="button" class="tm p" aria-label="Sign in"><span class="tm-i" aria-hidden="true"><i class="tm-sp"></i><svg class="tm-ok" viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></span><span class="tm-l" aria-hidden="true"></span></button><p class="tm-st" role="status"></p><button type="button" class="rp" data-demo aria-pressed="false" lang="mr">मराठी</button>`,
+  c: `.tm{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:28px;font-size:20px;font-weight:650;cursor:pointer}
+.tm[aria-disabled=true]{cursor:progress}
+.tm-l{position:relative;display:inline-block;white-space:nowrap}
+.tm-c{display:inline-block;white-space:pre}
+.tm-c.out{position:absolute;top:0}
+.tm-i{position:relative;display:inline-block;width:0;height:20px;opacity:0;transition:width .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.busy .tm-i,.done .tm-i{width:30px;opacity:1}
+.tm-sp,.tm-ok{position:absolute;left:0;top:0;width:20px;height:20px;transition:opacity .18s,transform .18s,filter .18s}
+.tm-sp{border-radius:50%;border:3px solid #ffffff55;border-top-color:#fff}
+.busy .tm-sp{animation:tm-turn .8s linear infinite}
+.tm-ok,.done .tm-sp{opacity:0;filter:blur(4px);transform:scale(.6)}
+.done .tm-ok{opacity:1;filter:none;transform:none}
+.tm-ok{stroke-width:3.2}
+@keyframes tm-turn{to{transform:rotate(360deg)}}
+.tm-st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+  j: ({ $, still }) => {
+    const btn = $('.tm'), label = $('.tm-l'), say = $('.tm-st');
+    const MOVE = { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    let parts = []; // what is on screen now: [{ t: text, el: span }]
+
+    /* Latin text moves letter by letter. Scripts whose letters join or stack (Devanagari, Arabic) move word by word. */
+    const split = text => (/[^\u0000-\u024f\u2000-\u206f]/.test(text) ? text.split(/(\s+)/).filter(Boolean) : [...text]);
+
+    /* Longest run of pieces both texts share, in order. Returns new index -> old index. */
+    const shared = (a, b) => {
+      const n = a.length, m = b.length, best = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+        best[i][j] = a[i] === b[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+      const map = new Map();
+      for (let i = 0, j = 0; i < n && j < m;) {
+        if (a[i] === b[j]) map.set(j++, i++);
+        else if (best[i + 1][j] >= best[i][j + 1]) i++;
+        else j++;
+      }
+      return map;
+    };
+
+    const morph = text => {
+      const from = label.getBoundingClientRect();
+      const old = parts.map(p => ({ ...p, x: p.el.getBoundingClientRect().left - from.left })); // read first, even mid-move
+      label.getAnimations({ subtree: true }).forEach(a => a.cancel());
+      label.querySelectorAll('.out').forEach(el => el.remove());
+      const next = split(text), keep = shared(old.map(p => p.t), next), kept = new Set(keep.values());
+      parts = next.map((t, j) => {
+        if (keep.has(j)) return old[keep.get(j)];
+        const el = document.createElement('span');
+        el.className = 'tm-c'; el.textContent = t;
+        return { t, el, fresh: true };
+      });
+      label.replaceChildren(...parts.map(p => p.el));
+      const to = label.getBoundingClientRect();
+      const blur = 'blur(5px)';
+      parts.forEach(p => {
+        if (p.fresh) p.el.animate(still ? { opacity: [0, 1] } : { opacity: [0, 1], filter: [blur, 'blur(0)'] }, still ? 150 : { ...MOVE, delay: 60, fill: 'backwards' });
+        else if (!still) {
+          const dx = p.x - (p.el.getBoundingClientRect().left - to.left);
+          if (Math.abs(dx) > .5) p.el.animate({ transform: [`translateX(${dx}px)`, 'none'] }, MOVE);
+        }
+      });
+      parts = parts.map(({ t, el }) => ({ t, el }));
+      if (still) return;
+      old.forEach((p, i) => { // letters that are not in the new word fade where they stood
+        if (kept.has(i)) return;
+        p.el.classList.add('out'); p.el.style.left = p.x + 'px';
+        label.append(p.el);
+        p.el.animate({ opacity: [1, 0], filter: ['blur(0)', blur] }, { duration: 160, fill: 'forwards' }).onfinish = () => p.el.remove();
+      });
+      label.animate({ width: [from.width + 'px', to.width + 'px'] }, MOVE);
+    };
+
+    const WORDS = { en: ['Sign in', 'Signing in…', 'Signed in'], mr: ['साइन इन करा', 'साइन इन होत आहे…', 'साइन इन झाले'] };
+    let lang = 'en', timer = 0;
+    const set = (i, cls) => {
+      btn.classList.remove('busy', 'done');
+      if (cls) btn.classList.add(cls);
+      btn.lang = lang;
+      btn.setAttribute('aria-label', WORDS[lang][i]);
+      btn.setAttribute('aria-disabled', String(!!cls));
+      say.textContent = cls ? WORDS[lang][i] : '';
+      morph(WORDS[lang][i]);
+    };
+    set(0);
+    btn.onclick = () => {
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      set(1, 'busy');
+      timer = setTimeout(() => { // demo only: your server's answer goes here
+        set(2, 'done');
+        timer = setTimeout(set, 1800, 0);
+      }, 1500);
+    };
+    $('.rp').onclick = e => { // demo only
+      clearTimeout(timer);
+      lang = lang === 'en' ? 'mr' : 'en';
+      e.currentTarget.setAttribute('aria-pressed', String(lang === 'mr'));
+      set(0);
+    };
+  },
+});
+
+/* One shape from start to finish: the loading ring closes, fills and draws its own tick in the same spot. */
+ui('ring-to-check', {
+  h: `<div class="rc"><ul class="rc-l" aria-label="Backup"></ul><button type="button" class="rc-b p">Back up</button><p class="rc-st" role="status"></p></div>`,
+  c: `.rc{display:grid;gap:12px;width:264px}
+.rc-l{list-style:none;display:grid;gap:8px}
+.rc-l li{display:flex;align-items:center;gap:12px;min-height:40px;font-size:14px}
+.rc-l b{font-weight:600}
+.rc-l small{margin-left:auto;font-size:12px;color:#a9b0d0}
+.rc-r{margin-left:auto;padding:4px 12px;font-size:12px;border-radius:999px}
+.rc-l small+.rc-r{margin-left:0}
+.rc-v{width:34px;height:34px;flex:none;overflow:visible}
+.rc-t,.rc-a{stroke-width:4}
+.rc-t{stroke:var(--line)}
+.rc-a{stroke:var(--sky);stroke-dasharray:26 74;opacity:0;transition:stroke-dasharray .36s cubic-bezier(.4,0,.2,1),stroke .3s,opacity .2s}
+.rc-g,.rc-d{transform-origin:22px 22px}
+.rc-d{stroke:none;fill:var(--ok);transform:scale(0);transition:transform .26s cubic-bezier(.2,.8,.2,1) .3s}
+.rc-k{stroke:#06281c;stroke-width:4.5;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .24s ease-out .5s,opacity .01s .48s}
+.rc-e{stroke:#2b1800;stroke-width:4.5;opacity:0;transition:opacity .15s .5s}
+[data-st=run] .rc-a,[data-st=ok] .rc-a,[data-st=bad] .rc-a{opacity:1}
+[data-st=run] .rc-g,.rc-turn .rc-g{animation:rc-turn .9s linear infinite}
+[data-st=ok] .rc-a,[data-st=bad] .rc-a{stroke-dasharray:100 0}
+[data-st=ok] .rc-a{stroke:var(--ok)}
+[data-st=bad] .rc-a{stroke:var(--warm)}
+[data-st=bad] .rc-d{fill:var(--warm)}
+[data-st=ok] .rc-d,[data-st=bad] .rc-d{transform:none}
+[data-st=ok] .rc-k{stroke-dashoffset:0;opacity:1}
+[data-st=bad] .rc-e{opacity:1}
+[data-st=wait] *{transition-duration:0s;transition-delay:0s}
+@keyframes rc-turn{to{transform:rotate(360deg)}}
+.rc-b{justify-self:start}
+.rc-b[aria-disabled=true]{opacity:.55;cursor:progress}
+.rc-st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+  j: ({ $, $$ }) => {
+    const list = $('.rc-l'), btn = $('.rc-b'), say = $('.rc-st');
+    const RING = `<svg class="rc-v" viewBox="0 0 44 44" aria-hidden="true"><circle class="rc-t" cx="22" cy="22" r="19"/><circle class="rc-d" cx="22" cy="22" r="21"/><g class="rc-g"><circle class="rc-a" cx="22" cy="22" r="19" pathLength="100"/></g><path class="rc-k" pathLength="1" d="M13.5 23l6 6 11.5-13"/><path class="rc-e" d="M22 12.5v11.5M22 30.5v.1"/></svg>`;
+    const SAY = { wait: 'Waiting', run: 'Saving', ok: 'Saved', bad: 'Not saved' };
+    const set = (li, st) => {
+      li.dataset.st = st;
+      li.querySelector('small').textContent = SAY[st];
+      li.querySelector('.rc-r').hidden = st !== 'bad';
+      if (st === 'ok' || st === 'bad') { // the ring keeps turning while it closes, then rests: a closed ring looks still anyway
+        li.classList.add('rc-turn');
+        setTimeout(() => li.classList.remove('rc-turn'), 450);
+      }
+      if (st !== 'wait' && st !== 'run') say.textContent = li.querySelector('b').textContent + ': ' + SAY[st];
+    };
+    let busy = false, failOnce = true;
+    ['Photos', 'Invoices', 'Contacts'].forEach(name => {
+      const li = document.createElement('li');
+      li.innerHTML = RING + '<b></b><small></small><button type="button" class="rc-r" hidden>Retry</button>';
+      li.querySelector('b').textContent = name;
+      li.querySelector('.rc-r').setAttribute('aria-label', 'Retry ' + name);
+      list.append(li);
+      set(li, 'wait');
+      li.querySelector('.rc-r').onclick = () => { btn.focus(); save(li); };
+    });
+    const save = li => new Promise(done => { // demo only: stands in for a real upload; Invoices fails the first time
+      set(li, 'run');
+      setTimeout(() => {
+        const fail = failOnce && li.querySelector('b').textContent === 'Invoices';
+        if (fail) failOnce = false;
+        set(li, fail ? 'bad' : 'ok');
+        setTimeout(done, 500);
+      }, 1300);
+    });
+    btn.onclick = async () => {
+      if (busy || $('[data-st=run]')) return;
+      busy = true;
+      btn.setAttribute('aria-disabled', 'true');
+      $$('.rc-l li').forEach(li => set(li, 'wait'));
+      for (const li of $$('.rc-l li')) await save(li);
+      btn.setAttribute('aria-disabled', 'false');
+      btn.textContent = 'Back up again';
+      busy = false;
+    };
+  },
+});

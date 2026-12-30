@@ -6,12 +6,12 @@
     <title>Number odometer</title>
     <!--
   Number odometer (signature) from ui-craft-library.
-  Idea: Each digit rolls into place.
-  Use: Totals, revenue, counters.
-  Avoid: Numbers that change many times a second.
-  Timing: 900ms
-  Accessibility: Expose the final number as text (aria-label or a visually hidden span); hide the rolling digit columns.
-  Porting: One digit column per character; rebuild the columns when the number of digits changes. Format the number for the locale before splitting it.
+  Idea: Only the digits that changed roll, one step at a time, up when the number grows and down when it falls, with a little blur while they move.
+  Use: A total next to a slider or stepper, a price that follows a choice, revenue and counters.
+  Avoid: Live feeds that never rest, tables full of numbers, and figures people are copying down.
+  Timing: 280ms in, 200ms out; a faster change takes over at once
+  Accessibility: Hide the moving digits (aria-hidden) and give the number as text: aria-valuetext on the slider, or a visually hidden span when there is no control. Under reduced motion the new digits fade in.
+  Porting: Format the number for the locale first, then split it into cells, and match cells from the right so a new digit does not make the rest jump. A column holding 0 to 9 that slides is the other way to build it, but from 9 to 0 it runs back through every digit; swapping old for new always moves one step. Needs tabular numbers.
   How to reuse: everything is scoped under the class uc-number-odometer, so it can be pasted as is.
   Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
   The second style block (Demo staging) only centres the pattern on this page: leave it out.
@@ -19,7 +19,7 @@
   Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
   Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
   Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
-  Source: https://www.instagram.com/reel/DhB18uut7Kn/
+  Source: https://www.instagram.com/reel/DhB18uut7Kn/ https://www.instagram.com/reel/Dhga_iNRW4_/
 -->
     <style>
       /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
@@ -38,14 +38,6 @@
         overflow: hidden;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
-      }
-      .uc-number-odometer .rp {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        padding: 4px 10px;
-        font-size: 12px;
-        opacity: 0.8;
       }
     </style>
     <style>
@@ -97,7 +89,6 @@
       }
       .uc-number-odometer button:focus-visible,
       .uc-number-odometer [tabindex]:focus-visible,
-      .uc-number-odometer[tabindex]:focus-visible,
       .uc-number-odometer input:focus-visible {
         outline: 2px solid var(--sky);
         outline-offset: 2px;
@@ -133,31 +124,148 @@
           scroll-behavior: auto !important;
         }
       }
-      .uc-number-odometer .card,
-      .uc-number-odometer.card {
+      .uc-number-odometer .od {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        width: 250px;
+      }
+      .uc-number-odometer .od-n {
+        font-size: 13px;
+        color: #a9b0d0;
+      }
+      .uc-number-odometer .od-v {
         display: flex;
-        font:
-          700 40px/1.2 ui-monospace,
-          monospace;
-        height: 52px;
-        overflow: hidden;
-        padding: 0;
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
-      .uc-number-odometer span {
-        display: block;
-        transition: transform 0.9s cubic-bezier(0.25, 1, 0.3, 1);
+      .uc-number-odometer .od-c {
+        position: relative;
+        display: inline-block;
       }
-      .uc-number-odometer i {
-        display: block;
-        font-style: normal;
-        height: 48px;
+      .uc-number-odometer .od-c span {
+        display: inline-block;
+      }
+      .uc-number-odometer .od-c .old {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .uc-number-odometer .up .new {
+        animation: uc-number-odometer-od-in-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-number-odometer .up .old {
+        animation: uc-number-odometer-od-out-up 0.2s ease-in forwards;
+      }
+      .uc-number-odometer .down .new {
+        animation: uc-number-odometer-od-in-down 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .uc-number-odometer .down .old {
+        animation: uc-number-odometer-od-out-down 0.2s ease-in forwards;
+      }
+      @keyframes uc-number-odometer-od-in-up {
+        from {
+          opacity: 0;
+          filter: blur(6px);
+          transform: translateY(55%);
+        }
+      }
+      @keyframes uc-number-odometer-od-out-up {
+        to {
+          opacity: 0;
+          filter: blur(6px);
+          transform: translateY(-55%);
+        }
+      }
+      @keyframes uc-number-odometer-od-in-down {
+        from {
+          opacity: 0;
+          filter: blur(6px);
+          transform: translateY(-55%);
+        }
+      }
+      @keyframes uc-number-odometer-od-out-down {
+        to {
+          opacity: 0;
+          filter: blur(6px);
+          transform: translateY(55%);
+        }
+      }
+      .uc-number-odometer .od-r {
+        width: 100%;
+        height: 32px;
+        accent-color: var(--a-ink);
+        cursor: pointer;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-number-odometer-od-in-up {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-number-odometer-od-out-up {
+          from {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translateY(-55%);
+            opacity: 0;
+          }
+          to {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translateY(-55%);
+          }
+        }
+        @keyframes uc-number-odometer-od-in-down {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        @keyframes uc-number-odometer-od-out-down {
+          from {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translateY(55%);
+            opacity: 0;
+          }
+          to {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translateY(55%);
+          }
+        }
+        .uc-number-odometer .up .new,
+        .uc-number-odometer .up .old,
+        .uc-number-odometer .down .new,
+        .uc-number-odometer .down .old {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
       }
     </style>
   </head>
   <body>
     <div class="uc-number-odometer">
-      <div class="card" role="img"></div>
-      <button class="rp" data-demo>New number</button>
+      <div class="od">
+        <label class="od-n" for="od-r">Monthly target</label>
+        <div class="od-v" aria-hidden="true"></div>
+        <input
+          type="range"
+          class="od-r"
+          id="od-r"
+          min="5000"
+          max="120000"
+          step="500"
+          value="98500"
+        />
+      </div>
     </div>
     <script>
       (() => {
@@ -165,36 +273,43 @@
         const $ = (q) => s.querySelector(q),
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        (({ $ }) => {
-          const b = $(".card");
-          let v = 48785;
-          const H = 48 /* digit height in px: must match the height of i in the CSS */,
-            PRE = "₹"; /* sample prefix */
-          const make = () => {
-            b.innerHTML =
-              PRE +
-              String(v)
-                .split("")
-                .map(
-                  () =>
-                    `<span>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<i>${n}</i>`).join("")}</span>`,
-                )
-                .join("");
+        (({ $, still }) => {
+          const out = $(".od-v"),
+            range = $(".od-r");
+          const text = (n) => "₹" + n.toLocaleString("en-IN"); // format for the reader first, then split
+          let now = null;
+          const cell = (ch) => {
+            const c = document.createElement("span"),
+              d = document.createElement("span");
+            c.className = "od-c";
+            d.textContent = ch;
+            c.append(d);
+            return c;
           };
-          const set = () => {
-            if (b.querySelectorAll("span").length !== String(v).length) make();
-            b.setAttribute("aria-label", PRE + v.toLocaleString("en-IN"));
-            [...b.querySelectorAll("span")].forEach((s, i) => {
-              s.style.transitionDelay = i * 50 + "ms";
-              s.style.transform = `translateY(${-H * String(v)[i]}px)`;
+          const set = (n) => {
+            const next = [...text(n)],
+              up = now === null || n >= now;
+            if (now === null) out.append(...next.map(cell));
+            while (out.children.length < next.length) out.children[0].after(cell("")); // a place was gained or lost:
+            while (out.children.length > next.length) out.children[1].remove(); // the other digits keep theirs
+            next.forEach((ch, i) => {
+              const c = out.children[i],
+                old = c.lastElementChild;
+              if (old.textContent === ch) return; // only the digits that changed move
+              const d = document.createElement("span");
+              d.textContent = ch;
+              d.className = "new";
+              old.className = "old";
+              if (still) c.replaceChildren(d);
+              else c.replaceChildren(old, d); // a faster change simply takes over
+              c.className = "od-c " + (up ? "up" : "down");
+              old.onanimationend = () => old.remove();
             });
+            now = n;
+            range.setAttribute("aria-valuetext", text(n));
           };
-          make();
-          set();
-          $(".rp").onclick = () => {
-            v = 10000 + Math.floor(Math.random() * 89999);
-            set();
-          };
+          set(+range.value);
+          range.oninput = () => set(+range.value);
         })({ s, $, $$, still });
       })();
     </script>

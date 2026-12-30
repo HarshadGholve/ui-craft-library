@@ -484,6 +484,19 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch. Work out equal rows from the data (a row differs when its values are not all the same), not by hand."
 },
 {
+"name": "Digit portrait",
+"slug": "digit-portrait",
+"category": "signature",
+"sources": "https://www.instagram.com/reel/DhdEl22slA_/",
+"idea": "A picture made of nothing but small digits. They stream in and form it, and when the camera dives in, each digit gives way to finer ones, so the picture holds up close.",
+"use": "One hero moment where numbers are the story: a data or AI portfolio, a product launch, an event page, a poster.",
+"avoid": "Business screens, small thumbnails, pages that already have a signature effect, a face used without that person's permission, and any picture people must read accurately (use the real photo).",
+"timing": "2.7s for the digits to arrive, 3.2s to dive in, 1.7s to come back, 0.75s to scatter",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices https://threejs.org/docs/pages/InstancedMesh.html https://webglfundamentals.org/webgl/lessons/webgl-qna-working-around-gl_pointsize-limitations-webgl.html https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+"a11y": "The canvas has role=\"img\" and a label that says what the picture shows; the digits themselves mean nothing and are never announced. Everything a tap on the picture does, a real button does too. Under reduced motion the finished picture is there at once, the dive becomes a 150ms fade to the close view, and nothing scatters or follows the cursor. Text over the digits sits on solid black.",
+"port": "Plain WebGL, no library. Swap the painted eye for your own picture by setting pic to { canvas, focus, deep, levels, colour, cover, edge, lo, hi }; \"Use my photo\" shows how for a file, which never leaves the device. cellPx sets how fine the digits are and is the main speed control; a device that keeps dropping frames gets bigger ones by itself. Keep the frame loop that stops when nothing changes, the context-lost handlers and the plain-picture fallback. In a Three.js project the same shaders work in a ShaderMaterial on Points. Call the cleanup of your framework on unmount (cancel the frame, disconnect both observers). Leave out .dp-tip."
+},
+{
 "name": "Doc preview",
 "slug": "doc-preview",
 "category": "lists",
@@ -562,6 +575,19 @@ window.CARDS=[
 "refs": "https://www.space.com/37744-eclipse-phenomena.html https://www.nngroup.com/articles/toggle-switch-guidelines/ https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements https://aave.com/design/building-glass-for-the-web",
 "a11y": "One real button with role=\"switch\", aria-checked and a visible label that says what \"on\" means (\"Night mode\"). aria-checked and the real theme change at once; the 1.5 seconds are only the picture catching up. Tap, Space and Enter do everything the drag does. Under reduced motion it jumps to the end and only the colours fade.",
 "port": "Everything is drawn from one number, p, from 0 (day) to 1 (night), so the tap, the drag and the way back share one draw(p). Replace the painted dunes with two pictures of the same place in identical framing, set as --day and --night. The glass knob holds a second copy of both pictures, moved against the knob so the view stays put, and bent by the lens filter (see Refractive glass). Travel, lens size and picture size repeat CSS values; change them together. Give the SVG ids unique names if there are two on a page. Leave out .ec-tip."
+},
+{
+"name": "Edge glow",
+"slug": "edge-glow",
+"category": "loading",
+"sources": "https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "While an assistant works on the whole screen, soft light runs round its edge with one bright spot travelling along it. The middle stays calm and says what is going on.",
+"use": "A full-screen wait of a few seconds that belongs to one big request: an AI plan, a voice assistant listening, a first import.",
+"avoid": "Ordinary page loads, anything under a second, a wait inside one card (use a skeleton or a spinner), office screens people keep open all day, and more than one glowing thing at a time.",
+"timing": "Fade in 350ms, one lap in 3.6s, fade out 700ms when the work is done",
+"refs": "https://techcrunch.com/2024/06/10/apple-gives-siri-a-makeover/ https://www.nngroup.com/articles/progress-indicators/",
+"a11y": "The light is decoration (aria-hidden). Say the current step in words, on screen and in a role=\"status\" region, set aria-busy on the area that waits, and always offer Stop. Under reduced motion the edge lights up and stays still.",
+"port": "One attribute drives it: aria-busy=\"true\" on the frame. When it turns false the light is paused, not removed, so it fades out where it stands. Two masked layers, a wide soft band and a 2px line, each hold one oversized conic gradient that rotates, so nothing is blurred on every frame. On a real page put .eg-glow in a fixed layer with inset: 0 and pointer-events: none, and set its radius to 0 in a browser window. Take the colours from the brand: one light tone, one main tone, one dark tone."
 },
 {
 "name": "Elevation by lightness",
@@ -782,6 +808,19 @@ window.CARDS=[
 "timing": "Instant for repeated actions"
 },
 {
+"name": "Genie close",
+"slug": "genie-close",
+"category": "overlays",
+"sources": "https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "Close a card and it is poured into the button it came from, narrow end first, so you see where it went and where to get it back.",
+"use": "Things that are put away and not destroyed: a photo or postcard back into its album, a note into the dock, a mini player, a minimised chat.",
+"avoid": "Deleting (it looks like you can get it back), dialogs that ask a question, cards that open and close many times a minute, very large panels, and screens where the button has scrolled out of view.",
+"timing": "620ms in total: the funnel forms in the first 260ms, the card runs down it from 120ms on",
+"refs": "https://blog-44o.pages.dev/blog/recreating-the-mac-genie-effect https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+"a11y": "The card is a labelled dialog: focus goes to Close when it opens and back to its button when it closes, and Escape closes it. The strips are a picture of the card (aria-hidden and inert) and exist only while it moves. Under reduced motion the card fades in 150ms.",
+"port": "The card is copied into strips 3px high, and each strip gets its own left edge and width from one funnel curve, so it works on any HTML and needs no canvas. Copies cost memory: keep the card small and light (no video, no iframe) or raise ROW. It pours down or up, whichever side the button is on. Values typed into a form are not copied by innerHTML, so use it on cards people look at. Call cancelAnimationFrame when the component unmounts."
+},
+{
 "name": "Glass dock",
 "slug": "glass-dock",
 "category": "editorial",
@@ -856,12 +895,13 @@ window.CARDS=[
 "name": "Icon crossfade with blur",
 "slug": "icon-crossfade",
 "category": "signature",
-"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/",
+"sources": "https://www.instagram.com/reel/DgOXXIOtR2O/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "Icons swap through a quick blur.",
-"use": "Copy to tick, sun to moon.",
-"avoid": "Large illustrations.",
+"use": "Any icon button with two states: menu and close, play and pause, copy and copied.",
+"avoid": "Large illustrations, and pairs whose lines can simply bend into each other (see Menu to close).",
 "timing": "200ms",
-"a11y": "Change the accessible name with the icon (for example \"Copy\" then \"Copied\")."
+"a11y": "Change the accessible name with the icon (for example \"Copy\" then \"Copied\"). The icons are aria-hidden. Under reduced motion they only fade.",
+"port": "Stack both icons in one grid cell so nothing shifts. The one leaving shrinks to 0.6 and blurs by 6px while the other does the reverse, at the same time. In React keep both in the markup and toggle a class; mounting and unmounting loses the way out."
 },
 {
 "name": "Instant lead alert",
@@ -1124,11 +1164,14 @@ window.CARDS=[
 "name": "Moving in arcs",
 "slug": "move-in-arcs",
 "category": "motion",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "Things travel along curves, not straight lines.",
 "use": "Add to cart, fly to favourites, drag and drop return.",
 "avoid": "Tiny moves where a curve cannot be seen.",
-"timing": "600-700ms"
+"timing": "600-700ms",
+"refs": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Motion_path",
+"a11y": "The flying copy is decoration (aria-hidden). Announce the result in words, such as \"Added to cart, 3 items\". Under reduced motion skip the flight and change the count.",
+"port": "Two nested elements make the curve: the outer one moves sideways, the inner one up and down, each with its own easing. CSS offset-path with offset-distance does the same with one element when the path is fixed. Fly a small copy of the product picture, and update the count when it lands."
 },
 {
 "name": "No pure black",
@@ -1158,13 +1201,13 @@ window.CARDS=[
 "name": "Number odometer",
 "slug": "number-odometer",
 "category": "signature",
-"sources": "https://www.instagram.com/reel/DhB18uut7Kn/",
-"idea": "Each digit rolls into place.",
-"use": "Totals, revenue, counters.",
-"avoid": "Numbers that change many times a second.",
-"timing": "900ms",
-"a11y": "Expose the final number as text (aria-label or a visually hidden span); hide the rolling digit columns.",
-"port": "One digit column per character; rebuild the columns when the number of digits changes. Format the number for the locale before splitting it."
+"sources": "https://www.instagram.com/reel/DhB18uut7Kn/ https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "Only the digits that changed roll, one step at a time, up when the number grows and down when it falls, with a little blur while they move.",
+"use": "A total next to a slider or stepper, a price that follows a choice, revenue and counters.",
+"avoid": "Live feeds that never rest, tables full of numbers, and figures people are copying down.",
+"timing": "280ms in, 200ms out; a faster change takes over at once",
+"a11y": "Hide the moving digits (aria-hidden) and give the number as text: aria-valuetext on the slider, or a visually hidden span when there is no control. Under reduced motion the new digits fade in.",
+"port": "Format the number for the locale first, then split it into cells, and match cells from the right so a new digit does not make the rest jump. A column holding 0 to 9 that slides is the other way to build it, but from 9 to 0 it runs back through every digit; swapping old for new always moves one step. Needs tabular numbers."
 },
 {
 "name": "Obvious selected state",
@@ -1646,6 +1689,19 @@ window.CARDS=[
 "a11y": "Text must be in the DOM from the start; reveal on scroll only once, and show it at once under reduced motion."
 },
 {
+"name": "Ring to check",
+"slug": "ring-to-check",
+"category": "feedback",
+"sources": "https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "The loading ring does not disappear when the work is done. It closes, fills and draws its own tick, in the same spot, so the wait and the result are one shape.",
+"use": "Items that finish one by one: files saving, setup steps, a synced list, a payment being confirmed.",
+"avoid": "Work with a known percentage (use Progress ring), waits too short to see a ring, and choices people make themselves (use a real checkbox).",
+"timing": "Ring closes in 360ms, disc fills from 300ms, tick draws from 500ms to 740ms",
+"refs": "https://www.nngroup.com/articles/progress-indicators/",
+"a11y": "The ring is decoration (aria-hidden). Each row says its state in words (Saving, Saved, Not saved) and a role=\"status\" region announces the result, not the start. Failure differs by shape, colour and text, and comes with Retry. Under reduced motion the end state simply appears.",
+"port": "One data-st attribute per item: wait, run, ok or bad. The arc has pathLength=\"100\", so closing it is stroke-dasharray from 26 74 to 100 0. Keep the ring turning while it closes and stop it afterwards; stopping it at once makes the arc jump. Set the state from your real response."
+},
+{
 "name": "Ripple tap",
 "slug": "ripple-tap",
 "category": "feedback",
@@ -1723,12 +1779,12 @@ window.CARDS=[
 "name": "Expanding search",
 "slug": "search-expand",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "A search icon grows into a field and pushes the items next to it aside instead of covering them.",
 "use": "Search is secondary and space is tight.",
 "avoid": "Search is the main action.",
 "timing": "320ms",
-"a11y": "The icon is a button labelled \"Search\" that moves focus into the field; Escape collapses it.",
+"a11y": "The icon is a button labelled \"Search\" with aria-expanded that moves focus into the field. Closed, the field and the x cannot be focused. The x and Escape first clear the words, then close and return focus to the icon; the x is named \"Clear search\" or \"Close search\" to match.",
 "port": "Animate the form width (or flex-basis) so neighbours in the same flex row move with it; keep the close (x) button inside the field once it is open."
 },
 {
@@ -1837,6 +1893,19 @@ window.CARDS=[
 "port": "Set --bg and --want on the element; --best is black or white, --soft is the solved tint. Where support allows, contrast-color(var(--bg)) does the black or white part in one word. Write a plain colour first as a fallback. If the colour is saved on a server, work out the text colour there once and store both. Leave out the sliders and the reading."
 },
 {
+"name": "Speed dial",
+"slug": "speed-dial",
+"category": "controls",
+"sources": "https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "One plus button opens into a few labelled actions, one after another, and turns into the button that closes them.",
+"use": "A phone screen with one main job, adding something, in two to six kinds: a note, a photo, a voice memo, a place.",
+"avoid": "A single action (let the button do it), unrelated actions or navigation, more than six items (use a sheet), and desktop screens with room for a normal menu.",
+"timing": "Each action 320ms with a small overshoot, 45ms apart; closing 160ms, 20ms apart, last one first",
+"refs": "https://developer.android.com/develop/ui/compose/components/fab-menu https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+"a11y": "A button with aria-expanded that shows a list of ordinary buttons. Its name changes from Add to Close. Every action has a visible word, not only an icon. Hidden actions cannot be focused, Escape closes and returns focus, and Tab goes from the plus to the first action. Under reduced motion the actions appear without flying.",
+"port": "Each item holds its place in two custom properties, --x and --y, and its order in --i. For a button in the bottom right corner, use a quarter circle or a straight column so nothing leaves the screen, and mirror --x for right-to-left languages. Keep 48px targets and room for the safe area. visibility is part of the transition, so a closed action is really gone."
+},
+{
 "name": "Spinner",
 "slug": "spinner",
 "category": "loading",
@@ -1851,7 +1920,7 @@ window.CARDS=[
 "name": "Squash and stretch",
 "slug": "squash-stretch",
 "category": "motion",
-"sources": "https://www.instagram.com/reel/DfphRvFBx54/",
+"sources": "https://www.instagram.com/reel/DfphRvFBx54/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "Things squash on impact and stretch in motion, which gives them weight.",
 "use": "App icons, bouncing badges, playful buttons.",
 "avoid": "Serious data screens and long lists.",
@@ -1871,7 +1940,7 @@ window.CARDS=[
 "name": "Staggered list cascade",
 "slug": "staggered-list",
 "category": "lists",
-"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"sources": "https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "When a list appears, rows come in one after another a few tens of milliseconds apart, in reading order, so the eye is led down the list instead of hit by a block.",
 "use": "The first load of a feed, a search result list, a menu or a set of cards; filtering that swaps the whole list.",
 "avoid": "Long lists (stagger only the first visible rows), lists that refresh often, and delays so long that people wait for the last row.",
@@ -2073,6 +2142,19 @@ window.CARDS=[
 "a11y": "Put the real headline in aria-label or a hidden span so screen readers never hear the scramble; skip it under reduced motion."
 },
 {
+"name": "Text morph",
+"slug": "text-morph",
+"category": "feedback",
+"sources": "https://www.instagram.com/reel/Dhga_iNRW4_/",
+"idea": "When a label changes, the letters both versions share slide to their new place and only the different ones fade. \"Sign in\", \"Signing in…\" and \"Signed in\" read as one word changing.",
+"use": "A short label that changes state in place: Save to Saved, Follow to Following, Sign in to Signed in, a tab title or a small status.",
+"avoid": "Sentences and paragraphs, two labels with almost no letters in common (use a plain crossfade), text that changes many times a second, and numbers (use Number odometer).",
+"timing": "Shared letters slide in 320ms, old ones fade in 160ms, new ones start 60ms later",
+"refs": "https://github.com/lochie/torph https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter",
+"a11y": "Screen readers get the whole word, never the loose letters: the letters are aria-hidden, the button has the real label, and a role=\"status\" region says the result. Keep the button focusable with aria-disabled while it works. Under reduced motion nothing slides: new letters fade in within 150ms.",
+"port": "morph(text) is the whole pattern: read where every letter is, swap the text, then animate each kept letter from its old place to its new one (FLIP) and animate the width. It reads positions mid-move, so it can be interrupted. Split Latin text by letter. Split scripts whose letters join or stack, such as Devanagari and Arabic, by word: a letter cut out of a conjunct loses its shape. Letters in separate boxes lose kerning, so for large headlines put the plain text back when the move ends. In React keep the label out of the render tree of this function or use the Torph library (MIT)."
+},
+{
 "name": "Time limit, then a way on",
 "slug": "timeout-retry",
 "category": "production",
@@ -2101,11 +2183,11 @@ window.CARDS=[
 "name": "Toggle",
 "slug": "toggle",
 "category": "controls",
-"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/",
+"sources": "https://www.instagram.com/reel/DgFUOPxtOJK/ https://www.instagram.com/reel/DhMBJQEK6Xd/ https://www.instagram.com/reel/Dhga_iNRW4_/",
 "idea": "Knob slides and squashes slightly as the track fills; while pressed or travelling it stretches wider, then settles round.",
 "use": "Settings that apply instantly.",
 "avoid": "The change needs a Save button (use a checkbox).",
-"timing": "220ms, springy ease-out; stretch about 25% wider while pressed",
+"timing": "280ms with a small overshoot; about 30% wider and 16% flatter at the middle of the trip",
 "a11y": "Use role=\"switch\" with aria-checked, or a native checkbox, with a visible label."
 },
 {
