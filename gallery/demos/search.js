@@ -17,7 +17,7 @@ ui('words-people-type', {
 h: `${CMP}<div class="wr"><div class="sb"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="q"></span><i class="cr" aria-hidden="true"></i></div><article class="rs"><span class="ad">reshmaviolins.example</span><h3 class="ti"></h3><p class="ds"></p></article><p class="cap" role="status"></p><div class="qs" role="group" aria-label="What people type"></div></div>`,
 c: `${CMPC}.sb{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;color:var(--ink)}.sb svg{flex:none;color:var(--mute)}.q{white-space:pre;overflow:hidden}.cr{width:1.5px;height:16px;margin-left:-6px;background:var(--a-ink);animation:wp-bl 1s steps(1) infinite}@keyframes wp-bl{50%{opacity:0}}
 .rs{display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:#fff;color:#1c1a17}.ad{font-size:11.5px;color:#57524a}.ti{font-size:16.5px;line-height:1.25;font-weight:600;color:#1a3fb0;text-wrap:balance}.ds{min-height:51px;font-size:12.5px;line-height:1.36;color:#57524a}
-.w{border-radius:3px;background:linear-gradient(#ffd75e,#ffd75e) 0 88%/0 42% no-repeat;transition:background-size .38s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n)*70ms)}.w.hit{background-size:100% 42%}
+.w{border-radius:3px;background:linear-gradient(#ffd75e,#ffd75e) 0 96%/0 34% no-repeat;transition:background-size .38s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n)*70ms)}.w.hit{background-size:100% 34%}
 .qs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.qs button{padding:6px 10px;border-radius:999px;font-size:11.5px;color:var(--mute)}.qs button[aria-pressed=true]{border-color:var(--a-ink);color:var(--ink)}`,
 j: ({ s, $, $$, still }) => {
   /* demo only: one page of an invented shop, and three ways its customers ask for it */
@@ -25,7 +25,7 @@ j: ({ s, $, $$, still }) => {
     before: ['Solutions', 'We combine passion and expertise to bring your sound to life.'],
     after: ['Violin bow rehair, ready in two days', 'Worn or loose bow hair replaced while your violin is checked. Price on the page, repair at a bench you can visit.'],
   };
-  const asks = ['violin bow rehair', 'bow hair loose', 'violin repair price'];
+  const asks = ['bow rehair', 'loose bow hair', 'violin price'];
   const norm = w => w.toLowerCase().replace(/[^a-z]/g, '');
   let at = 0, run = 0;
   const words = (el, text, hits) => el.replaceChildren(...text.split(' ').flatMap((w, i) => {
@@ -53,7 +53,7 @@ j: ({ s, $, $$, still }) => {
 /* 2 ------------------------------------------------------------------------------------------- */
 ui('answer-then-detail', {
 h: `${CMP}<div class="wr"><article class="pg"><h3 class="ti"></h3><p class="an"></p><div class="mo"></div><i class="ck" aria-hidden="true"></i></article><ul class="got" aria-label="What a hurried reader took away"></ul><p class="cap" role="status"></p><button type="button" class="go p" data-demo>Read it for 3 seconds</button></div>`,
-c: `${CMPC}.pg{position:relative;height:150px;padding:13px 15px;border-radius:14px;background:#fff;color:#1c1a17;overflow:hidden}.ti{font-size:16px;line-height:1.2;letter-spacing:-.01em}.an{margin-top:7px;padding-left:10px;border-left:3px solid #1b7a4b;font-size:13.5px;line-height:1.38;font-weight:600}.before .an{padding-left:0;border:0;font-weight:400;font-size:12px;color:#57524a}
+c: `${CMPC}.pg{position:relative;height:166px;padding:13px 15px;border-radius:14px;background:#fff;color:#1c1a17;overflow:hidden}.ti{font-size:16px;line-height:1.2;letter-spacing:-.01em}.an{margin-top:7px;padding-left:10px;border-left:3px solid #1b7a4b;font-size:13.5px;line-height:1.38;font-weight:600}.before .an{padding-left:0;border:0;font-weight:400;font-size:12px;color:#57524a}
 .mo{margin-top:9px;display:grid;gap:4px}.mo b{font-size:12px}.mo p{font-size:12px;line-height:1.35;color:#57524a}
 .ti,.an,.mo{transition:filter .25s,opacity .25s}.shut .ti,.shut .an,.shut .mo{filter:blur(7px);opacity:.35}
 .ck{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#1b7a4b;transform:scaleX(0);transform-origin:left}.run .ck{animation:at-ck 3s linear}@keyframes at-ck{0%{transform:scaleX(1)}99%{transform:scaleX(0)}100%{transform:scaleX(0)}}
@@ -93,11 +93,11 @@ j: ({ s, $, $$ }) => {
 /* 3 ------------------------------------------------------------------------------------------- */
 ui('one-need-one-page', {
 h: `${CMP}<div class="wr"><div class="bd"></div><p class="cap" role="status"></p><button type="button" class="go p">Plan the pages</button></div>`,
-c: `${CMPC}.wr{width:min(300px,96%)}.bd{position:relative;height:196px}
+c: `${CMPC}.wr{width:min(300px,96%);gap:8px}.bd{position:relative;height:222px}
 .pg,.ch{position:absolute;left:0;top:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .25s;transition-delay:calc(var(--n,0)*45ms)}
 .ch{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11.5px;white-space:nowrap;color:var(--ink);z-index:2}
 .pg{display:grid;align-content:start;gap:2px;padding:8px 10px;border-radius:12px;background:#fff;color:#1c1a17;opacity:0}.on .pg{opacity:1}.pg b{font-size:12.5px;line-height:1.2}.pg small{font-size:11px;color:#57524a}
-.pg.mi{background:none;border:1.5px dashed var(--warm);color:var(--ink)}.pg.mi small{color:var(--warm)}
+.pg.mi{background:none;border:1.5px dashed var(--warm);color:var(--ink)}.pg.mi i{font-style:normal;font-weight:400;color:var(--warm)}
 .before .pg b{font-size:11.5px}.go{justify-self:center;padding:8px 16px;font-size:12.5px}`,
 j: ({ s, $, $$ }) => {
   /* demo only: seven searches an invented cycle shop sees. g is the need behind the words. */
@@ -127,12 +127,12 @@ j: ({ s, $, $$ }) => {
     needs.forEach((need, g) => {
       const mine = chips.filter((_, i) => asks[i][1] === g), miss = g === 2;
       const p = E('div', 'pg' + (miss ? ' mi' : '')); p.append(E('b', '', need));
-      if (miss) p.append(E('small', '', 'No page yet. Do we offer it?'));
-      const top = miss ? 42 : 27, h = flow(mine, 8, y + top, W - 16) + top + 7;
+      if (miss) p.firstChild.append(E('i', '', ' No page yet'));
+      const top = 27, h = flow(mine, 8, y + top, W - 16) + top + 7;
       p.style.width = W + 'px'; p.style.height = h + 'px'; p.style.setProperty('--n', g); put(p, 0, y); $('.bd').append(p);
       y += h + 6;
     });
-    $('.cap').textContent = 'Two real pages, and one search to think about.';
+    $('.cap').textContent = 'Two real pages, and one question: do we rent kids’ cycles?';
   };
   $('.bd').append(...chips);
   const reset = () => chips.forEach(c => { c.style.opacity = 1; });

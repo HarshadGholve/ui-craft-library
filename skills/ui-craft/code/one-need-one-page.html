@@ -178,11 +178,12 @@
       .uc-one-need-one-page .wr,
       .uc-one-need-one-page.wr {
         width: min(300px, 96%);
+        gap: 8px;
       }
       .uc-one-need-one-page .bd,
       .uc-one-need-one-page.bd {
         position: relative;
-        height: 196px;
+        height: 222px;
       }
       .uc-one-need-one-page .pg,
       .uc-one-need-one-page.pg,
@@ -238,8 +239,10 @@
         border: 1.5px dashed var(--warm);
         color: var(--ink);
       }
-      .uc-one-need-one-page .pg.mi small,
-      .uc-one-need-one-page.pg.mi small {
+      .uc-one-need-one-page .pg.mi i,
+      .uc-one-need-one-page.pg.mi i {
+        font-style: normal;
+        font-weight: 400;
         color: var(--warm);
       }
       .uc-one-need-one-page .before .pg b,
@@ -343,8 +346,8 @@
                 miss = g === 2;
               const p = E("div", "pg" + (miss ? " mi" : ""));
               p.append(E("b", "", need));
-              if (miss) p.append(E("small", "", "No page yet. Do we offer it?"));
-              const top = miss ? 42 : 27,
+              if (miss) p.firstChild.append(E("i", "", " No page yet"));
+              const top = 27,
                 h = flow(mine, 8, y + top, W - 16) + top + 7;
               p.style.width = W + "px";
               p.style.height = h + "px";
@@ -353,7 +356,7 @@
               $(".bd").append(p);
               y += h + 6;
             });
-            $(".cap").textContent = "Two real pages, and one search to think about.";
+            $(".cap").textContent = "Two real pages, and one question: do we rent kids’ cycles?";
           };
           $(".bd").append(...chips);
           const reset = () =>
