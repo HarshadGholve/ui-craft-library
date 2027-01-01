@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mark the day you changed it</title>
+    <!--
+  Mark the day you changed it (search) from ui-craft-library.
+  Idea: Draw a line on the chart where the change went live, compare the same length of time on both sides, and show something you did not change next to it.
+  Use: Search, sales and usage charts after a redesign, a rewrite, a price change or a campaign.
+  Avoid: Changes too small or too recent to read. Say "too early" instead.
+  Timing: Follows the slider at once; no animation
+  Accessibility: The verdict is a sentence, not only a line. The two lines differ by dash as well as colour. The slider is a real range input with its value in words.
+  Porting: Store the date of every change next to the data. Work the sentence out from the numbers, with a minimum wait before any verdict. In the demo the chart maths (24 units a week, line at 140) sits in the script and the SVG: change them together.
+  How to reuse: everything is scoped under the class uc-mark-the-change, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/seo-starter-guide https://support.google.com/webmasters/answer/16984139
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-mark-the-change {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-mark-the-change .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-mark-the-change {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-mark-the-change * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-mark-the-change {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-mark-the-change button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-mark-the-change button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-mark-the-change button:focus-visible,
+      .uc-mark-the-change [tabindex]:focus-visible,
+      .uc-mark-the-change[tabindex]:focus-visible,
+      .uc-mark-the-change input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-mark-the-change input,
+      .uc-mark-the-change textarea,
+      .uc-mark-the-change select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-mark-the-change svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-mark-the-change small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-mark-the-change *,
+        .uc-mark-the-change *:before,
+        .uc-mark-the-change *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-mark-the-change .cmp,
+      .uc-mark-the-change.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-mark-the-change .cmp-b,
+      .uc-mark-the-change.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-mark-the-change .cmp-b[aria-pressed="true"],
+      .uc-mark-the-change.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-mark-the-change .wr,
+      .uc-mark-the-change.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-mark-the-change .cap,
+      .uc-mark-the-change.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-mark-the-change .old,
+      .uc-mark-the-change.old {
+        display: none;
+        justify-items: center;
+        gap: 2px;
+        height: 196px;
+        align-content: center;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .uc-mark-the-change .old b,
+      .uc-mark-the-change.old b {
+        font-size: 54px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--ok);
+      }
+      .uc-mark-the-change .old svg,
+      .uc-mark-the-change.old svg {
+        width: 160px;
+        height: 46px;
+        margin-top: 10px;
+        stroke: var(--ok);
+      }
+      .uc-mark-the-change .before .old,
+      .uc-mark-the-change.before .old {
+        display: grid;
+      }
+      .uc-mark-the-change .before .ch,
+      .uc-mark-the-change.before .ch {
+        display: none;
+      }
+      .uc-mark-the-change .ch,
+      .uc-mark-the-change.ch {
+        position: relative;
+        display: grid;
+        gap: 8px;
+      }
+      .uc-mark-the-change .pl,
+      .uc-mark-the-change.pl {
+        width: 100%;
+        height: auto;
+        stroke-width: 2.5;
+      }
+      .uc-mark-the-change .re,
+      .uc-mark-the-change.re {
+        stroke: var(--a-ink);
+      }
+      .uc-mark-the-change .un,
+      .uc-mark-the-change.un {
+        stroke: var(--mute);
+        stroke-dasharray: 3 5;
+      }
+      .uc-mark-the-change .mk,
+      .uc-mark-the-change.mk {
+        stroke: var(--warm);
+        stroke-width: 1.5;
+      }
+      .uc-mark-the-change .dt,
+      .uc-mark-the-change.dt {
+        fill: var(--a-ink);
+        stroke: none;
+      }
+      .uc-mark-the-change .ml,
+      .uc-mark-the-change.ml {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        padding: 2px 7px;
+        border-radius: 6px;
+        transform: translate(-103%, 0);
+        font-size: 11px;
+        color: var(--warm);
+      }
+      .uc-mark-the-change .kl,
+      .uc-mark-the-change.kl {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        font-size: 11.5px;
+      }
+      .uc-mark-the-change .kl span,
+      .uc-mark-the-change.kl span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink);
+      }
+      .uc-mark-the-change .kl span:before,
+      .uc-mark-the-change.kl span:before {
+        content: "";
+        width: 16px;
+        border-top: 2.5px solid var(--a-ink);
+      }
+      .uc-mark-the-change .kl .k2:before,
+      .uc-mark-the-change.kl .k2:before {
+        border-top-color: var(--mute);
+        border-top-style: dashed;
+      }
+      .uc-mark-the-change .sl,
+      .uc-mark-the-change.sl {
+        display: grid;
+        grid-template-columns: auto 1fr 1.2em;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-mark-the-change .sl input,
+      .uc-mark-the-change.sl input {
+        width: 100%;
+        height: 24px;
+        accent-color: var(--a);
+      }
+      .uc-mark-the-change .sl output,
+      .uc-mark-the-change.sl output {
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        text-align: right;
+      }
+      .uc-mark-the-change .cap,
+      .uc-mark-the-change.cap {
+        min-height: 50px;
+        font-size: 12.5px;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-mark-the-change">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="old" aria-hidden="true">
+          <b>620</b><span>views since we rewrote the site!</span
+          ><svg viewBox="0 0 120 40" preserveAspectRatio="none">
+            <path d="M0 38 20 33 40 34 60 24 80 20 100 11 120 3" />
+          </svg>
+        </div>
+        <figure class="ch">
+          <svg class="pl" viewBox="0 0 280 116" aria-hidden="true">
+            <path class="un" />
+            <path class="re" />
+            <path class="mk" d="M140 6V104" />
+            <circle class="dt" r="4.5" /></svg
+          ><span class="ml">Rewrite goes live</span>
+          <div class="kl">
+            <span class="k1">Pages we rewrote</span><span class="k2">Pages we left alone</span>
+          </div>
+          <label class="sl"
+            ><span>Weeks since</span
+            ><input type="range" min="0" max="6" step="1" value="2" /><output></output
+          ></label>
+        </figure>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-mark-the-change");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          /* demo only: views a week, six weeks before the rewrite and six after. Both groups were already rising. */
+          const re = [60, 66, 64, 74, 80, 88, 84, 82, 96, 110, 118, 130],
+            un = [70, 74, 73, 78, 82, 84, 83, 86, 85, 90, 89, 92],
+            cut = 6,
+            wait = 4;
+          const X = (i) => 8 + i * 24,
+            Y = (v) => 104 - (v - 50) * 1.15,
+            d = (a) => a.map((v, i) => (i ? "L" : "M") + X(i) + " " + Y(v).toFixed(1)).join("");
+          const sum = (a) => a.reduce((x, y) => x + y, 0);
+          /* same length of time on both sides of the line, so a longer stretch can't win by being longer */
+          const change = (a, n) =>
+            Math.round((sum(a.slice(cut, cut + n)) / sum(a.slice(cut - n, cut)) - 1) * 100);
+          const draw = () => {
+            if (s.classList.contains("before")) {
+              $(".cap").textContent = "A big number with no starting line. Was it already rising?";
+              return;
+            }
+            const n = +$("input").value,
+              end = cut + n;
+            $(".re").setAttribute("d", d(re.slice(0, end)));
+            $(".un").setAttribute("d", d(un.slice(0, end)));
+            $(".dt").setAttribute("cx", X(end - 1));
+            $(".dt").setAttribute("cy", Y(re[end - 1]).toFixed(1));
+            $("output").textContent = n;
+            $("input").setAttribute("aria-valuetext", n === 1 ? "1 week" : n + " weeks");
+            const a = change(re, n || 1),
+              b = change(un, n || 1);
+            $(".cap").textContent = !n
+              ? "This is the starting line. Views were already rising before we touched anything."
+              : n < wait
+                ? "Too early to say. Search changes can take weeks to show. Look again at week " +
+                  wait +
+                  "."
+                : "Rewritten pages: up " +
+                  a +
+                  "%. The ones we left alone: up " +
+                  b +
+                  "%. " +
+                  (a - b > 10 ? "The rewrite probably helped." : "Hard to credit the rewrite.");
+          };
+          $("input").oninput = draw;
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

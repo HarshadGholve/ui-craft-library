@@ -6,7 +6,7 @@
     {
       "name": "ui-craft",
       "source": "./",
-      "description": "Curated UI and animation patterns with readable, scoped code, a "does this look AI-made?" review and a production-readiness audit."
+      "description": "Curated UI and animation patterns with readable, scoped code, a \"does this look AI-made?\" review, a search check and a production-readiness audit."
     }
   ]
 }

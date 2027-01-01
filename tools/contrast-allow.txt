@@ -12,3 +12,7 @@ eclipse-toggle .ec-l,.ec-tip  # sits on the painted day scene, not over --card; 
 eclipse-toggle .ec.on .ec-l,.ec.on .ec-tip  # same labels over the painted night scene; at least 10:1 measured in Chrome
 swap-test .tx  # sits on the white page .pg (7.7:1); the checker can't see that ancestor
 swap-test .stamp  # same white page (5.3:1); a decorative stamp, repeated in the caption
+words-people-type .ad  # sits on the white result .rs (7.7:1); the checker can't see that ancestor
+words-people-type .ti  # same white result (#1a3fb0 on #fff, 8.8:1)
+words-people-type .ds  # same white result (7.7:1)
+answer-then-detail .mo p  # sits on the white page .pg (7.7:1); the checker can't see that ancestor

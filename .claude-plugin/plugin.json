@@ -1,6 +1,6 @@
 {
   "name": "ui-craft",
-  "version": "2.15.0",
-  "description": "Curated UI and animation patterns from design reels, with readable, scoped code for every pattern, plus two reviews for apps built fast: does it look AI-made, and is it ready for real people.",
+  "version": "2.16.0",
+  "description": "Curated UI and animation patterns from design reels, with readable, scoped code for every pattern, plus three reviews for sites and apps built fast: does it look AI-made, can people find it on Google, and is it ready for real people.",
   "author": { "name": "Harshad Gholve" }
 }

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Answer first, then the detail</title>
+    <!--
+  Answer first, then the detail (search) from ui-craft-library.
+  Idea: One template for every page: a title that is the question, the answer in a sentence or two, then the follow-up questions as headings.
+  Use: Service, price, help and how-to pages, and any page people reach from a search.
+  Avoid: Stories, portfolios and landing pages where the picture is the answer. Padding an answer to make it longer.
+  Timing: The three-second read is a test for you, not an animation to ship
+  Accessibility: Real headings in order, so people can jump by heading. Put the answer in text, not in an image.
+  Porting: Make the template hold separate fields: title, short answer, body, questions, description. Let the page refuse to publish while the short answer is empty. Leave out the timer and the blur: they are the test.
+  How to reuse: everything is scoped under the class uc-answer-then-detail, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-answer-then-detail {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-answer-then-detail .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-answer-then-detail {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-answer-then-detail * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-answer-then-detail {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-answer-then-detail button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-answer-then-detail button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-answer-then-detail button:focus-visible,
+      .uc-answer-then-detail [tabindex]:focus-visible,
+      .uc-answer-then-detail[tabindex]:focus-visible,
+      .uc-answer-then-detail input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-answer-then-detail input,
+      .uc-answer-then-detail textarea,
+      .uc-answer-then-detail select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-answer-then-detail svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-answer-then-detail small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-answer-then-detail *,
+        .uc-answer-then-detail *:before,
+        .uc-answer-then-detail *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-answer-then-detail .cmp,
+      .uc-answer-then-detail.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-answer-then-detail .cmp-b,
+      .uc-answer-then-detail.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-answer-then-detail .cmp-b[aria-pressed="true"],
+      .uc-answer-then-detail.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-answer-then-detail .wr,
+      .uc-answer-then-detail.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-answer-then-detail .cap,
+      .uc-answer-then-detail.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-answer-then-detail .pg,
+      .uc-answer-then-detail.pg {
+        position: relative;
+        height: 166px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        background: #fff;
+        color: #1c1a17;
+        overflow: hidden;
+      }
+      .uc-answer-then-detail .ti,
+      .uc-answer-then-detail.ti {
+        font-size: 16px;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      .uc-answer-then-detail .an,
+      .uc-answer-then-detail.an {
+        margin-top: 7px;
+        padding-left: 10px;
+        border-left: 3px solid #1b7a4b;
+        font-size: 13.5px;
+        line-height: 1.38;
+        font-weight: 600;
+      }
+      .uc-answer-then-detail .before .an,
+      .uc-answer-then-detail.before .an {
+        padding-left: 0;
+        border: 0;
+        font-weight: 400;
+        font-size: 12px;
+        color: #57524a;
+      }
+      .uc-answer-then-detail .mo,
+      .uc-answer-then-detail.mo {
+        margin-top: 9px;
+        display: grid;
+        gap: 4px;
+      }
+      .uc-answer-then-detail .mo b,
+      .uc-answer-then-detail.mo b {
+        font-size: 12px;
+      }
+      .uc-answer-then-detail .mo p,
+      .uc-answer-then-detail.mo p {
+        font-size: 12px;
+        line-height: 1.35;
+        color: #57524a;
+      }
+      .uc-answer-then-detail .ti,
+      .uc-answer-then-detail.ti,
+      .uc-answer-then-detail .an,
+      .uc-answer-then-detail.an,
+      .uc-answer-then-detail .mo,
+      .uc-answer-then-detail.mo {
+        transition:
+          filter 0.25s,
+          opacity 0.25s;
+      }
+      .uc-answer-then-detail .shut .ti,
+      .uc-answer-then-detail.shut .ti,
+      .uc-answer-then-detail .shut .an,
+      .uc-answer-then-detail.shut .an,
+      .uc-answer-then-detail .shut .mo,
+      .uc-answer-then-detail.shut .mo {
+        filter: blur(7px);
+        opacity: 0.35;
+      }
+      .uc-answer-then-detail .ck,
+      .uc-answer-then-detail.ck {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        width: 100%;
+        background: #1b7a4b;
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      .uc-answer-then-detail .run .ck,
+      .uc-answer-then-detail.run .ck {
+        animation: uc-answer-then-detail-at-ck 3s linear;
+      }
+      @keyframes uc-answer-then-detail-at-ck {
+        0% {
+          transform: scaleX(1);
+        }
+        99% {
+          transform: scaleX(0);
+        }
+        100% {
+          transform: scaleX(0);
+        }
+      }
+      .uc-answer-then-detail .got,
+      .uc-answer-then-detail.got {
+        list-style: none;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 27px;
+      }
+      .uc-answer-then-detail .got li,
+      .uc-answer-then-detail.got li {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 12px;
+        color: var(--ok);
+        animation: uc-answer-then-detail-at-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+        animation-delay: calc(var(--n) * 90ms);
+      }
+      .uc-answer-then-detail .before .got li,
+      .uc-answer-then-detail.before .got li {
+        color: var(--warm);
+      }
+      @keyframes uc-answer-then-detail-at-in {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.9);
+        }
+      }
+      .uc-answer-then-detail .go,
+      .uc-answer-then-detail.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-answer-then-detail-at-in {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-answer-then-detail .got li,
+        .uc-answer-then-detail.got li {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-answer-then-detail">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <article class="pg">
+          <h3 class="ti"></h3>
+          <p class="an"></p>
+          <div class="mo"></div>
+          <i class="ck" aria-hidden="true"></i>
+        </article>
+        <ul class="got" aria-label="What a hurried reader took away"></ul>
+        <p class="cap" role="status"></p>
+        <button type="button" class="go p" data-demo>Read it for 3 seconds</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-answer-then-detail");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          /* demo only: the same page twice. The template: title, answer, then questions as headings. */
+          const page = {
+            before: {
+              ti: "All about cycle servicing",
+              an: "In today’s fast-paced world, a cycle is more than a way to get around. Since the nineteenth century people everywhere have enjoyed the freedom of two wheels. In this guide we explore what servicing means.",
+              mo: [],
+              got: ["Cycles are old"],
+              cap: "Three seconds, and still no price.",
+            },
+            after: {
+              ti: "What does a cycle service cost?",
+              an: "₹450, ready the same day if you come before 11.",
+              mo: [
+                ["What is included?", "Brakes, gears, chain and both tyres."],
+                ["What costs extra?", "New parts. We call before we fit them."],
+              ],
+              got: ["₹450", "Same day", "Before 11"],
+              cap: "Three seconds was enough. The rest is for people who want more.",
+            },
+          };
+          let timer;
+          const draw = () => {
+            clearTimeout(timer);
+            const p = page[s.classList.contains("before") ? "before" : "after"];
+            s.classList.remove("run", "shut");
+            $(".ti").textContent = p.ti;
+            $(".an").textContent = p.an;
+            $(".mo").replaceChildren(...p.mo.flatMap(([q, a]) => [E("b", "", q), E("p", "", a)]));
+            $(".got").replaceChildren();
+            $(".cap").textContent = "How much does someone in a hurry take away?";
+            $(".go").textContent = "Read it for 3 seconds";
+            return p;
+          };
+          $(".go").onclick = () => {
+            const p = draw();
+            void s.offsetWidth;
+            s.classList.add("run");
+            $(".cap").textContent = "Reading…";
+            timer = setTimeout(() => {
+              s.classList.remove("run");
+              s.classList.add("shut");
+              $(".got").replaceChildren(
+                ...p.got.map((g, n) => {
+                  const li = E("li", "", g);
+                  li.style.setProperty("--n", n);
+                  return li;
+                }),
+              );
+              $(".cap").textContent = p.cap;
+              $(".go").textContent = "Read it again";
+            }, 3000);
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

@@ -13,7 +13,7 @@ port: Set title, description, icon and lang per route, on the server or at build
 
 Code: `skills/ui-craft/code/finish-the-tab.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/ai-tells.js`, block `ui('finish-the-tab', ...)`. Play the round in Before, then in After.
-Related: [Link preview card](link-preview-card.md), [The swap test](swap-test.md), [Jakob's law](jakob-law.md).
+Related: [The words people type](words-people-type.md), [Link preview card](link-preview-card.md), [The swap test](swap-test.md), [Jakob's law](jakob-law.md).
 
 ## Why it reads as AI-made
 
@@ -22,6 +22,7 @@ Nobody prompts for the browser tab, so it keeps what the starter project shipped
 ## Do
 
 - Write the page first: "Prices | Reshma Violins".
+- Make the title true. Google may swap in its own title when yours doesn't match the page, and a guide called "GIF maker" disappoints whoever clicks it.
 - Check the 404 page and the sign-in page as well.
 - Open five pages and look only at the tabs.
 
@@ -29,6 +30,7 @@ Nobody prompts for the browser tab, so it keeps what the starter project shipped
 
 - Don't set titles only with a script after load; not every crawler runs it.
 - Don't reuse one description everywhere.
+- Don't cut a good title to hit a magic number. Google sets no length limit; it shortens long ones to fit the screen, so put the important words first.
 
 ## How sure is this
 
