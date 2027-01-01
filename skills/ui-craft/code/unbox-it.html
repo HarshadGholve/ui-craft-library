@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>No boxes needed</title>
+    <!--
+  No boxes needed (ai-tells) from ui-craft-library.
+  Idea: Group with space, order and type; draw a box only around something people can pick up, press or move as one piece.
+  Use: Detail pages, settings, recipes, reports, any screen where cards sit inside cards.
+  Avoid: Boards, galleries and pick-one lists, where each card really is an object.
+  Timing: Boxes fold in 280ms
+  Accessibility: Without boxes the headings carry the structure, so use real heading levels and lists.
+  Porting: Port level 0: the two gap sizes (about 6px inside a group, 18px between groups) and the heading styles. The slider is the test.
+  How to reuse: everything is scoped under the class uc-unbox-it, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-unbox-it {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-unbox-it .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-unbox-it {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-unbox-it * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-unbox-it {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-unbox-it button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-unbox-it button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-unbox-it button:focus-visible,
+      .uc-unbox-it [tabindex]:focus-visible,
+      .uc-unbox-it input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-unbox-it input,
+      .uc-unbox-it textarea,
+      .uc-unbox-it select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-unbox-it svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-unbox-it small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-unbox-it *,
+        .uc-unbox-it *:before,
+        .uc-unbox-it *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-unbox-it .cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-unbox-it .cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-unbox-it .cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-unbox-it .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-unbox-it .wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-unbox-it .cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-unbox-it .seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-unbox-it .seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-unbox-it .seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-unbox-it .go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-unbox-it .wr {
+        margin-top: 0;
+      }
+      .uc-unbox-it .bx {
+        border: 1px solid transparent;
+        border-radius: 12px;
+        padding: 0;
+        transition:
+          padding 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+      .uc-unbox-it .bx.on {
+        padding: 9px;
+        border-color: #3a4378;
+        background: #ffffff0a;
+      }
+      .uc-unbox-it .l1 {
+        display: grid;
+        gap: 18px;
+      }
+      .uc-unbox-it .l1.on,
+      .uc-unbox-it .l1.on ~ * {
+        gap: 9px;
+      }
+      .uc-unbox-it .l2 {
+        display: grid;
+        gap: 6px;
+      }
+      .uc-unbox-it .l3 {
+        display: grid;
+        gap: 5px;
+      }
+      .uc-unbox-it .l4 {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .uc-unbox-it .l4 span + span {
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .uc-unbox-it .l4.on {
+        padding: 6px 9px;
+      }
+      .uc-unbox-it .tt {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .uc-unbox-it h4 {
+        font-size: 12.5px;
+        color: var(--a-ink);
+      }
+      .uc-unbox-it .rg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-unbox-it .rg input {
+        width: 120px;
+        accent-color: var(--a);
+      }
+      .uc-unbox-it .cap {
+        min-height: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-unbox-it">
+      <div class="wr">
+        <div class="bx l1">
+          <h3 class="tt">Pancakes for six</h3>
+          <div class="bx l2">
+            <h4>Buy</h4>
+            <div class="bx l3">
+              <p class="bx l4"><span>Buckwheat flour</span><span>450 g</span></p>
+              <p class="bx l4"><span>Eggs</span><span>6</span></p>
+            </div>
+          </div>
+          <div class="bx l2">
+            <h4>Do first</h4>
+            <div class="bx l3">
+              <p class="bx l4"><span>Rest the batter</span><span>30 min</span></p>
+            </div>
+          </div>
+        </div>
+        <label class="rg" data-demo
+          ><span>Boxes inside boxes</span><input type="range" min="0" max="4" value="0" step="1"
+        /></label>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-unbox-it");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ $, $$ }) => {
+          /* demo only: the slider puts the boxes back. The pattern is level 0: space and type do the grouping. */
+          const r = $(".rg input");
+          r.oninput = () => {
+            const n = +r.value;
+            [1, 2, 3, 4].forEach((k) =>
+              $$(".l" + k).forEach((e) => e.classList.toggle("on", k <= n)),
+            );
+            $(".cap").textContent = n
+              ? n + (n > 1 ? " boxes deep: " : " box: ") + n * 20 + "px of width gone to frames."
+              : "No boxes. The gaps already say what belongs together.";
+          };
+          r.oninput();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

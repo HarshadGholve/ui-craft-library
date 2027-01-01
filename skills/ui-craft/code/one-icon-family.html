@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One icon family</title>
+    <!--
+  One icon family (ai-tells) from ui-craft-library.
+  Idea: Use one icon set with one grid and one line thickness, drawn in the text colour, instead of emoji or a mix of sets.
+  Use: Navigation, toolbars, settings, lists.
+  Avoid: Emoji in messages, reactions and notes, where they are people's own words.
+  Timing: Colour change 150ms
+  Accessibility: Icons next to a word are aria-hidden. An icon alone needs an aria-label, and people need to know it already. Screen readers read emoji aloud by name.
+  Porting: Set stroke width and size once (a CSS variable or the icon component). Use currentColor so that hover, active and dark mode come free. The slider is a check.
+  How to reuse: everything is scoped under the class uc-one-icon-family, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it https://www.dixi.agency/blog/why-ai-websites-look-the-same
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-one-icon-family {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-one-icon-family .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-one-icon-family {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-one-icon-family * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-one-icon-family {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-one-icon-family button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-one-icon-family button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-one-icon-family button:focus-visible,
+      .uc-one-icon-family [tabindex]:focus-visible,
+      .uc-one-icon-family[tabindex]:focus-visible,
+      .uc-one-icon-family input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-one-icon-family input,
+      .uc-one-icon-family textarea,
+      .uc-one-icon-family select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-one-icon-family svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-one-icon-family small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-one-icon-family *,
+        .uc-one-icon-family *:before,
+        .uc-one-icon-family *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-one-icon-family .cmp,
+      .uc-one-icon-family.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-icon-family .cmp-b,
+      .uc-one-icon-family.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-icon-family .cmp-b[aria-pressed="true"],
+      .uc-one-icon-family.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-one-icon-family .sr,
+      .uc-one-icon-family.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-one-icon-family .wr,
+      .uc-one-icon-family.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-one-icon-family .cap,
+      .uc-one-icon-family.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-one-icon-family .seg,
+      .uc-one-icon-family.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-one-icon-family .seg button,
+      .uc-one-icon-family.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-one-icon-family .seg button[aria-pressed="true"],
+      .uc-one-icon-family.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-one-icon-family .go,
+      .uc-one-icon-family.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-one-icon-family .nv,
+      .uc-one-icon-family.nv {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 8px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-icon-family .nv button,
+      .uc-one-icon-family.nv button {
+        display: grid;
+        justify-items: center;
+        gap: 5px;
+        padding: 10px 2px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        font-size: 11.5px;
+        color: var(--mute);
+        transition:
+          color 0.15s,
+          background-color 0.15s;
+      }
+      .uc-one-icon-family .nv [aria-current],
+      .uc-one-icon-family.nv [aria-current] {
+        background: #262f63;
+        color: var(--ink);
+      }
+      .uc-one-icon-family .nv svg,
+      .uc-one-icon-family.nv svg {
+        width: 24px;
+        stroke-width: var(--sw, 2);
+      }
+      .uc-one-icon-family .em,
+      .uc-one-icon-family.em {
+        display: none;
+        font-size: 21px;
+        line-height: 24px;
+      }
+      .uc-one-icon-family .before .em,
+      .uc-one-icon-family.before .em {
+        display: block;
+      }
+      .uc-one-icon-family .before svg,
+      .uc-one-icon-family.before svg {
+        display: none;
+      }
+      .uc-one-icon-family .rg,
+      .uc-one-icon-family.rg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .uc-one-icon-family .rg input,
+      .uc-one-icon-family.rg input {
+        width: 140px;
+        accent-color: var(--a);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-one-icon-family">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <nav class="nv" aria-label="Shop">
+          <button type="button" aria-current="page">
+            <span class="em" aria-hidden="true">🏠</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6" /></svg
+            ><span>Home</span></button
+          ><button type="button">
+            <span class="em" aria-hidden="true">📦</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" /></svg
+            ><span>Orders</span></button
+          ><button type="button">
+            <span class="em" aria-hidden="true">🗓️</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v14H4zM4 11h16M9 3v5M15 3v5" /></svg
+            ><span>Dates</span></button
+          ><button type="button">
+            <span class="em" aria-hidden="true">👥</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c1-4 4-6 8-6s7 2 8 6" /></svg
+            ><span>Team</span>
+          </button>
+        </nav>
+        <label class="rg" data-demo
+          ><span>Line</span
+          ><input
+            type="range"
+            min="1.25"
+            max="3"
+            step=".25"
+            value="2"
+            aria-label="Icon line thickness"
+        /></label>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-one-icon-family");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const nav = $(".nv"),
+            r = $(".rg input");
+          const say = (moved) => {
+            $(".cap").textContent = s.classList.contains("before")
+              ? moved
+                ? "Nothing moved. Emoji bring their own line, colour and size, and change with every phone."
+                : "Tap around: the chosen one can’t even take your colour."
+              : moved
+                ? "One number changed all four."
+                : "One set, one grid, one line. The colour follows the state.";
+          };
+          r.oninput = () => {
+            nav.style.setProperty("--sw", r.value);
+            say(true);
+          };
+          $$(".nv button").forEach((b) => {
+            b.onclick = () => {
+              $$(".nv button").forEach((x) => x.removeAttribute("aria-current"));
+              b.setAttribute("aria-current", "page");
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              say();
+            };
+          });
+          say();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

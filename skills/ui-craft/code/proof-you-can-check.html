@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Proof you can check</title>
+    <!--
+  Proof you can check (ai-tells) from ui-craft-library.
+  Idea: Every number, quote and logo on the page can answer "who counted?": show what you really have, say where it comes from, and leave the rest out.
+  Use: Landing pages, portfolios, pricing pages, pitch decks: anywhere a page claims something about itself.
+  Avoid: Filling a stats row because the layout has one. No numbers is better than borrowed ones.
+  Timing: Source opens in 250ms
+  Accessibility: Each claim is a button with aria-expanded, and the source follows it in reading order. The strike-through in Before is only decoration; the sentence says it too.
+  Porting: Keep the claim and its source together in your content (text, source, date), so neither can be published alone. Render the source as a line, a link or a disclosure. Drop the shake.
+  How to reuse: everything is scoped under the class uc-proof-you-can-check, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials https://kopfundstift.de/ki-slop/ https://daily.dev/blog/how-to-make-website-not-look-ai-generated/ https://capitalandcompute.net/md/fix-ai-slop-design.md
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-proof-you-can-check {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-proof-you-can-check .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-proof-you-can-check {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-proof-you-can-check * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-proof-you-can-check {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-proof-you-can-check button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-proof-you-can-check button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-proof-you-can-check button:focus-visible,
+      .uc-proof-you-can-check [tabindex]:focus-visible,
+      .uc-proof-you-can-check[tabindex]:focus-visible,
+      .uc-proof-you-can-check input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-proof-you-can-check input,
+      .uc-proof-you-can-check textarea,
+      .uc-proof-you-can-check select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-proof-you-can-check svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-proof-you-can-check small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-proof-you-can-check *,
+        .uc-proof-you-can-check *:before,
+        .uc-proof-you-can-check *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-proof-you-can-check .cmp,
+      .uc-proof-you-can-check.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-proof-you-can-check .cmp-b,
+      .uc-proof-you-can-check.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-proof-you-can-check .cmp-b[aria-pressed="true"],
+      .uc-proof-you-can-check.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-proof-you-can-check .sr,
+      .uc-proof-you-can-check.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-proof-you-can-check .wr,
+      .uc-proof-you-can-check.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-proof-you-can-check .cap,
+      .uc-proof-you-can-check.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-proof-you-can-check .seg,
+      .uc-proof-you-can-check.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-proof-you-can-check .seg button,
+      .uc-proof-you-can-check.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-proof-you-can-check .seg button[aria-pressed="true"],
+      .uc-proof-you-can-check.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-proof-you-can-check .go,
+      .uc-proof-you-can-check.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-proof-you-can-check .ask,
+      .uc-proof-you-can-check.ask {
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+      }
+      .uc-proof-you-can-check .cl,
+      .uc-proof-you-can-check.cl {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+      .uc-proof-you-can-check .ci,
+      .uc-proof-you-can-check.ci {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .uc-proof-you-can-check .ch,
+      .uc-proof-you-can-check.ch {
+        width: 100%;
+        display: grid;
+        gap: 2px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        text-align: left;
+      }
+      .uc-proof-you-can-check .big,
+      .uc-proof-you-can-check.big {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .uc-proof-you-can-check .qt,
+      .uc-proof-you-can-check.qt {
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: 0;
+      }
+      .uc-proof-you-can-check .lab,
+      .uc-proof-you-can-check.lab {
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-proof-you-can-check .src,
+      .uc-proof-you-can-check.src {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+          grid-template-rows 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0.25s;
+      }
+      .uc-proof-you-can-check .src > p,
+      .uc-proof-you-can-check.src > p {
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ok);
+        padding: 0 12px;
+      }
+      .uc-proof-you-can-check .open .src,
+      .uc-proof-you-can-check.open .src {
+        grid-template-rows: 1fr;
+        visibility: visible;
+      }
+      .uc-proof-you-can-check .open .src > p,
+      .uc-proof-you-can-check.open .src > p {
+        padding-bottom: 10px;
+      }
+      .uc-proof-you-can-check .before .src > p,
+      .uc-proof-you-can-check.before .src > p {
+        color: #ff9a9a;
+      }
+      .uc-proof-you-can-check .before .open .big,
+      .uc-proof-you-can-check.before .open .big {
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+        color: var(--mute);
+      }
+      .uc-proof-you-can-check .before .open.sh,
+      .uc-proof-you-can-check.before .open.sh {
+        animation: uc-proof-you-can-check-pf-sh 0.3s;
+      }
+      @keyframes uc-proof-you-can-check-pf-sh {
+        25% {
+          transform: translateX(-5px);
+        }
+        50% {
+          transform: translateX(5px);
+        }
+        75% {
+          transform: translateX(-3px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-proof-you-can-check">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <p class="ask" id="pf-q">Tap a claim and ask: who counted?</p>
+        <ul class="cl" aria-labelledby="pf-q"></ul>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-proof-you-can-check");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const data = {
+            before: [
+              [
+                "12M+",
+                "happy riders",
+                "Nobody counted. The page filled the gap with a big number.",
+              ],
+              ["99.9%", "satisfaction", "Of what, asked when? There was no survey."],
+              [
+                "“It changed everything.”",
+                "Sarah J., CEO",
+                "There is no Sarah. Invented reviews can also be against the law.",
+                1,
+              ],
+            ],
+            after: [
+              ["214 bikes", "repaired since 3 March", "From the job book, 3 March to 30 December."],
+              ["192 of 214", "ready within two days", "The other 22 waited for parts. We say so."],
+              [
+                "“Ready before lunch, and the squeak is gone.”",
+                "Imran, 12 December",
+                "From a real message, printed with permission.",
+                1,
+              ],
+            ],
+          };
+          const draw = () => {
+            $(".cl").replaceChildren(
+              ...data[s.classList.contains("before") ? "before" : "after"].map(
+                ([big, lab, src, quote], i) => {
+                  const li = E("li", "ci"),
+                    b = E("button", "ch"),
+                    box = E("div", "src"),
+                    p = E("p", "", src);
+                  b.type = "button";
+                  box.id = "pf-" + i;
+                  b.setAttribute("aria-expanded", "false");
+                  b.setAttribute("aria-controls", box.id);
+                  b.append(E("span", "big" + (quote ? " qt" : ""), big), E("span", "lab", lab));
+                  box.append(p);
+                  li.append(b, box);
+                  b.onclick = () => {
+                    const open = !li.classList.contains("open");
+                    $$(".ci").forEach((x) => {
+                      x.classList.remove("open", "sh");
+                      x.firstElementChild.setAttribute("aria-expanded", "false");
+                    });
+                    li.classList.toggle("open", open);
+                    b.setAttribute("aria-expanded", open);
+                    if (open && !still) li.classList.add("sh");
+                  };
+                  return li;
+                },
+              ),
+            );
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

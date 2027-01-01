@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Finish the tab</title>
+    <!--
+  Finish the tab (ai-tells) from ui-craft-library.
+  Idea: Give every page its own title, page first and name second, and your own icon, before anyone else sees the site.
+  Use: Every website and web app, before the first link is shared.
+  Avoid: Stuffing titles with keywords.
+  Timing: Not an animation
+  Accessibility: The title is the first thing a screen reader says about a page. Set the page language too: 29 of 90 AI-built sites in a recent study had it missing or wrong.
+  Porting: Set title, description, icon and lang per route, on the server or at build time, not after load. Then search the build for the starter's own title and icon. The tabs in the demo are a drawing.
+  How to reuse: everything is scoped under the class uc-finish-the-tab, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://dev.to/polydraft/your-vibe-coded-site-gives-every-page-the-same-title-i-wrote-a-checker-3bfo https://dev.to/polydraft/your-vibe-coded-link-preview-is-a-blank-card-i-wrote-a-checker-6i0 https://developers.google.com/search/docs/appearance/title-link
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-finish-the-tab {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-finish-the-tab .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-finish-the-tab {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-finish-the-tab * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-finish-the-tab {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-finish-the-tab button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-finish-the-tab button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-finish-the-tab button:focus-visible,
+      .uc-finish-the-tab [tabindex]:focus-visible,
+      .uc-finish-the-tab[tabindex]:focus-visible,
+      .uc-finish-the-tab input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-finish-the-tab input,
+      .uc-finish-the-tab textarea,
+      .uc-finish-the-tab select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-finish-the-tab svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-finish-the-tab small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-finish-the-tab *,
+        .uc-finish-the-tab *:before,
+        .uc-finish-the-tab *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-finish-the-tab .cmp,
+      .uc-finish-the-tab.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-finish-the-tab .cmp-b,
+      .uc-finish-the-tab.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-finish-the-tab .cmp-b[aria-pressed="true"],
+      .uc-finish-the-tab.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-finish-the-tab .sr,
+      .uc-finish-the-tab.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-finish-the-tab .wr,
+      .uc-finish-the-tab.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-finish-the-tab .cap,
+      .uc-finish-the-tab.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-finish-the-tab .seg,
+      .uc-finish-the-tab.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-finish-the-tab .seg button,
+      .uc-finish-the-tab.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-finish-the-tab .seg button[aria-pressed="true"],
+      .uc-finish-the-tab.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-finish-the-tab .go,
+      .uc-finish-the-tab.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-finish-the-tab .br,
+      .uc-finish-the-tab.br {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: #2a3158;
+      }
+      .uc-finish-the-tab .ts,
+      .uc-finish-the-tab.ts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3px;
+        padding: 7px 7px 0;
+      }
+      .uc-finish-the-tab .t,
+      .uc-finish-the-tab.t {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 7px 8px;
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        background: #1c2246;
+        font-size: 11px;
+        color: #c3c9ea;
+        min-width: 0;
+      }
+      .uc-finish-the-tab .t span,
+      .uc-finish-the-tab.t span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .uc-finish-the-tab .t i,
+      .uc-finish-the-tab.t i {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 4px;
+        background: #e0a458;
+        color: #2a1a06;
+        font:
+          800 9px/13px Georgia,
+          serif;
+        text-align: center;
+      }
+      .uc-finish-the-tab .t[aria-pressed="true"],
+      .uc-finish-the-tab.t[aria-pressed="true"] {
+        background: #ffffff;
+        color: #1c1a17;
+      }
+      .uc-finish-the-tab .pg,
+      .uc-finish-the-tab.pg {
+        min-height: 92px;
+        padding: 16px;
+        background: #ffffff;
+        color: #1c1a17;
+      }
+      .uc-finish-the-tab .pg h3,
+      .uc-finish-the-tab.pg h3 {
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      .uc-finish-the-tab .pg p,
+      .uc-finish-the-tab.pg p {
+        margin-top: 5px;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #57524a;
+      }
+      .uc-finish-the-tab .before .t i,
+      .uc-finish-the-tab.before .t i {
+        background: #8b93b8;
+        color: transparent;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-finish-the-tab">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="br">
+          <div class="ts" role="group" aria-label="Browser tabs"></div>
+          <div class="pg">
+            <h3></h3>
+            <p></p>
+          </div>
+        </div>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-finish-the-tab");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const pages = [
+            ["Repairs", "What we repair", "Seams, cracks, pegs, bridges."],
+            ["Contact", "Find the bench", "Pier Road, behind the ice house."],
+            ["Prices", "Prices", "Bow rehair ₹900. Open seam ₹600."],
+          ];
+          let tries = 0;
+          const draw = () => {
+            const b = s.classList.contains("before");
+            tries = 0;
+            $(".ts").replaceChildren(
+              ...pages.map(([n, h, p], i) => {
+                const t = document.createElement("button"),
+                  f = document.createElement("i"),
+                  x = document.createElement("span");
+                t.type = "button";
+                t.className = "t";
+                t.setAttribute("aria-pressed", i === 0);
+                f.setAttribute("aria-hidden", "true");
+                f.textContent = b ? "" : "R";
+                x.textContent = b ? "Vite + React" : n + " | Reshma Violins";
+                t.append(f, x);
+                t.onclick = () => {
+                  $$(".t").forEach((y) => y.setAttribute("aria-pressed", y === t));
+                  show(h, p);
+                  tries++;
+                  $(".cap").textContent =
+                    n === "Prices"
+                      ? "Found it in " + tries + (tries > 1 ? " tries." : " try.")
+                      : b
+                        ? "That was " + n + ". Try another one."
+                        : "That is " + n + ". Prices says so on its tab.";
+                };
+                return t;
+              }),
+            );
+            show(pages[0][1], pages[0][2]);
+            $(".cap").textContent = "Three pages of one site are open. Go to Prices.";
+          };
+          const show = (h, p) => {
+            $(".pg h3").textContent = h;
+            $(".pg p").textContent = p;
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

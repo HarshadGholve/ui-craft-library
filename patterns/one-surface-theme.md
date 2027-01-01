@@ -41,8 +41,13 @@ Measured in Chrome 160 over 864 test surfaces, the lowest ratios were 4.65:1 for
 - Don't put soft panels on a white page: the light shadow has nowhere to go.
 - Don't hard-code a shadow colour in a component. That is what breaks the next theme.
 
+## The stock recipe is a tell of its own
+
+`#E0E5EC` with one white and one blue-grey shadow (`#A3B1C6`) is the example in guide after guide, so it is what an assistant writes when asked for soft UI. Start from the project's own tint and let the shadows follow it, as this card does.
+
 ## Sources
 
 - neu, Theming (one `--neu-surface` and one `--neu-light-angle`, everything derived) and its README: https://neu.beyondtheinnovation.com/theming , https://github.com/BeyondTheInnovation/bti4-neu . The idea is theirs; the formulas and code here are our own.
 - Chrome for Developers: CSS relative color syntax: https://developer.chrome.com/en/blog/css-relative-color-syntax/
 - W3C: Understanding SC 1.4.11 Non-text Contrast: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast
+- Setproduct, Neumorphism guide (the stock values): https://setproduct.com/blog/neumorphism-design-guide

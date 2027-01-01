@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>A chart with a question</title>
+    <!--
+  A chart with a question (ai-tells) from ui-craft-library.
+  Idea: Put the question above the chart and the answer under it, draw only what answers it, and leave out charts that change no decision.
+  Use: Dashboards, weekly reports, client summaries.
+  Avoid: A single number that needs no history. Write the number.
+  Timing: Selection is instant; no drawing animation on return visits
+  Accessibility: Every bar is a button whose name says the whole sentence. The answer is in text, so the chart is never the only source. The dashed line has its own label.
+  Porting: Write the question first. Mark the limit (stock, budget, capacity) as a line, and colour only what crosses it. Calculate the answer sentence from the same data. In the demo 1.6px stands for one loaf in both the script and the CSS: change them together.
+  How to reuse: everything is scoped under the class uc-chart-with-a-question, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://ui-design-lab.vercel.app/en/knowledge/dashboard-hierarchy-and-alerts
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-chart-with-a-question {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-chart-with-a-question .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-chart-with-a-question {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-chart-with-a-question * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-chart-with-a-question {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-chart-with-a-question button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-chart-with-a-question button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-chart-with-a-question button:focus-visible,
+      .uc-chart-with-a-question [tabindex]:focus-visible,
+      .uc-chart-with-a-question[tabindex]:focus-visible,
+      .uc-chart-with-a-question input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-chart-with-a-question input,
+      .uc-chart-with-a-question textarea,
+      .uc-chart-with-a-question select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-chart-with-a-question svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-chart-with-a-question small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-chart-with-a-question *,
+        .uc-chart-with-a-question *:before,
+        .uc-chart-with-a-question *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-chart-with-a-question .cmp,
+      .uc-chart-with-a-question.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-chart-with-a-question .cmp-b,
+      .uc-chart-with-a-question.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-chart-with-a-question .cmp-b[aria-pressed="true"],
+      .uc-chart-with-a-question.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-chart-with-a-question .sr,
+      .uc-chart-with-a-question.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-chart-with-a-question .wr,
+      .uc-chart-with-a-question.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-chart-with-a-question .cap,
+      .uc-chart-with-a-question.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-chart-with-a-question .seg,
+      .uc-chart-with-a-question.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-chart-with-a-question .seg button,
+      .uc-chart-with-a-question.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-chart-with-a-question .seg button[aria-pressed="true"],
+      .uc-chart-with-a-question.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-chart-with-a-question .go,
+      .uc-chart-with-a-question.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-chart-with-a-question .old,
+      .uc-chart-with-a-question.old {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .uc-chart-with-a-question .before .old,
+      .uc-chart-with-a-question.before .old {
+        display: grid;
+      }
+      .uc-chart-with-a-question .before .ch,
+      .uc-chart-with-a-question.before .ch {
+        display: none;
+      }
+      .uc-chart-with-a-question .k,
+      .uc-chart-with-a-question.k {
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-chart-with-a-question .k b,
+      .uc-chart-with-a-question.k b {
+        font-size: 17px;
+        color: var(--ink);
+      }
+      .uc-chart-with-a-question .k svg,
+      .uc-chart-with-a-question.k svg {
+        height: 22px;
+        width: 100%;
+        stroke: var(--a-ink);
+        stroke-width: 2;
+      }
+      .uc-chart-with-a-question .ch h3,
+      .uc-chart-with-a-question.ch h3 {
+        font-size: 16.5px;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+      .uc-chart-with-a-question .an,
+      .uc-chart-with-a-question.an {
+        margin-top: 4px;
+        font-size: 12.5px;
+        color: var(--warm);
+      }
+      .uc-chart-with-a-question .pl,
+      .uc-chart-with-a-question.pl {
+        position: relative;
+        height: 122px;
+        margin-top: 10px;
+      }
+      .uc-chart-with-a-question .bs,
+      .uc-chart-with-a-question.bs {
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        align-items: end;
+      }
+      .uc-chart-with-a-question .d,
+      .uc-chart-with-a-question.d {
+        position: relative;
+        height: 100%;
+        display: grid;
+        align-content: end;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-chart-with-a-question .d i,
+      .uc-chart-with-a-question.d i {
+        display: block;
+        height: calc(var(--v) * 1.6px);
+        border-radius: 4px 4px 0 0;
+        background: #46508f;
+        transform-origin: bottom;
+        transition: background-color 0.15s;
+      }
+      .uc-chart-with-a-question .d.sh i,
+      .uc-chart-with-a-question.d.sh i {
+        background: var(--warm);
+      }
+      .uc-chart-with-a-question .d[aria-pressed="true"],
+      .uc-chart-with-a-question.d[aria-pressed="true"] {
+        color: var(--ink);
+      }
+      .uc-chart-with-a-question .d[aria-pressed="true"] i,
+      .uc-chart-with-a-question.d[aria-pressed="true"] i {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+      }
+      .uc-chart-with-a-question .ln,
+      .uc-chart-with-a-question.ln {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(40 * 1.6px + 18px);
+        border-top: 1.5px dashed var(--ink);
+        pointer-events: none;
+      }
+      .uc-chart-with-a-question .ln i,
+      .uc-chart-with-a-question.ln i {
+        position: absolute;
+        left: 0;
+        bottom: 3px;
+        font-size: 10.5px;
+        font-style: normal;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-chart-with-a-question">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="old" aria-hidden="true"></div>
+        <figure class="ch">
+          <figcaption>
+            <h3>Which days do we run out of sourdough?</h3>
+            <p class="an">Friday to Sunday. Saturday is 18 loaves short.</p>
+          </figcaption>
+          <div class="pl">
+            <div class="bs"></div>
+            <span class="ln"><i>40 baked</i></span>
+          </div>
+        </figure>
+        <p class="cap" role="status">Tap a day.</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-chart-with-a-question");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const NS = "http://www.w3.org/2000/svg",
+            baked = 40;
+          $(".old").append(
+            ...[
+              ["Sales", "1,204", "M0 16 20 12 40 15 60 6 80 9 100 3"],
+              ["Orders", "318", "M0 12 20 14 40 8 60 11 80 5 100 7"],
+              ["Visitors", "9,870", "M0 18 20 10 40 13 60 9 80 10 100 4"],
+              ["Growth", "+12%", "M0 17 20 15 40 11 60 12 80 6 100 5"],
+            ].map(([a, b, d]) => {
+              const k = E("div", "k", a),
+                v = document.createElementNS(NS, "svg"),
+                p = document.createElementNS(NS, "path");
+              v.setAttribute("viewBox", "0 0 100 20");
+              v.setAttribute("preserveAspectRatio", "none");
+              p.setAttribute("d", d);
+              v.append(p);
+              k.append(E("b", "", b), v);
+              return k;
+            }),
+          );
+          /* 1.6px per loaf: the bar height and the dashed line in the CSS use the same scale. */
+          $(".bs").append(
+            ...[
+              ["Mon", 28],
+              ["Tue", 31],
+              ["Wed", 33],
+              ["Thu", 38],
+              ["Fri", 47],
+              ["Sat", 58],
+              ["Sun", 52],
+            ].map(([d, v]) => {
+              const b = E("button", "d" + (v > baked ? " sh" : "")),
+                i = E("i");
+              b.type = "button";
+              b.setAttribute("aria-pressed", "false");
+              i.style.setProperty("--v", v);
+              const t =
+                d +
+                ": " +
+                v +
+                " asked for, " +
+                (v > baked ? v - baked + " went home without." : baked - v + " left over.");
+              b.setAttribute("aria-label", t);
+              b.append(i, E("span", "", d));
+              b.onclick = () => {
+                $$(".d").forEach((x) => x.setAttribute("aria-pressed", x === b));
+                $(".cap").textContent = t;
+              };
+              return b;
+            }),
+          );
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              const on = b.textContent === "Before";
+              s.classList.toggle("before", on);
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              $(".cap").textContent = on
+                ? "Four lines going up. What would you do on Monday?"
+                : "Tap a day.";
+            };
+          });
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

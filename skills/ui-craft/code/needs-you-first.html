@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Start with what needs you</title>
+    <!--
+  Start with what needs you (ai-tells) from ui-craft-library.
+  Idea: Open the home screen on the few things that wait for this person, each with its action, and put the totals underneath.
+  Use: Home screens of business apps, admin panels, shop and school dashboards.
+  Avoid: Screens whose job really is watching numbers (a trading desk, a control room). There the state comes first.
+  Timing: Tick draws in 250ms; nothing else moves
+  Accessibility: After an action the button is gone, so focus moves to the next one, or to the heading when none is left. The heading holds the count, and a status message says it.
+  Porting: Build the list from real conditions (missing, late, below the limit), each with one action. Cap it at about five and link the rest. Say plainly when it is empty.
+  How to reuse: everything is scoped under the class uc-needs-you-first, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://ui-design-lab.vercel.app/en/knowledge/dashboard-hierarchy-and-alerts https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-needs-you-first {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-needs-you-first .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-needs-you-first {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-needs-you-first * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-needs-you-first {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-needs-you-first button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-needs-you-first button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-needs-you-first button:focus-visible,
+      .uc-needs-you-first [tabindex]:focus-visible,
+      .uc-needs-you-first[tabindex]:focus-visible,
+      .uc-needs-you-first input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-needs-you-first input,
+      .uc-needs-you-first textarea,
+      .uc-needs-you-first select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-needs-you-first svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-needs-you-first small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-needs-you-first *,
+        .uc-needs-you-first *:before,
+        .uc-needs-you-first *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-needs-you-first .cmp,
+      .uc-needs-you-first.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-needs-you-first .cmp-b,
+      .uc-needs-you-first.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-needs-you-first .cmp-b[aria-pressed="true"],
+      .uc-needs-you-first.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-needs-you-first .sr,
+      .uc-needs-you-first.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-needs-you-first .wr,
+      .uc-needs-you-first.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-needs-you-first .cap,
+      .uc-needs-you-first.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-needs-you-first .seg,
+      .uc-needs-you-first.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-needs-you-first .seg button,
+      .uc-needs-you-first.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-needs-you-first .seg button[aria-pressed="true"],
+      .uc-needs-you-first.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-needs-you-first .go,
+      .uc-needs-you-first.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-needs-you-first .kp,
+      .uc-needs-you-first.kp {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .uc-needs-you-first .before .kp,
+      .uc-needs-you-first.before .kp {
+        display: grid;
+      }
+      .uc-needs-you-first .before .nd,
+      .uc-needs-you-first.before .nd {
+        display: none;
+      }
+      .uc-needs-you-first .k,
+      .uc-needs-you-first.k {
+        display: grid;
+        gap: 3px;
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-needs-you-first .k span,
+      .uc-needs-you-first.k span {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-needs-you-first .k b,
+      .uc-needs-you-first.k b {
+        font-size: 20px;
+      }
+      .uc-needs-you-first .k i,
+      .uc-needs-you-first.k i {
+        font-size: 11px;
+        font-style: normal;
+        color: var(--ok);
+      }
+      .uc-needs-you-first .nd,
+      .uc-needs-you-first.nd {
+        display: grid;
+        gap: 10px;
+      }
+      .uc-needs-you-first .hd,
+      .uc-needs-you-first.hd {
+        font-size: 19px;
+        letter-spacing: -0.015em;
+        outline-offset: 4px;
+      }
+      .uc-needs-you-first .ls,
+      .uc-needs-you-first.ls {
+        list-style: none;
+        display: grid;
+      }
+      .uc-needs-you-first .it,
+      .uc-needs-you-first.it {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        font-size: 12.5px;
+        line-height: 1.35;
+        transition: color 0.2s;
+      }
+      .uc-needs-you-first .it small,
+      .uc-needs-you-first.it small {
+        display: block;
+        font-size: 11px;
+      }
+      .uc-needs-you-first .it button,
+      .uc-needs-you-first.it button {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+      .uc-needs-you-first .it.dn,
+      .uc-needs-you-first.it.dn {
+        color: var(--mute);
+      }
+      .uc-needs-you-first .tick,
+      .uc-needs-you-first.tick {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        color: var(--ok);
+      }
+      .uc-needs-you-first .tick svg,
+      .uc-needs-you-first.tick svg {
+        width: 15px;
+        stroke-width: 3;
+      }
+      .uc-needs-you-first .tick path,
+      .uc-needs-you-first.tick path {
+        stroke-dasharray: 22;
+        animation: uc-needs-you-first-ny-dr 0.25s ease-out;
+      }
+      @keyframes uc-needs-you-first-ny-dr {
+        from {
+          stroke-dashoffset: 22;
+        }
+      }
+      .uc-needs-you-first .td,
+      .uc-needs-you-first.td {
+        padding-top: 9px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @keyframes uc-needs-you-first-ny-dr {
+          from {
+            opacity: 0;
+          }
+          to {
+          }
+        }
+        .uc-needs-you-first .tick path,
+        .uc-needs-you-first.tick path {
+          animation-duration: 150ms !important;
+          animation-timing-function: ease-out !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-needs-you-first">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="kp"></div>
+        <div class="nd">
+          <h3 class="hd" tabindex="-1"></h3>
+          <ul class="ls"></ul>
+          <p class="td">Today: 31 orders, ₹18,400</p>
+        </div>
+        <p class="sr" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-needs-you-first");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          $(".kp").append(
+            ...[
+              ["Total orders", "1,284", "+12%"],
+              ["Revenue", "₹4.2L", "+8%"],
+              ["Customers", "312", "+5%"],
+              ["Rating", "4.8", "+0.2"],
+            ].map(([a, b, c]) => {
+              const k = E("div", "k");
+              k.append(E("span", "", a), E("b", "", b), E("i", "", c));
+              return k;
+            }),
+          );
+          const jobs = [
+            ["Dev’s birthday cake", "No pickup time yet", "Ask Dev"],
+            ["Rye flour", "4 kg short for Thursday", "Order it"],
+            ["Order 1182", "Refund asked for this morning", "Refund"],
+          ];
+          let left;
+          const head = () => {
+            $(".hd").textContent = left
+              ? left + (left > 1 ? " things need you" : " thing needs you")
+              : "Nothing needs you";
+          };
+          const draw = () => {
+            left = jobs.length;
+            head();
+            $(".ls").replaceChildren(
+              ...jobs.map(([a, b, act]) => {
+                const li = E("li", "it"),
+                  t = E("div", "", a),
+                  btn = E("button", "", act);
+                btn.type = "button";
+                btn.setAttribute("aria-label", act + ": " + a);
+                t.append(E("small", "", b));
+                li.append(t, btn);
+                btn.onclick = () => {
+                  const done = E("span", "tick", "Done"),
+                    svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+                    p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                  svg.setAttribute("viewBox", "0 0 24 24");
+                  svg.setAttribute("aria-hidden", "true");
+                  p.setAttribute("d", "M5 12l5 5L19 8");
+                  svg.append(p);
+                  done.prepend(svg);
+                  btn.replaceWith(done);
+                  li.classList.add("dn");
+                  left--;
+                  head();
+                  $("[role=status]").textContent = a + " done. " + $(".hd").textContent + ".";
+                  (
+                    $(".it button") || $(".hd")
+                  ).focus(); /* the pressed button is gone: move on to the next job */
+                };
+                return li;
+              }),
+            );
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

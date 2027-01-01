@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Keep what they typed</title>
+    <!--
+  Keep what they typed (ai-tells) from ui-craft-library.
+  Idea: When sending fails, keep every word in place, say what went wrong and that nothing is lost, and let the same button try again.
+  Use: Messages, reviews, reports, applications, long forms.
+  Avoid: Passwords and card numbers. Never store those as a draft.
+  Timing: Instant; no motion needed
+  Accessibility: The message is a status region linked to the field. The button uses aria-disabled while sending, so focus stays where it was.
+  Porting: Save the draft on the device as they type, clear it only after the server says yes, and tell them when it is only on this device. Send a key with the message so a second try can't post it twice (see Pay once). The failing server is pretend.
+  How to reuse: everything is scoped under the class uc-keep-their-words, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://blog.vibecoder.me/empty-states-loading-states-error-states https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-keep-their-words {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-keep-their-words .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-keep-their-words {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-keep-their-words * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-keep-their-words {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-keep-their-words button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-keep-their-words button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-keep-their-words button:focus-visible,
+      .uc-keep-their-words [tabindex]:focus-visible,
+      .uc-keep-their-words[tabindex]:focus-visible,
+      .uc-keep-their-words input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-keep-their-words input,
+      .uc-keep-their-words textarea,
+      .uc-keep-their-words select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-keep-their-words svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-keep-their-words small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-keep-their-words *,
+        .uc-keep-their-words *:before,
+        .uc-keep-their-words *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-keep-their-words .cmp,
+      .uc-keep-their-words.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-keep-their-words .cmp-b,
+      .uc-keep-their-words.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-keep-their-words .cmp-b[aria-pressed="true"],
+      .uc-keep-their-words.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-keep-their-words .sr,
+      .uc-keep-their-words.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-keep-their-words .wr,
+      .uc-keep-their-words.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-keep-their-words .cap,
+      .uc-keep-their-words.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-keep-their-words .seg,
+      .uc-keep-their-words.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-keep-their-words .seg button,
+      .uc-keep-their-words.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-keep-their-words .seg button[aria-pressed="true"],
+      .uc-keep-their-words.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-keep-their-words .go,
+      .uc-keep-their-words.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-keep-their-words .wr,
+      .uc-keep-their-words.wr {
+        gap: 7px;
+      }
+      .uc-keep-their-words .lb,
+      .uc-keep-their-words.lb {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .uc-keep-their-words .tx,
+      .uc-keep-their-words.tx {
+        width: 100%;
+        resize: none;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--mute);
+        background: #0e1330;
+        color: var(--ink);
+        font-size: 13.5px;
+        line-height: 1.45;
+        user-select: text;
+      }
+      .uc-keep-their-words .tx:focus-visible,
+      .uc-keep-their-words.tx:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-keep-their-words .ms,
+      .uc-keep-their-words.ms {
+        min-height: 34px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--mute);
+      }
+      .uc-keep-their-words .ms.bad,
+      .uc-keep-their-words.ms.bad {
+        color: var(--warm);
+      }
+      .uc-keep-their-words .ms.ok,
+      .uc-keep-their-words.ms.ok {
+        color: var(--ok);
+      }
+      .uc-keep-their-words .go,
+      .uc-keep-their-words.go {
+        justify-self: start;
+        min-width: 104px;
+      }
+      .uc-keep-their-words .sd[aria-disabled="true"],
+      .uc-keep-their-words.sd[aria-disabled="true"] {
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-keep-their-words">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <form class="wr" novalidate>
+        <label class="lb" for="kw-t">Message to the violin bench</label
+        ><textarea class="tx" id="kw-t" rows="5" aria-describedby="kw-m"></textarea>
+        <p class="ms" id="kw-m" role="status"></p>
+        <button class="p go sd">Send</button>
+      </form>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-keep-their-words");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const text =
+            "The seam near the chin rest opened again. Could you look at it before the concert on 9 January? I can come any morning.";
+          const ta = $(".tx"),
+            ms = $(".ms"),
+            sd = $(".sd");
+          let tries = 0,
+            timer;
+          const set = (c, t) => {
+            ms.className = "ms " + c;
+            ms.textContent = t;
+          };
+          const reset = () => {
+            clearTimeout(timer);
+            tries = 0;
+            ta.value = text;
+            sd.textContent = "Send";
+            sd.removeAttribute("aria-disabled");
+            set("", "Press Send. The first try will fail.");
+          };
+          $("form").onsubmit = (e) => {
+            e.preventDefault();
+            if (sd.getAttribute("aria-disabled")) return;
+            if (!ta.value.trim()) {
+              set(
+                "bad",
+                s.classList.contains("before")
+                  ? "Something went wrong. Please try again."
+                  : "Write a line first.",
+              );
+              ta.focus();
+              return;
+            }
+            sd.setAttribute("aria-disabled", "true");
+            sd.textContent = "Sending";
+            /* demo only: a pretend server that fails once. Keep the draft yourself: save it as they type, clear it only on success. */
+            timer = setTimeout(() => {
+              sd.removeAttribute("aria-disabled");
+              tries++;
+              if (s.classList.contains("before")) {
+                ta.value = "";
+                sd.textContent = "Send";
+                set("bad", "Something went wrong. Please try again.");
+              } else if (tries === 1) {
+                sd.textContent = "Send again";
+                set(
+                  "bad",
+                  "Not sent: no connection. Your message is still here, and saved on this phone.",
+                );
+              } else {
+                ta.value = "";
+                tries = 0;
+                sd.textContent = "Send";
+                set("ok", "Sent. The bench answers by evening.");
+              }
+            }, 650);
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              reset();
+            };
+          });
+          reset();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

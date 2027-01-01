@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Colour with a job</title>
+    <!--
+  Colour with a job (ai-tells) from ui-craft-library.
+  Idea: Keep stripes, dots and bright chips for one meaning each, write the meaning next to them, and leave everything else neutral.
+  Use: Order lists, task boards, status columns, notifications, calendars.
+  Avoid: Category colours people chose themselves (calendar colours, labels). Those are a tool, but still need names.
+  Timing: Grey check 250ms
+  Accessibility: Colour is never the only sign: the word is always there. Look at the screen in grey, which is what the demo's button does.
+  Porting: Define a short status list (ready, working, late, tomorrow), one style each, in one file. The left stripe belongs only to the status that needs action. Drop the grey button.
+  How to reuse: everything is scoped under the class uc-colour-with-a-job, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui https://adriankrebs.ch/blog/design-slop/
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-colour-with-a-job {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-colour-with-a-job .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-colour-with-a-job {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-colour-with-a-job * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-colour-with-a-job {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-colour-with-a-job button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-colour-with-a-job button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-colour-with-a-job button:focus-visible,
+      .uc-colour-with-a-job [tabindex]:focus-visible,
+      .uc-colour-with-a-job[tabindex]:focus-visible,
+      .uc-colour-with-a-job input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-colour-with-a-job input,
+      .uc-colour-with-a-job textarea,
+      .uc-colour-with-a-job select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-colour-with-a-job svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-colour-with-a-job small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-colour-with-a-job *,
+        .uc-colour-with-a-job *:before,
+        .uc-colour-with-a-job *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-colour-with-a-job .cmp,
+      .uc-colour-with-a-job.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-colour-with-a-job .cmp-b,
+      .uc-colour-with-a-job.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-colour-with-a-job .cmp-b[aria-pressed="true"],
+      .uc-colour-with-a-job.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-colour-with-a-job .sr,
+      .uc-colour-with-a-job.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-colour-with-a-job .wr,
+      .uc-colour-with-a-job.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-colour-with-a-job .cap,
+      .uc-colour-with-a-job.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-colour-with-a-job .seg,
+      .uc-colour-with-a-job.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-colour-with-a-job .seg button,
+      .uc-colour-with-a-job.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-colour-with-a-job .seg button[aria-pressed="true"],
+      .uc-colour-with-a-job.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-colour-with-a-job .go,
+      .uc-colour-with-a-job.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-colour-with-a-job .ls,
+      .uc-colour-with-a-job.ls {
+        list-style: none;
+        display: grid;
+        gap: 7px;
+        transition: filter 0.25s;
+      }
+      .uc-colour-with-a-job .grey .ls,
+      .uc-colour-with-a-job.grey .ls {
+        filter: grayscale(1);
+      }
+      .uc-colour-with-a-job .r,
+      .uc-colour-with-a-job.r {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: var(--card);
+        font-size: 12.5px;
+        overflow: hidden;
+      }
+      .uc-colour-with-a-job .r .n,
+      .uc-colour-with-a-job.r .n {
+        font-variant-numeric: tabular-nums;
+        color: var(--mute);
+      }
+      .uc-colour-with-a-job .r .d,
+      .uc-colour-with-a-job.r .d {
+        display: none;
+      }
+      .uc-colour-with-a-job .st,
+      .uc-colour-with-a-job.st {
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-colour-with-a-job .late,
+      .uc-colour-with-a-job.late {
+        box-shadow: inset 4px 0 0 #ff8a8a;
+        background: #33203a;
+      }
+      .uc-colour-with-a-job .late .st,
+      .uc-colour-with-a-job.late .st {
+        padding: 2px 8px;
+        border-radius: 99px;
+        background: #ff8a8a;
+        color: #2a0d12;
+        font-weight: 700;
+      }
+      .uc-colour-with-a-job .late .n,
+      .uc-colour-with-a-job.late .n {
+        color: var(--ink);
+      }
+      .uc-colour-with-a-job .before .r,
+      .uc-colour-with-a-job.before .r {
+        box-shadow: inset 4px 0 0 var(--c);
+        background: var(--card);
+      }
+      .uc-colour-with-a-job .before .st,
+      .uc-colour-with-a-job.before .st {
+        display: none;
+      }
+      .uc-colour-with-a-job .before .r .d,
+      .uc-colour-with-a-job.before .r .d {
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--d);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-colour-with-a-job">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <ul class="ls" aria-label="Orders"></ul>
+        <button type="button" class="go gy" aria-pressed="false">See it in grey</button>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-colour-with-a-job");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
+          const rows = [
+            ["1179", "Seed cake, two tiers", "Ready", "#38bdf8", "#2fd39a"],
+            ["1180", "Twelve rye loaves", "Baking", "#a89fff", "#ffb648"],
+            ["1182", "Plum tart", "Late by 40 min", "#2fd39a", "#a89fff"],
+            ["1185", "Wedding biscuits", "Tomorrow", "#ffb648", "#ff6b9d"],
+          ];
+          $(".ls").append(
+            ...rows.map(([n, t, st, c, d]) => {
+              const li = E("li", "r" + (/Late/.test(st) ? " late" : ""));
+              li.style.setProperty("--c", c);
+              li.style.setProperty("--d", d);
+              const e = E("span", "st", st);
+              li.append(E("span", "n", n), E("span", "", t), e, E("i", "d"));
+              return li;
+            }),
+          );
+          const say = () => {
+            const b = s.classList.contains("before"),
+              g = s.classList.contains("grey");
+            $(".cap").textContent = b
+              ? g
+                ? "One order is late. Which one? The colours were only paint."
+                : "Four stripes, four dots. One order is late: can you tell?"
+              : g
+                ? "Still 1182. The words carry it, colour only points."
+                : "One colour, one meaning: late.";
+          };
+          $(".gy").onclick = () => {
+            $(".gy").setAttribute("aria-pressed", s.classList.toggle("grey"));
+            say();
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              say();
+            };
+          });
+          say();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

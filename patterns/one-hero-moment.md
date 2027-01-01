@@ -31,8 +31,13 @@ One slow movement, like a product that breathes or turns, says "this is the thin
 - Do not add pulse, bounce or shimmer to badges, arrows and buttons.
 - Do not loop fast; slow motion reads as calm and expensive.
 
+## The two motions to leave out
+
+Anthropic's current design guidance names the generic ones: every section fading and sliding up as you scroll, and a hover movement on every card. Motion that answers an action (opening, expanding, confirming) is welcome, because it shows what changed. If you do reveal on scroll, see [Visible before it moves](visible-first.md).
+
 ## Sources
 
 - Reel: ali.builds.things, "AI design audit: everyone knows AI built this" (headphones page), Nov 2026, https://www.instagram.com/reel/DgJsZRpztOv/
 - NN/g: Animation for attention and comprehension: https://www.nngroup.com/articles/animation-usability/
 - Anthropic cookbook: Prompting for frontend aesthetics: https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics
+- Anthropic, frontend-design skill: https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md

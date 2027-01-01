@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nothing hides behind hover</title>
+    <!--
+  Nothing hides behind hover (ai-tells) from ui-craft-library.
+  Idea: Make every action visible or one tap away without a mouse, at finger size, and use hover only to add polish.
+  Use: List rows, cards, tables, galleries, players.
+  Avoid: Removing hover for mouse users. It is welcome as an extra.
+  Timing: Hover 150ms
+  Accessibility: Row actions sit behind a 44px button with a full name ("Actions for Boat timetable") and aria-expanded, and keyboard focus shows them too.
+  Porting: Style hover inside @media (hover: hover), make targets bigger inside @media (pointer: coarse), and keep the actions in the page either way. The Mouse and Finger switch is the test.
+  How to reuse: everything is scoped under the class uc-nothing-behind-hover, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://web.dev/learn/design/interaction.md https://raw.githubusercontent.com/emilkowalski/skills/main/skills/review-animations/STANDARDS.md https://arxiv.org/pdf/2611.29822
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-nothing-behind-hover {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-nothing-behind-hover .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-nothing-behind-hover {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-nothing-behind-hover * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-nothing-behind-hover {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-nothing-behind-hover button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-nothing-behind-hover button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-nothing-behind-hover button:focus-visible,
+      .uc-nothing-behind-hover [tabindex]:focus-visible,
+      .uc-nothing-behind-hover[tabindex]:focus-visible,
+      .uc-nothing-behind-hover input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-nothing-behind-hover input,
+      .uc-nothing-behind-hover textarea,
+      .uc-nothing-behind-hover select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-nothing-behind-hover svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-nothing-behind-hover small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-nothing-behind-hover *,
+        .uc-nothing-behind-hover *:before,
+        .uc-nothing-behind-hover *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-nothing-behind-hover .cmp,
+      .uc-nothing-behind-hover.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-nothing-behind-hover .cmp-b,
+      .uc-nothing-behind-hover.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-nothing-behind-hover .cmp-b[aria-pressed="true"],
+      .uc-nothing-behind-hover.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-nothing-behind-hover .sr,
+      .uc-nothing-behind-hover.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-nothing-behind-hover .wr,
+      .uc-nothing-behind-hover.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-nothing-behind-hover .cap,
+      .uc-nothing-behind-hover.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-nothing-behind-hover .seg,
+      .uc-nothing-behind-hover.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-nothing-behind-hover .seg button,
+      .uc-nothing-behind-hover.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-nothing-behind-hover .seg button[aria-pressed="true"],
+      .uc-nothing-behind-hover.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-nothing-behind-hover .go,
+      .uc-nothing-behind-hover.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-nothing-behind-hover .ls,
+      .uc-nothing-behind-hover.ls {
+        list-style: none;
+        display: grid;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-nothing-behind-hover .r,
+      .uc-nothing-behind-hover.r {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        min-height: 52px;
+        padding: 4px 6px 4px 14px;
+        font-size: 13.5px;
+      }
+      .uc-nothing-behind-hover .r + .r,
+      .uc-nothing-behind-hover.r + .r {
+        border-top: 1px solid var(--line);
+      }
+      .uc-nothing-behind-hover .r.pinned,
+      .uc-nothing-behind-hover.r.pinned {
+        color: var(--warm);
+      }
+      .uc-nothing-behind-hover .as,
+      .uc-nothing-behind-hover.as {
+        display: flex;
+        gap: 2px;
+      }
+      .uc-nothing-behind-hover .as button,
+      .uc-nothing-behind-hover.as button {
+        padding: 8px 10px;
+        border: 0;
+        background: none;
+        font-size: 12.5px;
+        color: var(--a-ink);
+        opacity: 0.75;
+        transition:
+          opacity 0.15s,
+          background-color 0.15s;
+      }
+      .uc-nothing-behind-hover .r:hover .as button,
+      .uc-nothing-behind-hover.r:hover .as button,
+      .uc-nothing-behind-hover .as button:focus-visible,
+      .uc-nothing-behind-hover.as button:focus-visible {
+        opacity: 1;
+      }
+      .uc-nothing-behind-hover .as button:hover,
+      .uc-nothing-behind-hover.as button:hover {
+        background: #262f63;
+      }
+      .uc-nothing-behind-hover .mo,
+      .uc-nothing-behind-hover.mo {
+        display: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--ink);
+      }
+      .uc-nothing-behind-hover .mo svg,
+      .uc-nothing-behind-hover.mo svg {
+        width: 20px;
+        stroke-width: 4;
+      }
+      .uc-nothing-behind-hover .finger .mo,
+      .uc-nothing-behind-hover.finger .mo {
+        display: grid;
+      }
+      .uc-nothing-behind-hover .finger .as,
+      .uc-nothing-behind-hover.finger .as {
+        display: none;
+        grid-column: 1/-1;
+      }
+      .uc-nothing-behind-hover .finger .r.op .as,
+      .uc-nothing-behind-hover.finger .r.op .as {
+        display: flex;
+      }
+      .uc-nothing-behind-hover .finger .as button,
+      .uc-nothing-behind-hover.finger .as button {
+        min-height: 44px;
+        opacity: 1;
+        flex: 1;
+        background: #262f63;
+      }
+      .uc-nothing-behind-hover .finger .r.op,
+      .uc-nothing-behind-hover.finger .r.op {
+        padding-bottom: 8px;
+      }
+      .uc-nothing-behind-hover .before .mo,
+      .uc-nothing-behind-hover.before .mo {
+        display: none;
+      }
+      .uc-nothing-behind-hover .before .as,
+      .uc-nothing-behind-hover.before .as,
+      .uc-nothing-behind-hover .before.finger .as,
+      .uc-nothing-behind-hover.before.finger .as {
+        display: flex;
+        grid-column: auto;
+      }
+      .uc-nothing-behind-hover .before .as button,
+      .uc-nothing-behind-hover.before .as button,
+      .uc-nothing-behind-hover .before.finger .as button,
+      .uc-nothing-behind-hover.before.finger .as button {
+        min-height: 0;
+        flex: none;
+        background: none;
+        padding: 1px 3px;
+        font-size: 10.5px;
+        opacity: 0;
+      }
+      .uc-nothing-behind-hover .before:not(.finger) .r:hover .as button,
+      .uc-nothing-behind-hover.before:not(.finger) .r:hover .as button,
+      .uc-nothing-behind-hover .before .as button:focus-visible,
+      .uc-nothing-behind-hover.before .as button:focus-visible {
+        opacity: 1;
+      }
+      .uc-nothing-behind-hover .before.finger .as button,
+      .uc-nothing-behind-hover.before.finger .as button {
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-nothing-behind-hover">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="seg" role="group" aria-label="Try it with" data-demo>
+          <button type="button" aria-pressed="false">Mouse</button
+          ><button type="button" aria-pressed="true">Finger</button>
+        </div>
+        <ul class="ls"></ul>
+        <p class="cap" role="status"></p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-nothing-behind-hover");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          s.classList.add("finger");
+          const say = (t) => {
+            const b = s.classList.contains("before"),
+              f = s.classList.contains("finger");
+            $(".cap").textContent =
+              t ||
+              (b
+                ? f
+                  ? "There are two actions on every row. A finger will never find them."
+                  : "Point at a row and two tiny links appear."
+                : f
+                  ? "The dots are always there, 44px wide."
+                  : "Quiet until you point, never hidden.");
+          };
+          const draw = () => {
+            $(".ls").replaceChildren(
+              ...["Boat timetable", "Shopping for Skerry", "Names for the goat"].map((t, i) => {
+                const li = document.createElement("li"),
+                  as = document.createElement("div"),
+                  mo = document.createElement("button"),
+                  v = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+                  p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                li.className = "r";
+                as.className = "as";
+                as.id = "nh-" + i;
+                ["Pin", "Share"].forEach((a) => {
+                  const b = document.createElement("button");
+                  b.type = "button";
+                  b.textContent = a;
+                  b.setAttribute("aria-label", a + " " + t);
+                  b.onclick = () => {
+                    if (a === "Pin") {
+                      const on = li.classList.toggle("pinned");
+                      b.setAttribute("aria-pressed", on);
+                    }
+                    say(
+                      a === "Pin"
+                        ? li.classList.contains("pinned")
+                          ? "Pinned."
+                          : "Unpinned."
+                        : "Link copied.",
+                    );
+                  };
+                  as.append(b);
+                });
+                mo.type = "button";
+                mo.className = "mo";
+                mo.setAttribute("aria-label", "Actions for " + t);
+                mo.setAttribute("aria-expanded", "false");
+                mo.setAttribute("aria-controls", as.id);
+                v.setAttribute("viewBox", "0 0 24 24");
+                v.setAttribute("aria-hidden", "true");
+                p.setAttribute("d", "M5 12h.01M12 12h.01M19 12h.01");
+                v.append(p);
+                mo.append(v);
+                mo.onclick = () => {
+                  const op = !li.classList.contains("op");
+                  $$(".r").forEach((x) => {
+                    x.classList.remove("op");
+                    x.querySelector(".mo").setAttribute("aria-expanded", "false");
+                  });
+                  li.classList.toggle("op", op);
+                  mo.setAttribute("aria-expanded", op);
+                };
+                const nm = document.createElement("span");
+                nm.textContent = t;
+                li.append(nm, mo, as);
+                return li;
+              }),
+            );
+            say();
+          };
+          /* demo only: a real page asks the browser with @media (hover: hover) and (pointer: coarse). */
+          $$(".seg button").forEach((b, i) => {
+            b.onclick = () => {
+              s.classList.toggle("finger", i === 1);
+              $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

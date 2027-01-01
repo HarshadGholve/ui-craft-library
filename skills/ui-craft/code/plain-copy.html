@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Say it plainly</title>
+    <!--
+  Say it plainly (ai-tells) from ui-craft-library.
+  Idea: Take out every word that says nothing; if the sentence disappears, it had no fact in it, so write what happens, for whom and when.
+  Use: Hero text, feature text, onboarding, buttons, empty states, notifications.
+  Avoid: Cutting so far that people have to guess. Short is not the goal, facts are.
+  Timing: Filler shrinks away in 450ms; instant with reduced motion
+  Accessibility: The removed words are hidden from screen readers as well. In a real page the words are simply gone.
+  Porting: Nothing to port but the habit. Squeezing is a review step: mark filler, delete it, read what is left aloud.
+  How to reuse: everything is scoped under the class uc-plain-copy, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md https://techcrunch.com/2025/11/20/the-best-guide-to-spotting-ai-writing-comes-from-wikipedia/ https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns https://capitalandcompute.net/md/fix-ai-slop-design.md
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-plain-copy {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-plain-copy .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-plain-copy {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-plain-copy * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-plain-copy {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-plain-copy button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-plain-copy button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-plain-copy button:focus-visible,
+      .uc-plain-copy [tabindex]:focus-visible,
+      .uc-plain-copy[tabindex]:focus-visible,
+      .uc-plain-copy input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-plain-copy input,
+      .uc-plain-copy textarea,
+      .uc-plain-copy select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-plain-copy svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-plain-copy small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-plain-copy *,
+        .uc-plain-copy *:before,
+        .uc-plain-copy *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-plain-copy .cmp,
+      .uc-plain-copy.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-plain-copy .cmp-b,
+      .uc-plain-copy.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-plain-copy .cmp-b[aria-pressed="true"],
+      .uc-plain-copy.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-plain-copy .sr,
+      .uc-plain-copy.sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .uc-plain-copy .wr,
+      .uc-plain-copy.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-plain-copy .cap,
+      .uc-plain-copy.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-plain-copy .seg,
+      .uc-plain-copy.seg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+      }
+      .uc-plain-copy .seg button,
+      .uc-plain-copy.seg button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-plain-copy .seg button[aria-pressed="true"],
+      .uc-plain-copy.seg button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+      .uc-plain-copy .go,
+      .uc-plain-copy.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+      .uc-plain-copy .cp,
+      .uc-plain-copy.cp {
+        min-height: 118px;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .uc-plain-copy .cp span,
+      .uc-plain-copy.cp span {
+        transition:
+          font-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.2s;
+      }
+      .uc-plain-copy .sq .f,
+      .uc-plain-copy.sq .f {
+        font-size: 0;
+        opacity: 0;
+      }
+      .uc-plain-copy .sq .k,
+      .uc-plain-copy.sq .k {
+        text-decoration: underline;
+        text-decoration-color: var(--ok);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+      .uc-plain-copy .cap b,
+      .uc-plain-copy.cap b {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-plain-copy">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <p class="cp"></p>
+        <p class="cap" role="status"></p>
+        <button type="button" class="go p">Squeeze out the filler</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-plain-copy");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          /* demo only: which words are filler (f) and which carry a fact (k) is marked by hand. */
+          const copy = {
+            before: [
+              ["f", "Elevate your workflow with a seamless, all-in-one platform. "],
+              ["f", "It’s not just a tool, it’s a journey. "],
+              ["f", "Fast, simple and powerful. "],
+              ["f", "Unlock your team’s full potential today."],
+            ],
+            after: [
+              ["f", "Simply "],
+              ["k", "send an invoice from your phone"],
+              ["", ". "],
+              ["k", "Your client pays by bank transfer"],
+              ["", ", and "],
+              ["k", "you get a message when it lands"],
+              ["", "."],
+            ],
+          };
+          const draw = () => {
+            s.classList.remove("sq");
+            $(".cp").replaceChildren(
+              ...copy[s.classList.contains("before") ? "before" : "after"].map(([c, t]) => {
+                const e = document.createElement("span");
+                if (c) e.className = c;
+                e.textContent = t;
+                return e;
+              }),
+            );
+            say();
+          };
+          const say = () => {
+            const on = s.classList.contains("sq"),
+              n = $$(".k").length;
+            $$(".f").forEach((e) => e.setAttribute("aria-hidden", on));
+            $(".go").textContent = on ? "Put it back" : "Squeeze out the filler";
+            $(".cap").textContent = !on
+              ? "What is left if you take out every word that says nothing?"
+              : n
+                ? n + " facts left. One word was filler."
+                : "Nothing left. Four sentences, no facts.";
+          };
+          $(".go").onclick = () => {
+            s.classList.toggle("sq");
+            say();
+          };
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>
