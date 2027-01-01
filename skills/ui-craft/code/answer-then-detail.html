@@ -346,6 +346,12 @@
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
           /* demo only: the same page twice. The template: title, answer, then questions as headings. */
           const page = {
             before: {
@@ -398,7 +404,13 @@
               $(".go").textContent = "Read it again";
             }, 3000);
           };
-          compare(s, $$, draw);
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              draw();
+            };
+          });
           draw();
         })({ s, $, $$, still });
       })();

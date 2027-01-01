@@ -8,9 +8,6 @@ const CMPC = `.cmp{position:absolute;top:8px;right:8px;z-index:5;display:flex;pa
 .wr{width:min(286px,94%);display:grid;gap:10px;margin-top:26px}
 .cap{min-height:32px;font-size:12px;line-height:1.35;color:var(--mute);text-align:center;text-wrap:balance}
 `;
-const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-/* the Before / After switch: calls draw() after the class has changed */
-const compare = (s, $$, draw) => $$('.cmp-b').forEach(b => { b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; });
 
 /* 1 ------------------------------------------------------------------------------------------- */
 ui('words-people-type', {
@@ -20,6 +17,7 @@ c: `${CMPC}.sb{display:flex;align-items:center;gap:8px;height:38px;padding:0 14p
 .w{border-radius:3px;background:linear-gradient(#ffd75e,#ffd75e) 0 96%/0 34% no-repeat;transition:background-size .38s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n)*70ms)}.w.hit{background-size:100% 34%}
 .qs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.qs button{padding:6px 10px;border-radius:999px;font-size:11.5px;color:var(--mute)}.qs button[aria-pressed=true]{border-color:var(--a-ink);color:var(--ink)}`,
 j: ({ s, $, $$, still }) => {
+  const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   /* demo only: one page of an invented shop, and three ways its customers ask for it */
   const page = {
     before: ['Solutions', 'We combine passion and expertise to bring your sound to life.'],
@@ -46,7 +44,7 @@ j: ({ s, $, $$, still }) => {
     $('.cap').textContent = found ? found + ' of ' + want.size + ' words they typed are on the page, in a plain sentence.' : 'None of their words are here. Would you know this is the place?';
   };
   $('.qs').append(...asks.map((a, i) => { const b = E('button', '', a); b.type = 'button'; b.onclick = () => { at = i; draw(); }; return b; }));
-  compare(s, $$, draw);
+  $$('.cmp-b').forEach(b => { b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; });
   draw();
 } });
 
@@ -60,6 +58,7 @@ c: `${CMPC}.pg{position:relative;height:166px;padding:13px 15px;border-radius:14
 .got{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;min-height:27px}.got li{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--ok);animation:at-in .3s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--n)*90ms)}.before .got li{color:var(--warm)}@keyframes at-in{from{opacity:0;transform:translateY(-8px) scale(.9)}}
 .go{justify-self:center;padding:8px 16px;font-size:12.5px}`,
 j: ({ s, $, $$ }) => {
+  const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   /* demo only: the same page twice. The template: title, answer, then questions as headings. */
   const page = {
     before: { ti: 'All about cycle servicing', an: 'In today’s fast-paced world, a cycle is more than a way to get around. Since the nineteenth century people everywhere have enjoyed the freedom of two wheels. In this guide we explore what servicing means.', mo: [], got: ['Cycles are old'], cap: 'Three seconds, and still no price.' },
@@ -86,20 +85,21 @@ j: ({ s, $, $$ }) => {
       $('.cap').textContent = p.cap; $('.go').textContent = 'Read it again';
     }, 3000);
   };
-  compare(s, $$, draw);
+  $$('.cmp-b').forEach(b => { b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; });
   draw();
 } });
 
 /* 3 ------------------------------------------------------------------------------------------- */
 ui('one-need-one-page', {
 h: `${CMP}<div class="wr"><div class="bd"></div><p class="cap" role="status"></p><button type="button" class="go p">Plan the pages</button></div>`,
-c: `${CMPC}.wr{width:min(300px,96%);gap:8px}.bd{position:relative;height:222px}
+c: `${CMPC}.wr{width:min(300px,96%);gap:8px}.bd{position:relative;height:212px}
 .pg,.ch{position:absolute;left:0;top:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .25s;transition-delay:calc(var(--n,0)*45ms)}
 .ch{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11.5px;white-space:nowrap;color:var(--ink);z-index:2}
 .pg{display:grid;align-content:start;gap:2px;padding:8px 10px;border-radius:12px;background:#fff;color:#1c1a17;opacity:0}.on .pg{opacity:1}.pg b{font-size:12.5px;line-height:1.2}.pg small{font-size:11px;color:#57524a}
 .pg.mi{background:none;border:1.5px dashed var(--warm);color:var(--ink)}.pg.mi i{font-style:normal;font-weight:400;color:var(--warm)}
 .before .pg{padding:8px 9px}.before .pg b{font-size:11px;white-space:nowrap}.go{justify-self:center;padding:8px 16px;font-size:12.5px}`,
 j: ({ s, $, $$ }) => {
+  const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   /* demo only: seven searches an invented cycle shop sees. g is the need behind the words. */
   const asks = [['cycle puncture repair', 0], ['gear slipping', 1], ['fix flat tyre', 0], ['gear not shifting', 1], ['rent a kids cycle', 2], ['puncture shop near me', 0], ['tube change cost', 0]];
   const needs = ['Puncture and tube repair', 'Gear repair', 'Kids’ cycles on rent'];
@@ -107,7 +107,7 @@ j: ({ s, $, $$ }) => {
   let on = false;
   const put = (el, x, y) => { el.style.transform = `translate(${x}px,${y}px)`; };
   /* lay chips in rows from (x, y) inside a width, and return the height used */
-  const flow = (els, x0, y0, w) => { let x = 0, y = 0; els.forEach(el => { const cw = el.offsetWidth; if (x && x + cw > w) { x = 0; y += 29; } put(el, x0 + x, y0 + y); x += cw + 6; }); return y + 26; };
+  const flow = (els, x0, y0, w) => { let x = 0, y = 0; els.forEach(el => { const cw = el.offsetWidth; if (x && x + cw > w) { x = 0; y += 28; } put(el, x0 + x, y0 + y); x += cw + 6; }); return y + 26; };
   const chips = asks.map(([t], i) => { const e = E('span', 'ch', t); e.style.setProperty('--n', i); return e; });
   const draw = () => {
     const bad = s.classList.contains('before');
@@ -128,16 +128,16 @@ j: ({ s, $, $$ }) => {
       const mine = chips.filter((_, i) => asks[i][1] === g), miss = g === 2;
       const p = E('div', 'pg' + (miss ? ' mi' : '')); p.append(E('b', '', need));
       if (miss) p.firstChild.append(E('i', '', ' No page yet'));
-      const top = 27, h = flow(mine, 8, y + top, W - 16) + top + 7;
+      const top = 27, h = flow(mine, 8, y + top, W - 16) + top + 5;
       p.style.width = W + 'px'; p.style.height = h + 'px'; p.style.setProperty('--n', g); put(p, 0, y); $('.bd').append(p);
-      y += h + 6;
+      y += h + 5;
     });
     $('.cap').textContent = 'Two real pages, and one question: do we rent kids’ cycles?';
   };
   $('.bd').append(...chips);
   const reset = () => chips.forEach(c => { c.style.opacity = 1; });
   $('.go').onclick = () => { on = !on; reset(); draw(); };
-  compare(s, $$, () => { reset(); draw(); });
+  $$('.cmp-b').forEach(b => { b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach(x => x.setAttribute('aria-pressed', x === b)); reset(); draw(); }; });
   draw();
 } });
 
@@ -169,7 +169,7 @@ j: ({ s, $, $$ }) => {
       : 'Rewritten pages: up ' + a + '%. The ones we left alone: up ' + b + '%. ' + (a - b > 10 ? 'The rewrite probably helped.' : 'Hard to credit the rewrite.');
   };
   $('input').oninput = draw;
-  compare(s, $$, draw);
+  $$('.cmp-b').forEach(b => { b.onclick = () => { s.classList.toggle('before', b.textContent === 'Before'); $$('.cmp-b').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; });
   draw();
 } });
 })();

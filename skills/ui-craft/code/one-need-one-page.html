@@ -183,7 +183,7 @@
       .uc-one-need-one-page .bd,
       .uc-one-need-one-page.bd {
         position: relative;
-        height: 222px;
+        height: 212px;
       }
       .uc-one-need-one-page .pg,
       .uc-one-need-one-page.pg,
@@ -281,6 +281,12 @@
           $$ = (q) => [...s.querySelectorAll(q)];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         (({ s, $, $$ }) => {
+          const E = (t, c, x) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (x != null) e.textContent = x;
+            return e;
+          };
           /* demo only: seven searches an invented cycle shop sees. g is the need behind the words. */
           const asks = [
             ["cycle puncture repair", 0],
@@ -305,7 +311,7 @@
               const cw = el.offsetWidth;
               if (x && x + cw > w) {
                 x = 0;
-                y += 29;
+                y += 28;
               }
               put(el, x0 + x, y0 + y);
               x += cw + 6;
@@ -353,13 +359,13 @@
               p.append(E("b", "", need));
               if (miss) p.firstChild.append(E("i", "", " No page yet"));
               const top = 27,
-                h = flow(mine, 8, y + top, W - 16) + top + 7;
+                h = flow(mine, 8, y + top, W - 16) + top + 5;
               p.style.width = W + "px";
               p.style.height = h + "px";
               p.style.setProperty("--n", g);
               put(p, 0, y);
               $(".bd").append(p);
-              y += h + 6;
+              y += h + 5;
             });
             $(".cap").textContent = "Two real pages, and one question: do we rent kids’ cycles?";
           };
@@ -373,9 +379,13 @@
             reset();
             draw();
           };
-          compare(s, $$, () => {
-            reset();
-            draw();
+          $$(".cmp-b").forEach((b) => {
+            b.onclick = () => {
+              s.classList.toggle("before", b.textContent === "Before");
+              $$(".cmp-b").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              reset();
+              draw();
+            };
           });
           draw();
         })({ s, $, $$, still });
