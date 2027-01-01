@@ -98,7 +98,7 @@ c: `${CMPC}.wr{width:min(300px,96%);gap:8px}.bd{position:relative;height:222px}
 .ch{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11.5px;white-space:nowrap;color:var(--ink);z-index:2}
 .pg{display:grid;align-content:start;gap:2px;padding:8px 10px;border-radius:12px;background:#fff;color:#1c1a17;opacity:0}.on .pg{opacity:1}.pg b{font-size:12.5px;line-height:1.2}.pg small{font-size:11px;color:#57524a}
 .pg.mi{background:none;border:1.5px dashed var(--warm);color:var(--ink)}.pg.mi i{font-style:normal;font-weight:400;color:var(--warm)}
-.before .pg b{font-size:11.5px}.go{justify-self:center;padding:8px 16px;font-size:12.5px}`,
+.before .pg{padding:8px 9px}.before .pg b{font-size:11px;white-space:nowrap}.go{justify-self:center;padding:8px 16px;font-size:12.5px}`,
 j: ({ s, $, $$ }) => {
   /* demo only: seven searches an invented cycle shop sees. g is the need behind the words. */
   const asks = [['cycle puncture repair', 0], ['gear slipping', 1], ['fix flat tyre', 0], ['gear not shifting', 1], ['rent a kids cycle', 2], ['puncture shop near me', 0], ['tube change cost', 0]];
