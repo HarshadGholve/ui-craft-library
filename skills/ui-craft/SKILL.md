@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: A lookup shelf of 224 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
+description: A lookup shelf of 228 UI, motion, usability and art-direction patterns, each with when to use it, when to avoid it and readable, scoped, working code. Use it to find an idea or a proven structure when designing or building a screen, component, form, list, dialog, loader, landing page or animation, or when asked for UI that feels polished, premium or alive. It never overrides a project's own design system: DESIGN.md, design tokens, lint rules, motion limits and any design skill the project already uses come first.
 ---
 
 # UI Craft
@@ -15,12 +15,13 @@ A shelf of patterns to look things up in, not a rulebook. Take the idea and the 
 
 If a pattern and the project disagree, the project wins, and you say in one line what you changed ("used our 220 ms sheet token instead of the pattern's 320 ms"). Never edit a project's DESIGN.md to fit a pattern.
 
-Skip this skill for back-end work, or when the user wants plain, unstyled markup. For "is this app ready to launch?" (keys, access rules, backups, queries, time limits), use the `production-ready` skill from the same library if it is installed; it points back here for the part people see. For "does this look AI-made?", use `looks-ai-made`.
+Skip this skill for back-end work, or when the user wants plain, unstyled markup. For "is this app ready to launch?" (keys, access rules, backups, queries, time limits), use the `production-ready` skill from the same library if it is installed; it points back here for the part people see. For "does this look AI-made?", use `looks-ai-made`. For "can people find this on Google?", use `search-ready`.
 
 ## Where things are (in this skill's own folder)
 
 - `catalog/index.md`: every pattern by name and slug, grouped, with which file holds its full entry. **Read this first, and only this.**
 - `catalog/ai-tells.md`: the defaults that make a screen look generated (words, claims, layout, colour, states, motion), each with the decision that replaces it. Read it when a page or app starts from nothing, or when one looks generic.
+- `catalog/search.md`: pages people can find from a search and that answer them on arrival: titles in their words, answer first, one page per need, and a chart that shows whether a change worked. Read it for a public website or help centre.
 - `catalog/usability.md`: everyday UX rules (labels, errors, empty states, focus, undo) and business software (filters, bulk actions, autosave, printing, offline, long translations). Start here for forms, lists and office apps.
 - `catalog/production.md`: what the screen does when the server is slow, busy, down or says no: search as you type, loading more, time limits, paying once, long jobs, one part down, roles, resend limits. Read it for any app that talks to a real server.
 - `catalog/components.md`: controls, feedback, loading, lists and overlays.

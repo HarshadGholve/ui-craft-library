@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The words people type</title>
+    <!--
+  The words people type (search) from ui-craft-library.
+  Idea: Name the page and write its first lines in the words customers use when they ask for it, in a sentence a person would say.
+  Use: Page titles, headings, link text and search descriptions on a website, shop or help centre.
+  Avoid: Repeating the words to please a search engine, or a title that promises something the page does not do.
+  Timing: Each matched word is marked in 380ms, 70ms apart
+  Accessibility: The title is the first thing a screen reader says, so plain words help there too. The marks are decoration; the count is in text.
+  Porting: Collect the words from real messages, calls, your own site search and a keyword tool set to your country and language. Keep the title true to the page. The search box and the marks are gallery staging: port the writing, not the yellow marker.
+  How to reuse: everything is scoped under the class uc-words-people-type, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/seo-starter-guide https://developers.google.com/search/docs/appearance/title-link
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-words-people-type {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-words-people-type .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-words-people-type {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-words-people-type * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-words-people-type {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-words-people-type button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-words-people-type button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-words-people-type button:focus-visible,
+      .uc-words-people-type [tabindex]:focus-visible,
+      .uc-words-people-type[tabindex]:focus-visible,
+      .uc-words-people-type input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-words-people-type input,
+      .uc-words-people-type textarea,
+      .uc-words-people-type select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-words-people-type svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-words-people-type small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-words-people-type *,
+        .uc-words-people-type *:before,
+        .uc-words-people-type *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-words-people-type .cmp,
+      .uc-words-people-type.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-words-people-type .cmp-b,
+      .uc-words-people-type.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-words-people-type .cmp-b[aria-pressed="true"],
+      .uc-words-people-type.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-words-people-type .wr,
+      .uc-words-people-type.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-words-people-type .cap,
+      .uc-words-people-type.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-words-people-type .sb,
+      .uc-words-people-type.sb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .uc-words-people-type .sb svg,
+      .uc-words-people-type.sb svg {
+        flex: none;
+        color: var(--mute);
+      }
+      .uc-words-people-type .q,
+      .uc-words-people-type.q {
+        white-space: pre;
+        overflow: hidden;
+      }
+      .uc-words-people-type .cr,
+      .uc-words-people-type.cr {
+        width: 1.5px;
+        height: 16px;
+        margin-left: -6px;
+        background: var(--a-ink);
+        animation: uc-words-people-type-wp-bl 1s steps(1) infinite;
+      }
+      @keyframes uc-words-people-type-wp-bl {
+        50% {
+          opacity: 0;
+        }
+      }
+      .uc-words-people-type .rs,
+      .uc-words-people-type.rs {
+        display: grid;
+        gap: 3px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #fff;
+        color: #1c1a17;
+      }
+      .uc-words-people-type .ad,
+      .uc-words-people-type.ad {
+        font-size: 11.5px;
+        color: #57524a;
+      }
+      .uc-words-people-type .ti,
+      .uc-words-people-type.ti {
+        font-size: 16.5px;
+        line-height: 1.25;
+        font-weight: 600;
+        color: #1a3fb0;
+        text-wrap: balance;
+      }
+      .uc-words-people-type .ds,
+      .uc-words-people-type.ds {
+        min-height: 51px;
+        font-size: 12.5px;
+        line-height: 1.36;
+        color: #57524a;
+      }
+      .uc-words-people-type .w,
+      .uc-words-people-type.w {
+        border-radius: 3px;
+        background: linear-gradient(#ffd75e, #ffd75e) 0 88%/0 42% no-repeat;
+        transition: background-size 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition-delay: calc(var(--n) * 70ms);
+      }
+      .uc-words-people-type .w.hit,
+      .uc-words-people-type.w.hit {
+        background-size: 100% 42%;
+      }
+      .uc-words-people-type .qs,
+      .uc-words-people-type.qs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+      .uc-words-people-type .qs button,
+      .uc-words-people-type.qs button {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .uc-words-people-type .qs button[aria-pressed="true"],
+      .uc-words-people-type.qs button[aria-pressed="true"] {
+        border-color: var(--a-ink);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-words-people-type">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="sb">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" /></svg
+          ><span class="q"></span><i class="cr" aria-hidden="true"></i>
+        </div>
+        <article class="rs">
+          <span class="ad">reshmaviolins.example</span>
+          <h3 class="ti"></h3>
+          <p class="ds"></p>
+        </article>
+        <p class="cap" role="status"></p>
+        <div class="qs" role="group" aria-label="What people type"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-words-people-type");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$, still }) => {
+          /* demo only: one page of an invented shop, and three ways its customers ask for it */
+          const page = {
+            before: ["Solutions", "We combine passion and expertise to bring your sound to life."],
+            after: [
+              "Violin bow rehair, ready in two days",
+              "Worn or loose bow hair replaced while your violin is checked. Price on the page, repair at a bench you can visit.",
+            ],
+          };
+          const asks = ["violin bow rehair", "bow hair loose", "violin repair price"];
+          const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, "");
+          let at = 0,
+            run = 0;
+          const words = (el, text, hits) =>
+            el.replaceChildren(
+              ...text.split(" ").flatMap((w, i) => {
+                const span = E("span", "w", w);
+                if (hits.has(norm(w))) {
+                  span.dataset.hit = "1";
+                }
+                return i ? [document.createTextNode(" "), span] : [span];
+              }),
+            );
+          const draw = async () => {
+            const me = ++run,
+              ask = asks[at],
+              [t, d] = page[s.classList.contains("before") ? "before" : "after"],
+              want = new Set(ask.split(" "));
+            words($(".ti"), t, want);
+            words($(".ds"), d, want);
+            $$(".qs button").forEach((b, i) => b.setAttribute("aria-pressed", i === at));
+            $(".cap").textContent = "";
+            if (!still)
+              for (let i = 1; i <= ask.length; i++) {
+                $(".q").textContent = ask.slice(0, i);
+                await new Promise((r) => setTimeout(r, 34));
+                if (me !== run) return;
+              }
+            $(".q").textContent = ask;
+            const hit = $$(".w").filter((x) => x.dataset.hit);
+            hit.forEach((x, n) => {
+              x.style.setProperty("--n", still ? 0 : n);
+              void x.offsetWidth;
+              x.classList.add("hit");
+            });
+            const found = new Set(hit.map((x) => norm(x.textContent))).size;
+            $(".cap").textContent = found
+              ? found +
+                " of " +
+                want.size +
+                " words they typed are on the page, in a plain sentence."
+              : "None of their words are here. Would you know this is the place?";
+          };
+          $(".qs").append(
+            ...asks.map((a, i) => {
+              const b = E("button", "", a);
+              b.type = "button";
+              b.onclick = () => {
+                at = i;
+                draw();
+              };
+              return b;
+            }),
+          );
+          compare(s, $$, draw);
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

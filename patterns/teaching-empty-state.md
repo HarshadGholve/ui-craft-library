@@ -13,7 +13,7 @@ port: Port only the After state: drop the data-demo switch and the before branch
 
 Code: `skills/ui-craft/code/teaching-empty-state.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/usability.js`, block `ui('teaching-empty-state', ...)`
-Related: [Open folder](open-folder.md) for a playful empty-state icon. [Search as you type](search-as-you-type.md) for the search itself, [Only the buttons you can use](role-aware-ui.md) when the list is empty because of a role. [Five states, one screen](five-states.md).
+Related: [Open folder](open-folder.md) for a playful empty-state icon. [Search as you type](search-as-you-type.md) for the search itself, [Only the buttons you can use](role-aware-ui.md) when the list is empty because of a role. [Five states, one screen](five-states.md). [One need, one page](one-need-one-page.md).
 
 ## Four kinds of empty
 
@@ -27,6 +27,10 @@ Related: [Open folder](open-folder.md) for a playful empty-state icon. [Search a
 | It failed to load, or this role may not see it | That it failed, or who can give access | Try again, or ask that person |
 
 The last row is the one that gets mixed up: showing "No orders yet" when the request failed tells people their data is gone.
+
+## Keep the searches that found nothing
+
+Save the words (not who typed them) each time a search returns nothing, and read the list once a month. Some are spelling, some are a name you use and customers don't, and some are things you could offer. See [One need, one page](one-need-one-page.md).
 
 ## Sources
 

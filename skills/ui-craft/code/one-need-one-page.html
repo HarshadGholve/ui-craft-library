@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One need, one page</title>
+    <!--
+  One need, one page (search) from ui-craft-library.
+  Idea: Sort everything people search for by the need behind it, give each real need one good page, and keep what no page answers as a list to decide on.
+  Use: Planning a site, a help centre or a shop's categories, and cleaning up a site with many thin pages.
+  Avoid: One page per wording, or a page per town with only the town name changed.
+  Timing: Searches travel to their page in 500ms, 45ms apart
+  Accessibility: The plan is a list under headings in real use. In the demo the result is also said in text.
+  Porting: Group by need, not by shared words. Keep three columns: the search, the page that answers it, or "no page yet". Decide on the last group by whether you offer it, not by how many people search for it.
+  How to reuse: everything is scoped under the class uc-one-need-one-page, so it can be pasted as is.
+  Text and numbers are sample content. Elements marked data-demo are gallery controls (such as Replay): leave them out.
+  The second style block (Demo staging) only centres the pattern on this page: leave it out.
+  The project decides: its DESIGN.md, design tokens, lint and motion limits override every duration, curve, colour and radius here. Keep the structure; take the values from the project (keep these only when it has none).
+  Sizes are set for a small gallery tile: resize them to fit the page. Where the script holds a size, a comment says which CSS value it must match.
+  Using several patterns on one page: include the shared base rules (tokens, reset, button, input, svg) once, not once per pattern.
+  Selectors like .uc-x span or .uc-x button assume the root holds only this pattern: give those elements classes if the root wraps other content.
+  Source: https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/essentials/spam-policies https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+-->
+    <style>
+      /* Demo staging: lets the file open on its own and centres the pattern. Not part of the pattern. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0a0d1f;
+      }
+      .uc-one-need-one-page {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .uc-one-need-one-page .rp {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+    </style>
+    <style>
+      /* Library tokens: --ink text, --mute muted text, --line borders, --card surfaces, --a accent fill,
+   --on-a text on the accent, --a-ink accent as text or icon, --b pink, --ok success, --warm amber,
+   --sky blue. They are a dark theme. The project's own tokens, motion limits and DESIGN.md win:
+   map every colour, duration and curve here to them (light values: porting.md in the skill). */
+      .uc-one-need-one-page {
+        --ink: #eef1ff;
+        --mute: #8b93b8;
+        --line: #2a3158;
+        --card: #171d3a;
+        --a: #6656ec;
+        --on-a: #fff;
+        --a-ink: #a89fff;
+        --b: #ff6b9d;
+        --ok: #2fd39a;
+        --warm: #ffb648;
+        --sky: #38bdf8;
+      }
+      .uc-one-need-one-page * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .uc-one-need-one-page {
+        position: relative;
+        color: var(--ink);
+        font:
+          14px system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      .uc-one-need-one-page button {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      .uc-one-need-one-page button.p {
+        background: var(--a);
+        border-color: transparent;
+        color: var(--on-a);
+      }
+      .uc-one-need-one-page button:focus-visible,
+      .uc-one-need-one-page [tabindex]:focus-visible,
+      .uc-one-need-one-page[tabindex]:focus-visible,
+      .uc-one-need-one-page input:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      .uc-one-need-one-page input,
+      .uc-one-need-one-page textarea,
+      .uc-one-need-one-page select {
+        font: inherit;
+        color: inherit;
+      }
+      .uc-one-need-one-page svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .uc-one-need-one-page small {
+        color: var(--mute);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .uc-one-need-one-page *,
+        .uc-one-need-one-page *:before,
+        .uc-one-need-one-page *:after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0s !important;
+          transition-property:
+            opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+          transition-duration: 150ms !important;
+          transition-delay: 0s !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .uc-one-need-one-page .cmp,
+      .uc-one-need-one-page.cmp {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        display: flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .uc-one-need-one-page .cmp-b,
+      .uc-one-need-one-page.cmp-b {
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .uc-one-need-one-page .cmp-b[aria-pressed="true"],
+      .uc-one-need-one-page.cmp-b[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .uc-one-need-one-page .wr,
+      .uc-one-need-one-page.wr {
+        width: min(286px, 94%);
+        display: grid;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .uc-one-need-one-page .cap,
+      .uc-one-need-one-page.cap {
+        min-height: 32px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--mute);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .uc-one-need-one-page .wr,
+      .uc-one-need-one-page.wr {
+        width: min(300px, 96%);
+      }
+      .uc-one-need-one-page .bd,
+      .uc-one-need-one-page.bd {
+        position: relative;
+        height: 196px;
+      }
+      .uc-one-need-one-page .pg,
+      .uc-one-need-one-page.pg,
+      .uc-one-need-one-page .ch,
+      .uc-one-need-one-page.ch {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.25s;
+        transition-delay: calc(var(--n, 0) * 45ms);
+      }
+      .uc-one-need-one-page .ch,
+      .uc-one-need-one-page.ch {
+        padding: 5px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 11.5px;
+        white-space: nowrap;
+        color: var(--ink);
+        z-index: 2;
+      }
+      .uc-one-need-one-page .pg,
+      .uc-one-need-one-page.pg {
+        display: grid;
+        align-content: start;
+        gap: 2px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: #fff;
+        color: #1c1a17;
+        opacity: 0;
+      }
+      .uc-one-need-one-page .on .pg,
+      .uc-one-need-one-page.on .pg {
+        opacity: 1;
+      }
+      .uc-one-need-one-page .pg b,
+      .uc-one-need-one-page.pg b {
+        font-size: 12.5px;
+        line-height: 1.2;
+      }
+      .uc-one-need-one-page .pg small,
+      .uc-one-need-one-page.pg small {
+        font-size: 11px;
+        color: #57524a;
+      }
+      .uc-one-need-one-page .pg.mi,
+      .uc-one-need-one-page.pg.mi {
+        background: none;
+        border: 1.5px dashed var(--warm);
+        color: var(--ink);
+      }
+      .uc-one-need-one-page .pg.mi small,
+      .uc-one-need-one-page.pg.mi small {
+        color: var(--warm);
+      }
+      .uc-one-need-one-page .before .pg b,
+      .uc-one-need-one-page.before .pg b {
+        font-size: 11.5px;
+      }
+      .uc-one-need-one-page .go,
+      .uc-one-need-one-page.go {
+        justify-self: center;
+        padding: 8px 16px;
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="uc-one-need-one-page">
+      <div class="cmp" role="group" aria-label="Compare" data-demo>
+        <button type="button" class="cmp-b" aria-pressed="false">Before</button
+        ><button type="button" class="cmp-b" aria-pressed="true">After</button>
+      </div>
+      <div class="wr">
+        <div class="bd"></div>
+        <p class="cap" role="status"></p>
+        <button type="button" class="go p">Plan the pages</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const s = document.querySelector(".uc-one-need-one-page");
+        const $ = (q) => s.querySelector(q),
+          $$ = (q) => [...s.querySelectorAll(q)];
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (({ s, $, $$ }) => {
+          /* demo only: seven searches an invented cycle shop sees. g is the need behind the words. */
+          const asks = [
+            ["cycle puncture repair", 0],
+            ["gear slipping", 1],
+            ["fix flat tyre", 0],
+            ["gear not shifting", 1],
+            ["rent a kids cycle", 2],
+            ["puncture shop near me", 0],
+            ["tube change cost", 0],
+          ];
+          const needs = ["Puncture and tube repair", "Gear repair", "Kids’ cycles on rent"];
+          const W = 282;
+          let on = false;
+          const put = (el, x, y) => {
+            el.style.transform = `translate(${x}px,${y}px)`;
+          };
+          /* lay chips in rows from (x, y) inside a width, and return the height used */
+          const flow = (els, x0, y0, w) => {
+            let x = 0,
+              y = 0;
+            els.forEach((el) => {
+              const cw = el.offsetWidth;
+              if (x && x + cw > w) {
+                x = 0;
+                y += 29;
+              }
+              put(el, x0 + x, y0 + y);
+              x += cw + 6;
+            });
+            return y + 26;
+          };
+          const chips = asks.map(([t], i) => {
+            const e = E("span", "ch", t);
+            e.style.setProperty("--n", i);
+            return e;
+          });
+          const draw = () => {
+            const bad = s.classList.contains("before");
+            $$(".pg").forEach((p) => p.remove());
+            s.classList.toggle("on", on);
+            $(".go").textContent = on ? "Mix them again" : "Plan the pages";
+            $(".go").setAttribute("aria-pressed", on);
+            if (!on) {
+              flow(chips, 6, 22, W - 12);
+              $(".cap").textContent = "Seven searches. How many pages is that?";
+              return;
+            }
+            if (bad) {
+              /* one page per wording: seven near-copies */
+              asks.forEach(([t], i) => {
+                const p = E("div", "pg");
+                p.append(E("b", "", t), E("small", "", "Same text again"));
+                p.style.width = "137px";
+                p.style.height = "45px";
+                p.style.setProperty("--n", i);
+                put(p, (i % 2) * 145, Math.floor(i / 2) * 50);
+                put(chips[i], (i % 2) * 145, Math.floor(i / 2) * 50);
+                chips[i].style.opacity = 0;
+                $(".bd").append(p);
+              });
+              $(".cap").textContent =
+                "Seven near-copies. Google’s rules call this scaled content abuse when it is done to rank.";
+              return;
+            }
+            let y = 0;
+            needs.forEach((need, g) => {
+              const mine = chips.filter((_, i) => asks[i][1] === g),
+                miss = g === 2;
+              const p = E("div", "pg" + (miss ? " mi" : ""));
+              p.append(E("b", "", need));
+              if (miss) p.append(E("small", "", "No page yet. Do we offer it?"));
+              const top = miss ? 42 : 27,
+                h = flow(mine, 8, y + top, W - 16) + top + 7;
+              p.style.width = W + "px";
+              p.style.height = h + "px";
+              p.style.setProperty("--n", g);
+              put(p, 0, y);
+              $(".bd").append(p);
+              y += h + 6;
+            });
+            $(".cap").textContent = "Two real pages, and one search to think about.";
+          };
+          $(".bd").append(...chips);
+          const reset = () =>
+            chips.forEach((c) => {
+              c.style.opacity = 1;
+            });
+          $(".go").onclick = () => {
+            on = !on;
+            reset();
+            draw();
+          };
+          compare(s, $$, () => {
+            reset();
+            draw();
+          });
+          draw();
+        })({ s, $, $$, still });
+      })();
+    </script>
+  </body>
+</html>

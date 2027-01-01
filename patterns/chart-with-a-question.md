@@ -13,7 +13,7 @@ port: Write the question first. Mark the limit (stock, budget, capacity) as a li
 
 Code: `skills/ui-craft/code/chart-with-a-question.html` (readable, scoped, runs on its own).
 Gallery demo: `gallery/demos/ai-tells.js`, block `ui('chart-with-a-question', ...)`. Tap a day.
-Related: [Start with what needs you](needs-you-first.md), [Bar chart grow](bar-chart.md), [Show the slow 5%](tail-latency.md), [Tabular numbers](tabular-numbers.md).
+Related: [Mark the day you changed it](mark-the-change.md), [Start with what needs you](needs-you-first.md), [Bar chart grow](bar-chart.md), [Show the slow 5%](tail-latency.md), [Tabular numbers](tabular-numbers.md).
 
 ## Why it reads as AI-made
 

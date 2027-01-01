@@ -48,6 +48,18 @@ window.CARDS=[
 "port": "Use border: 1px solid rgb(0 0 0 / .08) in light themes and rgb(255 255 255 / .1) in dark ones. For images, use outline: 1px solid rgb(0 0 0 / .1) with outline-offset: -1px. The background picker is demo only."
 },
 {
+"name": "Answer first, then the detail",
+"slug": "answer-then-detail",
+"category": "search",
+"sources": "https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+"idea": "One template for every page: a title that is the question, the answer in a sentence or two, then the follow-up questions as headings.",
+"use": "Service, price, help and how-to pages, and any page people reach from a search.",
+"avoid": "Stories, portfolios and landing pages where the picture is the answer. Padding an answer to make it longer.",
+"timing": "The three-second read is a test for you, not an animation to ship",
+"a11y": "Real headings in order, so people can jump by heading. Put the answer in text, not in an image.",
+"port": "Make the template hold separate fields: title, short answer, body, questions, description. Let the page refuse to publish while the short answer is empty. Leave out the timer and the blur: they are the test."
+},
+{
 "name": "Anticipation wind-up",
 "slug": "anticipation",
 "category": "motion",
@@ -1253,6 +1265,18 @@ window.CARDS=[
 "port": "Port only the After state: drop the data-demo switch and the Before message. If most fields are required, mark the optional ones; never rely on colour or an asterisk alone."
 },
 {
+"name": "Mark the day you changed it",
+"slug": "mark-the-change",
+"category": "search",
+"sources": "https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/seo-starter-guide https://support.google.com/webmasters/answer/16984139",
+"idea": "Draw a line on the chart where the change went live, compare the same length of time on both sides, and show something you did not change next to it.",
+"use": "Search, sales and usage charts after a redesign, a rewrite, a price change or a campaign.",
+"avoid": "Changes too small or too recent to read. Say \"too early\" instead.",
+"timing": "Follows the slider at once; no animation",
+"a11y": "The verdict is a sentence, not only a line. The two lines differ by dash as well as colour. The slider is a real range input with its value in words.",
+"port": "Store the date of every change next to the data. Work the sentence out from the numbers, with a minimum wait before any verdict. In the demo the chart maths (24 units a week, line at 140) sits in the script and the SVG: change them together."
+},
+{
 "name": "Masked scroll edges",
 "slug": "masked-scroll-edges",
 "category": "polish",
@@ -1455,6 +1479,18 @@ window.CARDS=[
 "timing": "Colour change 150ms",
 "a11y": "Icons next to a word are aria-hidden. An icon alone needs an aria-label, and people need to know it already. Screen readers read emoji aloud by name.",
 "port": "Set stroke width and size once (a CSS variable or the icon component). Use currentColor so that hover, active and dark mode come free. The slider is a check."
+},
+{
+"name": "One need, one page",
+"slug": "one-need-one-page",
+"category": "search",
+"sources": "https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/essentials/spam-policies https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+"idea": "Sort everything people search for by the need behind it, give each real need one good page, and keep what no page answers as a list to decide on.",
+"use": "Planning a site, a help centre or a shop's categories, and cleaning up a site with many thin pages.",
+"avoid": "One page per wording, or a page per town with only the town name changed.",
+"timing": "Searches travel to their page in 500ms, 45ms apart",
+"a11y": "The plan is a list under headings in real use. In the demo the result is also said in text.",
+"port": "Group by need, not by shared words. Keep three columns: the search, the page that answers it, or \"no page yet\". Decide on the last group by whether you offer it, not by how many people search for it."
 },
 {
 "name": "One part down, the rest works",
@@ -2714,5 +2750,17 @@ window.CARDS=[
 "refs": "https://developer.apple.com/design/human-interface-guidelines/pickers https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton",
 "a11y": "Each wheel is one role=\"spinbutton\" with a label and a spoken value (\"25 minutes\"). Up and Down move one, Page Up and Page Down five, Home and End go to the ends, and typing digits sets the number. Tapping a row brings it to the middle, so a drag is never needed. The full answer is written out below. Under reduced motion key presses jump instead of rolling.",
 "port": "It is a real scrolling list with scroll-snap, so flicks, wheels and trackpads feel right without any physics code. Script only bends the rows round a drum: ROW and DRUM must match the CSS. The list is repeated five times and quietly returns to the middle copy when it stops, which is what makes 59 roll over to 0. For minutes in a booking form use steps of 5 or 15. In a plain form, offer <input type=\"time\"> first."
+},
+{
+"name": "The words people type",
+"slug": "words-people-type",
+"category": "search",
+"sources": "https://www.instagram.com/reel/Dhp_qT4KiI6/ https://developers.google.com/search/docs/fundamentals/seo-starter-guide https://developers.google.com/search/docs/appearance/title-link",
+"idea": "Name the page and write its first lines in the words customers use when they ask for it, in a sentence a person would say.",
+"use": "Page titles, headings, link text and search descriptions on a website, shop or help centre.",
+"avoid": "Repeating the words to please a search engine, or a title that promises something the page does not do.",
+"timing": "Each matched word is marked in 380ms, 70ms apart",
+"a11y": "The title is the first thing a screen reader says, so plain words help there too. The marks are decoration; the count is in text.",
+"port": "Collect the words from real messages, calls, your own site search and a keyword tool set to your country and language. Keep the title true to the page. The search box and the marks are gallery staging: port the writing, not the yellow marker."
 }
 ];
